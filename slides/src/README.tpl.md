@@ -18,7 +18,7 @@ Given **a written excavation report** (Hebrew), produce **a structured spatial l
 
 - **Input:** free text of one report.
 - **Output:** JSON layout (4 element classes, metres, 9 relation types, evidence level, quote), a 512×512 image labelled as hypothetical, and scores.
-- **Constraints:** laptop GPU with 6 GB; unknown positions stay unknown; no Israel Antiquities Authority material without written consent.
+- **Constraints:** laptop GPU with 6 GB; unknown positions stay unknown; Israel Antiquities Authority material only under its written approval of 1 Dec 2026, and never in this repository.
 - **Research question:** how much does a layout extracted by a language model improve spatial faithfulness over text alone, and how close does it come to a layout from the original plan?
 
 ### Input and output example
@@ -40,7 +40,7 @@ Full layouts: [`02_layout_pipeline/examples/`](02_layout_pipeline/examples). `la
 | Example reports, written for this project | 8 texts, {{ X['elements_gold'] }} elements, {{ X['rel_gold'] }} relations | this repository | Extraction and generation pilot |
 | Generated images | {{ E['n_images'] }} from {{ E['n_layouts'] }} layouts: {{ E['leakage']['split_images']['train'] }} / {{ E['leakage']['split_images']['val'] }} / {{ E['leakage']['split_images']['test'] }} train / val / test | see [data/README.md](data/README.md) | Training the U-Net |
 | Real drone tiles with wall outlines (Uziel et al. 2026) | {{ W['n_dev'] + W['n_test'] }} tiles: {{ W['n_dev'] }} development, {{ W['n_test'] }} test | MIT | Development (settings, fine-tuning) and test |
-| Report and plan pairs | not collected | consent requested | Main experiment |
+| Report and plan pairs | not collected yet | approved 1 Dec 2026, with conditions; kept outside this repository | Main experiment |
 
 Details, access, preprocessing and limitations: [data/README.md](data/README.md).
 

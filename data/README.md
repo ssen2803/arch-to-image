@@ -7,7 +7,7 @@ Four data sets. Only small samples are in git; the rest is generated, released o
 | **Example reports** | 8 Hebrew texts, 40 elements, 52 relations | Written for this project in the style of *Hadashot Arkheologiyot*. They are not real reports | This repository | [`02_layout_pipeline/examples/`](../02_layout_pipeline/examples) |
 | **Generated images** | 600 images, 300 layouts | Stable Diffusion 1.5 + ControlNet-seg, [`build_synthetic.py`](../04_cv_experiment/src/build_synthetic.py) | CreativeML OpenRAIL-M applies to the model | Layouts, labels and `manifest.csv` in [`04_cv_experiment/data/synthetic/`](../04_cv_experiment/data/synthetic); images in release [`data-v1`](https://github.com/ssen2803/arch-to-image/releases/tag/data-v1) |
 | **Real drone tiles** | 56 tiles, 800×800, wall polygons | Uziel, Zohar and Jaffe 2026, [10.5281/zenodo.15673668](https://doi.org/10.5281/zenodo.15673668) | MIT | Downloaded; samples in [`samples/real_walls/`](samples/real_walls) |
-| **Report and plan pairs** | Not collected yet | *Hadashot Arkheologiyot*, Israel Antiquities Authority | © IAA, written consent requested 14 Nov 2026 | Not in the repository |
+| **Report and plan pairs** | Not collected yet | *Hadashot Arkheologiyot*, Israel Antiquities Authority | © IAA. Approved in principle on 1 Dec 2026, with conditions: a closed list sent in advance, manual download, academic use only | Never in the repository: kept in `data/restricted/`, which git ignores |
 
 ## Generated images
 

@@ -36,7 +36,144 @@
 <div class="note o"><h4>Contribution</h4><p class="t-s mut">Traceable extraction, explicit uncertainty, and an evaluation that separates invented from supported content.</p></div>
 </div>
 <p class="src">All report texts shown are examples written for this project. Images: hypothetical reconstructions. Tile: Uziel et al. 2026 (MIT).</p>
-<aside>A short reminder. Text goes in, a language model builds a layout, the layout guides diffusion, and a segmenter measures the result. The fifth picture is part B, the network we train, shown on a real drone tile. Green is wall found, red is predicted but not labelled, yellow is missed. The research question and the contribution did not change. What changed is on the next slide.</aside>
+<aside>A short reminder of the task. Text goes in, a language model builds a layout, the layout guides diffusion, and a segmenter measures the result. The fifth picture is part B, the network we train, on a real drone tile: green is wall found, red a false alarm, yellow missed. The research question and the contribution did not change. Next, how the system is built.</aside>
+</section>
+
+<section class="slide" data-id="arch">
+<h2>How the system works, in four stages</h2>
+<p class="sub">Part A turns one report into an image and scores it. Part B reuses its parts to make training data for a network we train.</p>
+<p class="abs lanel" style="left:110px;top:214px">Part A · from report to image</p>
+<p class="abs t-xs mut" style="left:860px;top:216px;width:950px;text-align:right">Only stage 1 calls an external service (Claude); everything else runs on the laptop</p>
+<div class="abs lane" style="left:110px;top:256px;width:1700px;height:258px">
+<div class="stg"><h4>Report</h4><p>Hebrew free text: walls, floors, installations, pits, sizes</p><span class="st part">example texts</span></div>
+<div class="arw">→</div>
+<div class="stg k"><span class="pb">1</span><h4>1 · Extract</h4><p>Claude returns JSON in our schema; a validator checks it and sends errors back, 3 attempts at most</p><span class="st">built, tested</span></div>
+<div class="arw">→</div>
+<div class="stg"><h4>Layout</h4><p>Elements in metres, each with a verbatim quote and an evidence level; relations</p><span class="st">built, tested</span></div>
+<div class="arw">→</div>
+<div class="stg k"><span class="pb">2</span><h4>2 · Generate</h4><p>A mask in ADE20K colours guides SD 1.5 + ControlNet. Text only: same model, control off</p><span class="st">built, tested</span></div>
+<div class="arw">→</div>
+<div class="stg"><h4>Image</h4><p>512 × 512, labelled hypothetical. Conditions: text only, LLM layout, plan layout</p><span class="st part">plan layout: next</span></div>
+<div class="arw">→</div>
+<div class="stg k"><span class="pb">3</span><h4>3 · Measure</h4><p>SegFormer maps the image back to our classes; scored against a hand-built reference</p><span class="st part">human audit next</span></div>
+</div>
+<p class="abs lanel" style="left:110px;top:560px">Part B · a model we train, tested on real photos</p>
+<div class="abs lane" style="left:110px;top:602px;width:1700px;height:214px">
+<div class="stg"><h4>Random layouts</h4><p>300 layouts, 7 periods, 12 element types; the same validator as stage 1</p><span class="st">built, tested</span></div>
+<div class="arw">→</div>
+<div class="stg"><h4>Generated set</h4><p>Stage 2 draws 600 images; the mask is the label</p><span class="st">built, tested</span></div>
+<div class="arw">→</div>
+<div class="stg k"><span class="pb">4</span><h4>4 · Train a U-Net</h4><p>ResNet-18 encoder; 14.4 M parameters in all, 5 classes, 3 seeds</p><span class="st">built, tested</span></div>
+<div class="arw">→</div>
+<div class="stg"><h4>Real drone tiles</h4><p>54 tiles with wall outlines: 14 to fine-tune, 40 to test</p><span class="st">built, tested</span></div>
+<div class="arw">→</div>
+<div class="stg"><h4>Compared with</h4><p>Grounded-SAM and SegFormer, zero-shot; a bright-pixel rule</p><span class="st">built, tested</span></div>
+</div>
+<div class="abs" style="left:110px;top:858px;width:1700px;display:grid;grid-template-columns:470px 1fr;gap:40px;align-items:start">
+<p class="t-xs mut"><span class="st" style="margin:0 8px 0 0">built, tested</span><span class="st part" style="margin:0 8px 0 0">pilot or next</span>status today</p>
+<p class="t-xs"><span class="pbi">1</span>Positions drift (slide 16)&ensp; <span class="pbi">2</span>Invented walls (17, 19)&ensp; <span class="pbi">3</span>The meter barely sees pits (19)&ensp; <span class="pbi">4</span>Generated-only finds no wall on real tiles (18, 20)</p>
+</div>
+<p class="src">Code: 02_layout_pipeline (stage 1), 03_controlled_generation (stages 2 and 3), 04_cv_experiment (stage 4). The next steps are on slide 22.</p>
+<aside>Before the results, here is the whole system. Part A, the top row: a Hebrew report goes to Claude, which returns a layout in JSON. A validator checks every quote and every relation, and sends errors back, up to three tries. The layout becomes a mask, and the mask guides Stable Diffusion with ControlNet; the text-only baseline is the same model with the control switched off. SegFormer then maps the image back to our classes, and we score it. Part B, the bottom row, reuses the validator and the generator to make six hundred labelled images, trains a U-Net on them, and tests it on real drone tiles. Green is built and tested, ochre is a pilot or the next step, and the red numbers are the four problems I come back to.</aside>
+</section>
+
+<section class="slide" data-id="stage1">
+<h2>Stage 1: Hebrew text in, a checked layout out</h2>
+<div class="abs sheet" style="left:110px;top:172px;width:560px;height:470px;padding:16px 20px;overflow:hidden"><p class="he" style="font-size:18px;line-height:1.45">{{ HQ('ex04_hellenistic_two_rooms', {'W1', 'W4'}) }}</p></div>
+<p class="abs t-xs mut" style="left:110px;top:652px;width:560px">Input: an example text written for this project. Marked: the quotes behind W1 and W4.</p>
+<pre class="abs json pic" style="left:700px;top:172px;width:620px;height:470px;overflow:hidden">{{ PJ('ex04_hellenistic_two_rooms', 'W4') }}</pre>
+<p class="abs t-xs mut" style="left:700px;top:652px;width:620px">Output, one of 8 elements, as Claude returned it (some fields left out). The text proposes this robbed wall without remains, so it is "hypothetical".</p>
+<figure class="abs" style="left:1350px;top:172px;width:460px"><div class="mm always" style="height:470px;display:flex;align-items:center;justify-content:center">{{ plan(load_layout(ROOT / '02_layout_pipeline/examples/ex04_hellenistic_two_rooms/layout.pred.json'), s=44, pad=30, fs=15) }}</div><figcaption>Drawn from the JSON. Dotted, faint: hypothetical.</figcaption></figure>
+<div class="abs g3" style="left:110px;top:748px;width:1700px">
+<div class="note k"><h4>The prompt</h4><p class="t-s mut">The schema, the 4 element classes and the rules: quote, do not paraphrase; a position the text does not give stays "unspecified".</p></div>
+<div class="note"><h4>The validator</h4><p class="t-s mut">Schema 1.2 · every quote verbatim in the text · each relation checked against the boxes (touching: within 0.3 m) · no contradictions or cycles.</p></div>
+<div class="note b"><h4>The repair loop</h4><p class="t-s mut">Errors go back to the model; 3 attempts at most. 8 texts: Opus {{ X['valid'] }}/{{ X['n'] }} valid ({{ X['first_try'] }} at once), Sonnet {{ XS['valid'] }}/{{ XS['n'] }}.</p></div>
+</div>
+<p class="src">02_layout_pipeline: prompts/text_to_layout_system.md, src/extract_layout.py, src/layout_core.py, schema/arch_layout.schema.json.</p>
+<aside>Stage one in detail, on the hardest example. The text on the left was written for this project. The model must return JSON in our schema: every element has a class, a box in metres, an evidence level, and a verbatim quote. Here the text says the plaster floor stops in a straight line, so a robbed western wall is proposed, with no remains: the model marked that wall as hypothetical, and the plan draws it dotted. A position the text does not give stays unspecified and is drawn as a zone, not a point. The validator checks the schema, that each quote appears in the text word for word, that each relation fits the boxes, with touching allowed a gap of thirty centimetres, and that nothing contradicts. Errors go back to the model, with three attempts at most.</aside>
+</section>
+
+<section class="slide" data-id="stage23">
+<h2>Stages 2 and 3: from layout to image, and how the image is scored</h2>
+<div class="abs flow" style="left:110px;top:176px;width:1700px">
+<figure style="width:380px"><div class="mm always" style="height:380px;display:flex;align-items:center;justify-content:center">{{ plan(load_layout(ROOT / '02_layout_pipeline/examples/ex04_hellenistic_two_rooms/layout.pred.json'), s=37, pad=18, fs=13) }}</div><figcaption>The layout from stage 1</figcaption></figure>
+<div class="arw">→</div>
+<figure style="width:380px"><div class="im" style="height:380px">{{ img('03_controlled_generation/outputs/ex04_hellenistic_two_rooms/control_ade20k_llm.png', 380, alt='Condition mask in ADE20K colours') }}</div><figcaption>Mask in ADE20K colours: pit as "swimming pool", installation as "fireplace"</figcaption></figure>
+<div class="arw">→</div>
+<figure style="width:380px"><div class="im" style="height:380px">{{ img('03_controlled_generation/outputs/ex04_hellenistic_two_rooms/photo_llm_s0.png', 380, alt='Generated image') }}<div class="hyp">Hypothetical reconstruction</div></div><figcaption>SD 1.5 + ControlNet-seg, 30 steps, guidance 7.5: about 3 GB, ≈{{ '%.0f' % (sum(r['seconds'] for r in GM['runs']) / len(GM['runs'])) }} s per image</figcaption></figure>
+<div class="arw">→</div>
+<figure style="width:380px"><div class="im" style="height:380px">{{ img('03_controlled_generation/outputs/ex04_hellenistic_two_rooms/photo_llm_s0.hor.png', 380, alt='Scored image') }}</div><figcaption>Scored by SegFormer against the hand-built reference. Red: not in it. Yellow: missing.</figcaption></figure>
+</div>
+<div class="abs" style="left:110px;top:690px;width:1700px">
+<p class="t-xs"><b>Prompt, the same in every condition, from the report's period and context:</b> <span class="mut">"{{ esc(GM['prompt']) }}". Text only: the same prompt and seed, with the control switched off (scale 0).</span></p>
+<table class="tight pad" style="margin-top:14px"><tr><th style="width:14%">Metric</th><th>What it measures, against the reference layout built by hand from the same text</th><th style="width:12%">Better</th></tr>
+<tr><td><b>Recall</b></td><td>Share of the reference elements drawn in the right class (built, pit)</td><td>Higher</td></tr>
+<tr><td><b>mIoU</b></td><td>Pixel overlap per class (ground, built, pit), averaged over the classes</td><td>Higher</td></tr>
+<tr><td><b>HOR</b></td><td>Invented objects ÷ (invented + correct objects)</td><td>Lower</td></tr>
+<tr><td><b>HAR</b></td><td>Share of the area meant to stay empty that was filled</td><td>Lower</td></tr></table></div>
+<p class="src">03_controlled_generation: src/generate.py, src/mapping.py, src/evaluate.py, measurement_HOR.md. HOR alone rewards an empty image, so it is always read with recall.</p>
+<aside>Stages two and three on the same example. The layout becomes a mask. ControlNet was trained on the colours of the ADE20K labels, so each of our classes borrows one: a pit takes the colour of a swimming pool, an installation that of a fireplace, which is one candidate cause of errors I come back to. Stable Diffusion 1.5 with ControlNet draws a 512 pixel image in about ten seconds on my 6 gigabyte laptop GPU. To score it, SegFormer maps the image back to our classes, and we compare it with the reference layout that was built by hand from the same text: red is not in the reference, yellow is missing. So part of the red here is the partition wall that the model moved in stage one. Four metrics come out, and HOR is always read with recall, because an empty image would score perfectly on it.</aside>
+</section>
+
+<section class="slide" data-id="stage4">
+<h2>Stage 4: the network we train, and how it is tested</h2>
+<figure class="abs" style="left:110px;top:180px;width:760px">
+<svg viewBox="0 0 760 440" width="760" height="440" style="display:block;font-size:20px" role="img" aria-label="U-Net with a ResNet-18 encoder">
+<defs><marker id="ua" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9z" fill="#5F6F78"/></marker></defs>
+<g stroke-width="2">
+<rect x="0" y="0" width="290" height="54" fill="#fff" stroke="#15222A"/>
+<rect x="0" y="74" width="290" height="54" fill="#E3ECF7" stroke="#1F62B8"/>
+<rect x="0" y="148" width="290" height="54" fill="#E3ECF7" stroke="#1F62B8"/>
+<rect x="0" y="222" width="290" height="54" fill="#E3ECF7" stroke="#1F62B8"/>
+<rect x="0" y="296" width="290" height="54" fill="#E3ECF7" stroke="#1F62B8"/>
+<rect x="235" y="380" width="290" height="54" fill="#15222A" stroke="#15222A"/>
+<rect x="470" y="0" width="290" height="54" fill="#fff" stroke="#15222A"/>
+<rect x="470" y="74" width="290" height="54" fill="#F5EAD6" stroke="#A8690A"/>
+<rect x="470" y="148" width="290" height="54" fill="#F5EAD6" stroke="#A8690A"/>
+<rect x="470" y="222" width="290" height="54" fill="#F5EAD6" stroke="#A8690A"/>
+<rect x="470" y="296" width="290" height="54" fill="#F5EAD6" stroke="#A8690A"/>
+</g>
+<g fill="#15222A" text-anchor="middle" dominant-baseline="central">
+<text x="145" y="27">Input image · 3 × 384²</text>
+<text x="145" y="101">Stem · 64 channels · ½</text>
+<text x="145" y="175">Layer 1 · 64 · ¼</text>
+<text x="145" y="249">Layer 2 · 128 · ⅛</text>
+<text x="145" y="323">Layer 3 · 256 · 1/16</text>
+<text x="380" y="407" style="fill:#fff">Layer 4 · 512 · 1/32 · bottleneck</text>
+<text x="615" y="27">Output · 5 classes · 384²</text>
+<text x="615" y="101">Up 1 · 64 · ½</text>
+<text x="615" y="175">Up 2 · 64 · ¼</text>
+<text x="615" y="249">Up 3 · 128 · ⅛</text>
+<text x="615" y="323">Up 4 · 256 · 1/16</text>
+<text x="380" y="27" font-size="17" fill="#5F6F78">skip connections</text>
+</g>
+<g stroke="#5F6F78" stroke-width="2" fill="none" marker-end="url(#ua)">
+<line x1="145" y1="54" x2="145" y2="72"/><line x1="145" y1="128" x2="145" y2="146"/><line x1="145" y1="202" x2="145" y2="220"/><line x1="145" y1="276" x2="145" y2="294"/>
+<path d="M145 350 V407 H233"/><path d="M525 407 H615 V352"/>
+<line x1="615" y1="296" x2="615" y2="278"/><line x1="615" y1="222" x2="615" y2="204"/><line x1="615" y1="148" x2="615" y2="130"/><line x1="615" y1="74" x2="615" y2="56"/>
+</g>
+<g stroke="#A8690A" stroke-width="2" stroke-dasharray="7 6" fill="none" marker-end="url(#ua)">
+<line x1="292" y1="101" x2="466" y2="101"/><line x1="292" y1="175" x2="466" y2="175"/><line x1="292" y1="249" x2="466" y2="249"/><line x1="292" y1="323" x2="466" y2="323"/>
+</g>
+</svg>
+<figcaption style="margin-top:14px">Encoder: ResNet-18 with ImageNet weights, 11.2 M parameters (blue). Decoder: upsample, join the skip, two convolutions per block, 3.2 M (ochre). 14.4 M in total.</figcaption></figure>
+<div class="abs" style="left:920px;top:172px;width:890px">
+<table class="tight pad"><tr><th style="width:24%">Training</th><th>Setting</th></tr>
+<tr><td>Input</td><td>Crops of 384 × 384, rotations, flips and photometric changes; batch 8, FP16</td></tr>
+<tr><td>Loss</td><td>Cross-entropy with class weights 1/√frequency, plus 0.5 × Dice</td></tr>
+<tr><td>Optimiser</td><td>AdamW; the encoder at 1/10 of the learning rate; cosine schedule</td></tr>
+<tr><td>Length</td><td>40 epochs on generated images; on the 14 real tiles, 30 epochs of 10 passes</td></tr>
+<tr><td>Checkpoint</td><td>Best validation mIoU, split by layout; on real tiles the last epoch</td></tr>
+<tr><td>Cost</td><td>1.7 GB of GPU memory; about 15 min on generated images, 4 min on real tiles; 3 seeds</td></tr></table>
+<table class="tight pad" style="margin-top:26px"><tr><th>Trained on</th><th class="n" style="width:34%">Wall IoU, 40 real tiles</th></tr>
+<tr><td>Generated images only (480)</td><td class="n">{{ '%.2f' % W['models']['unet_synth']['iou'] }}</td></tr>
+<tr><td>14 real tiles only</td><td class="n">{{ '%.2f' % W['models']['unet_real']['iou'] }}</td></tr>
+<tr><td>Generated images, then the 14 real tiles</td><td class="n">{{ '%.2f' % W['models']['unet_synth_real']['iou'] }}</td></tr>
+<tr><td>Not trained by us: bright-pixel rule, Grounded-SAM</td><td class="n">{{ '%.2f' % W['models']['bright_texture']['iou'] }}, {{ '%.2f' % W['models']['grounded_sam']['iou'] }}</td></tr></table>
+</div>
+<div class="abs note b" style="left:110px;top:842px;width:1700px"><p class="t-s">Training and test tiles are split by groups of overlapping tiles, so no stone is on both sides. The real labels mark walls only, so real tiles are scored as wall or not wall. Results and errors: slides 18 and 20.</p></div>
+<p class="src">04_cv_experiment: src/unet.py, src/train_unet.py, src/real_walls_eval.py; results/metrics/real_walls.json.</p>
+<aside>Stage four is the model we train: a U-Net. The encoder is a ResNet-18 pre-trained on ImageNet; the decoder upsamples step by step and joins the matching encoder level through skip connections; fourteen million parameters, five classes. Installations cover under two percent of the pixels, so the loss weights rare classes and adds a Dice term. We train it three ways and test all three on the same forty real tiles: on generated images only, on fourteen real tiles only, and on generated images followed by the fourteen real ones. The split follows groups of overlapping tiles, so no stone appears on both sides.</aside>
 </section>
 
 <section class="slide">
@@ -48,11 +185,30 @@
 <tr><td><b>Measuring images</b></td><td>Object recall over all classes</td><td>Read as recall of built things; human audit moved up</td><td>Pits get almost no credit; installations only count as "built"</td></tr>
 <tr><td><b>Prompt and class colours</b></td><td>One prompt, one mapping to ADE20K</td><td>Both are under test</td><td>Walls in 20 of 20 images that the layout does not have</td></tr>
 <tr><td><b>Extraction score</b></td><td>Box IoU</td><td>IoU, centre offset; tolerance-aware score planned</td><td>The text leaves positions open</td></tr>
-<tr><td><b>Generated set</b></td><td>Second version planned, content open</td><td>Version 2 specified: unique seeds, lower saturation, larger areas</td><td>The analysis found four defects (slides 6–8)</td></tr>
-<tr><td><b>Report and plan pairs</b></td><td>Main experiment on real reports</td><td>Pilot on 5 example texts; plan condition on hold</td><td>Consent is still pending</td></tr>
+<tr><td><b>Generated set</b></td><td>Second version planned, content open</td><td>Version 2 specified: unique seeds, lower saturation, larger areas</td><td>The analysis found four defects (slides 11–13)</td></tr>
+<tr><td><b>Report and plan pairs</b></td><td>Main experiment on real reports</td><td>Pilot on 5 example texts; real pairs next</td><td>Approved on 1 December, with conditions; not yet collected</td></tr>
 </table></div>
 <div class="abs note k" style="left:110px;top:850px;width:1700px"><p><b>Unchanged:</b> the research question, the three conditions, the three lenses, and the rule that unknown positions stay unknown.</p></div>
-<aside>Six changes, each with its evidence. The network trained only on generated images finds no wall on real tiles, so the question of part B becomes: does generated pre-training help when a few real tiles exist? The fourteen development tiles are now also used for fine-tuning. The automatic meter gives almost no credit for pits and counts installations only as something built, so the human audit moves up. The prompt and the class mapping are under test, because every image has a wall that the layout does not have. The text leaves positions open, so a strict IoU punishes correct readings. The second version of the generated set, which the proposal left open, is now specified by the data analysis. And the plan condition waits for consent. The research question, the conditions and the rule that unknown stays unknown did not change.</aside>
+<aside>Six changes, each with its evidence. The network trained only on generated images finds no wall on real tiles, so part B now asks whether generated pre-training helps when a few real tiles exist. The meter gives pits almost no credit, so the human audit moves up. Every image has walls the layout does not have, so the prompt and the class colours are under test. The text leaves positions open, so a strict IoU is not enough. The data analysis specified version two of the generated set. And the real report and plan pairs: approval came on the first of December, with conditions, so they are next. The question, the conditions and the rule that unknown stays unknown did not change.</aside>
+</section>
+
+<section class="slide" data-id="gov">
+<h2>Real reports: the approval and its five conditions</h2>
+<p class="sub">Written approval in principle on 1 December 2026, for academic research, with five conditions. What the system does about each:</p>
+<div class="abs" style="left:110px;top:214px;width:1700px">
+<table class="pad"><tr><th style="width:27%">Condition</th><th>What the system does</th><th style="width:15%">Status</th></tr>
+<tr><td><b>1 · Academic use only</b></td><td>Course research, no commercial use. Any commercial use needs a separate written approval</td><td><span class="flag b">Agreed</span></td></tr>
+<tr><td><b>2 · A closed list, no scraping</b></td><td>The list (up to a few dozen reports, about 100 plans or photos) is sent before work starts; download by hand, nothing outside it</td><td><span class="flag o">List: next</span></td></tr>
+<tr><td><b>3 · Nothing in the public repository</b></td><td>Texts, plans, photos, labels and any output that quotes them stay in <code>data/restricted/</code>, which git ignores, and are not shared without written approval</td><td><span class="flag g">Folder ready</span></td></tr>
+<tr><td><b>4 · External AI services</b></td><td>Report text goes only to a service whose terms exclude training on it and give it no rights in it, checked before the first text is sent</td><td><span class="flag o">Check first</span></td></tr>
+<tr><td><b>5 · Credit</b></td><td>Every example shown carries the agreed credit, with year and author. Examples in the public slides only if allowed (asked)</td><td><span class="flag b">Agreed</span></td></tr>
+</table></div>
+<div class="abs g2" style="left:110px;top:800px;width:1700px">
+<div class="note"><h4>Leaves the laptop</h4><p class="t-s mut">Only the report text, in stage 1, to Claude, under condition 4.</p></div>
+<div class="note g"><h4>Stays on the laptop</h4><p class="t-s mut">Plans, photos and labels. SD 1.5, ControlNet, SegFormer and the U-Net all run locally on a 6 GB GPU.</p></div>
+</div>
+<p class="src">These slides and the public repository contain no report material. Details: data/README.md, ROADMAP.md.</p>
+<aside>One change needs its own slide. On the first of December the publisher of the reports approved their use in principle, in writing, with five conditions, and each one has a matching step. Academic use only. A closed list of reports, sent in advance and downloaded by hand. Nothing from the reports in the public repository or shared without approval: the material lives in a folder that git ignores. The report text is the only thing that leaves my laptop, in stage one, and only to an AI service whose terms exclude training on it and give it no rights in it; I check that before the first text is sent. And every example carries the agreed credit.</aside>
 </section>
 
 <section class="slide">
@@ -90,7 +246,7 @@
 <tr><td>Validation</td><td class="n">{{ E['leakage']['split_images']['val'] }}</td><td class="n">{{ E['leakage']['split_layouts']['val'] }}</td><td>Choosing the checkpoint</td></tr>
 <tr><td>Generated test</td><td class="n">{{ E['leakage']['split_images']['test'] }}</td><td class="n">{{ E['leakage']['split_layouts']['test'] }}</td><td>Reported separately from real photos</td></tr></table></div>
 <p class="src">Hypothetical reconstructions, generated by diffusion. Code: 04_cv_experiment/src/build_synthetic.py. Images are attached to release data-v1.</p>
-<aside>Dataset A. Six hundred images from three hundred random layouts. A layout is sampled, checked by the same validator that checks layouts from text, turned into a mask, and the mask guides the diffusion model. So the label is known by construction. Look at the fourth column: the pits became swimming pools. The split is by layout, so two images of the same layout are never on both sides. The generated test set is separate from the images used to choose the checkpoint.</aside>
+<aside>Dataset A comes from part B of the system: six hundred images from three hundred random layouts, two seeds each, and the mask is the label. Look at the fourth column: the pits became swimming pools. The split is by layout, so two images of the same layout are never on both sides, and the generated test set is kept apart from the images used to choose the checkpoint.</aside>
 </section>
 
 <section class="slide">
@@ -116,7 +272,7 @@
 <div class="note"><p class="t-s"><b>Label noise.</b> The two judges hardly agree with each other, so neither may delete images. Decision: ignore a 3-pixel band at class borders; 40 images wait for human rating.</p></div>
 <div class="note"><p class="t-s"><b>Too little variety.</b> All 300 layouts share two seeds, and two different layouts with the same seed look more alike than one layout with two seeds. Decision: a unique seed per image in version 2.</p></div></div>
 <p class="src">White line: median. Box: middle half. Line: 10th to 90th percentile. results/eda/eda_raw.json.</p>
-<aside>Two findings. First, the label is noisy, because diffusion does not draw the mask exactly. SegFormer says the median agreement is about 0.24; a U-Net trained on the other half of the data says about 0.68. The two signals almost do not correlate, so I do not use either to delete images. Second, and this surprised me: two different layouts with the same diffusion seed look more alike than the same layout with two seeds. I used only two seeds for all layouts, so the set has less variety than six hundred images suggest. Version two will use a unique seed per image.</aside>
+<aside>Two findings. First, the label is noisy, because diffusion does not draw the mask exactly: SegFormer puts the median agreement at about 0.24, a U-Net trained on the other half at about 0.68, and the two barely correlate, so I do not use either to delete images. Second, two different layouts with the same seed look more alike than one layout with two seeds. With only two seeds the set has less variety than six hundred images suggest, so version two uses a unique seed per image.</aside>
 </section>
 
 <section class="slide" data-id="eda3">
@@ -156,7 +312,7 @@
 <tr><td><b>2 pairs are the same photo</b>, labelled twice</td><td>One copy removed; the second label gives a first look at label consistency (two tiles, annotator unknown): wall IoU {{ '%.2f' % OV['annotation_agreement_on_identical_tiles'][0]['iou'] }} and {{ '%.2f' % OV['annotation_agreement_on_identical_tiles'][1]['iou'] }}</td></tr>
 <tr><td><b>Four spellings of the label</b>, some just dots</td><td>All mark wall segments; merged into one class. Black no-data areas are ignored</td></tr></table></div>
 <p class="src">Uziel, Zohar and Jaffe 2026, doi 10.5281/zenodo.15673668 (MIT). Code: 04_cv_experiment/src/prepare_real_walls.py.</p>
-<aside>The real set. Fifty-six tiles with wall outlines from drone photos in Israel. Before using them I checked for leakage. Neighbouring tiles overlap by a quarter or at a corner, and two pairs are the very same photo labelled twice under different names. A random split would put the same stones in training and test. So the split follows groups of overlapping tiles. The two double-labelled photos are useful: the two labels agree with an IoU of about 0.7, which is a rough reference from two photos only. Only walls are labelled, so on real tiles I evaluate wall or not wall.</aside>
+<aside>The real set: fifty-six drone tiles from Israel with wall outlines. Neighbouring tiles overlap, and two pairs are the same photo labelled twice, so a random split would put the same stones in training and test. The split therefore follows groups of overlapping tiles. The two double-labelled photos agree at an IoU of about 0.7, a rough reference from two photos only. Only walls are labelled, so real tiles are scored as wall or not wall.</aside>
 </section>
 
 <!-- RESULTS -->
@@ -177,7 +333,7 @@
 <tr class="us"><td></td><td>U-Net, 14 real tiles, with and without generated pre-training</td><td><b>Fine-tuned</b></td><td>30 epochs, last checkpoint, identical settings, 3 seeds</td></tr>
 </table></div>
 <p class="src">Code: extract_layout_cli.py, generate.py, train_unet.py, synth_test_eval.py, real_walls_eval.py. Exact commands in the README.</p>
-<aside>The baselines. For generation the baseline is the same diffusion model without spatial information. For segmentation the main baseline is Grounded-SAM, zero-shot; I tried sixty settings for it on the development tiles. There are also trivial rules, so we know what the numbers mean. The last row isolates the value of generated data: the same network, the same fourteen real tiles, the same schedule, with and without pre-training. To be open about the process: the test evaluation ran three times, because the search grids of two baselines were cut off at first. I widened them on the development tiles only, and the trained models did not change.</aside>
+<aside>For generation the baseline is the same diffusion model without spatial information. For segmentation, Grounded-SAM zero-shot, tuned over sixty settings on the development tiles, plus trivial rules, so the numbers have a floor. The last row isolates the value of generated data: the same network and the same fourteen real tiles, with and without pre-training. To be open: the test evaluation ran three times, because two baseline search grids were cut off at first; I widened them on the development tiles only, and the trained models did not change.</aside>
 </section>
 
 <section class="slide" data-id="extract">
@@ -200,7 +356,7 @@
 <div class="note"><p class="t-s"><b>Opus, unmatched:</b> the same partition wall, quoted from another sentence. <b>Sonnet, invalid:</b> a wrong code for the coordinate system in an optional field. <b>Opus, missed relations:</b> {{ ', '.join(f"{k} {v}" for k, v in ERR['extraction_opus']['missed_relations'].items()) }}.</p></div>
 <div class="note b"><p class="t-s"><b>Ambiguous input.</b> "Along the western side": our reference starts 0.2 m from the edge, the model at 0. Both fit the text, and a 0.6 m wall loses half its IoU. Walls {{ '%.2f' % ERR['extraction_opus']['box_iou']['wall'] }}, floors {{ '%.2f' % ERR['extraction_opus']['box_iou']['floor'] }}.</p></div></div>
 <p class="src">02_layout_pipeline/examples/*/layout.pred*.json, results/metrics/error_analysis.json. Model names as reported by the run.</p>
-<aside>The extractor, run without any editing. Opus returned eight valid layouts and Sonnet seven, seven of each at the first attempt; the validator's feedback fixed one more for Opus. Sonnet's invalid layout has a wrong code in an optional field. Opus matched thirty-nine of forty elements; the one that did not match is the same partition wall, quoted from a different sentence. Sonnet matched all forty. What is weak is geometry: positions drift, and in the hardest case the partition moved by a metre. Part of this is ambiguity in the text itself, where the reference picks one of several positions that fit. Three warnings. The reports and the references were written for this project. There is one run per model, so I do not know yet how much it varies. And in a first run I sent the folder name as an identifier, which hinted at the case, so I repeated everything with neutral identifiers.</aside>
+<aside>The extractor, without editing. Opus returned eight valid layouts and Sonnet seven, seven of each at the first attempt; the repair loop fixed one more for Opus. Opus matched thirty-nine of forty elements, Sonnet all forty. What is weak is geometry: positions drift, and in the hardest case the partition moved by a metre, partly because the text itself allows several positions. Three cautions: the texts and references were written for this project, there is one run per model, and a first run leaked folder names as hints, so everything was repeated with neutral ids.</aside>
 </section>
 
 <section class="slide" data-id="gen">
@@ -217,7 +373,7 @@
 <div class="note o"><p class="t-s"><b>Why mIoU falls.</b> IoU of built things rises, {{ '%.2f' % PM['conditions']['photo_textonly']['iou_by_class']['built'] }} to {{ '%.2f' % PM['conditions']['photo_llm']['iou_by_class']['built'] }} (hand-built {{ '%.2f' % PM['conditions']['photo']['iou_by_class']['built'] }}), and IoU of the ground falls, {{ '%.2f' % PM['conditions']['photo_textonly']['iou_by_class']['ground'] }} to {{ '%.2f' % PM['conditions']['photo_llm']['iou_by_class']['ground'] }}: invented walls. Recall counts built things only; pits get almost no credit.</p></div>
 </div>
 <p class="src">Pilot: 5 layouts × 4 seeds, {{ G['photo']['n'] }} images per condition, coarse classes (floors are ground). 03_controlled_generation/outputs/summary.md.</p>
-<aside>The first look at the research question, and the answer is mixed. More of the layout is drawn: recall rises with the language model's layout in all five cases, and a hand-built layout does better still. But the mean IoU to the text layout, which I defined as a main metric, goes down in four of the five cases, for the hand-built layout too. The reason is visible in the classes. The IoU of built things rises and the IoU of the ground falls, because the generator fills empty ground with walls. Text alone draws almost nothing built, so its ground is nearly right by default. So the layout transfers information and the generator adds to it, and the second effect is larger in this metric. With five cases the exact test cannot go below p of six percent, so this is descriptive. Note also what recall counts: walls and installations as one group; pits get almost no credit in any condition.</aside>
+<aside>The first look at the research question, and the answer is mixed. More of the layout is drawn: recall rises with the language model's layout in all five cases. But mean IoU to the text layout falls in four of five, for the hand-built layout too. The classes show why: built things improve while the ground gets worse, because the generator fills empty ground with walls. Text alone draws almost nothing built, so its ground is right by default. With five cases the exact test cannot go below p of six percent, so this is descriptive. And recall counts walls and installations together; pits get almost no credit.</aside>
 </section>
 
 <section class="slide" data-id="seg">
@@ -236,7 +392,7 @@
 <div class="note b"><h4>Pre-training did not help</h4><p class="t-s mut">{{ '%+.3f' % W['paired']['unet_synth_real - unet_real']['delta_iou'] }} with generated data, and negative in all 3 seeds. A negative result for version 1 of the generated set.</p></div>
 <div class="note o"><h4>Reference points</h4><p class="t-s mut">The best untrained model is a simple rule on bright pixels. Uziel et al. report F1 0.79, with 80% of the tiles and a random split; ours with 14 tiles: F1 {{ '%.2f' % W['models']['unet_real']['f1'] }}. Not the same setting.</p></div></div>
 <p class="src">Approximate 95% intervals, bootstrap over {{ W['n_test_groups'] }} overlap groups, given 3 seeds. Development and test may share sites. results/metrics/real_walls.json.</p>
-<aside>The segmentation results, and they are not what I hoped for. On the generated test set the U-Net is far above the zero-shot models, although that number is optimistic, because the test images share diffusion seeds with the training images. On real tiles the same network finds no wall at all, in all three seeds. I checked that it is not a bug, and simple adaptations on the development tiles did not help either. Fourteen real tiles are enough to reach about 0.44; two labels of the same photo agree at about 0.7. Pre-training on generated images did not help: the difference is slightly negative in all three seeds. The strongest untrained model is a two-threshold rule, so I compare with it and not only with Grounded-SAM. The authors of the tiles report F1 of 0.79, with most of the tiles for training and a random split; ours is 0.61 with fourteen. Two cautions: the intervals are approximate, and tiles do not name their site, so a new site could be harder.</aside>
+<aside>The segmentation results, and they are not what I hoped for. On generated test images the U-Net is far above the zero-shot models, but that number is optimistic: the test images share diffusion seeds with training images. On real tiles the same network finds no wall at all, in all three seeds; it is not a bug, and simple adaptations did not help. Fourteen real tiles reach about 0.44, where two labels of one photo agree at about 0.7. Generated pre-training did not help: slightly negative in all three seeds. The strongest untrained model is a two-threshold rule, so I compare with it too. The tile authors report F1 of 0.79 with most tiles for training and a random split; ours is 0.61 with fourteen.</aside>
 </section>
 
 <section class="slide" data-id="errgen">
@@ -275,7 +431,7 @@
 <tr><td><b>False alarms on stones</b></td><td>{{ '%.0f' % (100 * ERR['real_walls']['unet_real']['false_positive_rate_by_surface']['bright stone or rock']) }}% of bright stone, {{ '%.0f' % (100 * ERR['real_walls']['unet_real']['false_positive_rate_by_surface']['soil and rubble']) }}% of soil</td><td>Loose stones look like wall stones; little context</td><td>False walls to delete by hand</td><td>Larger crops, SegFormer-B0</td></tr>
 <tr><td><b>Missed walls</b></td><td>{{ pct(1 - sum(ERR['real_walls']['unet_real']['wall_recall_by_surface'][k] * ERR['real_walls']['unet_real']['wall_pixels_by_surface'][k] for k in ERR['real_walls']['unet_real']['wall_recall_by_surface'])) }} of wall pixels</td><td>Faint rows of stones; label borders vary</td><td>Incomplete plan</td><td>More real tiles</td></tr></table></div>
 <p class="src">Seed 0. Green: found, red: false alarm, yellow: missed. Surfaces split by pixel colour. Test tiles, Uziel et al. 2026 (MIT): used here for analysis, not for settings.</p>
-<aside>Errors on the real tiles. The generated-only network misses every wall; on the right is what a wall looks like in the generated images, a smooth ledge. I cannot say which factor is responsible, because colour, size, blur and BatchNorm adaptations did not help. After fine-tuning on fourteen tiles, the false-alarm rate is highest on bright stone: thirteen percent of the bright stone that is not a wall is marked as wall, twice the rate on soil. In total area, soil and bright stone contribute about the same. The missed pixels are mostly on soil and on bright stone, where walls are faint rows of stones. I looked at test tiles for this analysis, so version two will also be checked on fresh tiles.</aside>
+<aside>Errors on the real tiles. The generated-only network misses every wall; on the right is a wall as the generator draws it, a smooth ledge. Colour, size, blur and BatchNorm adaptations did not help, so the cause is still open. After fine-tuning, false alarms are highest on bright stone: thirteen percent of bright stone that is not wall is marked as wall, twice the rate on soil. Missed walls are mostly faint rows of stones. I looked at test tiles here, so version two will be checked on fresh tiles.</aside>
 </section>
 
 <section class="slide" data-id="crit">
@@ -284,12 +440,12 @@
 <table class="pad"><tr><th style="width:21%">Step</th><th style="width:31%">Criterion</th><th style="width:31%">Measured</th><th>Status</th></tr>
 <tr><td><b>Extraction</b></td><td>Element recall at least 0.9, no invented positions</td><td>{{ '%.2f' % X['recall'] }} and {{ '%.2f' % XS['recall'] }}; 0 of 1 unplaced element</td><td><span class="flag g">Met on example texts</span></td></tr>
 <tr><td><b>Image: faithful to the text</b></td><td>LLM layout above text only, interval above 0</td><td>Recall {{ '%+.2f' % P['object_recall']['llm_minus_text'] }} (5 of 5 cases), mIoU {{ '%+.2f' % PM['conditions']['photo_llm']['minus_text_only'] }} (higher in {{ PM['conditions']['photo_llm']['n_higher'] }} of 5)</td><td><span class="flag o">Mixed</span></td></tr>
-<tr><td><b>Image: matches the plan</b></td><td>mIoU reported for three conditions</td><td>No plans yet</td><td><span class="flag k">Waiting for consent</span></td></tr>
+<tr><td><b>Image: matches the plan</b></td><td>mIoU reported for three conditions</td><td>No plans yet</td><td><span class="flag b">Approved; next</span></td></tr>
 <tr><td><b>Image: unsupported content</b></td><td>HOR below text only</td><td>{{ '%.2f' % G['photo_llm']['HOR'] }} against {{ '%.2f' % G['photo_textonly']['HOR'] }}; lower in {{ P['HOR']['n_better'] }} of 5 cases</td><td><span class="flag o">Not conclusive</span></td></tr>
 <tr><td><b>Segmentation</b></td><td>U-Net above the best zero-shot model</td><td>Generated only {{ '%.2f' % W['models']['unet_synth']['iou'] }}; with 14 real tiles {{ '%.2f' % W['models']['unet_real']['iou'] }}; zero-shot {{ '%.2f' % max(W['models']['grounded_sam']['iou'], W['models']['segformer_ade']['iou']) }}</td><td><span class="flag">Failed as proposed</span>&ensp;<span class="flag g">Met with real tiles</span></td></tr>
 </table></div>
 <div class="abs note k" style="left:110px;top:800px;width:1700px"><p><b>In one sentence:</b> reading works on example texts, drawing follows the layout but adds to it, and the generated images do not yet teach a network to see real walls.</p></div>
-<aside>I promised five criteria in the proposal, so here is the status of each. Extraction is met, on example texts. Faithfulness to the text is mixed: more elements are drawn in all five cases, but mean IoU goes down, because the ground fills with invented walls. The plan comparison waits for consent. Unsupported content is lower on average, not in every case. And the segmentation criterion failed as I proposed it: the network trained only on generated images does not beat anything. It is met once fourteen real tiles are used, which is a different and honest claim.</aside>
+<aside>I promised five criteria in the proposal, so here is the status of each. Extraction is met, on example texts. Faithfulness to the text is mixed: more elements are drawn in all five cases, but mean IoU goes down, because the ground fills with invented walls. The plan comparison is next: approval for the reports came on the first of December; first the closed list, and a check of the AI service's terms. Unsupported content is lower on average, not in every case. And the segmentation criterion failed as I proposed it: the network trained only on generated images does not beat anything. It is met once fourteen real tiles are used, which is a different and honest claim.</aside>
 </section>
 
 <section class="slide" data-id="plan">
@@ -302,9 +458,9 @@
 <tr><td><b>Generated set, version 2.</b> Unique seeds, lower saturation, larger areas, best prompt and mapping; 600 images, about 2 h</td><td>Week 10</td><td>Smaller gap in EDA; new U-Net, 3 seeds</td><td>No gain on real tiles</td><td>Keep version 1, report the attempt</td></tr>
 <tr><td><b>Tolerance-aware scoring; more example texts</b> (at least 12 cases)</td><td>Week 11</td><td>Fairer extraction score; H1 with more power</td><td>Text rarely bounds a position</td><td>Report offset beside IoU</td></tr>
 <tr><td><b>Segmentation models.</b> Fine-tuned SegFormer-B0 beside the U-Net; fresh real tiles for the final check</td><td>Week 11</td><td>At least 3 trained and 2 zero-shot models</td><td>6 GB memory</td><td>Smaller crops, frozen encoder</td></tr>
-<tr><td><b>Three-condition experiment.</b> Real reports: text only, LLM layout, plan layout</td><td>Week 12</td><td>H1, H2, error by stage</td><td>No written consent</td><td>Example texts only; H2 not tested</td></tr>
+<tr><td><b>Three-condition experiment.</b> Real reports, approved 1 Dec; closed list first. Text only, LLM layout, plan layout</td><td>Week 12</td><td>H1, H2, error by stage</td><td>Conditions: closed list, private storage</td><td>Example texts only; H2 not tested</td></tr>
 <tr class="us"><td><b>Final presentation and repository.</b> Slides, README, notebooks, results that match</td><td>Week 13</td><td>Public, reproducible repository</td><td>Results late</td><td>Freeze results in week 12</td></tr>
 </table></div>
 <p class="src">Responsible for all tasks: Sean Geller Yanovich (one-person team). Issues: github.com/ssen2803/arch-to-image/issues</p>
-<aside>The plan follows the evidence. The first task separates the candidate causes of the generation errors. Then the human audit, because the automatic meter is blind to pits. Then a second version of the generated set. More example texts give the pilot more power than five cases. In week eleven I add a fine-tuned transformer and fresh real tiles for the final check, since I looked at the current test tiles in the error analysis. The three-condition experiment depends on consent. I work alone, so I own all tasks. The last item is the final presentation and repository.</aside>
+<aside>The plan follows the evidence. The first task separates the candidate causes of the generation errors. Then the human audit, because the automatic meter is blind to pits. Then a second version of the generated set. More example texts give the pilot more power than five cases. In week eleven I add a fine-tuned transformer and fresh real tiles for the final check, since I looked at the current test tiles in the error analysis. The real reports were approved on the first of December, with conditions: a closed list, manual download, storage outside the public repository. I work alone, so I own all tasks. The last item is the final presentation and repository.</aside>
 </section>

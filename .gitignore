@@ -16,6 +16,11 @@ __pycache__/
 04_cv_experiment/data/real/
 04_cv_experiment/results/
 
+# חומר מהדו"חות (אישור מ-1.12.2026): טקסטים, תוכניות, צילומים, סימונים וכל פלט שמצטט אותם
+# נשמרים רק כאן, מקומית, ולעולם לא במאגר הציבורי
+data/restricted/
+**/restricted/
+
 # מערכת הפעלה ועורך
 .DS_Store
 Thumbs.db

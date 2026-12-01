@@ -544,6 +544,35 @@ def pred_snippet(ex, eid) -> str:
     return json.dumps(e, ensure_ascii=False, indent=1)
 
 
+def pred_json(ex, eid, keys=("id", "class", "phrase", "evidence", "bbox", "position", "truncated", "source_span")) -> str:
+    """One element of the model's layout as indented JSON, Hebrew values isolated so they read right to left."""
+    e = next(x for x in load_layout(EX / ex / "layout.pred.json")["elements"] if x["id"] == eid)
+    rows = []
+    for k in keys:
+        if k not in e:
+            continue
+        v = e[k]
+        if isinstance(v, str) and any("֐" <= ch <= "׿" for ch in v):
+            val = '"<bdi dir="rtl" class="heq">' + esc(v) + '</bdi>"'
+        else:
+            val = esc(json.dumps(v, ensure_ascii=False, separators=(", ", ": ")))
+        rows.append(f'  <span class="jk">"{k}"</span>: {val}')
+    return "{\n" + ",\n".join(rows) + "\n}"
+
+
+def he_quotes(ex, ids) -> str:
+    """The Hebrew report with the quotes of the given elements of the model's layout highlighted."""
+    t = fig_text(ex)
+    L = load_layout(EX / ex / "layout.pred.json")
+    spans = sorted((t.find(e["source_span"]), e["id"]) for e in L["elements"] if e["id"] in ids and t.find(e["source_span"]) >= 0)
+    out, pos = [], 0
+    for a, k in spans:
+        b = a + len(next(e for e in L["elements"] if e["id"] == k)["source_span"])
+        out += [esc(t[pos:a]), f'<mark class="q">{esc(t[a:b])}</mark><sup class="qk">{k}</sup>']
+        pos = b
+    return "".join(out) + esc(t[pos:])
+
+
 def context() -> dict:
     eda = jload("results/eda/eda.json")
     raw = jload("results/eda/eda_raw.json")
@@ -553,7 +582,7 @@ def context() -> dict:
                 E=eda, raw=raw, G=g, P=pilot_stats(), ZERO=zero_tiles(), pred_snippet=pred_snippet, RC=lambda c: "/".join(str(jload("results/metrics/error_analysis.json")["generation"][c]["recall_coarse_by_class"][k]["drawn"]) for k in ("wall", "installation", "pit")), ov=tile_overlay, PM=jload("results/metrics/pilot_miou.json"), D=jload("results/metrics/domain_gap_probe.json"), OC=overlap_counts(jload("04_cv_experiment/annotation/real_walls_overlaps.json")), GS=ast.literal_eval(w_["selected_on_dev"]["grounded_sam"]["choice"]), X=extraction_summary("layout.pred.json"), XS=extraction_summary("layout.pred_sonnet.json"),
                 S=jload("results/metrics/synth_test.json"), C=jload("results/metrics/synth_test_confusion.json"),
                 W=w_, ERR=jload("results/metrics/error_analysis.json"),
-                OV=jload("04_cv_experiment/annotation/real_walls_overlaps.json"), pct=lambda v, d=0: f"{100 * v:.{d}f}%", ROOT=ROOT, load_layout=load_layout)
+                OV=jload("04_cv_experiment/annotation/real_walls_overlaps.json"), PJ=pred_json, HQ=he_quotes, GM=jload("03_controlled_generation/outputs/ex04_hellenistic_two_rooms/photo_llm_meta.json"), pct=lambda v, d=0: f"{100 * v:.{d}f}%", ROOT=ROOT, load_layout=load_layout)
 
 
 PAGE = """<!doctype html>

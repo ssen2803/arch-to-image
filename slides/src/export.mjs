@@ -40,7 +40,7 @@ const EXTRACT = `(() => {
   const inl = e => ['inline','inline-block','contents'].includes(getComputedStyle(e).display);
   const w = document.createTreeWalker(s, NodeFilter.SHOW_TEXT, { acceptNode: n => {
     if (!n.textContent.trim()) return NodeFilter.FILTER_REJECT;
-    const p = n.parentElement; if (p.closest('svg,aside,script,style,.he')) return NodeFilter.FILTER_REJECT;  /* Hebrew quotes stay in the picture */
+    const p = n.parentElement; if (p.closest('svg,aside,script,style,.he,.pic')) return NodeFilter.FILTER_REJECT;  /* Hebrew quotes stay in the picture */
     const c = getComputedStyle(p); if (c.visibility === 'hidden') return NodeFilter.FILTER_REJECT;
     return p.offsetParent === null && c.position !== 'fixed' && !p.getClientRects().length ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; } });
   const blocks = new Map();
@@ -105,7 +105,7 @@ try {
     await shot(path.join(out, `s${String(i + 1).padStart(2, '0')}.png`));
     if (!shotsOnly) {
       const boxes = await ev(EXTRACT);
-      await ev(`(() => { const st = document.createElement('style'); st.id = 'hid'; st.textContent = '#stage *:not(svg):not(svg *):not(.he):not(.he *){color:transparent!important;-webkit-text-fill-color:transparent!important} #stage .he,#stage .he *{color:#15222A!important;-webkit-text-fill-color:#15222A!important}'; document.head.append(st); })()`);
+      await ev(`(() => { const st = document.createElement('style'); st.id = 'hid'; st.textContent = '#stage *:not(svg):not(svg *):not(.he):not(.he *):not(.pic):not(.pic *){color:transparent!important;-webkit-text-fill-color:transparent!important} #stage .he,#stage .he *{color:#15222A!important;-webkit-text-fill-color:#15222A!important}'; document.head.append(st); })()`);
       await cdp('Emulation.setDeviceMetricsOverride', { width: 1920, height: 1080, deviceScaleFactor: 1.5, mobile: false });
       await sleep(60);
       await shot(path.join(out, `bg${String(i + 1).padStart(2, '0')}.jpg`), 'jpeg');
