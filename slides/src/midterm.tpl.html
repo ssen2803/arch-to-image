@@ -43,7 +43,7 @@
 <h2>How the system works, in four stages</h2>
 <p class="sub">Part A turns one report into an image and scores it. Part B reuses its parts to make training data for a network we train.</p>
 <p class="abs lanel" style="left:110px;top:214px">Part A · from report to image</p>
-<p class="abs t-xs mut" style="left:860px;top:216px;width:950px;text-align:right">Only stage 1 calls an external service (the Anthropic API); everything else runs on the laptop</p>
+<p class="abs t-xs mut" style="left:860px;top:216px;width:950px;text-align:right">Only stage 1 calls an external service (Claude); everything else runs on the laptop</p>
 <div class="abs lane" style="left:110px;top:256px;width:1700px;height:258px">
 <div class="stg"><h4>Report</h4><p>Hebrew free text: walls, floors, installations, pits, sizes</p><span class="st part">example texts</span></div>
 <div class="arw">→</div>
@@ -200,15 +200,15 @@
 <tr><td><b>1 · Academic use only</b></td><td>Course research, no commercial use. Any commercial use needs a separate written approval</td><td><span class="flag b">Agreed</span></td></tr>
 <tr><td><b>2 · A closed list, no scraping</b></td><td>The list (up to a few dozen reports, about 100 plans or photos) is sent before work starts; download by hand, nothing outside it</td><td><span class="flag o">List: next</span></td></tr>
 <tr><td><b>3 · Nothing in the public repository</b></td><td>Texts, plans, photos, labels and any output that quotes them stay in <code>data/restricted/</code>, which git ignores, and are not shared without written approval</td><td><span class="flag g">Folder ready</span></td></tr>
-<tr><td><b>4 · External AI services</b></td><td>Stage 1 runs on the Anthropic API: its commercial terms bar training on customer content and leave all rights with the customer</td><td><span class="flag g">Met by the API</span></td></tr>
+<tr><td><b>4 · External AI services</b></td><td>Report text goes only where no one trains on it: the Anthropic API (its terms bar it) or a local model. The example texts ran on Claude Code</td><td><span class="flag o">Route: next</span></td></tr>
 <tr><td><b>5 · Credit</b></td><td>Every example carries the agreed credit, with year and author; a few credited examples may appear in the public slides</td><td><span class="flag b">Agreed</span></td></tr>
 </table></div>
 <div class="abs g2" style="left:110px;top:800px;width:1700px">
-<div class="note"><h4>Leaves the laptop</h4><p class="t-s mut">Only the report text, in stage 1, to the Anthropic API, whose terms bar training on it.</p></div>
+<div class="note"><h4>Leaves the laptop</h4><p class="t-s mut">At most the report text, in stage 1, to the Anthropic API; with a local model, nothing.</p></div>
 <div class="note g"><h4>Stays on the laptop</h4><p class="t-s mut">Plans, photos and labels. SD 1.5, ControlNet, SegFormer and the U-Net all run locally on a 6 GB GPU.</p></div>
 </div>
 <p class="src">No report material has been downloaded yet. API terms: anthropic.com/legal/commercial-terms, section B. Details: data/README.md, ROADMAP.md.</p>
-<aside>One change needs its own slide. On the first of December the Israel Antiquities Authority approved the use of its reports in principle, in writing, with five conditions, and each one has a matching step. Academic use only. A closed list of reports, sent in advance and downloaded by hand. Nothing from the reports in the public repository or shared without approval: the material lives in a folder that git ignores. The report text is the only thing that leaves my laptop, in stage one, and it goes to the Anthropic API, whose commercial terms bar training on customer content and leave the rights with the customer. And every example carries the agreed credit; the Authority also allowed a few credited examples in the public slides.</aside>
+<aside>One change needs its own slide. On the first of December the Israel Antiquities Authority approved the use of its reports in principle, in writing, with five conditions, and each one has a matching step. Academic use only. A closed list of reports, sent in advance and downloaded by hand. Nothing from the reports in the public repository or shared without approval: the material lives in a folder that git ignores. The report text is the only thing that may leave my laptop, in stage one: either to the Anthropic API, whose commercial terms bar training on customer content, or not at all, with a local model. The example texts so far ran on Claude Code; real reports will not. And every example carries the agreed credit; the Authority also allowed a few credited examples in the public slides.</aside>
 </section>
 
 <section class="slide">
