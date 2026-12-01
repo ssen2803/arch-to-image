@@ -21,7 +21,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -31,6 +33,20 @@ MODEL = "claude-opus-5-5"
 PROMPT_PATH = ROOT / "prompts" / "text_to_layout_system.md"
 # fallback בצד השרת: אם מסווג בטיחות דוחה את הבקשה, השרת מריץ אותה מחדש על מודל חלופי.
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
+ENV_PATH = ROOT.parent / ".env"
+
+
+def load_env(path: Path = ENV_PATH) -> None:
+    """קורא KEY=VALUE מקובץ .env (לא נשמר בגיט) אל משתני הסביבה, בלי לדרוס משתנה שכבר הוגדר."""
+    if not path.exists():
+        return
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        if value.strip() and not os.environ.get(key.strip()):
+            os.environ[key.strip()] = value.strip().strip('"').strip("'")
 
 
 def neutral_id(report_text: str) -> str:
@@ -48,12 +64,14 @@ def feedback_message(errors: list[Issue]) -> str:
             "Keep elements and relations that were already correct.\n" + lines)
 
 
-def build_request(messages: list, system_prompt: str) -> dict:
+def build_request(messages: list, system_prompt: str, model: str = MODEL) -> dict:
     return {
-        "model": MODEL,
+        "model": model,
         "max_tokens": 64000,
         "system": system_prompt,
         "messages": messages,
+        # prompt caching: פרומפט המערכת זהה בכל הדו"חות ובכל סבבי התיקון, ולכן נקרא מהמטמון
+        "cache_control": {"type": "ephemeral"},
         "output_config": {
             "effort": "high",
             "format": {"type": "json_schema", "schema": api_schema()},
@@ -70,19 +88,23 @@ def check(layout: dict, report_text: str) -> list[Issue]:
     return issues
 
 
-def extract(report_text: str, source_id: str, attempts: int = 3) -> tuple[dict, list[Issue], dict]:
+def extract(report_text: str, source_id: str, attempts: int = 3, model: str = MODEL) -> tuple[dict, list[Issue], dict]:
     import anthropic  # ייבוא מאוחר: --dry-run ובדיקות לא דורשים את ה-SDK
 
     client = anthropic.Anthropic()
     system_prompt = PROMPT_PATH.read_text(encoding="utf-8")
     messages: list = [{"role": "user", "content": user_message(report_text, source_id)}]
-    meta = {"model": MODEL, "attempts": [], "served_by": None}
+    meta = {"model": model, "backend": "Anthropic API (Python SDK), structured outputs", "attempts": [], "served_by": None}
     layout, issues = {}, []
 
     for attempt in range(1, attempts + 1):
-        with client.beta.messages.stream(**build_request(messages, system_prompt)) as stream:
+        t0 = time.perf_counter()
+        with client.beta.messages.stream(**build_request(messages, system_prompt, model)) as stream:
             response = stream.get_final_message()
+        seconds = round(time.perf_counter() - t0, 1)
         meta["served_by"] = response.model
+        u = response.usage
+        usage = {k: getattr(u, k, None) or 0 for k in ("input_tokens", "output_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")}
 
         if response.stop_reason == "refusal":
             raise RuntimeError(f"הבקשה נדחתה ע\"י המודל: {response.stop_details}")
@@ -94,7 +116,7 @@ def extract(report_text: str, source_id: str, attempts: int = 3) -> tuple[dict, 
         issues = check(layout, report_text)
         errs = errors_only(issues)
         meta["attempts"].append({"attempt": attempt, "errors": [str(e) for e in errs],
-                                 "request_id": response._request_id})
+                                 "request_id": response._request_id, "seconds": seconds, "usage": usage})
         if not errs:
             break
         # שומרים את תוכן התשובה המלא (כולל בלוקי thinking) ומוסיפים משוב לתיקון
@@ -113,9 +135,12 @@ def main() -> int:
     ap.add_argument("--attempts", type=int, default=3, help="מספר ניסיונות תיקון מקסימלי")
     ap.add_argument("--dry-run", action="store_true", help="הדפסת הבקשה בלבד, ללא קריאה ל-API")
     ap.add_argument("--force", action="store_true", help="דריסה של קובץ פלט קיים")
+    ap.add_argument("--model", default=MODEL, help="מזהה המודל ב-API")
+    ap.add_argument("--suffix", default="", help="סיומת לשם הפלט: layout.pred<suffix>.json, כדי לא לדרוס הרצות קודמות")
     args = ap.parse_args()
     if args.out and len(args.reports) > 1:
         ap.error("--out אפשרי רק עם קובץ קלט יחיד")
+    load_env()
     if not args.dry_run:
         try:
             import anthropic
@@ -126,11 +151,11 @@ def main() -> int:
     for report in args.reports:
         text = report.read_text(encoding="utf-8")
         source_id = neutral_id(text)
-        out = args.out or report.parent / "layout.pred.json"
+        out = args.out or report.parent / f"layout.pred{args.suffix}.json"
 
         if args.dry_run:
             req = build_request([{"role": "user", "content": user_message(text, source_id)}],
-                                PROMPT_PATH.read_text(encoding="utf-8"))
+                                PROMPT_PATH.read_text(encoding="utf-8"), args.model)
             req["system"] = f"<{len(req['system'])} chars from {PROMPT_PATH.name}>"
             req["output_config"]["format"]["schema"] = f"<api_schema(): {len(json.dumps(api_schema()))} chars>"
             print(json.dumps(req, ensure_ascii=False, indent=2))
@@ -142,7 +167,7 @@ def main() -> int:
 
         # ה-SDK כבר מבצע retry אוטומטי ל-429/5xx ולשגיאות רשת; כאן רק מדווחים בצורה קריאה.
         try:
-            layout, issues, meta = extract(text, source_id, args.attempts)
+            layout, issues, meta = extract(text, source_id, args.attempts, args.model)
         except anthropic.AuthenticationError:
             print("אין הרשאה ל-API: הגדר ANTHROPIC_API_KEY או הרץ `ant auth login`.")
             return 1
