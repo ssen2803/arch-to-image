@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<!--
+  כלי סימון תוכניות: מסמנים על תוכנית חפירה קירות, רצפות, מתקנים ובורות,
+  ומקבלים פריסת אמת (gold) במטרים, בפורמט שמתאים להשוואה מול החילוץ.
+
+  הכלי רץ מקומית בדפדפן. אין בו קישורים לרשת, אין שרת, ושום תמונה לא יוצאת מהמחשב.
+  פותחים את הקובץ ב-Chrome או ב-Edge, ובוחרים את תיקיית התוכניות. הסימונים נשמרים
+  אוטומטית לתת-תיקייה gold בתוך התיקייה שנבחרה.
+  בדפדפן שלא מאפשר גישה לתיקייה, בוחרים קבצים ושומרים בכפתור "ייצוא".
+
+  מערכת הצירים, כמו בשאר הפרויקט: מטרים, x מזרחה, y צפונה, הראשית בפינה הדרומית-מערבית.
+  אם סומן חץ צפון, הפריסה מסובבת ברבעי סיבוב כך שהצפון יהיה כמה שיותר למעלה.
+-->
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>סימון תוכניות: פריסת אמת</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100vh; display: flex; overflow: hidden; font: 14px/1.45 "Segoe UI", Arial, sans-serif; background: #1d1f22; color: #e8e8e8; }
+  #side { width: 340px; flex: none; overflow-y: auto; padding: 10px 12px 40px; background: #26292d; border-inline-end: 1px solid #3a3e44; }
+  #main { flex: 1; position: relative; }
+  #cv { display: block; width: 100%; height: 100%; background: #111; }
+  h1 { font-size: 16px; margin: 4px 0 8px; }
+  h2 { font-size: 13px; margin: 14px 0 6px; color: #9fb4c8; font-weight: 600; }
+  button, select, input { font: inherit; color: inherit; background: #33373d; border: 1px solid #4a4f57; border-radius: 4px; padding: 3px 8px; }
+  button:hover:not(:disabled) { background: #3d434a; }
+  button:disabled, input:disabled { opacity: .45; }
+  button.on { outline: 2px solid #f0c24b; }
+  .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 4px 0; }
+  .muted { color: #9aa0a6; font-size: 12px; }
+  .warn { color: #f0a35b; font-size: 12px; }
+  .ok { color: #7bd389; }
+  #files { width: 100%; }
+  .cls { border-width: 2px; }
+  #elist { font-size: 12px; max-height: 220px; overflow-y: auto; border: 1px solid #3a3e44; border-radius: 4px; }
+  #elist div { padding: 2px 6px; cursor: pointer; display: flex; justify-content: space-between; }
+  #elist div.sel { background: #44505c; }
+  #hud { position: absolute; top: 8px; left: 8px; background: rgba(0,0,0,.6); padding: 4px 8px; border-radius: 4px; font-size: 12px; pointer-events: none; direction: rtl; }
+  kbd { background: #3a3e44; border-radius: 3px; padding: 0 4px; font-size: 11px; }
+  input[type=number] { width: 90px; }
+  #locus { width: 120px; }
+</style>
+</head>
+<body>
+<div id="side">
+  <h1>סימון תוכניות: פריסת אמת</h1>
+
+  <h2>1. תוכניות</h2>
+  <div class="row">
+    <button id="pickDir">בחר את תיקיית התוכניות</button>
+    <label class="muted" id="fbWrap" hidden>או קבצים: <input type="file" id="pickFiles" accept="image/*" multiple></label>
+  </div>
+  <div class="row" id="loadGoldWrap" hidden><label class="muted">טעינת סימון קיים: <input type="file" id="pickGold" accept=".json,application/json"></label></div>
+  <select id="files" size="8"></select>
+  <div id="saveState" class="muted">לא נבחרה תיקייה</div>
+
+  <h2>2. יישור (לפני הסימון)</h2>
+  <div class="row">
+    <button id="mAlign" title="לוחצים על שתי נקודות לאורך קיר ראשי, והתוכנית מסתובבת כך שהקיר יהיה ישר">ישר לפי קיר</button>
+    סיבוב: <input type="number" id="rot" step="0.1" value="0"> °
+  </div>
+  <div id="rotNote" class="muted">מיישרים את הקירות הראשיים לצירים, כי כל אלמנט מסומן כמלבן ישר.</div>
+
+  <h2>3. קנה מידה</h2>
+  <div class="row">
+    <button id="mScale">סמן על הסרגל</button>
+    אורך: <input type="number" id="metres" step="0.1" min="0"> מ'
+  </div>
+  <div id="scaleInfo" class="warn">עוד לא סומן קנה מידה</div>
+
+  <h2>4. צפון</h2>
+  <div class="row">
+    <button id="mNorth">סמן חץ צפון (זנב, ואז ראש)</button>
+    <label><input type="checkbox" id="noNorth"> אין חץ</label>
+  </div>
+  <div id="northInfo" class="muted">לא סומן</div>
+
+  <h2>5. סימון</h2>
+  <div class="row">
+    <button class="cls" data-cls="wall">קיר <kbd>1</kbd></button>
+    <button class="cls" data-cls="floor">רצפה <kbd>2</kbd></button>
+    <button class="cls" data-cls="installation">מתקן <kbd>3</kbd></button>
+    <button class="cls" data-cls="pit">בור <kbd>4</kbd></button>
+  </div>
+  <div class="row">
+    <button id="shapeBtn">צורה: מלבן <kbd>E</kbd></button>
+    <button id="mDraw">ציור <kbd>D</kbd></button>
+    <button id="mSelect">בחירה ועריכה <kbd>S</kbd></button>
+  </div>
+
+  <div id="selBox" hidden>
+    <h2>האלמנט שנבחר</h2>
+    <div class="row">
+      סוג: <select id="selCls"><option value="wall">קיר</option><option value="floor">רצפה</option><option value="installation">מתקן</option><option value="pit">בור</option></select>
+      <select id="selShape"><option value="rect">מלבן</option><option value="ellipse">אליפסה</option></select>
+    </div>
+    <div class="row">מספר בתוכנית: <input id="locus" placeholder="למשל W12 או L105"></div>
+    <div class="row"><label><input type="checkbox" id="selTrunc"> נקטע או ממשיך מחוץ לחפירה</label></div>
+    <div class="row"><button id="delBtn">מחק <kbd>Del</kbd></button> <span id="selSize" class="muted"></span></div>
+  </div>
+
+  <h2>אלמנטים <span id="counts" class="muted"></span></h2>
+  <div id="elist"></div>
+
+  <h2>שמירה</h2>
+  <div class="row">
+    <button id="saveBtn">שמור <kbd>Ctrl+S</kbd></button>
+    <button id="exportBtn">ייצוא לקובץ</button>
+    <button id="undoBtn">בטל <kbd>Ctrl+Z</kbd></button>
+  </div>
+
+  <h2>מקשים</h2>
+  <div class="muted">
+    גלגלת: זום. גרירה בכפתור ימני או אמצעי, או רווח וגרירה: הזזה.<br>
+    <kbd>F</kbd> התאמה למסך. <kbd>Esc</kbd> ביטול. <kbd>Tab</kbd> מעבר לשדה המספר אחרי ציור.<br>
+    מסמנים רק את מה שמופיע בתוכנית. קיר מסמנים כמלבן לאורכו, ובור או מתקן עגול כאליפסה.
+  </div>
+</div>
+
+<div id="main">
+  <canvas id="cv"></canvas>
+  <div id="hud"></div>
+</div>
+
+<script>
+"use strict";
+const CLS = {
+  wall:         { color: "#ff5a3c", he: "קיר",  key: "1", prefix: "W" },
+  floor:        { color: "#f2c94c", he: "רצפה", key: "2", prefix: "F" },
+  installation: { color: "#3fa7ff", he: "מתקן", key: "3", prefix: "I" },
+  pit:          { color: "#b07cff", he: "בור",  key: "4", prefix: "P" },
+};
+const IMG_RE = /\.(jpe?g|png|gif|webp|bmp|tiff?)$/i;
+const $ = (id) => document.getElementById(id);
+const cv = $("cv"), ctx = cv.getContext("2d");
+
+let files = [];          // [{name, handle?, file?, hasGold}]
+let dirHandle = null, goldDir = null;
+let curIdx = -1, img = null, D = null;   // D = מצב הסימון של התוכנית הנוכחית
+let view = { z: 1, ox: 0, oy: 0 };
+let mode = "draw", curCls = "wall", curShape = "rect";
+let sel = null, drag = null, clicks = [], mouse = null, spaceDown = false;
+let undoStack = [], dirty = false, saveTimer = null;
+
+// ---------- מערכות צירים ----------
+// תמונה: פיקסלים של הקובץ. עולם: התמונה אחרי סיבוב סביב המרכז. מסך: עולם * זום + הזזה.
+function rad(d) { return d * Math.PI / 180; }
+function imgToWorld([x, y]) {
+  const cx = D.imgW / 2, cy = D.imgH / 2, t = rad(D.rotation), dx = x - cx, dy = y - cy;
+  return [cx + dx * Math.cos(t) - dy * Math.sin(t), cy + dx * Math.sin(t) + dy * Math.cos(t)];
+}
+function worldToImg([x, y]) {
+  const cx = D.imgW / 2, cy = D.imgH / 2, t = rad(-D.rotation), dx = x - cx, dy = y - cy;
+  return [cx + dx * Math.cos(t) - dy * Math.sin(t), cy + dx * Math.sin(t) + dy * Math.cos(t)];
+}
+function toScreen([x, y]) { return [x * view.z + view.ox, y * view.z + view.oy]; }
+function toWorld(sx, sy) { return [(sx - view.ox) / view.z, (sy - view.oy) / view.z]; }
+function dist(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1]); }
+function r3(v) { return Math.round(v * 1000) / 1000; }
+
+function mPerPx() {
+  const s = D && D.scale;
+  if (!s || !s.p1 || !s.p2 || !(s.metres > 0)) return null;
+  const d = dist(s.p1, s.p2);
+  return d > 0 ? s.metres / d : null;
+}
+function northDeg() {   // זווית הצפון בעולם, בכיוון השעון מלמעלה
+  if (!D.north) return null;
+  const a = imgToWorld(D.north.p1), b = imgToWorld(D.north.p2);
+  let deg = Math.atan2(b[0] - a[0], -(b[1] - a[1])) * 180 / Math.PI;
+  return ((deg % 360) + 360) % 360;
+}
+
+// ---------- מסמך ----------
+function newDoc(name, w, h) {
+  return { image: name, imgW: w, imgH: h, rotation: 0, scale: null, north: null, noNorth: false, elements: [], nextUid: 1 };
+}
+function stem(name) { return name.replace(/\.[^.]+$/, ""); }
+// כל טקסט שמגיע משם קובץ או מקובץ סימון עובר escape לפני שהוא נכנס ל-HTML
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const num = (v) => (typeof v === "number" && Number.isFinite(v) ? v : null);
+const pt = (p) => (Array.isArray(p) && p.length === 2 && num(p[0]) !== null && num(p[1]) !== null ? [p[0], p[1]] : null);
+
+function buildLayout() {
+  const s = mPerPx();
+  if (!s) return null;
+  let k = 0, residual = null;
+  const nd = northDeg();
+  if (nd !== null) { const q = Math.round(nd / 90); k = ((q % 4) + 4) % 4; residual = r3(nd - q * 90); }
+  const rot = (x, y) => { for (let i = 0; i < k; i++) [x, y] = [-y, x]; return [x, y]; };
+  const items = D.elements.map((e) => {
+    const pts = [[e.x0, e.y0], [e.x1, e.y0], [e.x0, e.y1], [e.x1, e.y1]].map(([x, y]) => rot(x * s, -y * s));
+    const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+    return { e, x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+  });
+  const minx = items.length ? Math.min(...items.map((i) => i.x0)) : 0;
+  const miny = items.length ? Math.min(...items.map((i) => i.y0)) : 0;
+  const maxx = items.length ? Math.max(...items.map((i) => i.x1)) : 0;
+  const maxy = items.length ? Math.max(...items.map((i) => i.y1)) : 0;
+  const n = { wall: 0, floor: 0, installation: 0, pit: 0 };
+  const elements = items.map(({ e, x0, x1, y0, y1 }) => ({
+    id: CLS[e.cls].prefix + (++n[e.cls]),
+    class: e.cls, subtype: e.cls, locus: e.locus || null, shape: e.shape,
+    bbox: { x: r3(x0 - minx), y: r3(y0 - miny), w: r3(x1 - x0), h: r3(y1 - y0) },
+    truncated: e.truncated ? ["unknown"] : [], position: "stated", dims_source: "stated",
+  }));
+  return {
+    area: { label: stem(D.image), width_m: r3(maxx - minx), height_m: r3(maxy - miny), dims_source: "stated" },
+    elements,
+    north_up: nd !== null, quarter_turns: k, north_residual_deg: residual,
+  };
+}
+function exportDoc() {
+  const s = mPerPx(), nd = northDeg();
+  return {
+    kind: "plan_gold", version: 1,
+    image: D.image, report_id: stem(D.image).split("_fig")[0], image_size: [D.imgW, D.imgH],
+    rotation_deg: D.rotation,
+    scale: D.scale ? { p1_img: D.scale.p1, p2_img: D.scale.p2, metres: D.scale.metres ?? null, m_per_px: s } : null,
+    north: D.north ? { p1_img: D.north.p1, p2_img: D.north.p2, deg: nd === null ? null : r3(nd) } : null,
+    no_north_arrow: D.noNorth,
+    elements_px: D.elements.map(({ uid, cls, shape, x0, y0, x1, y1, locus, truncated }) => ({ uid, cls, shape, x0, y0, x1, y1, locus, truncated })),
+    layout: buildLayout(),
+    updated: new Date().toISOString(),
+  };
+}
+function importDoc(j, w, h) {
+  const d = newDoc(j.image, w, h);
+  // קובץ סימון הוא קלט חיצוני: לוקחים רק שדות מוכרים, עם הטיפוסים הנכונים
+  d.rotation = num(j.rotation_deg) ?? 0;
+  if (j.scale && pt(j.scale.p1_img) && pt(j.scale.p2_img)) d.scale = { p1: pt(j.scale.p1_img), p2: pt(j.scale.p2_img), metres: num(j.scale.metres) };
+  if (j.north && pt(j.north.p1_img) && pt(j.north.p2_img)) d.north = { p1: pt(j.north.p1_img), p2: pt(j.north.p2_img) };
+  d.noNorth = !!j.no_north_arrow;
+  d.elements = (Array.isArray(j.elements_px) ? j.elements_px : [])
+    .filter((e) => e && CLS.hasOwnProperty(e.cls) && ["x0", "y0", "x1", "y1"].every((k) => num(e[k]) !== null))
+    .map((e, i) => ({ uid: Number.isInteger(e.uid) && e.uid > 0 ? e.uid : 100000 + i, cls: e.cls, shape: e.shape === "ellipse" ? "ellipse" : "rect",
+                      x0: e.x0, y0: e.y0, x1: e.x1, y1: e.y1, locus: typeof e.locus === "string" ? e.locus.slice(0, 40) : "", truncated: !!e.truncated }));
+  d.nextUid = d.elements.reduce((m, e) => Math.max(m, e.uid), 0) + 1;
+  return d;
+}
+
+// ---------- קבצים ----------
+$("pickDir").onclick = async () => {
+  if (!window.showDirectoryPicker) { $("fbWrap").hidden = false; $("loadGoldWrap").hidden = false; setSave("הדפדפן לא מאפשר גישה לתיקייה. בחר קבצים, ושמור בכפתור ייצוא.", "warn"); return; }
+  try {
+    dirHandle = await window.showDirectoryPicker({ mode: "readwrite" });
+    goldDir = await dirHandle.getDirectoryHandle("gold", { create: true });
+    files = [];
+    for await (const [name, h] of dirHandle.entries()) if (h.kind === "file" && IMG_RE.test(name)) files.push({ name, handle: h, hasGold: false });
+    files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+    for (const f of files) { try { await goldDir.getFileHandle(stem(f.name) + ".json"); f.hasGold = true; } catch {} }
+    renderFiles(); setSave(`נבחרה תיקייה עם ${files.length} תמונות. הסימונים נשמרים ל-gold.`, "ok");
+    if (files.length) openFile(0);
+  } catch (e) { if (e.name !== "AbortError") setSave("שגיאה בפתיחת התיקייה: " + e.message, "warn"); }
+};
+if (!window.showDirectoryPicker) { $("fbWrap").hidden = false; $("loadGoldWrap").hidden = false; }
+$("pickFiles").onchange = (ev) => {
+  files = [...ev.target.files].filter((f) => IMG_RE.test(f.name)).map((f) => ({ name: f.name, file: f, hasGold: false }));
+  files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  renderFiles(); if (files.length) openFile(0);
+};
+$("pickGold").onchange = async (ev) => {
+  const f = ev.target.files[0]; if (!f || !D) return;
+  const j = JSON.parse(await f.text());
+  if (j.image !== D.image && !confirm(`הסימון שייך ל-${j.image}, והתמונה הפתוחה היא ${D.image}. לטעון בכל זאת?`)) return;
+  D = importDoc({ ...j, image: D.image }, D.imgW, D.imgH); sel = null; undoStack = []; syncUI(); draw();
+};
+function renderFiles() {
+  $("files").innerHTML = files.map((f, i) => `<option value="${i}">${f.hasGold ? "✓ " : "  "}${esc(f.name)}</option>`).join("");
+  if (curIdx >= 0) $("files").value = curIdx;
+}
+$("files").onchange = () => openFile(+$("files").value);
+
+async function openFile(i) {
+  if (dirty && !dirHandle && !confirm("יש שינויים שלא יוצאו לקובץ. לעבור בכל זאת?")) { $("files").value = curIdx; return; }
+  if (dirty && dirHandle) await save();
+  curIdx = i; const f = files[i];
+  const file = f.file || await f.handle.getFile();
+  const url = URL.createObjectURL(file);
+  const im = new Image();
+  im.onload = async () => {
+    img = im; D = newDoc(f.name, im.naturalWidth, im.naturalHeight);
+    if (goldDir && f.hasGold) {
+      try { const h = await goldDir.getFileHandle(stem(f.name) + ".json"); D = importDoc(JSON.parse(await (await h.getFile()).text()), im.naturalWidth, im.naturalHeight); }
+      catch (e) { setSave("לא הצלחתי לקרוא את הסימון הקיים: " + e.message, "warn"); }
+    }
+    sel = null; undoStack = []; dirty = false; clicks = [];
+    fit(); syncUI(); draw(); renderFiles();
+  };
+  im.src = url;
+}
+
+async function save() {
+  if (!D) return;
+  clearTimeout(saveTimer);
+  if (!goldDir) { setSave("אין גישה לתיקייה: השתמש בכפתור ייצוא.", "warn"); return; }
+  try {
+    const h = await goldDir.getFileHandle(stem(D.image) + ".json", { create: true });
+    const w = await h.createWritable(); await w.write(JSON.stringify(exportDoc(), null, 1)); await w.close();
+    dirty = false; files[curIdx].hasGold = true; renderFiles();
+    setSave("נשמר ב-" + new Date().toLocaleTimeString("he-IL"), "ok");
+  } catch (e) { setSave("השמירה נכשלה: " + e.message, "warn"); }
+}
+function exportFile() {
+  if (!D) return;
+  const blob = new Blob([JSON.stringify(exportDoc(), null, 1)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = stem(D.image) + ".json"; a.click();
+  dirty = false; setSave("יוצא לקובץ " + a.download + ". העבר אותו לתיקייה gold שליד התוכניות.", "ok");
+}
+function setSave(t, cls) { $("saveState").textContent = t; $("saveState").className = cls || "muted"; }
+function changed() {
+  dirty = true;
+  if (goldDir) { clearTimeout(saveTimer); saveTimer = setTimeout(save, 700); setSave("שומר..."); }
+  else setSave("יש שינויים שלא יוצאו", "warn");
+  syncUI(); draw();
+}
+function snapshot() {
+  undoStack.push(JSON.stringify({ e: D.elements, s: D.scale, n: D.north, r: D.rotation, nn: D.noNorth }));
+  if (undoStack.length > 200) undoStack.shift();
+}
+function undo() {
+  if (!undoStack.length) return;
+  const u = JSON.parse(undoStack.pop());
+  D.elements = u.e; D.scale = u.s; D.north = u.n; D.rotation = u.r; D.noNorth = u.nn;
+  if (sel && !D.elements.find((e) => e.uid === sel)) sel = null;
+  changed();
+}
+
+// ---------- ממשק ----------
+function setMode(m) { mode = m; clicks = []; for (const [id, mm] of [["mDraw", "draw"], ["mSelect", "select"], ["mScale", "scale"], ["mNorth", "north"], ["mAlign", "align"]]) $(id).classList.toggle("on", mode === mm); draw(); }
+function setCls(c) {
+  curCls = c;
+  document.querySelectorAll(".cls").forEach((b) => { b.classList.toggle("on", b.dataset.cls === c); b.style.borderColor = CLS[b.dataset.cls].color; });
+  if (mode === "select") setSelCls(c);
+}
+// בשינוי סוג או צורה במצב ציור משתנה רק האלמנט הבא. אלמנט קיים משנים במצב בחירה או בתיבת העריכה.
+function setSelCls(c) { const e = selected(); if (e && e.cls !== c) { snapshot(); e.cls = c; changed(); } }
+function setSelShape(s) { const e = selected(); if (e && e.shape !== s) { snapshot(); e.shape = s; changed(); } }
+function setShape(s) { curShape = s; $("shapeBtn").innerHTML = `צורה: ${s === "rect" ? "מלבן" : "אליפסה"} <kbd>E</kbd>`; if (mode === "select") setSelShape(s); }
+function selected() { return D && sel ? D.elements.find((e) => e.uid === sel) : null; }
+
+function syncUI() {
+  if (!D) return;
+  const hasEl = D.elements.length > 0;
+  $("rot").value = r3(D.rotation); $("rot").disabled = hasEl; $("mAlign").disabled = hasEl;
+  $("rotNote").textContent = hasEl ? "הסיבוב נעול כי כבר יש אלמנטים. כדי לשנות אותו, מוחקים אותם." : "מיישרים את הקירות הראשיים לצירים, כי כל אלמנט מסומן כמלבן ישר.";
+  const s = mPerPx();
+  $("metres").value = D.scale && D.scale.metres ? D.scale.metres : "";
+  if (s) { $("scaleInfo").textContent = `1 מ' = ${(1 / s).toFixed(1)} פיקסלים`; $("scaleInfo").className = "ok"; }
+  else if (D.scale) { $("scaleInfo").textContent = "סומנו שתי נקודות. כתוב את האורך במטרים."; $("scaleInfo").className = "warn"; }
+  else { $("scaleInfo").textContent = "עוד לא סומן קנה מידה"; $("scaleInfo").className = "warn"; }
+  const nd = northDeg();
+  $("noNorth").checked = D.noNorth;
+  $("northInfo").textContent = nd !== null ? `הצפון ב-${nd.toFixed(1)}° בכיוון השעון` : (D.noNorth ? "אין חץ צפון בתוכנית" : "לא סומן");
+  const e = selected();
+  $("selBox").hidden = !e;
+  if (e) {
+    $("selCls").value = e.cls; $("selShape").value = e.shape; if (document.activeElement !== $("locus")) $("locus").value = e.locus || "";
+    $("selTrunc").checked = !!e.truncated;
+    const w = (e.x1 - e.x0), h = (e.y1 - e.y0);
+    $("selSize").textContent = s ? `${(w * s).toFixed(2)} × ${(h * s).toFixed(2)} מ'` : `${w.toFixed(0)} × ${h.toFixed(0)} פיקסלים`;
+  }
+  const c = { wall: 0, floor: 0, installation: 0, pit: 0 }; D.elements.forEach((x) => c[x.cls]++);
+  $("counts").textContent = `(${D.elements.length}: ${Object.entries(c).filter(([, v]) => v).map(([k, v]) => CLS[k].he + " " + v).join(", ")})`;
+  $("elist").innerHTML = D.elements.map((x) => `<div data-uid="${esc(x.uid)}" class="${x.uid === sel ? "sel" : ""}"><span style="color:${CLS[x.cls].color}">${CLS[x.cls].he}${x.shape === "ellipse" ? " (אליפסה)" : ""}</span><span>${esc(x.locus || "ללא מספר")}${x.truncated ? " ✂" : ""}</span></div>`).join("");
+}
+$("elist").onclick = (ev) => { const d = ev.target.closest("[data-uid]"); if (!d) return; sel = +d.dataset.uid; setMode("select"); syncUI(); draw(); };
+
+$("mDraw").onclick = () => setMode("draw");
+$("mSelect").onclick = () => setMode("select");
+$("mScale").onclick = () => setMode("scale");
+$("mNorth").onclick = () => setMode("north");
+$("mAlign").onclick = () => setMode("align");
+$("shapeBtn").onclick = () => setShape(curShape === "rect" ? "ellipse" : "rect");
+document.querySelectorAll(".cls").forEach((b) => (b.onclick = () => { setCls(b.dataset.cls); if (!selected()) setMode("draw"); }));
+$("rot").onchange = () => { if (!D || D.elements.length) return; snapshot(); D.rotation = parseFloat($("rot").value) || 0; changed(); };
+$("metres").onchange = () => { if (!D || !D.scale) return; snapshot(); D.scale.metres = parseFloat($("metres").value) || null; changed(); };
+$("noNorth").onchange = () => { if (!D) return; snapshot(); D.noNorth = $("noNorth").checked; if (D.noNorth) D.north = null; changed(); };
+$("selCls").onchange = () => setSelCls($("selCls").value);
+$("selShape").onchange = () => setSelShape($("selShape").value);
+$("locus").oninput = () => { const e = selected(); if (!e) return; e.locus = $("locus").value.trim(); changed(); };
+$("locus").onkeydown = (ev) => { if (ev.key === "Enter") { ev.preventDefault(); $("locus").blur(); } };
+$("metres").onkeydown = (ev) => { if (ev.key === "Enter") { ev.preventDefault(); $("metres").blur(); } };
+$("selTrunc").onchange = () => { const e = selected(); if (!e) return; snapshot(); e.truncated = $("selTrunc").checked; changed(); };
+$("delBtn").onclick = () => delSel();
+$("saveBtn").onclick = () => (goldDir ? save() : exportFile());
+$("exportBtn").onclick = exportFile;
+$("undoBtn").onclick = undo;
+function delSel() { const e = selected(); if (!e) return; snapshot(); D.elements = D.elements.filter((x) => x !== e); sel = null; changed(); }
+
+// ---------- עכבר ומקלדת ----------
+function evPos(ev) { const r = cv.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; }
+function handleAt(sx, sy) {
+  const e = selected(); if (!e) return null;
+  const cs = [[e.x0, e.y0, "nw"], [e.x1, e.y0, "ne"], [e.x0, e.y1, "sw"], [e.x1, e.y1, "se"]];
+  for (const [x, y, n] of cs) { const [px, py] = toScreen([x, y]); if (Math.abs(px - sx) < 8 && Math.abs(py - sy) < 8) return n; }
+  return null;
+}
+function elementAt(w) {
+  const hits = D.elements.filter((e) => w[0] >= e.x0 && w[0] <= e.x1 && w[1] >= e.y0 && w[1] <= e.y1);
+  hits.sort((a, b) => (a.x1 - a.x0) * (a.y1 - a.y0) - (b.x1 - b.x0) * (b.y1 - b.y0));
+  return hits[0] || null;
+}
+cv.addEventListener("contextmenu", (ev) => ev.preventDefault());
+cv.addEventListener("mousedown", (ev) => {
+  if (!D) return;
+  if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+  const [sx, sy] = evPos(ev), w = toWorld(sx, sy);
+  if (ev.button === 1 || ev.button === 2 || spaceDown) { drag = { kind: "pan", sx, sy, ox: view.ox, oy: view.oy }; return; }
+  if (ev.button !== 0) return;
+  if (mode === "scale" || mode === "north" || mode === "align") {
+    clicks.push(w);
+    if (clicks.length === 2) {
+      snapshot();
+      if (mode === "scale") { D.scale = { p1: worldToImg(clicks[0]), p2: worldToImg(clicks[1]), metres: D.scale ? D.scale.metres : null }; setMode("draw"); changed(); $("metres").focus(); $("metres").select(); }
+      else if (mode === "north") { D.north = { p1: worldToImg(clicks[0]), p2: worldToImg(clicks[1]) }; D.noNorth = false; setMode("draw"); changed(); }
+      else {
+        const a = Math.atan2(clicks[1][1] - clicks[0][1], clicks[1][0] - clicks[0][0]) * 180 / Math.PI;
+        D.rotation = r3(D.rotation + (Math.round(a / 90) * 90 - a)); setMode("draw"); changed();
+      }
+    }
+    draw(); return;
+  }
+  if (mode === "select") {
+    const h = handleAt(sx, sy), e = selected();
+    if (h && e) { snapshot(); drag = { kind: "resize", h, e }; return; }
+    const hit = elementAt(w);
+    sel = hit ? hit.uid : null; syncUI();
+    if (hit) { snapshot(); drag = { kind: "move", e: hit, w0: w, orig: { ...hit }, moved: false }; }
+    draw(); return;
+  }
+  drag = { kind: "draw", w0: w, w1: w };
+});
+window.addEventListener("mousemove", (ev) => {
+  if (!D) return;
+  const [sx, sy] = evPos(ev), w = toWorld(sx, sy); mouse = w;
+  if (!drag) { hud(); if (mode !== "draw") draw(); else if (clicks.length) draw(); return; }
+  if (drag.kind === "pan") { view.ox = drag.ox + sx - drag.sx; view.oy = drag.oy + sy - drag.sy; }
+  else if (drag.kind === "draw") drag.w1 = w;
+  else if (drag.kind === "move") {
+    const dx = w[0] - drag.w0[0], dy = w[1] - drag.w0[1], o = drag.orig;
+    Object.assign(drag.e, { x0: o.x0 + dx, x1: o.x1 + dx, y0: o.y0 + dy, y1: o.y1 + dy }); drag.moved = true;
+  } else if (drag.kind === "resize") {
+    const e = drag.e;
+    if (drag.h.includes("w")) e.x0 = w[0]; else e.x1 = w[0];
+    if (drag.h.includes("n")) e.y0 = w[1]; else e.y1 = w[1];
+  }
+  hud(); draw();
+});
+window.addEventListener("mouseup", () => {
+  if (!drag) return;
+  const d = drag; drag = null;
+  if (d.kind === "draw") {
+    const x0 = Math.min(d.w0[0], d.w1[0]), x1 = Math.max(d.w0[0], d.w1[0]), y0 = Math.min(d.w0[1], d.w1[1]), y1 = Math.max(d.w0[1], d.w1[1]);
+    if ((x1 - x0) * view.z > 3 && (y1 - y0) * view.z > 3) {
+      snapshot();
+      const e = { uid: D.nextUid++, cls: curCls, shape: curShape, x0, y0, x1, y1, locus: "", truncated: false };
+      D.elements.push(e); sel = e.uid; changed();
+    }
+  } else if (d.kind === "resize") {
+    const e = d.e; if (e.x0 > e.x1) [e.x0, e.x1] = [e.x1, e.x0]; if (e.y0 > e.y1) [e.y0, e.y1] = [e.y1, e.y0]; changed();
+  } else if (d.kind === "move") { if (d.moved) changed(); else undoStack.pop(); }
+  draw();
+});
+cv.addEventListener("wheel", (ev) => {
+  if (!D) return; ev.preventDefault();
+  const [sx, sy] = evPos(ev), w = toWorld(sx, sy), f = Math.exp(-ev.deltaY * 0.0015);
+  view.z = Math.min(40, Math.max(0.02, view.z * f)); view.ox = sx - w[0] * view.z; view.oy = sy - w[1] * view.z; draw();
+}, { passive: false });
+window.addEventListener("keydown", (ev) => {
+  const inField = ["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName);
+  if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "s") { ev.preventDefault(); goldDir ? save() : exportFile(); return; }
+  if (ev.key === "Escape") { clicks = []; drag = null; if (inField) document.activeElement.blur(); setMode(mode === "select" ? "select" : "draw"); return; }
+  if (inField) return;
+  if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "z") { ev.preventDefault(); undo(); return; }
+  if (ev.key === " ") { spaceDown = true; ev.preventDefault(); return; }
+  const k = ev.key.toLowerCase();
+  const byKey = Object.entries(CLS).find(([, v]) => v.key === k);
+  if (byKey) { setCls(byKey[0]); return; }
+  if (k === "e") setShape(curShape === "rect" ? "ellipse" : "rect");
+  else if (k === "d") setMode("draw");
+  else if (k === "s") setMode("select");
+  else if (k === "f") { fit(); draw(); }
+  else if (k === "delete" || k === "backspace") { ev.preventDefault(); delSel(); }
+  else if (k === "tab" && selected()) { ev.preventDefault(); $("locus").focus(); $("locus").select(); }
+});
+window.addEventListener("keyup", (ev) => { if (ev.key === " ") spaceDown = false; });
+
+// ---------- ציור ----------
+function fit() {
+  if (!D) return;
+  const r = cv.getBoundingClientRect();
+  view.z = 0.95 * Math.min(r.width / D.imgW, r.height / D.imgH);
+  view.ox = (r.width - D.imgW * view.z) / 2; view.oy = (r.height - D.imgH * view.z) / 2;
+}
+function hud() {
+  if (!D || !mouse) { $("hud").textContent = ""; return; }
+  const s = mPerPx(); let t = "";
+  const tips = { scale: "קנה מידה: לחץ על תחילת הסרגל ועל סופו", north: "צפון: לחץ על זנב החץ ועל ראשו", align: "יישור: לחץ על שתי נקודות לאורך קיר ראשי" };
+  if (tips[mode]) t = tips[mode] + (clicks.length ? " (נקודה 2)" : " (נקודה 1)");
+  else if (drag && drag.kind === "draw") { const w = Math.abs(drag.w1[0] - drag.w0[0]), h = Math.abs(drag.w1[1] - drag.w0[1]); t = s ? `${(w * s).toFixed(2)} × ${(h * s).toFixed(2)} מ'` : `${w.toFixed(0)} × ${h.toFixed(0)} פיקסלים`; }
+  else t = `${CLS[curCls].he}, ${curShape === "rect" ? "מלבן" : "אליפסה"}${s ? "" : ". חסר קנה מידה"}`;
+  $("hud").textContent = t;
+}
+function draw() {
+  const dpr = window.devicePixelRatio || 1, r = cv.getBoundingClientRect();
+  if (cv.width !== Math.round(r.width * dpr) || cv.height !== Math.round(r.height * dpr)) { cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); }
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+  if (!D || !img) return;
+  const T = () => ctx.setTransform(dpr * view.z, 0, 0, dpr * view.z, dpr * view.ox, dpr * view.oy);
+  T(); ctx.translate(D.imgW / 2, D.imgH / 2); ctx.rotate(rad(D.rotation)); ctx.drawImage(img, -D.imgW / 2, -D.imgH / 2);
+  T();
+  const lw = 1.5 / view.z;
+  for (const e of D.elements) {
+    const c = CLS[e.cls].color;
+    ctx.beginPath();
+    if (e.shape === "ellipse") ctx.ellipse((e.x0 + e.x1) / 2, (e.y0 + e.y1) / 2, (e.x1 - e.x0) / 2, (e.y1 - e.y0) / 2, 0, 0, Math.PI * 2);
+    else ctx.rect(e.x0, e.y0, e.x1 - e.x0, e.y1 - e.y0);
+    ctx.fillStyle = c + (e.cls === "floor" ? "30" : "55"); ctx.fill();
+    ctx.lineWidth = (e.uid === sel ? 3 : 1.5) / view.z; ctx.strokeStyle = e.uid === sel ? "#ffffff" : c; ctx.stroke();
+    if (e.locus) { ctx.font = `${12 / view.z}px Segoe UI`; ctx.fillStyle = "#fff"; ctx.strokeStyle = "#000"; ctx.lineWidth = 3 / view.z; ctx.strokeText(e.locus, e.x0 + 2 / view.z, e.y0 + 13 / view.z); ctx.fillText(e.locus, e.x0 + 2 / view.z, e.y0 + 13 / view.z); }
+  }
+  const e = selected();
+  if (e) { ctx.fillStyle = "#fff"; for (const [x, y] of [[e.x0, e.y0], [e.x1, e.y0], [e.x0, e.y1], [e.x1, e.y1]]) ctx.fillRect(x - 4 / view.z, y - 4 / view.z, 8 / view.z, 8 / view.z); }
+  if (drag && drag.kind === "draw") {
+    const x0 = Math.min(drag.w0[0], drag.w1[0]), y0 = Math.min(drag.w0[1], drag.w1[1]), w = Math.abs(drag.w1[0] - drag.w0[0]), h = Math.abs(drag.w1[1] - drag.w0[1]);
+    ctx.beginPath(); if (curShape === "ellipse") ctx.ellipse(x0 + w / 2, y0 + h / 2, w / 2, h / 2, 0, 0, Math.PI * 2); else ctx.rect(x0, y0, w, h);
+    ctx.setLineDash([6 / view.z, 4 / view.z]); ctx.lineWidth = lw; ctx.strokeStyle = CLS[curCls].color; ctx.stroke(); ctx.setLineDash([]);
+  }
+  const line = (a, b, color, arrow) => {
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineWidth = 2.5 / view.z; ctx.strokeStyle = color; ctx.stroke();
+    for (const p of arrow ? [a] : [a, b]) { ctx.beginPath(); ctx.arc(p[0], p[1], 4 / view.z, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill(); }
+    if (arrow) { const t = Math.atan2(b[1] - a[1], b[0] - a[0]), L = 12 / view.z; ctx.beginPath(); ctx.moveTo(b[0], b[1]); ctx.lineTo(b[0] - L * Math.cos(t - 0.4), b[1] - L * Math.sin(t - 0.4)); ctx.lineTo(b[0] - L * Math.cos(t + 0.4), b[1] - L * Math.sin(t + 0.4)); ctx.closePath(); ctx.fill(); }
+  };
+  if (D.scale) line(imgToWorld(D.scale.p1), imgToWorld(D.scale.p2), "#ffd400", false);
+  if (D.north) line(imgToWorld(D.north.p1), imgToWorld(D.north.p2), "#00e5ff", true);
+  if (clicks.length === 1 && mouse) line(clicks[0], mouse, mode === "north" ? "#00e5ff" : mode === "scale" ? "#ffd400" : "#7CFC00", mode === "north");
+}
+window.addEventListener("resize", draw);
+setCls("wall"); setMode("draw"); draw();
+window.__annotator = { get doc() { return D; }, get view() { return view; }, exportDoc, buildLayout, importDoc };
+</script>
+</body>
+</html>

@@ -7,6 +7,8 @@ __pycache__/
 # משקולות מאומנות: גדולות, ונוצרות מחדש באימון
 *.pt
 *.safetensors
+# המסווגים של גרסה 5 בקריאת התוכניות (pickle): נוצרים מחדש ב-07_plan_measure/src/train_graph.py
+07_plan_measure/models/
 
 # 600 התמונות הסינתטיות (כ-350MB) מועלות כ-Release asset ולא לגיט.
 # נוצרות מחדש באופן דטרמיניסטי: python 04_cv_experiment/src/build_synthetic.py --n-layouts 300 --seeds 0 1
@@ -30,3 +32,6 @@ Thumbs.db
 .env
 slides/src/build/
 04_cv_experiment/runs/*.log
+
+# פיילוט 06: משקולות ויומן אימון, נוצרים מחדש ב-train_prior.py
+06_layout_prior/runs/
