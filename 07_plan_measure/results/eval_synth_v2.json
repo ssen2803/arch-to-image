@@ -1,0 +1,67 @@
+{
+ "outline": {
+  "n": 10,
+  "bar_hit_rate": 1.0,
+  "bar_len_err_median": 0.01690252676926162,
+  "iou_true_scale_mean": 0.7694253239240232,
+  "precision_mean": 0.8637224843152539,
+  "recall_mean": 0.8769786412732953,
+  "iou_bar_scale_mean": 0.7713862808207443,
+  "thickness_abs_err_median_m": 0.03220650862471641,
+  "walls_continuous_share_mean": 0.9131591512202967,
+  "wall_recall_mean": 0.8579956588240223,
+  "frags_per_found_wall_mean": 1.0603069561157796
+ },
+ "gray": {
+  "n": 10,
+  "bar_hit_rate": 0.9,
+  "bar_len_err_median": 0.02519317550054828,
+  "iou_true_scale_mean": 0.8275050206361505,
+  "precision_mean": 0.8984256895614737,
+  "recall_mean": 0.9123154837526565,
+  "iou_bar_scale_mean": 0.8236829847399402,
+  "thickness_abs_err_median_m": 0.029111279237230447,
+  "walls_continuous_share_mean": 0.9517929282993222,
+  "wall_recall_mean": 0.8941589105819925,
+  "frags_per_found_wall_mean": 1.0276655697243933
+ },
+ "solid": {
+  "n": 10,
+  "bar_hit_rate": 0.8,
+  "bar_len_err_median": 0.014331154616456968,
+  "iou_true_scale_mean": 0.8787379442996198,
+  "precision_mean": 0.9587448776329062,
+  "recall_mean": 0.9126225480594342,
+  "iou_bar_scale_mean": 0.8328913231828124,
+  "thickness_abs_err_median_m": 0.0406275253972595,
+  "walls_continuous_share_mean": 0.9576298701298701,
+  "wall_recall_mean": 0.8828499776491628,
+  "frags_per_found_wall_mean": 1.0157575757575756
+ },
+ "double_line": {
+  "n": 10,
+  "bar_hit_rate": 1.0,
+  "bar_len_err_median": 0.011377088998188227,
+  "iou_true_scale_mean": 0.7375323733891981,
+  "precision_mean": 0.7873133548199902,
+  "recall_mean": 0.9179436830543347,
+  "iou_bar_scale_mean": 0.7437529863471368,
+  "thickness_abs_err_median_m": 0.0811899227185261,
+  "walls_continuous_share_mean": 0.8985756393365089,
+  "wall_recall_mean": 0.9291088156237264,
+  "frags_per_found_wall_mean": 1.0692339544513458
+ },
+ "all": {
+  "n": 40,
+  "bar_hit_rate": 0.925,
+  "bar_len_err_median": 0.016098005868316886,
+  "iou_true_scale_mean": 0.8033001655622479,
+  "precision_mean": 0.877051601582406,
+  "recall_mean": 0.9049650890349301,
+  "iou_bar_scale_mean": 0.7929283937726584,
+  "thickness_abs_err_median_m": 0.04079611745273659,
+  "walls_continuous_share_mean": 0.9302893972464995,
+  "wall_recall_mean": 0.891028340669726,
+  "frags_per_found_wall_mean": 1.0432410140122736
+ }
+}

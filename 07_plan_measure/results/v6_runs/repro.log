@@ -1,0 +1,2 @@
+v5::0.5:0.7:between {'n': 64, 'bar_hit_rate': 0.9375, 'bar_len_err_median': 0.0187, 'iou_true_scale_mean': 0.7655, 'precision_mean': 0.8629, 'recall_mean': 0.8753, 'iou_bar_scale_mean': 0.7604, 'thickness_abs_err_median_m': 0.0473, 'walls_continuous_share_mean': 0.8755, 'wall_recall_mean': 0.8616, 'frags_per_found_wall_mean': 1.0843, 'stray_share_mean': 0.0268, 'stray_m2_median': 0.3233, 'dirty_rate': 0.2188, 'w_walls_n': 191, 'w_walls_continuous_share': 0.8743} 335 s
+done

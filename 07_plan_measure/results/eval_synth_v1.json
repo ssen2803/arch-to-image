@@ -1,0 +1,52 @@
+{
+ "outline": {
+  "n": 10,
+  "bar_hit_rate": 1.0,
+  "bar_len_err_median": 0.01690252676926162,
+  "iou_true_scale_mean": 0.7536955234535375,
+  "precision_mean": 0.850050538763387,
+  "recall_mean": 0.8733315672421909,
+  "iou_bar_scale_mean": 0.7423986142080241,
+  "thickness_abs_err_median_m": 0.025168364447870684
+ },
+ "gray": {
+  "n": 10,
+  "bar_hit_rate": 0.9,
+  "bar_len_err_median": 0.02519317550054828,
+  "iou_true_scale_mean": 0.7785694904071708,
+  "precision_mean": 0.8580170171568073,
+  "recall_mean": 0.8978352597240022,
+  "iou_bar_scale_mean": 0.7783136575035693,
+  "thickness_abs_err_median_m": 0.031598598244950704
+ },
+ "solid": {
+  "n": 10,
+  "bar_hit_rate": 0.8,
+  "bar_len_err_median": 0.014331154616456968,
+  "iou_true_scale_mean": 0.8272573894718274,
+  "precision_mean": 0.9601004782816732,
+  "recall_mean": 0.8562630990031255,
+  "iou_bar_scale_mean": 0.8112515142511435,
+  "thickness_abs_err_median_m": 0.0406091090576608
+ },
+ "double_line": {
+  "n": 10,
+  "bar_hit_rate": 1.0,
+  "bar_len_err_median": 0.011377088998188227,
+  "iou_true_scale_mean": 0.6749975682171099,
+  "precision_mean": 0.8415170650412684,
+  "recall_mean": 0.7433251122205684,
+  "iou_bar_scale_mean": 0.6744740113731007,
+  "thickness_abs_err_median_m": 0.06839917687990188
+ },
+ "all": {
+  "n": 40,
+  "bar_hit_rate": 0.925,
+  "bar_len_err_median": 0.016098005868316886,
+  "iou_true_scale_mean": 0.7586299928874114,
+  "precision_mean": 0.877421274810784,
+  "recall_mean": 0.8426887595474718,
+  "iou_bar_scale_mean": 0.7516094493339595,
+  "thickness_abs_err_median_m": 0.0382144694368986
+ }
+}

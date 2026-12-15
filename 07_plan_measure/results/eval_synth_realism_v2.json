@@ -1,0 +1,93 @@
+{
+ "outline": {
+  "n": 8,
+  "bar_hit_rate": 1.0,
+  "bar_len_err_median": 0.01370918073980788,
+  "iou_true_scale_mean": 0.7833915820246211,
+  "precision_mean": 0.9425717729534729,
+  "recall_mean": 0.82078115411868,
+  "iou_bar_scale_mean": 0.7805570208395143,
+  "thickness_abs_err_median_m": 0.03529271303900333,
+  "walls_continuous_share_mean": 0.7240845696486177,
+  "wall_recall_mean": 0.7536743824243906,
+  "frags_per_found_wall_mean": 1.1361825980392157
+ },
+ "gray": {
+  "n": 8,
+  "bar_hit_rate": 0.875,
+  "bar_len_err_median": 0.015557410133654786,
+  "iou_true_scale_mean": 0.8471004821918005,
+  "precision_mean": 0.9386509190497268,
+  "recall_mean": 0.8995716640439927,
+  "iou_bar_scale_mean": 0.8386165140477424,
+  "thickness_abs_err_median_m": 0.01047515011590927,
+  "walls_continuous_share_mean": 0.9004124499810325,
+  "wall_recall_mean": 0.8768958042602072,
+  "frags_per_found_wall_mean": 1.0672066781257958
+ },
+ "solid": {
+  "n": 8,
+  "bar_hit_rate": 0.625,
+  "bar_len_err_median": 0.011858439392928188,
+  "iou_true_scale_mean": 0.8430497977034654,
+  "precision_mean": 0.9165162149274618,
+  "recall_mean": 0.9153578014995005,
+  "iou_bar_scale_mean": 0.8551229990871159,
+  "thickness_abs_err_median_m": 0.03829809727663486,
+  "walls_continuous_share_mean": 0.9239718614718615,
+  "wall_recall_mean": 0.8883053608267499,
+  "frags_per_found_wall_mean": 1.043357683982684
+ },
+ "double_line": {
+  "n": 8,
+  "bar_hit_rate": 1.0,
+  "bar_len_err_median": 0.027319236498428386,
+  "iou_true_scale_mean": 0.7328698779306594,
+  "precision_mean": 0.8312335791435561,
+  "recall_mean": 0.8661082764994762,
+  "iou_bar_scale_mean": 0.7201369227080897,
+  "thickness_abs_err_median_m": 0.11015932346811086,
+  "walls_continuous_share_mean": 0.7269343264188213,
+  "wall_recall_mean": 0.8238023105862579,
+  "frags_per_found_wall_mean": 1.20435501998002
+ },
+ "light_gray": {
+  "n": 8,
+  "bar_hit_rate": 1.0,
+  "bar_len_err_median": 0.016785199046736338,
+  "iou_true_scale_mean": 0.9090625415222531,
+  "precision_mean": 0.9298787943224136,
+  "recall_mean": 0.9765034426005361,
+  "iou_bar_scale_mean": 0.9088955144726343,
+  "thickness_abs_err_median_m": 0.07929556008036065,
+  "walls_continuous_share_mean": 0.9709550865800866,
+  "wall_recall_mean": 0.964944762798825,
+  "frags_per_found_wall_mean": 1.0174107142857143
+ },
+ "loose_stones": {
+  "n": 8,
+  "bar_hit_rate": 1.0,
+  "bar_len_err_median": 0.01810643447725694,
+  "iou_true_scale_mean": 0.5799895834804738,
+  "precision_mean": 0.8979167991263998,
+  "recall_mean": 0.6189595392525213,
+  "iou_bar_scale_mean": 0.5754019864465654,
+  "thickness_abs_err_median_m": 0.08081091293668624,
+  "walls_continuous_share_mean": 0.5470723274347584,
+  "wall_recall_mean": 0.5609289812415181,
+  "frags_per_found_wall_mean": 1.2428532150039504
+ },
+ "all": {
+  "n": 48,
+  "bar_hit_rate": 0.9166666666666666,
+  "bar_len_err_median": 0.016785199046736338,
+  "iou_true_scale_mean": 0.7825773108088788,
+  "precision_mean": 0.9094613465871718,
+  "recall_mean": 0.8495469796691179,
+  "iou_bar_scale_mean": 0.7797884929336103,
+  "thickness_abs_err_median_m": 0.057123782347857976,
+  "walls_continuous_share_mean": 0.7989051035891963,
+  "wall_recall_mean": 0.8114252670229914,
+  "frags_per_found_wall_mean": 1.1185609849028966
+ }
+}

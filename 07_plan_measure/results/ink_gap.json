@@ -1,0 +1,67 @@
+{
+ "what": "Realism gap (src/ink_profile.py): share of ink that the first stage of the wall mask leaves unclassified (unkept), and the part of it that is open strokes. Medians. Real plans: aggregate over plans with >= 10 px/m, no per-plan values; by_round2_walls_answer groups them by the human answer to 'most walls red?' in QA round 2. Synthetic: level 1 = realism set of round 1, level 2 = realism set of round 2. Produced by src/round2_metrics.py.",
+ "real_median": {
+  "n": 11,
+  "unkept_share": 0.349,
+  "open_share": 0.228,
+  "open_diag_med_m": 0.183
+ },
+ "real_by_round2_walls_answer": {
+  "yes": {
+   "n": 5,
+   "median": 0.243,
+   "min": 0.22,
+   "max": 0.46
+  },
+  "no": {
+   "n": 6,
+   "median": 0.485,
+   "min": 0.12,
+   "max": 0.69
+  }
+ },
+ "synth_level1_median": {
+  "n": 24,
+  "unkept_share": 0.146,
+  "open_share": 0.113
+ },
+ "synth_level2_median": {
+  "n": 32,
+  "unkept_share": 0.175,
+  "open_share": 0.144
+ },
+ "synth_level2_by_style": {
+  "outline": {
+   "unkept_share": 0.079,
+   "open_share": 0.077
+  },
+  "gray": {
+   "unkept_share": 0.113,
+   "open_share": 0.102
+  },
+  "solid": {
+   "unkept_share": 0.026,
+   "open_share": 0.024
+  },
+  "double_line": {
+   "unkept_share": 0.238,
+   "open_share": 0.216
+  },
+  "light_gray": {
+   "unkept_share": 0.159,
+   "open_share": 0.144
+  },
+  "loose_stones": {
+   "unkept_share": 0.214,
+   "open_share": 0.196
+  },
+  "open_stones": {
+   "unkept_share": 0.545,
+   "open_share": 0.517
+  },
+  "two_face": {
+   "unkept_share": 0.395,
+   "open_share": 0.258
+  }
+ }
+}

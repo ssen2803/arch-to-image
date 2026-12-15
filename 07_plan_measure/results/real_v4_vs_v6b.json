@@ -1,0 +1,30 @@
+{
+ "what": "Real plans, plan_masks vs plan_masks_v6b, aggregates only (src/real_compare.py).",
+ "plans": 14,
+ "fine_plans": 11,
+ "median_area_change_fine": 0.445,
+ "area_grew_fine": 9,
+ "area_shrank_fine": 1,
+ "median_area_change_clean_no_r3": 0.473,
+ "median_area_change_clean_yes_r3": 0.445,
+ "median_area_change_walls_yes_r3": 0.403,
+ "open_in_mask_median": {
+  "before": 0.08,
+  "after": 0.11
+ },
+ "L_label_inside": {
+  "n": 12,
+  "increased": 2,
+  "decreased": 4,
+  "mean_before": 0.095,
+  "mean_after": 0.0767
+ },
+ "W_hit": {
+  "plans": 8,
+  "labels": 19,
+  "share_before": 0.4737,
+  "share_after": 0.4211,
+  "plans_increased": 0,
+  "plans_decreased": 1
+ }
+}

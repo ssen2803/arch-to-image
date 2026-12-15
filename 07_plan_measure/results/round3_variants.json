@@ -1,0 +1,141 @@
+{
+ "what": "Round-3 variants tried on the synthetic round-2 sets before choosing v4 (aggregates only). set 'round2' = eval_synth --realism 2 (seed0 1000), 'round2_new_seeds' = seed0 20000. Written by src/round3_variants.py.",
+ "variants": {
+  "v2": {
+   "label": "v2",
+   "round2": {
+    "iou_true_scale_mean": 0.5834,
+    "walls_continuous_share_mean": 0.6026,
+    "stray_m2_median": 0.4012,
+    "dirty_rate": 0.3281,
+    "precision_mean": 0.772
+   },
+   "round2_new_seeds": {
+    "iou_true_scale_mean": 0.5921,
+    "walls_continuous_share_mean": 0.6305,
+    "stray_m2_median": 0.0029,
+    "dirty_rate": 0.3125,
+    "precision_mean": 0.7928
+   }
+  },
+  "v3": {
+   "label": "v3",
+   "round2": {
+    "iou_true_scale_mean": 0.692,
+    "walls_continuous_share_mean": 0.743,
+    "stray_m2_median": 1.2112,
+    "dirty_rate": 0.4062,
+    "precision_mean": 0.8466
+   },
+   "round2_new_seeds": {
+    "iou_true_scale_mean": 0.7048,
+    "walls_continuous_share_mean": 0.7794,
+    "stray_m2_median": 0.6155,
+    "dirty_rate": 0.2969,
+    "precision_mean": 0.8563
+   }
+  },
+  "g0": {
+   "label": "v3, no group path",
+   "round2": {
+    "iou_true_scale_mean": 0.6899,
+    "walls_continuous_share_mean": 0.7345,
+    "stray_m2_median": 1.0039,
+    "dirty_rate": 0.3594,
+    "precision_mean": 0.8533
+   },
+   "round2_new_seeds": {
+    "iou_true_scale_mean": 0.7062,
+    "walls_continuous_share_mean": 0.771,
+    "stray_m2_median": 0.4196,
+    "dirty_rate": 0.2969,
+    "precision_mean": 0.8639
+   }
+  },
+  "c03": {
+   "label": "v3, core_m 0.3",
+   "round2": {
+    "iou_true_scale_mean": 0.6799,
+    "walls_continuous_share_mean": 0.709,
+    "stray_m2_median": 1.1289,
+    "dirty_rate": 0.3594,
+    "precision_mean": 0.8526
+   },
+   "round2_new_seeds": {
+    "iou_true_scale_mean": 0.6925,
+    "walls_continuous_share_mean": 0.7503,
+    "stray_m2_median": 0.4837,
+    "dirty_rate": 0.2812,
+    "precision_mean": 0.8643
+   }
+  },
+  "c025": {
+   "label": "v3, core_m 0.25",
+   "round2": {
+    "iou_true_scale_mean": 0.6684,
+    "walls_continuous_share_mean": 0.6859,
+    "stray_m2_median": 1.0868,
+    "dirty_rate": 0.3594,
+    "precision_mean": 0.8529
+   },
+   "round2_new_seeds": {
+    "iou_true_scale_mean": 0.6805,
+    "walls_continuous_share_mean": 0.7286,
+    "stray_m2_median": 0.4664,
+    "dirty_rate": 0.2812,
+    "precision_mean": 0.865
+   }
+  },
+  "g0c03": {
+   "label": "v3, no group path + core_m 0.3 (= v4)",
+   "round2": {
+    "iou_true_scale_mean": 0.6775,
+    "walls_continuous_share_mean": 0.7029,
+    "stray_m2_median": 0.7487,
+    "dirty_rate": 0.3281,
+    "precision_mean": 0.8588
+   },
+   "round2_new_seeds": {
+    "iou_true_scale_mean": 0.6928,
+    "walls_continuous_share_mean": 0.7447,
+    "stray_m2_median": 0.295,
+    "dirty_rate": 0.2812,
+    "precision_mean": 0.8698
+   }
+  },
+  "lines03": {
+   "label": "v3, core_mode lines, core_m 0.3",
+   "round2": {
+    "iou_true_scale_mean": 0.6982,
+    "walls_continuous_share_mean": 0.7533,
+    "stray_m2_median": 1.2762,
+    "dirty_rate": 0.4062,
+    "precision_mean": 0.844
+   },
+   "round2_new_seeds": {
+    "iou_true_scale_mean": 0.711,
+    "walls_continuous_share_mean": 0.7914,
+    "stray_m2_median": 0.5215,
+    "dirty_rate": 0.2812,
+    "precision_mean": 0.8502
+   }
+  },
+  "lines04": {
+   "label": "v3, core_mode lines, core_m 0.4",
+   "round2": {
+    "iou_true_scale_mean": 0.7009,
+    "walls_continuous_share_mean": 0.7906,
+    "stray_m2_median": 1.439,
+    "dirty_rate": 0.4375,
+    "precision_mean": 0.826
+   },
+   "round2_new_seeds": {
+    "iou_true_scale_mean": 0.7113,
+    "walls_continuous_share_mean": 0.8172,
+    "stray_m2_median": 0.741,
+    "dirty_rate": 0.3125,
+    "precision_mean": 0.8286
+   }
+  }
+ }
+}

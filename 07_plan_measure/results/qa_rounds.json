@@ -1,0 +1,87 @@
+{
+ "rounds": {
+  "round1_v1": {
+   "bar": 14,
+   "walls": 6,
+   "clean": 10,
+   "continuous": 0,
+   "all_three": 5,
+   "n": 14
+  },
+  "round2_v2": {
+   "bar": 14,
+   "walls": 6,
+   "clean": 13,
+   "continuous": 0,
+   "all_three": 6,
+   "n": 14
+  },
+  "round3_v3": {
+   "bar": 14,
+   "walls": 8,
+   "clean": 8,
+   "continuous": 7,
+   "all_three": 5,
+   "n": 14
+  }
+ },
+ "round2_to_round3_flips": {
+  "bar": {
+   "no_to_yes": 0,
+   "yes_to_no": 0
+  },
+  "walls": {
+   "no_to_yes": 4,
+   "yes_to_no": 2
+  },
+  "clean": {
+   "no_to_yes": 0,
+   "yes_to_no": 5
+  }
+ },
+ "continuous_given_walls_yes": [
+  7,
+  8
+ ],
+ "ablation_fine_plans": 11,
+ "ablation_median_added_area": {
+  "lost_clean": {
+   "n": 5,
+   "open_only": 0.041,
+   "core_only": 0.06,
+   "v3": 0.26
+  },
+  "kept_clean": {
+   "n": 6,
+   "open_only": 0.014,
+   "core_only": 0.029,
+   "v3": 0.176
+  }
+ },
+ "lost_clean_core_only_ge_0.2": 2,
+ "kept_clean_core_only_ge_0.2": 0,
+ "noise_steady_masks": {
+  "plans": 4,
+  "answers": 12,
+  "flipped": 1
+ },
+ "note": "ablation base = v3 without open stones and without core bridging, with the comb filter kept on, so each addition is measured alone. Per-plan detail is in the restricted folder only.",
+ "real_v3_vs_v4": {
+  "plans": 14,
+  "fine_plans": 11,
+  "median_area_change_fine": -0.093,
+  "median_area_change_clean_no_r3": -0.106,
+  "median_area_change_clean_yes_r3": -0.057,
+  "median_area_change_walls_yes_r3": -0.025,
+  "open_in_mask_median": {
+   "v3": 0.084,
+   "v4": 0.08
+  },
+  "L_label_inside": {
+   "n": 12,
+   "unchanged": 12,
+   "median_v3": 0.036,
+   "median_v4": 0.036
+  }
+ }
+}

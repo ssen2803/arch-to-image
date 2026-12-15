@@ -1,0 +1,93 @@
+{
+ "what": "Human QA, four rounds (14 real plans, yes/no questions). Round 4 judged v5 (masks of v5.2) against v4 shown beside it; rounds 1-3 judged v1, v2, v3. Aggregates only (src/round4_metrics.py).",
+ "yes_counts": {
+  "round1_v1": {
+   "bar": 14,
+   "walls": 6,
+   "clean": 10,
+   "continuous": 0,
+   "all_three": 5,
+   "all_four": 0,
+   "unsure": 0,
+   "plans": 14
+  },
+  "round2_v2": {
+   "bar": 14,
+   "walls": 6,
+   "clean": 13,
+   "continuous": 0,
+   "all_three": 6,
+   "all_four": 0,
+   "unsure": 0,
+   "plans": 14
+  },
+  "round3_v3": {
+   "bar": 14,
+   "walls": 8,
+   "clean": 8,
+   "continuous": 7,
+   "all_three": 5,
+   "all_four": 5,
+   "unsure": 0,
+   "plans": 14
+  },
+  "round4_v5": {
+   "bar": 14,
+   "walls": 8,
+   "clean": 12,
+   "continuous": 10,
+   "all_three": 8,
+   "all_four": 8,
+   "unsure": 0,
+   "plans": 14
+  }
+ },
+ "round3_to_round4_transitions": {
+  "walls": {
+   "no->no": 4,
+   "no->yes": 2,
+   "yes->no": 2,
+   "yes->yes": 6
+  },
+  "clean": {
+   "no->no": 2,
+   "no->yes": 4,
+   "yes->yes": 8
+  },
+  "continuous": {
+   "no->no": 3,
+   "no->yes": 4,
+   "yes->no": 1,
+   "yes->yes": 6
+  }
+ },
+ "round4_by_resolution": {
+  "fine_plans": 11,
+  "coarse_plans": 3,
+  "walls_yes_fine": 8,
+  "clean_yes_fine": 9,
+  "continuous_yes_fine": 9,
+  "walls_yes_coarse": 0,
+  "clean_yes_coarse": 3,
+  "continuous_yes_coarse": 1
+ },
+ "area_change_by_round4_answer_fine": {
+  "clean_yes": {
+   "n": 9,
+   "median_area_change_v4_to_v5": 0.224
+  },
+  "clean_no": {
+   "n": 2,
+   "median_area_change_v4_to_v5": 0.045
+  },
+  "walls_yes": {
+   "n": 8,
+   "median_area_change_v4_to_v5": 0.368
+  },
+  "walls_no": {
+   "n": 3,
+   "median_area_change_v4_to_v5": 0.18
+  }
+ },
+ "notes_round4": 1
+}

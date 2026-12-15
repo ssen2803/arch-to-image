@@ -1,0 +1,61 @@
+{
+ "what": "השוואת פריסות שחולצו מטקסט מול התוכניות שפורסמו (מצרפי בלבד)",
+ "summary": {
+  "precision": [
+   0.613,
+   6
+  ],
+  "shuffle_mean": [
+   0.596,
+   6
+  ],
+  "mismatch_mean": [
+   0.553,
+   6
+  ],
+  "recall": [
+   0.212,
+   6
+  ],
+  "iou": [
+   0.162,
+   6
+  ],
+  "shuffle_rank": [
+   0.467,
+   6
+  ],
+  "th_err": [
+   0.157,
+   6
+  ],
+  "th_err_baseline": [
+   0.064,
+   6
+  ],
+  "th_err_stated": [
+   0.122,
+   5
+  ],
+  "th_err_stated_baseline": [
+   0.071,
+   5
+  ],
+  "loci_precision": [
+   0.738,
+   8
+  ],
+  "loci_precision_other_reports": [
+   0.1,
+   8
+  ],
+  "loci_recall": [
+   0.325,
+   7
+  ],
+  "n_reports": 8,
+  "n_built_median": 1.5,
+  "beats_95pct_of_shuffles": 0,
+  "beats_mismatch": 4
+ }
+}

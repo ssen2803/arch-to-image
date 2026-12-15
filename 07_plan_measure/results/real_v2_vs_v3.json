@@ -1,0 +1,20 @@
+{
+ "what": "Version 2 vs version 3 wall masks on the real plans, aggregates only (src/round2_metrics.py).",
+ "n_plans": 14,
+ "open_strokes_in_mask_median": {
+  "v2": 0.035,
+  "v3": 0.084
+ },
+ "built_area": {
+  "grew": 11,
+  "shrank": 1,
+  "grew_over_5m2": 2,
+  "change_median_m2": 1.799
+ },
+ "L_label_inside_mask": {
+  "n_plans_with_L": 12,
+  "unchanged": 12,
+  "median_v2": 0.036,
+  "median_v3": 0.036
+ }
+}

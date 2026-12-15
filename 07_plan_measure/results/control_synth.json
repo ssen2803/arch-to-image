@@ -1,0 +1,47 @@
+{
+ "what": "ביקורת חיובית סינתטית להשוואה הגאומטרית",
+ "n_plans": 16,
+ "shuffles": 20,
+ "all": {
+  "n": 16,
+  "precision": 0.809,
+  "shuffle_mean": 0.393,
+  "rank": 0.972,
+  "beats_95pct": 0.938
+ },
+ "k6": {
+  "n": 16,
+  "precision": 0.863,
+  "shuffle_mean": 0.623,
+  "rank": 0.975,
+  "beats_95pct": 0.938
+ },
+ "k3": {
+  "n": 16,
+  "precision": 0.929,
+  "shuffle_mean": 0.795,
+  "rank": 0.891,
+  "beats_95pct": 0.625
+ },
+ "k3_jit1": {
+  "n": 16,
+  "precision": 0.819,
+  "shuffle_mean": 0.786,
+  "rank": 0.663,
+  "beats_95pct": 0.188
+ },
+ "k3_jit3": {
+  "n": 16,
+  "precision": 0.797,
+  "shuffle_mean": 0.798,
+  "rank": 0.522,
+  "beats_95pct": 0.125
+ },
+ "mismatch": {
+  "n": 16,
+  "precision": 0.841,
+  "shuffle_mean": 0.749,
+  "rank": 0.753,
+  "beats_95pct": 0.438
+ }
+}

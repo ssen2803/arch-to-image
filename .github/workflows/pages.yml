@@ -1,4 +1,4 @@
-# Publishes only the two HTML decks and their index page, not the whole repository.
+# Publishes only the HTML decks and their index page, not the whole repository.
 name: slides on GitHub Pages
 
 on:
@@ -26,7 +26,7 @@ jobs:
       - name: Collect the pages
         run: |
           mkdir _site
-          cp slides/index.html slides/proposal.html slides/midterm.html _site/
+          cp slides/index.html slides/proposal.html slides/midterm.html slides/progress.html _site/
           ls -l _site
       - uses: actions/upload-pages-artifact@v5
         with:

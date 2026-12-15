@@ -1,0 +1,300 @@
+<!-- title: ArchaeoLayout: midterm, the current process -->
+<!-- Numbers come from 07_plan_measure/results, 06_layout_prior/results and the 07 README, which an independent check verified on 15 Dec 2026. Real plans are never shown: every picture here is synthetic. -->
+
+<section class="slide night">
+<div class="abs" style="left:110px;top:150px;width:720px">
+<p style="font-size:76px;line-height:1.08;font-weight:600">Reading published excavation plans, without annotating them</p>
+<p class="t-l" style="margin-top:44px;color:var(--night-ink-2)">ArchaeoLayout. Midterm: the current process<br>Deep Generative Models</p>
+<p class="t-s" style="margin-top:110px">Sean Geller Yanovich</p>
+<p class="t-s mut">Computer Science, Holon Institute of Technology (HIT)<br>Lecturer: Dr. Alexander (Sasha) Apartsin</p>
+</div>
+<h1 style="display:none">Reading published excavation plans, without annotating them</h1>
+<div class="abs" style="left:880px;top:170px;width:930px;display:grid;grid-template-columns:1fr 1fr;gap:26px">
+<figure><div class="im" style="height:470px;background:#fff">{{ img('07_plan_measure/results/v5_examples.png', 900, crop=(.345,.012,.655,.225), alt='Wall mask from hand-written rules', style='object-fit:contain') }}</div><figcaption>Hand-written rules (version 4)</figcaption></figure>
+<figure><div class="im" style="height:470px;background:#fff">{{ img('07_plan_measure/results/v5_examples.png', 900, crop=(.678,.012,.988,.225), alt='Wall mask from the component graph and classifiers', style='object-fit:contain') }}</div><figcaption>Component graph + classifiers (version 5)</figcaption></figure>
+</div>
+<p class="abs t-xs" style="left:880px;top:740px;width:930px;color:var(--night-ink-2)">Red: what each version marks as wall, on a synthetic plan whose truth we know. Real plans stay private under the approval terms.</p>
+<aside>Since the last presentation the project moved from example texts that I wrote to real excavation reports, approved by the Israel Antiquities Authority. Real reports come with published plans, so the plan became the reference. I cannot annotate plans myself, because deciding what is a wall is an archaeologist's job, so the system reads the plan automatically. Today: what changed, the data, the baseline, a model that learned from synthetic truth, errors, and the plan to the end.</aside>
+</section>
+
+<section class="slide">
+<h2>What the project is, and what changed since the proposal</h2>
+<div class="abs sheet" style="left:110px;top:168px;width:1700px;padding:22px 32px"><p class="t-l">From a written excavation report, build a layout where every element is backed by a quote, generate a labelled hypothetical image, and <b>measure how far the text agrees with the plan the excavators published.</b></p></div>
+<div class="abs" style="left:110px;top:330px;width:1700px">
+<table class="pad">
+<tr><th style="width:15%">Part</th><th style="width:27%">Proposal (November)</th><th style="width:30%">Now (December)</th><th>Why it changed</th></tr>
+<tr><td><b>Data</b></td><td>8 report texts written for the project</td><td><b>44 real reports</b> approved by the Israel Antiquities Authority; plans of the first 14 in hand</td><td>Test on real material, not on our own examples</td></tr>
+<tr><td><b>Stage 1 model</b></td><td>Claude, through the API</td><td><b>Local Gemma 4 26B</b> (Ollama) for real reports; Claude only on our texts</td><td>Approval condition: no training rights for an AI service</td></tr>
+<tr><td><b>Reference</b></td><td>A layout drawn by hand</td><td><b>The published plan, read automatically</b> (new stage)</td><td>Annotating plans is expert work; we do not do it</td></tr>
+<tr><td><b>Scope</b></td><td>Any period</td><td><b>Byzantine</b>, plus Late Roman, Early Islamic and Iron Age for contrast</td><td>Learn the building types of one period</td></tr>
+<tr class="us"><td><b>Trained models</b></td><td>U-Net for walls in drone tiles</td><td>Also: <b>graph classifiers</b> for plans, and a <b>layout prior</b> that completes a partial plan</td><td>Text says which rooms exist, rarely where</td></tr>
+</table></div>
+<p class="src">Unchanged: the research question (does an extracted layout make the image more faithful than text alone?) and the output (an image labelled as a hypothetical reconstruction).</p>
+<aside>The task did not change, the material did. Five changes, each with its reason. The approval brought real reports, so the reference became the published plan. Its conditions moved real text to a local model. Because I am not an archaeologist and do not annotate plans, plan reading had to be automatic. And because text rarely says where things are, I added a trained layout prior.</aside>
+</section>
+
+<section class="slide" data-id="arch">
+<h2>The system now: two inputs, one comparison</h2>
+<p class="sub">Everything that touches a real report runs on the laptop. A person answers yes/no questions; no one draws on a plan.</p>
+<p class="abs lanel" style="left:110px;top:232px">From the report text</p>
+<div class="abs lane" style="left:110px;top:270px;width:1700px;height:250px">
+<div class="stg"><h4>Report</h4><p>Hebrew free text from the publisher's journal</p><span class="st">44 approved</span></div>
+<div class="arw">→</div>
+<div class="stg k"><span class="pb">1</span><h4>1 · Extract</h4><p>Local Gemma 4 26B returns JSON in our schema; a validator sends errors back, up to 3 tries</p><span class="st">10 of 14 valid</span></div>
+<div class="arw">→</div>
+<div class="stg"><h4>Layout</h4><p>Elements with loci (L102), walls (W5), sizes, quotes, evidence level</p><span class="st">built</span></div>
+<div class="arw">→</div>
+<div class="stg k"><span class="pb">4</span><h4>4 · Complete</h4><p>Layout prior, trained by us, fills what the text leaves out</p><span class="st part">synthetic pilot</span></div>
+<div class="arw">→</div>
+<div class="stg k"><span class="pb">5</span><h4>5 · Image</h4><p>SD 1.5 + ControlNet, labelled hypothetical</p><span class="st part">example texts</span></div>
+</div>
+<p class="abs lanel" style="left:110px;top:568px">From the published plan</p>
+<div class="abs lane" style="left:110px;top:606px;width:1700px;height:250px">
+<div class="stg"><h4>Plan</h4><p>Scanned line drawing: stones, labels, scale bar, grid</p><span class="st">14 plans</span></div>
+<div class="arw">→</div>
+<div class="stg k"><span class="pb">2</span><h4>2 · Read</h4><p>Scale bar: classical CV. Labels and metres: local vision model. Walls: graph + classifiers</p><span class="st">scale 14 of 14</span></div>
+<div class="arw">→</div>
+<div class="stg"><h4>Measured plan</h4><p>Wall mask in metres, W and L label positions</p><span class="st">built</span></div>
+<div class="arw">→</div>
+<div class="stg k"><span class="pb">3</span><h4>3 · Compare</h4><p>Each layout element against its label on the plan, versus shuffles</p><span class="st part">first results</span></div>
+<div class="arw">→</div>
+<div class="stg"><h4>Human QA</h4><p>Four yes/no questions per plan, about 5 minutes a round</p><span class="st">4 rounds</span></div>
+</div>
+<p class="src">Green: built and tested. Brown: partly done. The numbered stages are the ones with models.</p>
+<aside>Two lanes meet in stage three. The upper lane is the original pipeline, now with a local model. The lower lane is new: reading the published plan. The scale bar is classical image processing, the text on the plan is read by a local vision model, and the walls come from a graph of ink components with two classifiers, which is the main technical work of the last two weeks. A person checks every version with yes/no questions.</aside>
+</section>
+
+<section class="slide" data-id="gov">
+<h2>Real reports: the approval, step by step</h2>
+<div class="abs" style="left:110px;top:170px;width:900px">
+<table class="pad tight">
+<tr><th style="width:22%">Date</th><th>Step</th></tr>
+<tr><td>14 Nov</td><td>Request to the publications department of the Israel Antiquities Authority</td></tr>
+<tr><td>1 Dec</td><td>Approved in principle, academic use only, with conditions</td></tr>
+<tr><td>6 Dec</td><td>Closed list sent: 14 Byzantine reports; asked to train a local model on plan geometry</td></tr>
+<tr><td>10 Dec</td><td>Training approved, for personal use within this project only</td></tr>
+<tr><td>13 Dec</td><td>Supplementary list of 30 reports approved, four periods</td></tr>
+<tr class="us"><td>14 Dec</td><td>A senior IAA archaeologist assigned as advisor; first meeting being set</td></tr>
+</table></div>
+<div class="abs" style="left:1080px;top:170px;width:730px">
+<h3>Conditions, and how we meet them</h3>
+<ul class="tick" style="margin-top:18px">
+<li class="t-s"><b>Closed list, manual download.</b> No scraping; every file downloaded by hand, logged in a private registry.</li>
+<li class="t-s"><b>Nothing in the public repository.</b> Texts, plans, masks and outputs that quote reports stay in a git-ignored folder.</li>
+<li class="t-s"><b>No training rights for an AI service.</b> Real reports run on a local model; scripts print numbers only.</li>
+<li class="t-s"><b>Weights stay private,</b> used in this project only.</li>
+<li class="t-s"><b>Credit</b> on any example shown: courtesy of the IAA, from Hadashot Arkheologiyot, year and author.</li>
+</ul></div>
+<p class="src">The repository holds code, synthetic data and aggregate numbers only.</p>
+<aside>This is the part that took most of the calendar. The request went out in mid-November. The approval came on the first of December with conditions: a closed list, manual download, nothing in the public repository, and no training rights for any AI service. That is why real reports run on a local model. Since then they approved training a local model on plan geometry, a second list of thirty reports from four periods, and assigned an archaeologist as advisor.</aside>
+</section>
+
+<section class="slide">
+<h2>Previous work: what each paper changed in our design</h2>
+<div class="abs" style="left:110px;top:160px;width:1700px">
+{{ PAPERS }}
+</div>
+<p class="src">{{ PAPERS_SRC }}</p>
+<aside>{{ PAPERS_NOTE }}</aside>
+</section>
+
+<section class="slide">
+<h2>Data: real material for testing, synthetic truth for learning</h2>
+<div class="abs" style="left:110px;top:160px;width:1700px">
+<table class="pad">
+<tr><th style="width:21%">Set</th><th style="width:31%">Size</th><th style="width:22%">Labels</th><th>Used for</th></tr>
+<tr><td><b>Real, closed list</b></td><td>14 Byzantine reports (2026 volume); 14 plans in 11 of them</td><td>None. Read automatically</td><td>Extraction, plan reading, human QA. Never for fitting a model</td></tr>
+<tr><td><b>Real, supplementary</b></td><td>30 reports, four periods; plans still to download by hand</td><td>None</td><td>Next: per-period data</td></tr>
+<tr class="us"><td><b>Synthetic plans</b></td><td>Generator: 4 drawing styles, grid, dashes, labels, JPEG and blur; levels 1 and 2 add the failures QA rounds 1–2 found</td><td>Wall mask, every W and L label, by construction</td><td>Train 320 plans; tune 2 sets; test 4 sets × 64 (separate seeds)</td></tr>
+<tr><td><b>Synthetic layouts</b></td><td>3,000 per generator (courtyard house, random), 80/10/10</td><td>Full layout</td><td>Layout prior</td></tr>
+<tr><td><b>Our example texts</b></td><td>8 texts with hand-built layouts</td><td>Layout</td><td>Comparing extraction models</td></tr>
+</table></div>
+<div class="abs g3" style="left:110px;top:810px;width:1700px">
+<div class="note"><p class="t-s"><b>Splits by seed range.</b> Training from seed 300000, tuning 1000 and 20000, tests 40000 to 160000. No plan is shared.</p></div>
+<div class="note b"><p class="t-s"><b>Real plans are not a training set.</b> They are the out-of-distribution check, judged by a person.</p></div>
+<div class="note o"><p class="t-s"><b>Four drawing styles:</b> stone outlines, grey stones, solid fill, two parallel lines.</p></div>
+</div>
+<p class="src">Report texts and plans: courtesy of the Israel Antiquities Authority, Hadashot Arkheologiyot. Not reproduced here.</p>
+<aside>Two kinds of data. Real reports, which have no labels and which I may not annotate; they are only for testing, through numbers and a human check. And synthetic plans, from a generator I wrote, where the truth is known by construction. The generator draws the four styles we see in Byzantine plans, plus every failure the human checks revealed. Training, tuning and test sets come from separate seed ranges.</aside>
+</section>
+
+<section class="slide">
+<h2>EDA: four findings, each one changed the system</h2>
+<div class="abs g2" style="left:110px;top:170px;width:1700px;row-gap:46px">
+<div class="row" style="gap:30px"><p class="big" style="min-width:400px;white-space:nowrap;font-size:84px">35% <span style="font-size:52px">vs</span> 15%</p><div><h4>Ink left unexplained, real vs synthetic</h4><p class="t-s mut">The generator was too clean, so synthetic scores flattered us. It now draws open stones, broken outlines and labels: 18%.</p></div></div>
+<div class="row" style="gap:30px"><p class="big" style="min-width:400px;white-space:nowrap;font-size:84px">3 <span style="font-size:52px">of</span> 14</p><div><h4>Plans are coarse site plans</h4><p class="t-s mut">Under 10 pixels per metre (these: 2–5) a wall is a few pixels wide. These three are left out of geometric scores.</p></div></div>
+<div class="row" style="gap:30px"><p class="big" style="min-width:400px;white-space:nowrap;font-size:84px">1.5 <span style="font-size:52px">vs</span> 11</p><div><h4>W labels vs L labels, median per plan</h4><p class="t-s mut">W is rare (0–5 per plan), so it can anchor a wall but not find walls alone. The generator's simulated reading keeps 20% of W to match.</p></div></div>
+<div class="row" style="gap:30px"><p class="big" style="min-width:400px;white-space:nowrap;font-size:84px">5 <span style="font-size:52px">of</span> 9</p><div><h4>Reports with under 4 loci we can place</h4><p class="t-s mut">22 of 59 extracted elements have no position in the text. This is why the layout prior exists.</p></div></div>
+</div>
+<div class="abs sheet" style="left:110px;top:760px;width:1700px;padding:16px 26px"><p class="t-s"><b>Also:</b> the scale bar was found in 14 of 14 plans and a person confirmed all of them. Wall thickness is plausible (0.35–1.6 m) in 13 of 14; the exception is a coarse site plan.</p></div>
+<p class="src">Real plans: aggregates only, printed by local scripts (07_plan_measure/src). Synthetic: results/eval_synth*.json.</p>
+<aside>Four numbers from the data, each with what it changed. First, a simple measure, how much ink the first stage cannot explain, showed the generator was cleaner than real plans, so I added the patterns the human check found. Second, three plans are site plans too coarse to measure. Third, wall labels are rare, so they can anchor but not find walls. Fourth, most reports do not say where things are, which motivates the layout prior.</aside>
+</section>
+
+<section class="slide">
+<h2>Baseline: hand-written rules, improved over three QA rounds</h2>
+<p class="sub">Classical image processing (scipy only). Each version fixed what the previous human check found.</p>
+<div class="abs" style="left:110px;top:238px;width:1700px">
+<table class="pad">
+<tr><th style="width:8%">Version</th><th style="width:46%">What it adds</th><th class="n" style="width:14%">IoU, synthetic</th><th class="n" style="width:12%">QA: walls</th><th class="n" style="width:10%">QA: clean</th><th class="n">QA: continuous</th></tr>
+<tr><td>1</td><td>Binarize, remove grid and dashed lines, fill small holes</td><td class="n">0.76</td><td class="n">6 / 14</td><td class="n">10 / 14</td><td class="n">not asked</td></tr>
+<tr><td>2</td><td>Grey fill, join single stones, close two-line walls, remove mosaic</td><td class="n">0.80</td><td class="n">6 / 14</td><td class="n">13 / 14</td><td class="n">not asked</td></tr>
+<tr><td>3</td><td>Stones with open outlines; bridge the empty core of a wall</td><td class="n">0.79</td><td class="n">8 / 14</td><td class="n">8 / 14</td><td class="n">7 / 14</td></tr>
+<tr class="us"><td>4</td><td>Version 3 additions narrowed, since they added red outside walls</td><td class="n">0.80</td><td class="n" colspan="3" style="text-align:center">judged in round 4, beside version 5</td></tr>
+</table></div>
+<div class="abs g3" style="left:110px;top:760px;width:1700px">
+<div class="note"><p class="t-s"><b>On the hard test sets</b> (with the failure patterns), version 4 reaches IoU 0.68 to 0.71: the number to beat.</p></div>
+<div class="note b"><p class="t-s"><b>Another baseline we dropped:</b> the local vision model as judge. It agreed with the person on walls in 5 of 14 plans.</p></div>
+<div class="note o"><p class="t-s"><b>Every version is frozen</b> and re-run on the same sets, so comparisons share a split.</p></div>
+</div>
+<p class="src">IoU: base set of 40 synthetic plans (07_plan_measure README, section 2). QA: 14 real plans, yes/no answers by one person.</p>
+<aside>The baseline is not a weak straw man: it is four versions of hand-written rules, each fixing what the previous human round found. On the clean synthetic set they all reach about 0.8. The human rounds tell a different story: version 3 found more walls but got dirtier, which is how I learned I needed a dirt measure. On the hard sets, version 4 scores 0.68 to 0.71. I also tried a local vision model as an automatic judge, and it could not tell the versions apart.</aside>
+</section>
+
+<section class="slide">
+<h2>Version 5: a graph of ink components, and two classifiers</h2>
+<p class="sub">Every component gets a feature vector, every pair of neighbours gets one too, and the models learn from synthetic truth.</p>
+<div class="abs lane" style="left:110px;top:240px;width:1700px;height:250px">
+<div class="stg"><h4>Nodes</h4><p>Ink components; big ones cut into 1 m tiles. 35 features: area, thickness, fill, shape, distance to the nearest W and L label</p></div>
+<div class="arw">→</div>
+<div class="stg"><h4>Edges</h4><p>Each node picks up to 8 neighbours within 1 m, boundary to boundary. Features: gap, facing width, alignment, ink between</p></div>
+<div class="arw">→</div>
+<div class="stg k"><h4>Two classifiers</h4><p>Gradient-boosted trees (scikit-learn). Node: is it wall? Edge: bridge the gap? The edge model also sees the node scores</p></div>
+<div class="arw">→</div>
+<div class="stg"><h4>Mask</h4><p>Wall nodes, plus the hull between bridged pairs. Veto: never bridge over an L label</p></div>
+</div>
+<div class="abs g3" style="left:110px;top:590px;width:1700px">
+<div><p class="big" style="font-size:84px">320</p><p class="t-s mut">synthetic plans: 147,808 nodes (34% wall), 623,700 edges (27% bridge). Labels come from the known truth.</p></div>
+<div><p class="big" style="font-size:84px">0.99</p><p class="t-s mut">AUC for nodes and for edges, out of fold, grouped by plan. Training takes about 3.5 minutes on the laptop.</p></div>
+<div><p class="big" style="font-size:84px">0.82</p><p class="t-s mut">IoU with perfect node and edge labels: the ceiling of this design. Version 5 reaches 0.77, version 4 0.72 (16 tuning plans).</p></div>
+</div>
+<p class="src">07_plan_measure/src/plan_graph.py, train_graph.py; results/v5_training.json, v5_diagnostics.json. Thresholds chosen on the two tuning sets only; success criteria written in a file before the test (the file is not in git, so the order is not provable).</p>
+<aside>This was the idea I wanted to try: stop writing rules and let a model decide. Each ink component is a node with a feature vector. Each pair of nearby components is an edge with its own vector: how wide the gap is, whether they face each other, whether something lies between them. One classifier says which nodes are wall, the other which gaps to bridge. The W and L labels enter as features, and as a veto: we never bridge over a locus label, which marks a room. No one annotated anything: the labels come from synthetic plans where the truth is known.</aside>
+</section>
+
+<section class="slide">
+<h2>Results: version 5 beats the rules on every test set</h2>
+<div class="abs" style="left:110px;top:160px;width:1000px">
+<table class="pad tight">
+<tr><th style="width:24%">Test set (64 plans)</th><th class="n">IoU</th><th class="n">Continuous walls</th><th class="n">Stray, m² (median)</th></tr>
+<tr><td>A (40000)</td><td class="n">0.68 → <b>0.77</b></td><td class="n">73% → <b>87%</b></td><td class="n">1.27 → <b>0.41</b></td></tr>
+<tr><td>B (80000)</td><td class="n">0.68 → <b>0.77</b></td><td class="n">75% → <b>88%</b></td><td class="n">0.60 → <b>0.32</b></td></tr>
+<tr><td>C (120000)</td><td class="n">0.71 → <b>0.77</b></td><td class="n">74% → <b>87%</b></td><td class="n">0.68 → <b>0.41</b></td></tr>
+<tr><td>D (160000)</td><td class="n">0.69 → <b>0.76</b></td><td class="n">73% → <b>87%</b></td><td class="n">0.57 → <b>0.15</b></td></tr>
+</table>
+<p class="t-s mut" style="margin-top:14px">Version 4 → version 5. Precision stays at about 0.86; recall rises from 0.77 to 0.88. Regression check on the easy sets: 0.80 → 0.80.</p>
+<h3 style="margin-top:34px">Do the W and L labels matter? Same model, trained without them</h3>
+<table class="pad tight" style="margin-top:10px">
+<tr><th style="width:52%"></th><th class="n">With W/L</th><th class="n">Without</th></tr>
+<tr><td>IoU, sets A / B</td><td class="n">0.77 / 0.77</td><td class="n">0.75 / 0.76</td></tr>
+<tr class="us"><td>Real plans: marked area vs version 4</td><td class="n"><b>+23%</b></td><td class="n"><b>+101%</b></td></tr>
+<tr><td>Real plans with more L labels inside the mask</td><td class="n">0 of 12</td><td class="n">4 of 12</td></tr>
+</table></div>
+<div class="abs" style="left:1170px;top:160px;width:640px;display:grid;grid-template-columns:1fr 1fr;gap:16px">
+<figure><div class="im" style="height:330px;background:#fff">{{ img('07_plan_measure/results/v5_examples.png', 700, crop=(.345,.76,.655,.985), alt='Version 4 on a synthetic plan', style='object-fit:contain') }}</div><figcaption class="cp">Version 4</figcaption></figure>
+<figure><div class="im" style="height:330px;background:#fff">{{ img('07_plan_measure/results/v5_examples.png', 700, crop=(.678,.76,.988,.985), alt='Version 5 on a synthetic plan', style='object-fit:contain') }}</div><figcaption class="cp">Version 5</figcaption></figure>
+<figure><div class="im" style="height:330px;background:#fff">{{ img('07_plan_measure/results/v5_examples.png', 700, crop=(.012,.76,.322,.985), alt='Truth of the synthetic plan', style='object-fit:contain') }}</div><figcaption class="cp">Truth</figcaption></figure>
+<div><p class="t-xs mut" style="margin-top:10px">A synthetic tuning plan, loose stones and circular installations. Red: marked as wall.</p></div>
+</div>
+<p class="src">results/v5_criteria.md, eval_synth_realism2_test*.json, real_v4_vs_v5*.json. Criteria were set for A and B; C and D were added after they passed. Adopted variant 5.2 differs by 0.002 IoU or less.</p>
+<aside>The success criteria were written for sets A and B before running them, and version 5 passed; C and D, added later, agree. IoU rises from about 0.69 to 0.77, continuous walls from about 74 to 87 percent, and stray marks fall by 40 to 73 percent. Precision does not drop: the gain is in walls found. The lower table answers the question about the W and L labels. On synthetic plans they add little. On real plans they are what stops the model from filling whole rooms: without them the marked area doubles. That run also drops the veto, and no person judged its masks.</aside>
+</section>
+
+<section class="slide">
+<h2>Human check vs version 3: cleaner, more continuous</h2>
+<div class="abs" style="left:110px;top:170px;width:940px">
+{{ qa_chart(Q4) }}
+<p class="t-xs mut" style="margin-top:6px">Yes answers out of 14 real plans, one person, the same plans in every round. Round 4 showed version 4 beside version 5; version 4 was never judged alone, so part of the gain may be its.</p>
+</div>
+<div class="abs" style="left:1130px;top:178px;width:680px">
+<h3>Round 3 → round 4, plan by plan</h3>
+<table class="pad tight" style="margin-top:14px">
+<tr><th>Question</th><th class="n">no → yes</th><th class="n">yes → no</th></tr>
+<tr><td>Clean</td><td class="n"><b>{{ Q4['round3_to_round4_transitions']['clean'].get('no->yes', 0) }}</b></td><td class="n">{{ Q4['round3_to_round4_transitions']['clean'].get('yes->no', 0) }}</td></tr>
+<tr><td>Continuous</td><td class="n"><b>{{ Q4['round3_to_round4_transitions']['continuous'].get('no->yes', 0) }}</b></td><td class="n">{{ Q4['round3_to_round4_transitions']['continuous'].get('yes->no', 0) }}</td></tr>
+<tr><td>Most walls</td><td class="n">{{ Q4['round3_to_round4_transitions']['walls'].get('no->yes', 0) }}</td><td class="n">{{ Q4['round3_to_round4_transitions']['walls'].get('yes->no', 0) }}</td></tr>
+</table>
+<div class="note" style="margin-top:30px"><p class="t-s"><b>No sign that the added area sits on text or grid:</b> 12 of 14 judged clean, and the {{ Q4['area_change_by_round4_answer_fine']['clean_no']['n'] }} not clean grew least (+{{ pct(Q4['area_change_by_round4_answer_fine']['clean_no']['median_area_change_v4_to_v5'], 1) }} vs +{{ pct(Q4['area_change_by_round4_answer_fine']['clean_yes']['median_area_change_v4_to_v5'], 1) }} for the {{ Q4['area_change_by_round4_answer_fine']['clean_yes']['n'] }} clean; detailed plans only).</p></div>
+<div class="note b" style="margin-top:22px"><p class="t-s"><b>All four questions yes:</b> {{ Q4['yes_counts']['round3_v3']['all_four'] }} of 14 in round 3, <b>{{ Q4['yes_counts']['round4_v5']['all_four'] }} of 14</b> in round 4.</p></div>
+</div>
+<p class="src">07_plan_measure/results/qa_round4.json, qa_rounds.json. Plans with at least 10 pixels per metre for the area numbers.</p>
+<aside>The synthetic numbers mean little if a person disagrees, so the same fourteen real plans went through a fourth round. Clean went from 8 to 12, continuous from 7 to 10, and plans passing all four questions from 5 to 8. These gains are against version 3, the last version judged on its own; version 4 was shown only beside version 5. The question I was worried about was whether the extra area is dirt. There is no sign of it on text or grid: twelve of fourteen were judged clean, and the two that were not grew least. With two plans that is a hint, not proof. What did not move is "most walls marked": 8 of 14, the same as before. The next slide is about why.</aside>
+</section>
+
+<section class="slide">
+<h2>Error analysis: where version 5 still fails, and why</h2>
+<div class="abs" style="left:110px;top:160px;width:1100px">
+<table class="pad tight">
+<tr><th style="width:27%">Error</th><th style="width:20%">How often</th><th style="width:28%">Likely cause</th><th>Fix</th></tr>
+<tr><td><b>Walls missed on site plans</b></td><td>3 of 3 coarse plans: "most walls" no; note: "missed most walls"</td><td>Walls a few pixels wide; components merge</td><td>Flag and report apart; no claim there</td></tr>
+<tr class="us"><td><b>Walls missed on detailed plans</b></td><td>3 of 11 plans: "most walls" no</td><td>Probably a drawing style outside the generator</td><td>Add the style to the generator; retrain</td></tr>
+<tr><td><b>Wrong bridges, e.g. wedges toward grid and labels</b></td><td>307 of 8,233 bridges (synthetic)</td><td>Edge model bridges to nearby lines</td><td>Better neighbour rule (next slide)</td></tr>
+<tr><td><b>Installations taken as wall</b></td><td>Seen in synthetic error maps</td><td>Not diagnosed; there is no installation class</td><td>Separate installation class</td></tr>
+<tr><td><b>Real area grows more than expected</b></td><td>+23% real vs about +13% expected from synthetic</td><td>Real plans differ from the generator</td><td>Human round said clean; keep checking</td></tr>
+</table></div>
+<figure class="abs" style="left:1260px;top:160px;width:550px">
+<div class="im" style="height:540px;background:#fff">{{ img('07_plan_measure/results/v5_errors.png', 900, crop=(.51,0,1,1), alt='Error map of version 5 on a synthetic plan', style='object-fit:contain') }}</div>
+<figcaption>Synthetic tuning plan. Grey: correct. Red: marked but not wall. Blue: wall missed.</figcaption>
+</figure>
+<p class="src">At a bridge threshold of 0.9, 125 of 7,316 bridges are wrong, but IoU falls (0.756 vs 0.767); the threshold rule chose 0.7.</p>
+<aside>Five error types, with how often and the likely cause. The biggest one for the person is missed walls. On the three coarse site plans that is expected and I will report them apart. On three of the eleven detailed plans it probably means a drawing style the generator does not make, so the fix is likely in the generator. On synthetic plans many red wedges are bridges to grid lines and labels: the edge model connects things that are near but not related. That led to the next experiment.</aside>
+</section>
+
+<section class="slide">
+<h2>{{ V6_TITLE }}</h2>
+{{ V6_BODY }}
+<aside>{{ V6_NOTE }}</aside>
+</section>
+
+<section class="slide">
+<h2>Back to the question: what the text gets right about the plan</h2>
+<div class="abs g3" style="left:110px;top:180px;width:1700px">
+<div><p class="big">0.77</p><h4 style="margin-top:10px">of extracted loci appear on the plan</h4><p class="t-s mut">vs 0.10 on plans of other reports (9 reports). The text gives the inventory.</p></div>
+<div><p class="big">1 <span style="font-size:60px">of</span> 7</p><h4 style="margin-top:10px">layouts beat 95% of random placements</h4><p class="t-s mut">Shifting the whole layout as one block. Precision of built area 0.51, vs 0.48 for shuffles and 0.53 for another report's layout.</p></div>
+<div><p class="big">4.9 m</p><h4 style="margin-top:10px">median error, locus by locus</h4><p class="t-s mut">vs 7.7 m with shuffled loci; combined p = 0.02 over 4 reports, mostly from one of them.</p></div>
+</div>
+<div class="abs sheet" style="left:110px;top:520px;width:1700px;padding:20px 28px">
+<p class="t-l"><b>Reading:</b> the text says what was found; where it was is given only roughly, if at all. So the image generator needs more than the text: the layout prior on the next slide.</p></div>
+<p class="src">07_plan_measure/results/compare_summary.json, loci_summary.json. Computed on version 3 masks, before version 5; small samples, trends only.</p>
+<aside>This is the research question, on real reports, for the first time. The extracted inventory is right: 77 percent of the loci the model extracted from the text appear on the plan, against 10 percent by chance. The arrangement is weak: as one block it beats random placement in only one of seven reports. Matching locus by locus is stronger and suggests an arrangement that is off by a few metres. These are four to nine reports, so I present them as trends, and they were computed before version 5.</aside>
+</section>
+
+<section class="slide">
+<h2>The model we train: a layout prior that completes a partial plan</h2>
+<div class="abs" style="left:110px;top:160px;width:1000px">
+<p class="t-s">An encoder–decoder (U-Net, 1.95M parameters, trained from scratch) sees part of a layout, as a 64×64 grid of 25 cm cells, and predicts the rest: walls, floors, installations, pits.</p>
+<table class="pad tight" style="margin-top:20px">
+<tr><th style="width:40%">Train → test, what is hidden</th><th class="n">Wall IoU: retrieval / model</th><th class="n">Invented walls</th></tr>
+<tr><td>Courtyard → courtyard, window</td><td class="n">0.26 / <b>0.52</b></td><td class="n">0.087</td></tr>
+<tr><td>Courtyard → courtyard, elements</td><td class="n">0.20 / <b>0.75</b></td><td class="n">0.021</td></tr>
+<tr class="us"><td>Courtyard → random, window</td><td class="n">0.16 / 0.31</td><td class="n"><b>0.107</b></td></tr>
+<tr><td>Random → random, window</td><td class="n">0.24 / 0.41</td><td class="n">0.028</td></tr>
+</table>
+<p class="t-s mut" style="margin-top:14px">Beats nearest-plan retrieval in all 8 settings. Mean of 3 seeds.</p>
+<div class="note o" style="margin-top:26px"><p class="t-s"><b>The risk is imposing a building type:</b> on random layouts, a model trained on courtyard houses invents about 4× more walls than one trained on random layouts (0.107 vs 0.028). With a period label it has never seen, invented walls jump to 0.56, against 0.11 with "unknown".</p></div>
+</div>
+<figure class="abs" style="left:1170px;top:160px;width:640px">
+<div class="im" style="height:450px;background:#fff">{{ img('06_layout_prior/results/examples.png', 900, alt='Layout prior examples', style='object-fit:contain') }}</div>
+<figcaption>Synthetic test layouts. Left to right: input, retrieval, model, truth.</figcaption>
+</figure>
+<div class="abs note b" style="left:1170px;top:690px;width:640px"><p class="t-s"><b>Rules for real data:</b> the period comes only from dating stated in the report; a period with fewer than about 20 training plans gets "unknown".</p></div>
+<p class="src">06_layout_prior/results/layout_prior.json, period_label.json. Synthetic only so far; training on real plan geometry approved 10 Dec.</p>
+<aside>The text leaves gaps, so I train a model to fill them. It sees part of a layout and predicts the rest. On synthetic courtyard houses it beats retrieving the nearest training plan in every setting. The danger is that it imposes the building type it was trained on: on random layouts it invents about four times more walls than a model trained on them, and a period label it never saw makes it much worse. So the period comes only from dating stated in the report, and every completion is reported with its invention rate.</aside>
+</section>
+
+<section class="slide" data-id="plan">
+<h2>Completion plan</h2>
+<div class="abs" style="left:110px;top:150px;width:1700px">
+<table class="pad tight plan">
+<tr><th style="width:36%">Task and technical scope</th><th style="width:7%">Due</th><th style="width:20%">Expected output</th><th style="width:16%">Risk</th><th>Fallback</th></tr>
+<tr><td><b>Plan reader.</b> {{ V6_PLAN }}</td><td>Week 9</td><td>The plan reader for all reports</td><td>No gain on missed walls</td><td>Keep version 5.2</td></tr>
+<tr><td><b>Advisor meeting.</b> What counts as a wall in stone-by-stone plans; expert review of a sample of masks</td><td>Week 9</td><td>Expert check of the masks</td><td>Availability</td><td>Yes/no QA only</td></tr>
+<tr><td><b>Supplementary reports.</b> Manual download of the 30 plans; extraction and plan reading on all 44</td><td>Week 10</td><td>Per-period dataset</td><td>Manual work, time</td><td>Closed list only (14)</td></tr>
+<tr><td><b>Text vs plan, again.</b> Re-run on version 5 masks; local model vs Claude on our 8 texts</td><td>Week 10</td><td>Research question with all reports</td><td>Few placeable loci</td><td>Inventory measures only</td></tr>
+<tr><td><b>Layout prior on real geometry.</b> Fine-tune on plans read automatically; period label with "unknown"</td><td>Week 11</td><td>Completion with invention rate</td><td>About 40 plans</td><td>Synthetic prior; report the limit</td></tr>
+<tr><td><b>Images, three conditions.</b> Text only, extracted layout, completed layout; fidelity scores</td><td>Week 12</td><td>Images and scores per report</td><td>Generator invents walls</td><td>Schematic renderer</td></tr>
+<tr class="us"><td><b>Final presentation and repository.</b> Slides, README, notebooks, results that match</td><td>Week 13</td><td>Public, reproducible repository</td><td>Results late</td><td>Freeze results in week 12</td></tr>
+</table></div>
+<p class="src">Responsible for all tasks: Sean Geller Yanovich (one-person team). Trained models: graph classifiers for plans, layout prior (encoder–decoder), U-Net for drone tiles. Zero-shot: local language and vision models.</p>
+<aside>The plan follows the errors. First, decide the plan reader, and meet the advisor, who can tell me what counts as a wall, which is the one thing I cannot learn from synthetic plans. Then the thirty supplementary reports, downloaded by hand. Then the research question again, on the new masks and all reports. Then the layout prior on real geometry, and finally the images in three conditions. I work alone, so I own every task. The last item is the final presentation and the repository.</aside>
+</section>

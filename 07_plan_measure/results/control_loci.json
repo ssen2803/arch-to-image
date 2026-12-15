@@ -1,0 +1,83 @@
+{
+ "what": "ביקורת חיובית סינתטית למבחן הלוקוסים",
+ "n_plans": 12,
+ "correct": {
+  "n": 12,
+  "matched_median": 29.0,
+  "rmse_median_m": 0.6474294875663652,
+  "perm_rmse_median_m": 5.181731551544611,
+  "share_p_below_0.05": 1.0
+ },
+ "jitter_1m": {
+  "n": 12,
+  "matched_median": 29.0,
+  "rmse_median_m": 1.4232685041343842,
+  "perm_rmse_median_m": 5.162489011949339,
+  "share_p_below_0.05": 1.0
+ },
+ "jitter_3m": {
+  "n": 12,
+  "matched_median": 29.0,
+  "rmse_median_m": 3.697414719459874,
+  "perm_rmse_median_m": 5.769339441879383,
+  "share_p_below_0.05": 1.0
+ },
+ "random_positions": {
+  "n": 12,
+  "matched_median": 29.0,
+  "rmse_median_m": 5.674296540105706,
+  "perm_rmse_median_m": 5.592472913883243,
+  "share_p_below_0.05": 0.0
+ },
+ "correct_6": {
+  "n": 12,
+  "matched_median": 6.0,
+  "rmse_median_m": 0.49407470171691936,
+  "perm_rmse_median_m": 3.67273801422329,
+  "share_p_below_0.05": 1.0
+ },
+ "random_6": {
+  "n": 12,
+  "matched_median": 6.0,
+  "rmse_median_m": 4.830297292220964,
+  "perm_rmse_median_m": 4.531036118282506,
+  "share_p_below_0.05": 0.0
+ },
+ "correct_4": {
+  "n": 12,
+  "matched_median": 4.0,
+  "rmse_median_m": 0.5634919738840711,
+  "perm_rmse_median_m": 2.9813456842777386,
+  "share_p_below_0.05": 0.8333333333333334
+ },
+ "jitter_1m_4": {
+  "n": 12,
+  "matched_median": 4.0,
+  "rmse_median_m": 1.1731754278142903,
+  "perm_rmse_median_m": 2.9971599608969552,
+  "share_p_below_0.05": 0.3333333333333333
+ },
+ "jitter_3m_4": {
+  "n": 12,
+  "matched_median": 4.0,
+  "rmse_median_m": 2.9110822999669907,
+  "perm_rmse_median_m": 3.972408613547811,
+  "share_p_below_0.05": 0.08333333333333333
+ },
+ "random_4": {
+  "n": 11,
+  "matched_median": 4.0,
+  "rmse_median_m": 4.3536858427695,
+  "perm_rmse_median_m": 3.865392681036801,
+  "share_p_below_0.05": 0.09090909090909091
+ },
+ "walls_true_thickness_vs_mask": {
+  "n_walls": 262,
+  "mae_m": 0.1331609949258894,
+  "mae_const_m": 0.13131814641772524,
+  "n_stated": 262,
+  "mae_stated_m": 0.1331609949258894,
+  "mae_stated_const_m": 0.13131814641772524,
+  "corr": 0.29623580877859923
+ }
+}

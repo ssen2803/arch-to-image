@@ -1,0 +1,41 @@
+{
+ "what": "Training of the v5 graph classifiers on synthetic plans (labels from the generator's truth).",
+ "use_loci": true,
+ "edge_label": "segment",
+ "neighbors": "delaunay",
+ "bridge": "between",
+ "w_chains": null,
+ "plans": 320,
+ "train_sets": [
+  {
+   "realism": 2,
+   "seed0": 300000,
+   "per_style": 25,
+   "styles": "ALL_STYLES2"
+  },
+  {
+   "realism": 1,
+   "seed0": 310000,
+   "per_style": 12,
+   "styles": "ALL_STYLES"
+  },
+  {
+   "realism": 0,
+   "seed0": 320000,
+   "per_style": 12,
+   "styles": "STYLES"
+  }
+ ],
+ "nodes": 147808,
+ "nodes_wall_share": 0.3374,
+ "nodes_ignored": 3693,
+ "edges": 338145,
+ "edges_bridge_share": 0.2797,
+ "node_auc_out_of_fold": 0.9929,
+ "edge_auc_out_of_fold": 0.9922,
+ "seconds": {
+  "extract": 249,
+  "train": 71
+ }
+}
+exit 0

@@ -1,0 +1,72 @@
+{
+ "outline": {
+  "n": 8,
+  "bar_hit_rate": 1.0,
+  "bar_len_err_median": 0.01370918073980788,
+  "iou_true_scale_mean": 0.7564718584427027,
+  "precision_mean": 0.9341769411765335,
+  "recall_mean": 0.8016955394148311,
+  "iou_bar_scale_mean": 0.7501285978834404,
+  "thickness_abs_err_median_m": 0.031995209067768204
+ },
+ "gray": {
+  "n": 8,
+  "bar_hit_rate": 0.875,
+  "bar_len_err_median": 0.015557410133654786,
+  "iou_true_scale_mean": 0.7881146160674085,
+  "precision_mean": 0.8754344330278252,
+  "recall_mean": 0.8908972674166277,
+  "iou_bar_scale_mean": 0.7862165867176452,
+  "thickness_abs_err_median_m": 0.017584032108011516
+ },
+ "solid": {
+  "n": 8,
+  "bar_hit_rate": 0.625,
+  "bar_len_err_median": 0.011858439392928188,
+  "iou_true_scale_mean": 0.7749986299087535,
+  "precision_mean": 0.9056425689279985,
+  "recall_mean": 0.8509434487175437,
+  "iou_bar_scale_mean": 0.757299978542743,
+  "thickness_abs_err_median_m": 0.04062978711949228
+ },
+ "double_line": {
+  "n": 8,
+  "bar_hit_rate": 1.0,
+  "bar_len_err_median": 0.027319236498428386,
+  "iou_true_scale_mean": 0.3318625016896945,
+  "precision_mean": 0.822555716714752,
+  "recall_mean": 0.36859569171782386,
+  "iou_bar_scale_mean": 0.3318072658645811,
+  "thickness_abs_err_median_m": 0.07277614821643807
+ },
+ "light_gray": {
+  "n": 8,
+  "bar_hit_rate": 1.0,
+  "bar_len_err_median": 0.016785199046736338,
+  "iou_true_scale_mean": 0.11285629945021021,
+  "precision_mean": 0.687413705760878,
+  "recall_mean": 0.11984591831829758,
+  "iou_bar_scale_mean": 0.1129404406419977,
+  "thickness_abs_err_median_m": 0.05909786946732509
+ },
+ "loose_stones": {
+  "n": 8,
+  "bar_hit_rate": 1.0,
+  "bar_len_err_median": 0.01810643447725694,
+  "iou_true_scale_mean": 0.3151790658503538,
+  "precision_mean": 0.8180052587865132,
+  "recall_mean": 0.33864354730803836,
+  "iou_bar_scale_mean": 0.3487113083416446,
+  "thickness_abs_err_median_m": 0.08964413110734654
+ },
+ "all": {
+  "n": 48,
+  "bar_hit_rate": 0.9166666666666666,
+  "bar_len_err_median": 0.016785199046736338,
+  "iou_true_scale_mean": 0.5132471619015205,
+  "precision_mean": 0.8405381040657501,
+  "recall_mean": 0.5617702354821937,
+  "iou_bar_scale_mean": 0.5145173629986753,
+  "thickness_abs_err_median_m": 0.0461872353993914
+ }
+}

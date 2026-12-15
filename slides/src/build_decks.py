@@ -5,6 +5,7 @@ Results on a slide are read from result files in the repository (results/, 03_co
 
     ..\\..\\.venv\\Scripts\\python build_decks.py              # proposal.html + midterm.html
     ..\\..\\.venv\\Scripts\\python build_decks.py midterm      # one deck
+    ..\\..\\.venv\\Scripts\\python build_decks.py progress     # midterm talk of 16 Dec 2026 (texts that depend on running work: progress_parts.py)
 
 Template syntax: {{ python expression }}. The expression sees the helpers and the dictionaries defined in context().
 """
@@ -573,6 +574,50 @@ def he_quotes(ex, ids) -> str:
     return "".join(out) + esc(t[pos:])
 
 
+
+QA_COL = {"walls": "#1F62B8", "clean": "#B5770F", "continuous": "#9B3D8F"}   # validated: dataviz validate_palette.js, light
+
+
+def qa_chart(Q, w=900, h=430, fs=21):
+    """Human QA, yes counts out of 14 per round and question. Grouped columns, values on top, legend above."""
+    rounds = [("round1_v1", "Round 1", "version 1"), ("round2_v2", "Round 2", "version 2"), ("round3_v3", "Round 3", "version 3"), ("round4_v5", "Round 4", "version 5")]
+    qs = [("walls", "Most walls marked"), ("clean", "Almost no red on text or grid"), ("continuous", "Walls continuous")]
+    top, bot, left = 70, 80, 50
+    ph = h - top - bot
+    gw = (w - left) / len(rounds)
+    bw = 46
+    o = [f'<svg viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="Human QA yes answers per round">']
+    x = left
+    for k, lab in qs:
+        o.append(f'<rect x="{x}" y="8" width="18" height="18" rx="3" fill="{QA_COL[k]}"/><text x="{x + 26}" y="24" font-size="{fs - 2}">{esc(lab)}</text>')
+        x += 26 + len(lab) * (fs - 2) * 0.52 + 34
+    for v in (0, 7, 14):
+        y = top + ph * (1 - v / 14)
+        o.append(f'<line x1="{left}" x2="{w}" y1="{y:.1f}" y2="{y:.1f}" stroke="#C9D8D2" stroke-width="1.5"/><text x="{left - 10}" y="{y + 6:.1f}" font-size="{fs - 3}" text-anchor="end" fill="#5F6F78">{v}</text>')
+    for i, (key, rl, vl) in enumerate(rounds):
+        c = Q["yes_counts"][key]
+        x0 = left + i * gw + (gw - 3 * bw - 2 * 6) / 2
+        for j, (k, _) in enumerate(qs):
+            v = c.get(k, 0) if not (k == "continuous" and key in ("round1_v1", "round2_v2")) else None
+            bx = x0 + j * (bw + 6)
+            if v is None:
+                o.append(f'<text x="{bx + bw / 2:.1f}" y="{top + ph - 8:.1f}" font-size="{fs - 4}" text-anchor="middle" fill="#5F6F78">n/a</text>')
+                continue
+            y = top + ph * (1 - v / 14)
+            o.append(f'<path d="M{bx:.1f},{top + ph:.1f} V{y + 4:.1f} q0,-4 4,-4 h{bw - 8} q4,0 4,4 V{top + ph:.1f} Z" fill="{QA_COL[k]}"><title>{rl}, {k}: {v} of 14</title></path>')
+            o.append(f'<text x="{bx + bw / 2:.1f}" y="{y - 8:.1f}" font-size="{fs}" font-weight="600" text-anchor="middle">{v}</text>')
+        cx = left + i * gw + gw / 2
+        o.append(f'<text x="{cx:.1f}" y="{top + ph + 30:.1f}" font-size="{fs}" font-weight="600" text-anchor="middle">{rl}</text><text x="{cx:.1f}" y="{top + ph + 56:.1f}" font-size="{fs - 3}" text-anchor="middle" fill="#5F6F78">{vl}</text>')
+    o.append(f'<line x1="{left}" x2="{w}" y1="{top + ph}" y2="{top + ph}" stroke="#15222A" stroke-width="2"/></svg>')
+    return "".join(o)
+
+
+def _parts() -> dict:
+    ns: dict = {}
+    exec((HERE / "progress_parts.py").read_text(encoding="utf-8"), ns)    # noqa: S102  our own file
+    return {k: v for k, v in ns.items() if k.isupper()}
+
+
 def context() -> dict:
     eda = jload("results/eda/eda.json")
     raw = jload("results/eda/eda_raw.json")
@@ -582,7 +627,8 @@ def context() -> dict:
                 E=eda, raw=raw, G=g, P=pilot_stats(), ZERO=zero_tiles(), pred_snippet=pred_snippet, RC=lambda c: "/".join(str(jload("results/metrics/error_analysis.json")["generation"][c]["recall_coarse_by_class"][k]["drawn"]) for k in ("wall", "installation", "pit")), ov=tile_overlay, PM=jload("results/metrics/pilot_miou.json"), D=jload("results/metrics/domain_gap_probe.json"), OC=overlap_counts(jload("04_cv_experiment/annotation/real_walls_overlaps.json")), GS=ast.literal_eval(w_["selected_on_dev"]["grounded_sam"]["choice"]), X=extraction_summary("layout.pred.json"), XS=extraction_summary("layout.pred_sonnet.json"),
                 S=jload("results/metrics/synth_test.json"), C=jload("results/metrics/synth_test_confusion.json"),
                 W=w_, ERR=jload("results/metrics/error_analysis.json"),
-                OV=jload("04_cv_experiment/annotation/real_walls_overlaps.json"), PJ=pred_json, HQ=he_quotes, GM=jload("03_controlled_generation/outputs/ex04_hellenistic_two_rooms/photo_llm_meta.json"), pct=lambda v, d=0: f"{100 * v:.{d}f}%", ROOT=ROOT, load_layout=load_layout)
+                OV=jload("04_cv_experiment/annotation/real_walls_overlaps.json"), PJ=pred_json, HQ=he_quotes, GM=jload("03_controlled_generation/outputs/ex04_hellenistic_two_rooms/photo_llm_meta.json"), pct=lambda v, d=0: f"{100 * v:.{d}f}%", ROOT=ROOT, load_layout=load_layout,
+                Q4=jload("07_plan_measure/results/qa_round4.json"), qa_chart=qa_chart, **_parts())
 
 
 PAGE = """<!doctype html>

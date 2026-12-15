@@ -1,0 +1,68 @@
+{
+ "what": "קריאת תוויות לוקוס על תוכניות סינתטיות",
+ "n_plans": 6,
+ "per_plan": [
+  {
+   "style": "outline",
+   "gt": 27,
+   "found": 27,
+   "read_ok": 26,
+   "read_loci": 37,
+   "on_text": 34
+  },
+  {
+   "style": "gray",
+   "gt": 18,
+   "found": 15,
+   "read_ok": 12,
+   "read_loci": 20,
+   "on_text": 19
+  },
+  {
+   "style": "solid",
+   "gt": 28,
+   "found": 28,
+   "read_ok": 25,
+   "read_loci": 28,
+   "on_text": 28
+  },
+  {
+   "style": "double_line",
+   "gt": 30,
+   "found": 30,
+   "read_ok": 27,
+   "read_loci": 31,
+   "on_text": 31
+  },
+  {
+   "style": "light_gray",
+   "gt": 37,
+   "found": 34,
+   "read_ok": 25,
+   "read_loci": 33,
+   "on_text": 31
+  },
+  {
+   "style": "loose_stones",
+   "gt": 23,
+   "found": 22,
+   "read_ok": 20,
+   "read_loci": 28,
+   "on_text": 26
+  }
+ ],
+ "recall_found": 0.9570552147239264,
+ "recall_read_correct": 0.8282208588957055,
+ "letter_correct_share": 1.0,
+ "read_loci_on_drawn_text_share": 0.9548022598870056,
+ "totals": {
+  "gt": 163,
+  "found": 156,
+  "read_ok": 135,
+  "read_loci": 177,
+  "on_text": 169,
+  "letter_ok": 134,
+  "letter_n": 134
+ },
+ "seconds": 244
+}
