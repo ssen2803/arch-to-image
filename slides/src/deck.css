@@ -83,7 +83,7 @@ img{display:block}
 .lanel{font-size:21px;font-weight:600;color:var(--ink-2)}
 pre.json{font-family:Consolas,'Courier New',monospace;font-size:19px;line-height:1.42;background:#fff;border:2px solid var(--line);padding:14px 16px;white-space:pre-wrap;color:var(--ink)}
 pre.json .jk{color:var(--blue)} .heq{font-family:var(--he);font-size:21px}
-mark.q{background:#F6DFA4;color:inherit;padding:0 2px} sup.qk{font-family:var(--sans);font-size:15px;font-weight:600;color:var(--red);margin:0 2px}
+mark.q{background:#F6DFA4;color:inherit;padding:0 2px} sup.wd{display:inline-block;background:#2C6E49;color:#fff;font-size:17px;line-height:1;font-weight:600;padding:3px 7px;border-radius:11px;margin-left:5px;vertical-align:3px} sup.qk{font-family:var(--sans);font-size:15px;font-weight:600;color:var(--red);margin:0 2px}
 .flow{display:flex;align-items:flex-start;gap:0}
 .flow>.arw{flex:0 0 46px;text-align:center;font-size:34px;color:var(--ink-3);margin-top:165px}
 .note.b{border-color:var(--blue)} .note.o{border-color:var(--ochre)} .note.k{border-color:var(--ink)} .note.g{border-color:#2C6E49}
@@ -100,6 +100,8 @@ mark.q{background:#F6DFA4;color:inherit;padding:0 2px} sup.qk{font-family:var(--
 .night .rod i:not(.f){background:repeating-linear-gradient(90deg,transparent 0 5px,rgba(234,241,238,.2) 5px 6px)}
 .rodn{position:absolute;right:110px;bottom:62px;font-size:20px;line-height:1.2;color:var(--ink-2);font-variant-numeric:tabular-nums}
 .night .rodn{color:var(--night-ink-2)}
+.photo .rod{background:#fff}
+.photo .rodn{bottom:58px;background:rgba(255,255,255,.92);color:var(--ink);padding:5px 12px}
 .src{position:absolute;left:110px;bottom:62px;width:1520px;font-size:20px;line-height:1.2;color:var(--ink-3)}
 .night .src{color:var(--night-ink-2)}
 

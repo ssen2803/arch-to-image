@@ -1,0 +1,193 @@
+{
+ "period": "byzantine",
+ "names": [
+  "byzantine"
+ ],
+ "region": "galilee",
+ "place": "the Galilee hills",
+ "years": [
+  330,
+  640
+ ],
+ "note": "documented = תועד באתר מהאזור ומהתקופה של הגיליון; regional = תועד באתר אחר מאותה תקופה; assumed = השערה בלי מקור שבדקנו.",
+ "stone": [
+  202,
+  184,
+  154
+ ],
+ "stone_word": "limestone",
+ "roof": "earth",
+ "places": [
+  "galilee",
+  "golan",
+  "meiron",
+  "khirbet shema",
+  "katzrin",
+  "qasrin",
+  "qazrin",
+  "kanaf",
+  "sepphoris",
+  "zippori",
+  "tiberias",
+  "capernaum",
+  "carmiel",
+  "karmi'el",
+  "nahariya",
+  "nahariyya",
+  "safed",
+  "zefat",
+  "akko",
+  "acre",
+  "nazareth",
+  "afula",
+  "bet she'an",
+  "beth shean"
+ ],
+ "buildings": [
+  {
+   "what": "קירות אבן שדה מגיר או מבזלת, לפעמים מטויחים בלבן. אבני גזית בבתים עשירים",
+   "prompt": "fieldstone walls",
+   "grade": "regional",
+   "source": "Bakhos, 'Architecture of Ancient Jewish Houses and Palaces', Posen Library, https://www.posenlibrary.com/node/11894"
+  },
+  {
+   "what": "גג שטוח (בית בח'רבת שמע, מאות 5-6), מקורות עץ, קנים וטיח",
+   "prompt": "flat mud plastered roofs",
+   "grade": "regional",
+   "source": "ח'רבת שמע: Posen Library, https://www.posenlibrary.com/node/10806; חומרי הגג: Bakhos, 'Architecture of Ancient Jewish Houses and Palaces', Posen Library, https://www.posenlibrary.com/node/11894"
+  },
+  {
+   "what": "חלונות קטנים (בית בקצרין, מאות 4-8)",
+   "prompt": "small windows",
+   "grade": "documented",
+   "source": "Posen Library, https://www.posenlibrary.com/entry/katzrin-house"
+  },
+  {
+   "what": "מדרגות בחצר אל הגג (בית בחורבת כנף, מאות 5-6)",
+   "prompt": "courtyard stairs",
+   "grade": "documented",
+   "source": "Posen Library, https://www.posenlibrary.com/entry/horvat-kanaf-house"
+  },
+  {
+   "what": "שתי קומות: מגורים למעלה, בית מלאכה או מחסן למטה (ח'רבת שמע, מירון, קצרין)",
+   "prompt": "",
+   "grade": "documented",
+   "source": "Posen Library, https://www.posenlibrary.com/node/10806, https://www.posenlibrary.com/node/10803"
+  },
+  {
+   "what": "חצר עם תנור ומשטח עבודה, ולפעמים בור מים קטן (ח'רבת שמע)",
+   "prompt": "",
+   "grade": "documented",
+   "source": "Posen Library, https://www.posenlibrary.com/node/10806"
+  }
+ ],
+ "people": [
+  {
+   "what": "טוניקות שנארגו בצורתן, וגלימות",
+   "prompt": "villagers in simple tunics and cloaks",
+   "grade": "regional",
+   "source": "Hildebrandt, Shamir, Galili, Shamir & Bar-Oz 2023, Antiquity 97(393), e14, doi:10.15184/aqy.2023.62 (טוניקה ארוגה בצורתה בתקופה הרומית והביזנטית)",
+   "unknown": "הצבעים והגלימה הם השערה: לא מצאנו דו\"ח טקסטיל נגיש מהאזור הזה. בפסיפס חוקוק מהגליל הפועלים נבדלים זה מזה בבגדים ובתסרוקות (National Geographic 2018, קראנו רק תקציר)",
+   "dress": {
+    "colors": [
+     [
+      226,
+      220,
+      204
+     ],
+     [
+      152,
+      122,
+      90
+     ],
+     [
+      146,
+      84,
+      66
+     ],
+     [
+      104,
+      114,
+      134
+     ],
+     [
+      176,
+      152,
+      118
+     ]
+    ],
+    "head": "hair"
+   }
+  }
+ ],
+ "plants": [
+  {
+   "what": "זיתים: שיא של אבקת זית בכינרת בתקופות ההלניסטית, הרומית והביזנטית",
+   "prompt": "olive groves",
+   "grade": "regional",
+   "source": "Schiebel & Litt 2018, Vegetation History and Archaeobotany 27, https://doi.org/10.1007/s00334-017-0658-3",
+   "unknown": "קראנו רק את התקציר, המאמר עצמו לא נפתח לנו"
+  },
+  {
+   "what": "גפנים",
+   "prompt": "vineyards",
+   "grade": "assumed",
+   "source": null,
+   "unknown": "אבקת גפן כמעט לא מגיעה לאגם, ולכן הגלעין לא מעיד עליה"
+  },
+  {
+   "what": "שדות תבואה",
+   "prompt": "wheat fields",
+   "grade": "assumed",
+   "source": null
+  }
+ ],
+ "animals": [
+  {
+   "what": "כבשים ועזים",
+   "prompt": "sheep and goats",
+   "grade": "assumed",
+   "source": null,
+   "unknown": "לא מצאנו דו\"ח עצמות נגיש מכפר ביזנטי בגליל"
+  }
+ ],
+ "avoid": [
+  "modern building",
+  "car",
+  "road",
+  "asphalt",
+  "glass window",
+  "minaret",
+  "dome",
+  "crusader castle",
+  "electricity pole"
+ ],
+ "ground_word": "brown earth, dry grass",
+ "land": {
+  "fields": {
+   "orchard": 0.5,
+   "vine": 0.25,
+   "grain": 0.25
+  },
+  "wild": [
+   230,
+   0.4
+  ],
+  "herd": {
+   "sheep": 12
+  },
+  "ground": [
+   164,
+   136,
+   98
+  ],
+  "note": "קרקע חומה וצמחיית בר צפופה מזו של הנגב: היכרות כללית, בלי מקור. כמה מכל גידול: הערכה",
+  "grass": 0.5
+ },
+ "church": {
+  "slabs": false,
+  "what": "גג של כנסייה או בית כנסת: גג עץ דו-שיפועי עם רעפים",
+  "grade": "regional",
+  "source": "סוסיתא, הכנסייה הדרום-מערבית, מאות 5-6 (רעפים, עץ ומסמרים): https://dig.corps-cmhl.huji.ac.il/node/107; בית הכנסת בכפר נחום (גג רעפים משוער): https://jewishvirtuallibrary.org/capernaum"
+ }
+}

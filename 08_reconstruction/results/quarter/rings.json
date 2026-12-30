@@ -1,0 +1,52 @@
+{
+ "houses": 26,
+ "proposals": 8,
+ "real_ends": 27.4,
+ "choice": "facts_v2_s0:128",
+ "networks": {
+  "facts_v2_s0:128": {
+   "f1": 0.323,
+   "rooms_close": 0.767,
+   "metres_close": 0.684,
+   "rooms": 5.846,
+   "rooms_real": 5.038,
+   "metres": 38.856,
+   "metres_real": 29.942,
+   "ends": 2.515,
+   "like_real": 0.726
+  },
+  "facts_v3_s0:128": {
+   "f1": 0.34,
+   "rooms_close": 0.66,
+   "metres_close": 0.616,
+   "rooms": 7.423,
+   "rooms_real": 5.038,
+   "metres": 46.212,
+   "metres_real": 29.942,
+   "ends": 1.344,
+   "like_real": 0.638
+  },
+  "plain_v5_s0_h4+facts_v3_s0@700~2,4,0,16,800:160": {
+   "f1": 0.262,
+   "rooms_close": 0.71,
+   "metres_close": 0.661,
+   "rooms": 5.731,
+   "rooms_real": 5.038,
+   "metres": 30.625,
+   "metres_real": 29.942,
+   "ends": 20.401,
+   "like_real": 0.685
+  },
+  "plain_v5_s0_h4+facts_v3_s0@999:160": {
+   "f1": 0.351,
+   "rooms_close": 0.622,
+   "metres_close": 0.597,
+   "rooms": 7.923,
+   "rooms_real": 5.038,
+   "metres": 50.635,
+   "metres_real": 29.942,
+   "ends": 1.537,
+   "like_real": 0.609
+  }
+ }
+}

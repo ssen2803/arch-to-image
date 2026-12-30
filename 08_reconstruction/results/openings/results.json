@@ -1,0 +1,331 @@
+{
+ "paintings": 22,
+ "openings": 220,
+ "share": {
+  "held": 0.964,
+  "raw": 0.377
+ },
+ "worst": 0.833,
+ "added": {
+  "held": 0.86,
+  "raw": 1.09
+ },
+ "nicer": {
+  "held": 10,
+  "raw": 1,
+  "same": 7
+ },
+ "changed_views": {
+  "held": 0,
+  "raw": 5
+ },
+ "pass": {
+  "O-1": true,
+  "O-2": true,
+  "O-3": true,
+  "O-4": true
+ },
+ "stays": true,
+ "rows": {
+  "demo_dig/byzantine_negev": {
+   "openings": 6,
+   "raw": 6,
+   "held": 6,
+   "raw_added": 7,
+   "held_added": 7
+  },
+  "demo_dig/byzantine_negev_front": {
+   "openings": 8,
+   "raw": 7,
+   "held": 8,
+   "raw_added": 5,
+   "held_added": 4
+  },
+  "demo_dig/byzantine_negev_house": {
+   "openings": 6,
+   "raw": 6,
+   "held": 6,
+   "raw_added": 0,
+   "held_added": 0
+  },
+  "butler_xix_plan/byzantine_hauran": {
+   "openings": 21,
+   "raw": 2,
+   "held": 21,
+   "raw_added": 1,
+   "held_added": 1
+  },
+  "butler_xix_plan/byzantine_hauran_front": {
+   "openings": 26,
+   "raw": 17,
+   "held": 25,
+   "raw_added": 2,
+   "held_added": 0
+  },
+  "butler_xix_plan/byzantine_hauran_house": {
+   "openings": 18,
+   "raw": 0,
+   "held": 15,
+   "raw_added": 1,
+   "held_added": 0
+  },
+  "demo_church/byzantine_hauran": {
+   "openings": 12,
+   "raw": 5,
+   "held": 12,
+   "raw_added": 0,
+   "held_added": 1
+  },
+  "demo_church/byzantine_hauran_front": {
+   "openings": 14,
+   "raw": 13,
+   "held": 14,
+   "raw_added": 0,
+   "held_added": 0
+  },
+  "demo_church/byzantine_hauran_house": {
+   "openings": 7,
+   "raw": 1,
+   "held": 7,
+   "raw_added": 0,
+   "held_added": 0
+  },
+  "demo_farm/byzantine_negev": {
+   "openings": 11,
+   "raw": 0,
+   "held": 11,
+   "raw_added": 0,
+   "held_added": 0
+  },
+  "demo_farm/byzantine_negev_house": {
+   "openings": 6,
+   "raw": 1,
+   "held": 5,
+   "raw_added": 2,
+   "held_added": 2
+  },
+  "demo_farm/early_islamic_negev": {
+   "openings": 12,
+   "raw": 0,
+   "held": 11,
+   "raw_added": 0,
+   "held_added": 0
+  },
+  "demo_farm/early_islamic_negev_house": {
+   "openings": 6,
+   "raw": 2,
+   "held": 6,
+   "raw_added": 1,
+   "held_added": 0
+  },
+  "demo_farm/early_roman_galilee": {
+   "openings": 12,
+   "raw": 0,
+   "held": 11,
+   "raw_added": 0,
+   "held_added": 0
+  },
+  "demo_farm/early_roman_galilee_house": {
+   "openings": 6,
+   "raw": 2,
+   "held": 6,
+   "raw_added": 1,
+   "held_added": 0
+  },
+  "demo_farm/mamluk_village": {
+   "openings": 11,
+   "raw": 0,
+   "held": 11,
+   "raw_added": 1,
+   "held_added": 1
+  },
+  "demo_farm/mamluk_village_house": {
+   "openings": 5,
+   "raw": 2,
+   "held": 5,
+   "raw_added": 2,
+   "held_added": 0
+  },
+  "site_20261228_153902/byzantine_negev": {
+   "openings": 3,
+   "raw": 3,
+   "held": 3,
+   "raw_added": 0,
+   "held_added": 0
+  },
+  "site_20261228_153902/early_islamic_negev": {
+   "openings": 4,
+   "raw": 4,
+   "held": 4,
+   "raw_added": 0,
+   "held_added": 0
+  },
+  "site_20261228_153902/early_roman_galilee": {
+   "openings": 5,
+   "raw": 4,
+   "held": 5,
+   "raw_added": 1,
+   "held_added": 1
+  },
+  "site_20261228_153902/mamluk_village": {
+   "openings": 6,
+   "raw": 3,
+   "held": 5,
+   "raw_added": 0,
+   "held_added": 0
+  },
+  "trial_many/byzantine_negev": {
+   "openings": 15,
+   "raw": 5,
+   "held": 15,
+   "raw_added": 0,
+   "held_added": 2
+  }
+ },
+ "answers": [
+  {
+   "view": "demo_dig_byzantine_negev_front",
+   "A": "raw",
+   "B": "held",
+   "judge": "1",
+   "nicer": "B",
+   "changed": "A"
+  },
+  {
+   "view": "butler_xix_plan_byzantine_hauran_front",
+   "A": "held",
+   "B": "raw",
+   "judge": "1",
+   "nicer": "A",
+   "changed": "B"
+  },
+  {
+   "view": "demo_farm_early_roman_galilee_house",
+   "A": "held",
+   "B": "raw",
+   "judge": "1",
+   "nicer": "same",
+   "changed": "B"
+  },
+  {
+   "view": "site_20261228_153902_mamluk_village",
+   "A": "raw",
+   "B": "held",
+   "judge": "1",
+   "nicer": "same",
+   "changed": "neither"
+  },
+  {
+   "view": "demo_church_byzantine_hauran_house",
+   "A": "held",
+   "B": "raw",
+   "judge": "1",
+   "nicer": "same",
+   "changed": "B"
+  },
+  {
+   "view": "butler_xix_plan_byzantine_hauran_house",
+   "A": "held",
+   "B": "raw",
+   "judge": "1",
+   "nicer": "A",
+   "changed": "B"
+  },
+  {
+   "view": "demo_church_byzantine_hauran_house",
+   "A": "raw",
+   "B": "held",
+   "judge": "2",
+   "nicer": "same",
+   "changed": "A"
+  },
+  {
+   "view": "demo_dig_byzantine_negev_front",
+   "A": "raw",
+   "B": "held",
+   "judge": "2",
+   "nicer": "B",
+   "changed": "A"
+  },
+  {
+   "view": "site_20261228_153902_mamluk_village",
+   "A": "held",
+   "B": "raw",
+   "judge": "2",
+   "nicer": "B",
+   "changed": "neither"
+  },
+  {
+   "view": "butler_xix_plan_byzantine_hauran_house",
+   "A": "held",
+   "B": "raw",
+   "judge": "2",
+   "nicer": "A",
+   "changed": "B"
+  },
+  {
+   "view": "butler_xix_plan_byzantine_hauran_front",
+   "A": "held",
+   "B": "raw",
+   "judge": "2",
+   "nicer": "A",
+   "changed": "B"
+  },
+  {
+   "view": "demo_farm_early_roman_galilee_house",
+   "A": "held",
+   "B": "raw",
+   "judge": "2",
+   "nicer": "same",
+   "changed": "B"
+  },
+  {
+   "view": "demo_farm_early_roman_galilee_house",
+   "A": "held",
+   "B": "raw",
+   "judge": "3",
+   "nicer": "same",
+   "changed": "B"
+  },
+  {
+   "view": "butler_xix_plan_byzantine_hauran_front",
+   "A": "raw",
+   "B": "held",
+   "judge": "3",
+   "nicer": "B",
+   "changed": "A"
+  },
+  {
+   "view": "site_20261228_153902_mamluk_village",
+   "A": "held",
+   "B": "raw",
+   "judge": "3",
+   "nicer": "same",
+   "changed": "neither"
+  },
+  {
+   "view": "demo_church_byzantine_hauran_house",
+   "A": "raw",
+   "B": "held",
+   "judge": "3",
+   "nicer": "B",
+   "changed": "A"
+  },
+  {
+   "view": "butler_xix_plan_byzantine_hauran_house",
+   "A": "held",
+   "B": "raw",
+   "judge": "3",
+   "nicer": "A",
+   "changed": "B"
+  },
+  {
+   "view": "demo_dig_byzantine_negev_front",
+   "A": "raw",
+   "B": "held",
+   "judge": "3",
+   "nicer": "B",
+   "changed": "A"
+  }
+ ]
+}

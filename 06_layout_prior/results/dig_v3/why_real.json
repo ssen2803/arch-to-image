@@ -1,0 +1,121 @@
+{
+ "shape": {
+  "development": {
+   "tilt": 24.94,
+   "thick_m": 0.55,
+   "ends_per_m": 0.11,
+   "pieces_per_100m": 4.2,
+   "straight": 0.99,
+   "plans": 42
+  },
+  "real": {
+   "tilt": 6.93,
+   "thick_m": 1.05,
+   "ends_per_m": 0.81,
+   "pieces_per_100m": 75.77,
+   "straight": 0.74,
+   "plans": 14
+  }
+ },
+ "size": {
+  "whole": {
+   "cases": 84,
+   "visible_m": 75.1,
+   "rule": 0.587,
+   "plain": 0.726
+  },
+  "16": {
+   "cases": 84,
+   "visible_m": 40.5,
+   "rule": 0.615,
+   "plain": 0.715
+  },
+  "12": {
+   "cases": 84,
+   "visible_m": 27.4,
+   "rule": 0.686,
+   "plain": 0.771
+  },
+  "9": {
+   "cases": 84,
+   "visible_m": 18.2,
+   "rule": 0.685,
+   "plain": 0.791
+  }
+ },
+ "worn": {
+  "clean": 0.715,
+  "worn": 0.602,
+  "shape": {
+   "tilt": 21.19,
+   "thick_m": 0.7,
+   "ends_per_m": 1.14,
+   "pieces_per_100m": 73.28,
+   "straight": 0.91,
+   "plans": 84
+  }
+ },
+ "ceiling": 0.942,
+ "pr": {
+  "extend": {
+   "passed_qa": [
+    0.443,
+    0.442,
+    0.523
+   ],
+   "all": [
+    0.396,
+    0.392,
+    0.476
+   ]
+  },
+  "nearest": {
+   "passed_qa": [
+    0.303,
+    0.335,
+    0.349
+   ],
+   "all": [
+    0.301,
+    0.332,
+    0.351
+   ]
+  },
+  "regress": {
+   "passed_qa": [
+    0.4,
+    0.441,
+    0.433
+   ],
+   "all": [
+    0.417,
+    0.456,
+    0.451
+   ]
+  },
+  "diffusion": {
+   "passed_qa": [
+    0.352,
+    0.443,
+    0.385
+   ],
+   "all": [
+    0.354,
+    0.423,
+    0.39
+   ]
+  },
+  "joint": {
+   "passed_qa": [
+    0.357,
+    0.415,
+    0.37
+   ],
+   "all": [
+    0.357,
+    0.414,
+    0.37
+   ]
+  }
+ }
+}

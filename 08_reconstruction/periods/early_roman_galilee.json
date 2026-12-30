@@ -1,0 +1,160 @@
+{
+ "period": "early roman",
+ "names": [
+  "early roman",
+  "herodian",
+  "second temple"
+ ],
+ "region": "galilee",
+ "place": "the Galilee hills",
+ "years": [
+  -63,
+  132
+ ],
+ "stone": [
+  122,
+  116,
+  110
+ ],
+ "buildings": [
+  {
+   "what": "קירות אבן בזלת",
+   "prompt": "fieldstone walls",
+   "grade": "regional",
+   "source": "https://jewishvirtuallibrary.org/capernaum"
+  },
+  {
+   "what": "חצר מרוצפת באבני שדה מבזלת",
+   "prompt": "",
+   "grade": "regional",
+   "source": "https://journals.co.za/doi/pdf/10.10520/AJA2548356_415"
+  },
+  {
+   "what": "גג שטוח מקורות עץ, קנים וטיח",
+   "prompt": "flat mud plastered roofs",
+   "grade": "regional",
+   "source": "Bakhos, 'Architecture of Ancient Jewish Houses and Palaces', Posen Library, https://www.posenlibrary.com/node/11894"
+  }
+ ],
+ "people": [
+  {
+   "what": "טוניקות צמר עם שני פסים אנכיים, ואדרות",
+   "prompt": "villagers in wool tunics with two vertical stripes and mantles",
+   "grade": "regional",
+   "source": "Sukenik, Iluz, Shamir, Varvak & Amar 2013, Archaeological Textiles Review 55, עמ' 49 (פסים אדומים, חומים, סגולים, כחולים וירוקים); Bakhos, 'Early Jewish Dress and Adornment', Posen Library, https://www.posenlibrary.com/node/11902",
+   "unknown": "הממצאים ממדבר יהודה ולא מהגליל",
+   "dress": {
+    "colors": [
+     [
+      212,
+      202,
+      182
+     ],
+     [
+      182,
+      160,
+      128
+     ],
+     [
+      158,
+      130,
+      98
+     ],
+     [
+      128,
+      100,
+      78
+     ]
+    ],
+    "head": "hair",
+    "bands": [
+     [
+      132,
+      56,
+      48
+     ],
+     [
+      96,
+      64,
+      92
+     ],
+     [
+      70,
+      82,
+      112
+     ],
+     [
+      104,
+      72,
+      50
+     ]
+    ]
+   }
+  }
+ ],
+ "note": "documented = תועד באתר שהגיליון מבוסס עליו; regional = תועד באתר אחר מאותה תקופה, דרך data/period_catalog; assumed = השערה בלי מקור שבדקנו.",
+ "plants": [
+  {
+   "what": "זיתים: שיא של אבקת זית בכינרת בתקופות ההלניסטית, הרומית והביזנטית",
+   "prompt": "olive groves",
+   "grade": "regional",
+   "source": "Schiebel & Litt 2018, Vegetation History and Archaeobotany 27, https://doi.org/10.1007/s00334-017-0658-3",
+   "unknown": "קראנו רק את התקציר, המאמר עצמו לא נפתח לנו"
+  },
+  {
+   "what": "גפנים",
+   "prompt": "vineyards",
+   "grade": "assumed",
+   "unknown": "אבקת גפן כמעט לא מגיעה לאגם, ולכן הגלעין לא מעיד עליה",
+   "source": null
+  },
+  {
+   "what": "שדות תבואה",
+   "prompt": "wheat fields",
+   "grade": "assumed",
+   "source": null
+  }
+ ],
+ "animals": [
+  {
+   "what": "כבשים ועזים: רוב העצמות",
+   "prompt": "sheep and goats",
+   "grade": "regional",
+   "source": "עצמות מתל חשבון בעבר הירדן, Andrews University Seminary Studies 1976, https://www.andrews.edu/library/car/cardigital/Periodicals/AUSS/1976-1/1976-1-24.pdf",
+   "unknown": "קראנו רק את התקציר, המאמר עצמו לא נפתח לנו. האתר אינו בגליל"
+  }
+ ],
+ "avoid": [
+  "modern building",
+  "car",
+  "road",
+  "asphalt",
+  "glass window",
+  "electricity pole"
+ ],
+ "roof": "earth",
+ "stone_word": "basalt",
+ "places": [],
+ "land": {
+  "fields": {
+   "orchard": 0.5,
+   "vine": 0.25,
+   "grain": 0.25
+  },
+  "wild": [
+   230,
+   0.4
+  ],
+  "herd": {
+   "sheep": 12
+  },
+  "ground": [
+   164,
+   136,
+   98
+  ],
+  "note": "קרקע חומה וצמחיית בר צפופה מזו של הנגב: היכרות כללית, בלי מקור. כמה מכל גידול: הערכה",
+  "grass": 0.5
+ },
+ "ground_word": "brown earth, dry grass"
+}

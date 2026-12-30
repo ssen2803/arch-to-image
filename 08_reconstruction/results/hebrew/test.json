@@ -1,0 +1,439 @@
+{
+ "summary": {
+  "facts": 32,
+  "found": {
+   "he": 31,
+   "en": 31
+  },
+  "sentences": 27,
+  "passed": 1.0,
+  "kept": 1.0,
+  "wrong": [
+   "period seventh century BCE []"
+  ],
+  "pass": {
+   "H-1": true,
+   "H-2": true,
+   "H-3": true
+  }
+ },
+ "rows": [
+  {
+   "id": "t1",
+   "sentences": 2,
+   "passed": 2,
+   "translation": [
+    [
+     "In the southeastern corner of the courtyard, a staircase and an oven were exposed.",
+     true,
+     ""
+    ],
+    [
+     "The stairs probably led to an upper story.",
+     true,
+     ""
+    ]
+   ],
+   "he": {
+    "found": [
+     true,
+     true,
+     true
+    ],
+    "extra": []
+   },
+   "en": {
+    "found": [
+     true,
+     true,
+     true
+    ],
+    "extra": []
+   },
+   "lost": []
+  },
+  {
+   "id": "t2",
+   "sentences": 3,
+   "passed": 3,
+   "translation": [
+    [
+     "Remains of a church were exposed, and within it a central hall and two citers.",
+     true,
+     ""
+    ],
+    [
+     "The apse, whose diameter is 5.4 m, was built on the eastern side.",
+     true,
+     ""
+    ],
+    [
+     "The hall floor was framed with a colorful mosaic.",
+     true,
+     ""
+    ]
+   ],
+   "he": {
+    "found": [
+     true,
+     true
+    ],
+    "extra": []
+   },
+   "en": {
+    "found": [
+     true,
+     true
+    ],
+    "extra": []
+   },
+   "lost": []
+  },
+  {
+   "id": "t3",
+   "sentences": 2,
+   "passed": 2,
+   "translation": [
+    [
+     "The residential building, from the Mamluk period, was built of basalt stones.",
+     true,
+     ""
+    ],
+    [
+     "There were three rooms in it, and the largest of them (6.0 × 3.5 m) is located on the western side.",
+     true,
+     ""
+    ]
+   ],
+   "he": {
+    "found": [
+     true,
+     true,
+     true,
+     false
+    ],
+    "extra": []
+   },
+   "en": {
+    "found": [
+     true,
+     true,
+     true,
+     false
+    ],
+    "extra": []
+   },
+   "lost": []
+  },
+  {
+   "id": "t4",
+   "sentences": 1,
+   "passed": 1,
+   "translation": [
+    [
+     "North of the building, a winepress was exposed, containing a treading floor (4.0 × 4.0 m) and two collection pools.",
+     true,
+     ""
+    ]
+   ],
+   "he": {
+    "found": [
+     true
+    ],
+    "extra": []
+   },
+   "en": {
+    "found": [
+     true
+    ],
+    "extra": []
+   },
+   "lost": []
+  },
+  {
+   "id": "t5",
+   "sentences": 2,
+   "passed": 2,
+   "translation": [
+    [
+     "The dimensions of the building are 20 × 15 m.",
+     true,
+     ""
+    ],
+    [
+     "Its upper story collapsed, and many broken roof tiles were found on the floors of the rooms.",
+     true,
+     ""
+    ]
+   ],
+   "he": {
+    "found": [
+     true,
+     true,
+     true
+    ],
+    "extra": []
+   },
+   "en": {
+    "found": [
+     true,
+     true,
+     true
+    ],
+    "extra": []
+   },
+   "lost": []
+  },
+  {
+   "id": "t6",
+   "sentences": 3,
+   "passed": 3,
+   "translation": [
+    [
+     "A large courtyard building from the Early Islamic period was exposed.",
+     true,
+     ""
+    ],
+    [
+     "Eight rooms were built around the courtyard (14 × 12 m).",
+     true,
+     ""
+    ],
+    [
+     "A tower stands on the southern side of the building.",
+     true,
+     ""
+    ]
+   ],
+   "he": {
+    "found": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "extra": []
+   },
+   "en": {
+    "found": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "extra": []
+   },
+   "lost": []
+  },
+  {
+   "id": "t7",
+   "sentences": 2,
+   "passed": 2,
+   "translation": [
+    [
+     "The eastern room served as a stable, and along its northern wall apses were established.",
+     true,
+     ""
+    ],
+    [
+     "The room to its west (3.8 × 3.1 m) was excavated in its entirety.",
+     true,
+     ""
+    ]
+   ],
+   "he": {
+    "found": [
+     true,
+     true
+    ],
+    "extra": []
+   },
+   "en": {
+    "found": [
+     true,
+     true
+    ],
+    "extra": []
+   },
+   "lost": []
+  },
+  {
+   "id": "t8",
+   "sentences": 3,
+   "passed": 3,
+   "translation": [
+    [
+     "Only the western part of a Late Roman building was excavated.",
+     true,
+     ""
+    ],
+    [
+     "The exposed part is 11 × 6.5 m in size.",
+     true,
+     ""
+    ],
+    [
+     "No roof tiles were found, therefore it is possible that the roof was flat.",
+     true,
+     ""
+    ]
+   ],
+   "he": {
+    "found": [
+     true,
+     true
+    ],
+    "extra": []
+   },
+   "en": {
+    "found": [
+     true,
+     true
+    ],
+    "extra": []
+   },
+   "lost": []
+  },
+  {
+   "id": "t9",
+   "sentences": 2,
+   "passed": 2,
+   "translation": [
+    [
+     "The oil press was built inside an elongated room (9.2 × 4.1 m) from the east of the courtyard.",
+     true,
+     ""
+    ],
+    [
+     "The walls of the room were built of kurkar fieldstones, and their thickness is one meter.",
+     true,
+     ""
+    ]
+   ],
+   "he": {
+    "found": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "extra": []
+   },
+   "en": {
+    "found": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "extra": []
+   },
+   "lost": []
+  },
+  {
+   "id": "t10",
+   "sentences": 3,
+   "passed": 3,
+   "translation": [
+    [
+     "The building (16.4 × 10.8 m) was divided into two wings.",
+     true,
+     ""
+    ],
+    [
+     "In the southern wing, five rooms were exposed that opened north toward an open courtyard.",
+     true,
+     ""
+    ],
+    [
+     "In the courtyard, a plastered pool was found.",
+     true,
+     ""
+    ]
+   ],
+   "he": {
+    "found": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "extra": []
+   },
+   "en": {
+    "found": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "extra": []
+   },
+   "lost": []
+  },
+  {
+   "id": "t11",
+   "sentences": 2,
+   "passed": 2,
+   "translation": [
+    [
+     "Into the building they entered through a doorway determined in the eastern wall, and its width is 1.2 m.",
+     true,
+     ""
+    ],
+    [
+     "From the doorway they reached a small vestibule, and from it to a square room (4.0 × 4.0 m) in the north-eastern corner.",
+     true,
+     ""
+    ]
+   ],
+   "he": {
+    "found": [
+     true
+    ],
+    "extra": []
+   },
+   "en": {
+    "found": [
+     true
+    ],
+    "extra": []
+   },
+   "lost": []
+  },
+  {
+   "id": "t12",
+   "sentences": 2,
+   "passed": 2,
+   "translation": [
+    [
+     "In the second stage, three rooms were added to the building on the northern side, and their walls were built from limestone ashlars.",
+     true,
+     ""
+    ],
+    [
+     "This stage is dated to the seventh century BCE, to the Umayyad period.",
+     true,
+     ""
+    ]
+   ],
+   "he": {
+    "found": [
+     true,
+     true
+    ],
+    "extra": [
+     "period seventh century BCE []"
+    ]
+   },
+   "en": {
+    "found": [
+     true,
+     true
+    ],
+    "extra": []
+   },
+   "lost": []
+  }
+ ]
+}

@@ -6,6 +6,10 @@ Results on a slide are read from result files in the repository (results/, 03_co
     ..\\..\\.venv\\Scripts\\python build_decks.py              # proposal.html + midterm.html
     ..\\..\\.venv\\Scripts\\python build_decks.py midterm      # one deck
     ..\\..\\.venv\\Scripts\\python build_decks.py progress     # midterm talk of 16 Dec 2026 (texts that depend on running work: progress_parts.py)
+    ..\\..\\.venv\\Scripts\\python build_decks.py explainer explainer_he   # explainer decks of 17 Dec 2026 (explainer_parts.py;
+                                                                 # pictures: explainer_assets.py; the _he deck goes to .work/)
+
+    ..\\..\\.venv\\Scripts\\python build_decks.py final        # final talk of January 2027 (final_parts.py; pictures: final_assets.py)
 
 Template syntax: {{ python expression }}. The expression sees the helpers and the dictionaries defined in context().
 """
@@ -612,10 +616,10 @@ def qa_chart(Q, w=900, h=430, fs=21):
     return "".join(o)
 
 
-def _parts() -> dict:
-    ns: dict = {}
-    exec((HERE / "progress_parts.py").read_text(encoding="utf-8"), ns)    # noqa: S102  our own file
-    return {k: v for k, v in ns.items() if k.isupper()}
+def _parts(fname: str = "progress_parts.py") -> dict:
+    ns: dict = {"__file__": str(HERE / fname)}
+    exec((HERE / fname).read_text(encoding="utf-8"), ns)    # noqa: S102  our own file
+    return {k: v for k, v in ns.items() if k.isupper() and not k.startswith("_")}
 
 
 def context() -> dict:
@@ -628,11 +632,11 @@ def context() -> dict:
                 S=jload("results/metrics/synth_test.json"), C=jload("results/metrics/synth_test_confusion.json"),
                 W=w_, ERR=jload("results/metrics/error_analysis.json"),
                 OV=jload("04_cv_experiment/annotation/real_walls_overlaps.json"), PJ=pred_json, HQ=he_quotes, GM=jload("03_controlled_generation/outputs/ex04_hellenistic_two_rooms/photo_llm_meta.json"), pct=lambda v, d=0: f"{100 * v:.{d}f}%", ROOT=ROOT, load_layout=load_layout,
-                Q4=jload("07_plan_measure/results/qa_round4.json"), qa_chart=qa_chart, **_parts())
+                Q4=jload("07_plan_measure/results/qa_round4.json"), qa_chart=qa_chart, **_parts(), **_parts("explainer_parts.py"), **_parts("final_parts.py"), **_parts("readme_parts.py"))
 
 
 PAGE = """<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1">
+<html lang="{lang}" dir="{dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1">
 <title>{title}</title><style>{css}</style></head>
 <body><div id="stage">{slides}</div><div id="tip"></div>
 <div id="ui"><button data-a="prev" aria-label="Previous">&#8592;</button><button data-a="next" aria-label="Next">&#8594;</button><button data-a="over">Overview (O)</button><button data-a="notes">Notes (S)</button><button data-a="full">Full screen (F)</button></div>
@@ -652,22 +656,40 @@ def build(name: str, ctx: dict) -> None:
 
     body = re.sub(r"\{\{(.+?)\}\}", sub, re.sub(r"<!--.*?-->", "", src, flags=re.S), flags=re.S)
     body = re.sub(r"(<section class=\"slide.*?</section>)", r'<div class="cell">\1</div>', body, flags=re.S)
-    out = PAGE.format(title=esc(title), css=(HERE / "deck.css").read_text(encoding="utf-8"),
+    he = name.endswith("_he")
+    out = PAGE.format(lang="he" if he else "en", dir="rtl" if he else "ltr", title=esc(title), css=(HERE / "deck.css").read_text(encoding="utf-8"),
                       js=(HERE / "deck.js").read_text(encoding="utf-8"), slides=body)
-    dst = (HERE / "build" if name == "visuals" else HERE.parent) / f"{name}.html"
+    # *_he decks name the advisor, so they stay in the git-excluded .work/ folder, never in the public slides/
+    dst = (HERE / "build" if name == "visuals" else ROOT / ".work" if name.endswith("_he") else HERE.parent) / f"{name}.html"
     dst.parent.mkdir(exist_ok=True)
     dst.write_text(out, encoding="utf-8")
     print(f"{dst.name}: {body.count('<section ')} slides, {dst.stat().st_size / 1e6:.1f} MB")
+    if name == "final" and ctx["CHECK_FINAL"]():
+        print("  not measured or drawn yet:", ", ".join(ctx["CHECK_FINAL"]()))
 
 
 def build_readme(ctx: dict) -> None:
-    src = (HERE / "README.tpl.md").read_text(encoding="utf-8")
-    (ROOT / "README.md").write_text(re.sub(r"\{\{(.+?)\}\}", lambda m: str(eval(m.group(1).strip(), ctx)), src, flags=re.S), encoding="utf-8")  # noqa: S307
-    print("README.md written")
+    """README.md (the final system) and results/interim.md (the experiments of stages 02 to 04)."""
+    def render(name):
+        src = re.sub(r"\{\{(.+?)\}\}", lambda m: str(eval(m.group(1).strip(), ctx)), (HERE / name).read_text(encoding="utf-8"), flags=re.S)  # noqa: S307
+        return re.sub(r"<span[^>]*>(.*?)</span>", r"\1", src)          # a missing number is a plain "…" in Markdown
+    (ROOT / "README.md").write_text(render("README.tpl.md"), encoding="utf-8")
+    # links in the template start at the root of the repository; this page lives one folder below it
+    (ROOT / "results" / "interim.md").write_text(re.sub(r"\]\((?!https?://|#)", "](../", render("interim.tpl.md")), encoding="utf-8")
+    print("README.md and results/interim.md written")
+    if ctx["README_MISSING"]():
+        print("  not measured yet:", ", ".join(ctx["README_MISSING"]()))
+    for f in (ROOT / "README.md", ROOT / "results" / "interim.md"):
+        dead = sorted({u for u in re.findall(r"\]\(([^)#\s]+)", f.read_text(encoding="utf-8")) if not u.startswith("http") and not (f.parent / u).exists()})
+        if dead:
+            print(f"  {f.name}: links to files that do not exist:", ", ".join(dead))
 
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
+    if sys.argv[1:] == ["tests"]:                                    # counts the tests of every stage for the README
+        print(_parts("readme_parts.py")["COUNT_TESTS"]())
+        raise SystemExit
     c = context()
     for n in [a for a in sys.argv[1:] if a != "readme"] or ([] if sys.argv[1:] else ["proposal", "midterm", "visuals"]):
         build(n, c)

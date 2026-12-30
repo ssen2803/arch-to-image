@@ -1,0 +1,11 @@
+data 25
+fit 105
+generator val acc 0.918
+shivta          byzantine_house    n= 16 acc 1.00  among houses 1.0  said rom/byz/church/isl [0, 16, 0, 0]
+umm_el_jimal    byzantine_house    n=  6 acc 0.83  among houses 0.8333333333333334  said rom/byz/church/isl [1, 5, 0, 0]
+uej_churches    byzantine_church   n= 13 acc 0.54  among houses None  said rom/byz/church/isl [1, 5, 7, 0]
+jordan          islamic_house      n=  4 acc 0.00  among houses 0.0  said rom/byz/church/isl [0, 4, 0, 0]
+pompeii         roman_house        n= 12 acc 0.17  among houses 0.16666666666666666  said rom/byz/church/isl [2, 1, 0, 9]
+syria_houses    byzantine_house    n= 14 acc 0.79  among houses 0.8571428571428571  said rom/byz/church/isl [1, 11, 1, 1]
+constantinople  byzantine_church   n=  8 acc 0.12  among houses None  said rom/byz/church/isl [3, 2, 1, 2]
+110 s

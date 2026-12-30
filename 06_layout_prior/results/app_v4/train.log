@@ -1,0 +1,31 @@
+12:24:04 start facts_v5_s0 from facts_v3_s0 N=160 bs=32 top=1000 guess=plain_v5_s0_h4
+12:31:00 step 1000 loss 0.0018 place 0.061 (6.9 min)
+12:37:45 step 2000 loss 0.0016 place 0.059 (13.7 min)
+12:44:30 step 3000 loss 0.0016 place 0.059 (20.4 min)
+12:51:15 step 4000 loss 0.0016 place 0.058 (27.2 min)
+12:57:57 step 5000 loss 0.0015 place 0.058 (33.9 min)
+13:04:31 step 6000 loss 0.0016 place 0.058 (40.4 min)
+13:11:14 step 7000 loss 0.0016 place 0.057 (47.2 min)
+13:17:56 step 8000 loss 0.0016 place 0.056 (53.9 min)
+13:24:04 kept part 1
+13:24:45 step 9000 loss 0.0015 place 0.057 (60.7 min)
+13:31:31 step 10000 loss 0.0015 place 0.057 (67.4 min)
+13:38:17 step 11000 loss 0.0015 place 0.057 (74.2 min)
+13:45:07 step 12000 loss 0.0015 place 0.057 (81.0 min)
+13:51:59 step 13000 loss 0.0015 place 0.057 (87.9 min)
+13:58:39 step 14000 loss 0.0015 place 0.056 (94.6 min)
+14:05:19 step 15000 loss 0.0015 place 0.056 (101.2 min)
+14:12:00 step 16000 loss 0.0015 place 0.056 (107.9 min)
+14:18:42 step 17000 loss 0.0015 place 0.056 (114.6 min)
+14:24:05 kept part 2
+14:25:24 step 18000 loss 0.0015 place 0.057 (121.3 min)
+14:32:03 step 19000 loss 0.0015 place 0.056 (128.0 min)
+14:38:40 step 20000 loss 0.0015 place 0.056 (134.6 min)
+14:45:12 step 21000 loss 0.0015 place 0.056 (141.1 min)
+14:51:48 step 22000 loss 0.0015 place 0.055 (147.7 min)
+14:58:17 step 23000 loss 0.0015 place 0.055 (154.2 min)
+15:04:52 step 24000 loss 0.0014 place 0.054 (160.8 min)
+15:11:27 step 25000 loss 0.0014 place 0.053 (167.4 min)
+15:18:06 step 26000 loss 0.0014 place 0.053 (174.0 min)
+15:24:04 kept part 3
+15:24:04 done 26918 steps 180.0 min

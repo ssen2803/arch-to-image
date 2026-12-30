@@ -1,0 +1,194 @@
+{
+ "period": "byzantine",
+ "names": [
+  "byzantine"
+ ],
+ "place": "a dark basalt plain",
+ "region": "southern_hauran",
+ "years": [
+  400,
+  640
+ ],
+ "places": [
+  "hauran",
+  "umm el-jimal",
+  "umm idj-djimal",
+  "umm al-jimal",
+  "umm el jimal",
+  "thantia"
+ ],
+ "note": "documented = כתוב אצל Butler על אום אל-ג'ימאל, ספר בנחלת הכלל; regional = תועד באתר אחר מאותה תקופה; assumed = השערה.",
+ "stone": [
+  214,
+  204,
+  186
+ ],
+ "stone_word": "stuccoed basalt",
+ "colors": {
+  "LINTEL": [
+   96,
+   92,
+   90
+  ],
+  "RUBBLE": [
+   92,
+   88,
+   86
+  ],
+  "ROOF": [
+   142,
+   136,
+   130
+  ],
+  "GROUND": [
+   172,
+   152,
+   122
+  ],
+  "COURT": [
+   150,
+   142,
+   132
+  ]
+ },
+ "rough": 0.3,
+ "roof": "plaster",
+ "buildings": [
+  {
+   "what": "קירות בזלת מטויחים מבחוץ. בחורבות רואים היום בזלת שחורה",
+   "prompt": "",
+   "grade": "documented",
+   "source": "Butler 1913, PES II.A.3, עמ' 149 (בזלת) ועמ' 194 (טיח מבחוץ)"
+  },
+  {
+   "what": "גגות שטוחים מלוחות אבן ארוכים, על זיזים וקשתות",
+   "prompt": "flat dark stone slab roofs",
+   "grade": "documented",
+   "source": "Butler 1913, PES II.A.3, עמ' 194"
+  },
+  {
+   "what": "קירות חוץ אטומים לרחוב, חלונות רק בקומות העליונות",
+   "prompt": "small windows high up",
+   "grade": "documented",
+   "source": "Butler 1913, PES II.A.3, עמ' 194"
+  },
+  {
+   "what": "מדרגות, דלתות ומרפסות פונות לחצר",
+   "prompt": "",
+   "grade": "documented",
+   "source": "Butler 1913, PES II.A.3, עמ' 194"
+  },
+  {
+   "what": "רוב הבתים בני שתי קומות",
+   "prompt": "",
+   "grade": "documented",
+   "source": "Butler 1913, PES II.A.3, עמ' 194"
+  }
+ ],
+ "plants": [
+  {
+   "what": "שדות חרושים בין אבני בזלת",
+   "prompt": "ploughed fields",
+   "grade": "documented",
+   "source": "Butler 1913, PES II.A.3, עמ' 149 (אבנים שהמחרשה הפכה)"
+  },
+  {
+   "what": "חיטה: היישוב בקצה רצועת החיטה של החורן",
+   "prompt": "wheat fields",
+   "grade": "regional",
+   "source": "https://www.ummeljimal.org/en/environment.html",
+   "unknown": "המקור מתאר את האזור, לא ממצא של זרעים"
+  }
+ ],
+ "animals": [
+  {
+   "what": "צאן מחוץ ליישוב: רק בבתים מעטים יש אורווה",
+   "prompt": "sheep and goats",
+   "grade": "documented",
+   "source": "Butler 1913, PES II.A.3, עמ' 195 (על האורוות; סוג הצאן הוא השערה)"
+  }
+ ],
+ "people": [
+  {
+   "what": "טוניקות שנארגו בצורתן, וגלימות",
+   "prompt": "villagers in simple tunics and cloaks",
+   "grade": "regional",
+   "source": "Hildebrandt, Shamir, Galili, Shamir & Bar-Oz 2023, Antiquity 97(393), e14, doi:10.15184/aqy.2023.62 (טוניקה ארוגה בצורתה בתקופה הרומית והביזנטית)",
+   "unknown": "הצבעים והגלימה הם השערה: לא מצאנו דו\"ח טקסטיל נגיש מהנגב הביזנטי. הספר על הבגדים בפסיפסי הארץ (Steinberg 2020, Weaving in Stones) בתשלום ולא נקרא",
+   "dress": {
+    "colors": [
+     [
+      226,
+      220,
+      204
+     ],
+     [
+      152,
+      122,
+      90
+     ],
+     [
+      146,
+      84,
+      66
+     ],
+     [
+      104,
+      114,
+      134
+     ],
+     [
+      176,
+      152,
+      118
+     ]
+    ],
+    "head": "hair"
+   }
+  }
+ ],
+ "avoid": [
+  "modern building",
+  "car",
+  "road",
+  "asphalt",
+  "glass window",
+  "minaret",
+  "dome",
+  "crusader castle",
+  "electricity pole"
+ ],
+ "ground_word": "dry brown earth with black stones",
+ "stairs": {
+  "what": "מדרגות זיזיות: כל מדרגה היא לוח אבן שבולט מהקיר, ומתחתיה ריק",
+  "grade": "documented",
+  "source": "Butler 1913, PES II.A.3, עמ' 197 (בית XIX, שיירי הזיזים בקירות)"
+ },
+ "arched": {
+  "storeys": 2,
+  "what": "קומה של חדר עם קשת גבוהה כמו שתי קומות של חדרים קטנים",
+  "grade": "documented",
+  "source": "Butler 1913, PES II.A.3, עמ' 194"
+ },
+ "land": {
+  "fields": {
+   "ploughed": 0.6,
+   "grain": 0.4
+  },
+  "wild": [
+   45,
+   0.08
+  ],
+  "herd": {
+   "sheep": 12
+  },
+  "note": "כמה מכל גידול: הערכה",
+  "grass": 0.12
+ },
+ "church": {
+  "slabs": true,
+  "what": "גג הכנסייה: אולם צר, או קשתות רוחב צפופות, קורו בלוחות אבן. מעל אולם רחב היה גג עץ דו-שיפועי, והסיטראות נשארו שטוחות",
+  "grade": "documented",
+  "source": "Butler 1913, PES II.A.3, עמ' 153-154, 173, 177, 181. באטלר לא כותב במה כוסה גג העץ, והרעפים הם השערה"
+ }
+}

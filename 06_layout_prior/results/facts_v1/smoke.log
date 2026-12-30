@@ -1,0 +1,10 @@
+22:33:37 tiles 2s
+22:33:41 facts 6s
+22:34:11 step 50 loss 0.00284 (0.5 min)
+22:34:19 done 96 steps 0.6 min, peak 1635 MB
+22:34:36 val_own none F1 0.6522
+22:34:38 val_own basic F1 0.6534
+22:34:38 val_own byz_only F1 0.6343, checker pick 0.6823
+22:34:38 val_own none F1 0.6522, checker pick 0.6892
+22:34:38 val_own basic F1 0.6534, checker pick 0.6893
+22:34:38 smoke eval ok

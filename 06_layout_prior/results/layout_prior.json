@@ -33,7 +33,7 @@
     1,
     2
    ],
-   "out": "C:\\Users\\Sean\\arch to imge\\06_layout_prior\\results"
+   "out": "06_layout_prior\\results"
   },
   "device": "cuda",
   "torch": "2.11.0+cu128",

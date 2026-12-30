@@ -1,0 +1,10 @@
+{
+ "name": "facts_v3_s0",
+ "scores": {
+  "facts_v3_s0": 0.4875,
+  "facts_v3_s0_h3": 0.4825,
+  "facts_v3_s0_h2": 0.473,
+  "facts_v3_s0_h1": 0.472
+ },
+ "before": 0.45
+}

@@ -117,7 +117,7 @@ def read_boxes(g: np.ndarray, boxes: list, model: str = "gemma4:26b", per_sheet:
         buf = io.BytesIO()
         _sheet(g, chunk).save(buf, "PNG")
         body = {"model": model, "stream": False, "think": False, "format": _SCHEMA,
-                "options": {"temperature": 0, "num_ctx": 8192, "num_predict": 1024},
+                "options": {"temperature": 0, "num_ctx": 8192, "num_predict": 1024, "use_mmap": True},
                 "messages": [{"role": "user", "content": _PROMPT, "images": [base64.b64encode(buf.getvalue()).decode()]}]}
         req = urllib.request.Request(OLLAMA, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
         with urllib.request.urlopen(req, timeout=900) as r:

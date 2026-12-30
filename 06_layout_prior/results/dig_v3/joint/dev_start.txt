@@ -1,0 +1,18 @@
+plain facts {'mean': 0.685, 'pick': 0.685, 'near': 0.685, 'top': 0.685, 'P': 0.684, 'R': 0.701, 'vote': 0.685, 'rooms': 0.769, 'found': 0.475, 'wide': 0.865}
+from noise facts {'mean': 0.517, 'pick': 0.562, 'near': 0.573, 'top': 0.614, 'P': 0.559, 'R': 0.59, 'vote': 0.59, 'rooms': 0.755, 'found': 0.373, 'wide': 0.567}
+900 facts {'mean': 0.636, 'pick': 0.65, 'near': 0.655, 'top': 0.697, 'P': 0.65, 'R': 0.664, 'vote': 0.659, 'rooms': 0.789, 'found': 0.524, 'wide': 0.539} 51s
+800 facts {'mean': 0.657, 'pick': 0.663, 'near': 0.666, 'top': 0.707, 'P': 0.666, 'R': 0.672, 'vote': 0.668, 'rooms': 0.792, 'found': 0.49, 'wide': 0.535} 44s
+700 facts {'mean': 0.661, 'pick': 0.668, 'near': 0.668, 'top': 0.701, 'P': 0.681, 'R': 0.669, 'vote': 0.666, 'rooms': 0.76, 'found': 0.486, 'wide': 0.524} 39s
+600 facts {'mean': 0.663, 'pick': 0.667, 'near': 0.667, 'top': 0.696, 'P': 0.689, 'R': 0.662, 'vote': 0.666, 'rooms': 0.737, 'found': 0.47, 'wide': 0.513} 35s
+500 facts {'mean': 0.665, 'pick': 0.667, 'near': 0.669, 'top': 0.69, 'P': 0.703, 'R': 0.651, 'vote': 0.664, 'rooms': 0.741, 'found': 0.44, 'wide': 0.508} 40s
+400 facts {'mean': 0.664, 'pick': 0.668, 'near': 0.669, 'top': 0.687, 'P': 0.726, 'R': 0.638, 'vote': 0.658, 'rooms': 0.731, 'found': 0.413, 'wide': 0.509} 23s
+300 facts {'mean': 0.661, 'pick': 0.661, 'near': 0.665, 'top': 0.681, 'P': 0.747, 'R': 0.615, 'vote': 0.647, 'rooms': 0.722, 'found': 0.395, 'wide': 0.518} 19s
+200 facts {'mean': 0.648, 'pick': 0.651, 'near': 0.652, 'top': 0.665, 'P': 0.773, 'R': 0.59, 'vote': 0.635, 'rooms': 0.693, 'found': 0.358, 'wide': 0.541} 14s
+100 facts {'mean': 0.64, 'pick': 0.638, 'near': 0.646, 'top': 0.652, 'P': 0.78, 'R': 0.572, 'vote': 0.63, 'rooms': 0.692, 'found': 0.351, 'wide': 0.558} 11s
+plain bare {'mean': 0.629, 'pick': 0.629, 'near': 0.629, 'top': 0.629, 'P': 0.649, 'R': 0.642, 'vote': 0.63, 'rooms': 0.743, 'found': 0.416, 'wide': 0.827}
+from noise bare {'mean': 0.458, 'pick': 0.489, 'near': 0.52, 'top': 0.567, 'P': 0.489, 'R': 0.542, 'vote': 0.539, 'rooms': 0.681, 'found': 0.349, 'wide': 0.57}
+900 bare {'mean': 0.567, 'pick': 0.58, 'near': 0.592, 'top': 0.631, 'P': 0.578, 'R': 0.62, 'vote': 0.596, 'rooms': 0.751, 'found': 0.401, 'wide': 0.539} 107s
+800 bare {'mean': 0.586, 'pick': 0.589, 'near': 0.597, 'top': 0.634, 'P': 0.592, 'R': 0.621, 'vote': 0.604, 'rooms': 0.756, 'found': 0.441, 'wide': 0.525} 96s
+700 bare {'mean': 0.595, 'pick': 0.596, 'near': 0.604, 'top': 0.635, 'P': 0.613, 'R': 0.611, 'vote': 0.611, 'rooms': 0.741, 'found': 0.438, 'wide': 0.514} 84s
+600 bare {'mean': 0.602, 'pick': 0.602, 'near': 0.614, 'top': 0.635, 'P': 0.634, 'R': 0.602, 'vote': 0.611, 'rooms': 0.735, 'found': 0.42, 'wide': 0.504} 72s
+500 bare {'mean': 0.607, 'pick': 0.607, 'near': 0.615, 'top': 0.637, 'P': 0.663, 'R': 0.588, 'vote': 0.609, 'rooms': 0.722, 'found': 0.392, 'wide': 0.503} 61s

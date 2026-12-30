@@ -1,0 +1,52 @@
+11:15:34 טיפוסים ['courtyard', 'hall', 'cluster']: אימון 7200 פריסות; שכיחות [0.1838, 0.2564, 0.0094, 0.0024], משקלים [2.11, 1.7, 10.0, 10.0] (31 ש')
+11:15:34 CondUNet: 6.67M פרמטרים, מכשיר cuda
+11:15:57 מאגר מסכות: 72000 (54 ש')
+11:21:12   צעד   1000 loss 0.1927 (5.2 דק')
+11:26:09   צעד   2000 loss 0.0260 (10.2 דק')
+11:31:07   צעד   3000 loss 0.0151 (15.2 דק')
+11:36:05   צעד   4000 loss 0.0112 (20.1 דק')
+11:41:02   צעד   5000 loss 0.0089 (25.1 דק')
+11:46:00   צעד   6000 loss 0.0077 (30.0 דק')
+11:50:57   צעד   7000 loss 0.0069 (35.0 דק')
+11:55:55   צעד   8000 loss 0.0062 (40.0 דק')
+12:00:53   צעד   9000 loss 0.0058 (44.9 דק')
+12:05:50   צעד  10000 loss 0.0054 (49.9 דק')
+12:10:48   צעד  11000 loss 0.0051 (54.8 דק')
+12:15:45   צעד  12000 loss 0.0049 (59.8 דק')
+12:20:43   צעד  13000 loss 0.0047 (64.7 דק')
+12:25:40   צעד  14000 loss 0.0045 (69.7 דק')
+12:30:37   צעד  15000 loss 0.0044 (74.7 דק')
+12:35:43   צעד  16000 loss 0.0042 (79.8 דק')
+12:40:51   צעד  17000 loss 0.0042 (84.9 דק')
+12:45:58   צעד  18000 loss 0.0040 (90.0 דק')
+12:51:05   צעד  19000 loss 0.0040 (95.1 דק')
+12:56:12   צעד  20000 loss 0.0039 (100.2 דק')
+13:01:19   צעד  21000 loss 0.0038 (105.3 דק')
+13:06:26   צעד  22000 loss 0.0038 (110.5 דק')
+13:11:33   צעד  23000 loss 0.0037 (115.6 דק')
+13:16:40   צעד  24000 loss 0.0036 (120.7 דק')
+13:21:47   צעד  25000 loss 0.0036 (125.8 דק')
+13:26:53   צעד  26000 loss 0.0035 (130.9 דק')
+13:32:00   צעד  27000 loss 0.0035 (136.0 דק')
+13:37:07   צעד  28000 loss 0.0034 (141.1 דק')
+13:42:14   צעד  29000 loss 0.0034 (146.3 דק')
+13:45:58 אימון הסתיים: 29731 צעדים ב-150.0 דק'
+13:55:45 courtyard label                    wall IoU w 0.388 d 0.637 | vote w 0.446 | best w 0.583 | inv w 0.136 | inst 0.034 pit 0.030
+13:55:45 courtyard unknown                  wall IoU w 0.376 d 0.648 | vote w 0.392 | best w 0.511 | inv w 0.151 | inst 0.034 pit 0.037
+14:01:15 hall label                         wall IoU w 0.480 d 0.737 | vote w 0.543 | best w 0.679 | inv w 0.109 | inst 0.032 pit 0.000
+14:01:15 hall unknown                       wall IoU w 0.478 d 0.731 | vote w 0.507 | best w 0.624 | inv w 0.109 | inst 0.031 pit 0.000
+14:06:17 cluster label                      wall IoU w 0.255 d 0.386 | vote w 0.328 | best w 0.392 | inv w 0.086 | inst 0.029 pit 0.008
+14:06:17 cluster unknown                    wall IoU w 0.252 d 0.380 | vote w 0.300 | best w 0.349 | inv w 0.087 | inst 0.028 pit 0.008
+14:09:39 courtyard wrong label (hall)       wall IoU w 0.374 d 0.633 | vote w 0.390 | best w 0.508 | inv w 0.155 | inst 0.034 pit 0.065
+14:09:39 courtyard walls-only input         wall IoU w 0.372 d 0.415 | vote w 0.390 | best w 0.511 | inv w 0.145 | inst 0.025 pit 0.017
+14:16:22 random unknown                     wall IoU w 0.182 d 0.155 | vote w 0.257 | best w 0.271 | inv w 0.255 | inst 0.022 pit 0.076
+14:16:22 random label courtyard             wall IoU w 0.184 d 0.159 | vote w 0.259 | best w 0.277 | inv w 0.242 | inst 0.022 pit 0.074
+14:16:22 דגימה הסתיימה (30.2 דק')
+14:27:12   FAIL C1 installation IoU (courtyard, window, single): 0.0343 (>= 0.05)
+14:27:12   FAIL C1 pit IoU (courtyard, window, single): 0.0304 (>= 0.05)
+14:27:12   PASS C2 wall IoU window (courtyard, single): 0.3885 (>= 0.33)
+14:27:12   PASS C2 wall IoU dropout (courtyard, single): 0.6374 (>= 0.45)
+14:27:12   FAIL C3 invented walls, random, label unknown (window, single): 0.2546 (<= 0.14)
+14:27:12   PASS C4 walls drawn by all K are real (courtyard, window): 0.9201 (>= 0.90)
+14:27:12   PASS C5 mean wall IoU, correct label minus unknown (window): 0.0058 (>= 0)
+14:27:12 נשמר 06_layout_prior\results\diffusion_v2\results.json. סה"כ 192.1 דק'

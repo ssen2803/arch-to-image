@@ -74,7 +74,8 @@ try {
   await connect();
   await cdp('Page.enable');
   await cdp('Emulation.setDeviceMetricsOverride', { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
-  const url = pathToFileURL(name === 'visuals' ? path.join(here, 'build', 'visuals.html') : path.join(here, '..', `${name}.html`)).href;
+  const deckDir = name.endsWith('_he') ? path.join(here, '..', '..', '.work') : path.join(here, '..');   // _he decks are private (.work/)
+  const url = pathToFileURL(name === 'visuals' ? path.join(here, 'build', 'visuals.html') : path.join(deckDir, `${name}.html`)).href;
   await cdp('Page.navigate', { url: url + '?full' });
   for (let k = 0; k < 100; k++) { await sleep(100); if (await ev('!!window.deck && document.readyState==="complete"').catch(() => false)) break; }
   if (process.argv.includes('--fallback-font')) await ev(`document.documentElement.style.setProperty('--sans', "'Deck Fallback',Arial,sans-serif")`);   // what a computer without Bahnschrift shows
@@ -96,6 +97,8 @@ try {
       for (let a = 0; a < T.length; a++) for (let b = a + 1; b < T.length; b++) { const [e, p] = T[a], [f, q] = T[b]; if (e.contains(f) || f.contains(e)) continue;
         const w = Math.min(p.right, q.right) - Math.max(p.left, q.left), h = Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top);
         if (w > 4 && h > 6) o.push(${i + 1} + ': texts overlap by ' + Math.round(w) + 'x' + Math.round(h) + ': "' + e.textContent.trim().slice(0, 30) + '" / "' + f.textContent.trim().slice(0, 30) + '"'); }
+      // text that a box cuts off
+      T.forEach(([e, p]) => { for (let b = e; b && b !== s; b = b.parentElement) { if (getComputedStyle(b).overflowY !== 'hidden') continue; const q = b.getBoundingClientRect(); if (p.bottom > q.bottom - 6 || p.right > q.right - 2) o.push(${i + 1} + ': cut off by its box, ' + Math.round(p.bottom - q.bottom) + 'px: ' + e.textContent.trim().slice(0, 40)); } });
       // a slide title has one line
       s.querySelectorAll(':scope>h2').forEach(e => { const h = e.getBoundingClientRect().height; if (h > 80) o.push(${i + 1} + ': title wraps to ' + Math.round(h) + 'px: ' + e.textContent.trim().slice(0, 60)); });
       // a note box must not start above the end of a table that shares its columns
@@ -116,8 +119,10 @@ try {
   }
   if (!shotsOnly) {
     writeFileSync(path.join(out, 'deck.json'), JSON.stringify(slides));
+    // a link to a file next to the deck becomes a public address: otherwise the PDF would carry the path of this computer
+    await ev(`document.querySelectorAll('a[href]').forEach(a => { const h = a.getAttribute('href'); if (!/^(https?:|mailto:|#)/.test(h)) a.setAttribute('href', 'https://ssen2803.github.io/arch-to-image/' + h); })`);
     const r = await cdp('Page.printToPDF', { printBackground: true, preferCSSPageSize: true });
-    writeFileSync(path.join(here, '..', `${name}.pdf`), Buffer.from(r.data, 'base64'));
+    writeFileSync(path.join(deckDir, `${name}.pdf`), Buffer.from(r.data, 'base64'));
   }
   console.log(`${name}: ${N} slides rendered`);
   if (over.length) console.log('LAYOUT CHECK:\n  ' + [...new Set(over)].join('\n  ')); else console.log('layout check: clean');

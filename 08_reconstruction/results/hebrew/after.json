@@ -1,0 +1,186 @@
+{
+ "summary": {
+  "facts": 11,
+  "found": {
+   "he": 10,
+   "en": 10
+  },
+  "sentences": 10,
+  "passed": 1.0,
+  "kept": 1.0,
+  "wrong": [],
+  "pass": {
+   "H-1": true,
+   "H-2": true,
+   "H-3": true
+  }
+ },
+ "rows": [
+  {
+   "id": "a1",
+   "sentences": 2,
+   "passed": 2,
+   "translation": [
+    [
+     "The building is dated to the seventh century CE, to the Umayyad period.",
+     true,
+     ""
+    ],
+    [
+     "It was built from limestone.",
+     true,
+     ""
+    ]
+   ],
+   "he": {
+    "found": [
+     true,
+     true
+    ],
+    "extra": []
+   },
+   "en": {
+    "found": [
+     true,
+     true
+    ],
+    "extra": []
+   },
+   "lost": []
+  },
+  {
+   "id": "a2",
+   "sentences": 2,
+   "passed": 2,
+   "translation": [
+    [
+     "The farmhouse was built in the second century BCE, in the Hellenistic period.",
+     true,
+     ""
+    ],
+    [
+     "There were five rooms in it around a courtyard.",
+     true,
+     ""
+    ]
+   ],
+   "he": {
+    "found": [
+     true,
+     true,
+     false
+    ],
+    "extra": []
+   },
+   "en": {
+    "found": [
+     true,
+     true,
+     false
+    ],
+    "extra": []
+   },
+   "lost": []
+  },
+  {
+   "id": "a3",
+   "sentences": 2,
+   "passed": 2,
+   "translation": [
+    [
+     "In the church there were two aisles, and an apse whose diameter is 4.2 m.",
+     true,
+     ""
+    ],
+    [
+     "It was built in the sixth century CE, in the Byzantine period.",
+     true,
+     ""
+    ]
+   ],
+   "he": {
+    "found": [
+     true,
+     true
+    ],
+    "extra": []
+   },
+   "en": {
+    "found": [
+     true,
+     true
+    ],
+    "extra": []
+   },
+   "lost": []
+  },
+  {
+   "id": "a4",
+   "sentences": 2,
+   "passed": 2,
+   "translation": [
+    [
+     "The building was established in the 13th century CE, in the Mamluk period.",
+     true,
+     ""
+    ],
+    [
+     "Beneath it, remains from the 1st century BCE were found.",
+     true,
+     ""
+    ]
+   ],
+   "he": {
+    "found": [
+     true
+    ],
+    "extra": [
+     "period 1st century BCE []"
+    ]
+   },
+   "en": {
+    "found": [
+     true
+    ],
+    "extra": [
+     "period 1st century BCE []"
+    ]
+   },
+   "lost": []
+  },
+  {
+   "id": "a5",
+   "sentences": 2,
+   "passed": 2,
+   "translation": [
+    [
+     "In the first century CE, in the Early Roman period, a second story was added to the building.",
+     true,
+     ""
+    ],
+    [
+     "A staircase was exposed in the courtyard.",
+     true,
+     ""
+    ]
+   ],
+   "he": {
+    "found": [
+     true,
+     true,
+     true
+    ],
+    "extra": []
+   },
+   "en": {
+    "found": [
+     true,
+     true,
+     true
+    ],
+    "extra": []
+   },
+   "lost": []
+  }
+ ]
+}

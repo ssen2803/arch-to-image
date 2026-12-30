@@ -41,7 +41,7 @@ Judge the algorithm:
 
 def judge(path: Path, model: str = "gemma4:26b") -> dict:
     body = {"model": model, "stream": False, "think": False, "format": SCHEMA,
-            "options": {"temperature": 0, "num_ctx": 8192, "num_predict": 256},
+            "options": {"temperature": 0, "num_ctx": 8192, "num_predict": 256, "use_mmap": True},
             "messages": [{"role": "user", "content": PROMPT, "images": [_b64(path)]}]}
     req = urllib.request.Request(OLLAMA, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=900) as r:

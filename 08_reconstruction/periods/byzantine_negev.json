@@ -1,0 +1,209 @@
+{
+ "period": "byzantine",
+ "names": [
+  "byzantine"
+ ],
+ "place": "the Negev desert",
+ "stone": [
+  208,
+  184,
+  146
+ ],
+ "region": "negev_highlands",
+ "years": [
+  400,
+  640
+ ],
+ "note": "כל פרט עם מקור ועם דרגה: documented = תועד בשבטה; regional = תועד באתר שכן או בפפירוסים מניצנה; assumed = השערה מקובלת, בלי מקור שבדקנו.",
+ "buildings": [
+  {
+   "what": "קירות אבן גיר דו-פניים, עובי 0.60-0.70 מ'",
+   "prompt": "limestone ashlar walls",
+   "grade": "documented",
+   "source": "Röhl 2010, III.2, עמ' 86"
+  },
+  {
+   "what": "גגות שטוחים מקורות אבן על קשתות",
+   "prompt": "flat plastered roofs",
+   "grade": "documented",
+   "source": "Röhl 2010, III.3, עמ' 87"
+  },
+  {
+   "what": "חלונות חריץ של כ-0.30×0.60 מ' בקומות העליונות",
+   "prompt": "small slit windows",
+   "grade": "documented",
+   "source": "Röhl 2010, III.4 (מבנה 117)"
+  },
+  {
+   "what": "פתחים ברוחב כ-0.80 מ', דלת עץ בכניסה ומחצלות או בד בפנים",
+   "prompt": "narrow doorways",
+   "grade": "documented",
+   "source": "Röhl 2010, III.4"
+  },
+  {
+   "what": "מדרגות בחצר אל הגג",
+   "prompt": "courtyard stairs",
+   "grade": "documented",
+   "source": "Röhl 2010, III.4 (שמונה מבנים)"
+  },
+  {
+   "what": "גובה פנים של 2.8 מ'",
+   "prompt": "",
+   "grade": "regional",
+   "source": "Röhl 2010, I.3.5: עד 3.00 מ' באתר שכן"
+  },
+  {
+   "what": "גג דו-שיפועי מעל הבזיליקות",
+   "prompt": "basilica with gabled roof",
+   "grade": "assumed",
+   "source": null
+  }
+ ],
+ "plants": [
+  {
+   "what": "גפנים (שלוש גתות בשבטה)",
+   "prompt": "vineyards",
+   "grade": "documented",
+   "source": "Röhl 2010, I.4.13, עמ' 46"
+  },
+  {
+   "what": "ענבים: 25% עד 43% מהזרעים של ענבים ודגנים יחד בתחילת המאה השישית",
+   "prompt": "vineyards",
+   "grade": "documented",
+   "source": "Fuks et al. 2020, PNAS 117(33), https://pmc.ncbi.nlm.nih.gov/articles/PMC7443973 (שבטה וחלוצה)"
+  },
+  {
+   "what": "זיתים (בתי בד באתר ובנחל זיתן)",
+   "prompt": "olive trees",
+   "grade": "documented",
+   "source": "Röhl 2010, I.4.13, עמ' 46"
+  },
+  {
+   "what": "תאנים ותמרים",
+   "prompt": "fig trees, date palms",
+   "grade": "regional",
+   "source": "פפירוסי ניצנה 32, 90, 91, דרך Röhl 2010, I.4.14"
+  },
+  {
+   "what": "רימונים, אפרסקים ושקדים",
+   "prompt": "pomegranate trees",
+   "grade": "assumed",
+   "source": "Evenari 1971, דרך Röhl 2010, I.4.14: משוער, לא ממצא"
+  },
+  {
+   "what": "חיטה ושעורה",
+   "prompt": "wheat fields",
+   "grade": "regional",
+   "source": "פפירוסי ניצנה, דרך Röhl 2010, I.4.14"
+  }
+ ],
+ "animals": [
+  {
+   "what": "כבשים ועזים (מכלאות מחוץ ליישוב)",
+   "prompt": "sheep and goats",
+   "grade": "documented",
+   "source": "Röhl 2010, I.4.18, עמ' 49-50"
+  },
+  {
+   "what": "גמלים",
+   "prompt": "camels",
+   "grade": "regional",
+   "source": "פפירוסי ניצנה 35, 37, דרך Röhl 2010, I.4.18"
+  },
+  {
+   "what": "חמורים",
+   "prompt": "donkeys",
+   "grade": "regional",
+   "source": "Röhl 2010, I.4.18"
+  }
+ ],
+ "people": [
+  {
+   "what": "טוניקות שנארגו בצורתן, וגלימות",
+   "prompt": "villagers in simple tunics and cloaks",
+   "grade": "regional",
+   "source": "Hildebrandt, Shamir, Galili, Shamir & Bar-Oz 2023, Antiquity 97(393), e14, doi:10.15184/aqy.2023.62 (טוניקה ארוגה בצורתה בתקופה הרומית והביזנטית)",
+   "unknown": "הצבעים והגלימה הם השערה: לא מצאנו דו\"ח טקסטיל נגיש מהנגב הביזנטי. הספר על הבגדים בפסיפסי הארץ (Steinberg 2020, Weaving in Stones) בתשלום ולא נקרא",
+   "dress": {
+    "colors": [
+     [
+      226,
+      220,
+      204
+     ],
+     [
+      152,
+      122,
+      90
+     ],
+     [
+      146,
+      84,
+      66
+     ],
+     [
+      104,
+      114,
+      134
+     ],
+     [
+      176,
+      152,
+      118
+     ]
+    ],
+    "head": "hair"
+   }
+  }
+ ],
+ "avoid": [
+  "modern building",
+  "car",
+  "road",
+  "asphalt",
+  "glass window",
+  "minaret",
+  "dome",
+  "crusader castle",
+  "electricity pole"
+ ],
+ "roof": "plaster",
+ "stone_word": "limestone",
+ "places": [
+  "negev",
+  "shivta",
+  "sobata",
+  "subeita",
+  "nessana",
+  "nitzana",
+  "avdat",
+  "oboda",
+  "elusa",
+  "halutza",
+  "mamshit",
+  "kurnub",
+  "beersheba",
+  "be'er sheva"
+ ],
+ "land": {
+  "fields": {
+   "vine": 0.5,
+   "orchard": 0.3,
+   "grain": 0.2
+  },
+  "wild": [
+   60,
+   0.15
+  ],
+  "herd": {
+   "sheep": 12
+  },
+  "note": "כמה מכל גידול: הערכה לפי סדר השכיחות במקורות, לא מדידה"
+ },
+ "church": {
+  "slabs": false,
+  "what": "גג הכנסייה: גג עץ דו-שיפועי עם רעפים. בחלוצה נמצאו רעפים עד כה רק ליד כנסיות",
+  "grade": "regional",
+  "source": "חלוצה, Archäologischer Anzeiger, https://publications.dainst.org/journals/aa/article/view/3580/7650 (נקרא רק תקציר)"
+ }
+}

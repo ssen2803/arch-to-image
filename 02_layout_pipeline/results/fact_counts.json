@@ -1,0 +1,32 @@
+{
+ "reports": 44,
+ "sums": {
+  "architecture": 44,
+  "outer_two": 18,
+  "outer_full": 11,
+  "outer_any": 19,
+  "room_named": 37,
+  "rooms_two": 38,
+  "room_two": 17,
+  "rooms3_two": 5,
+  "room_any": 20,
+  "room_two_loc": 2,
+  "room_count": 14,
+  "court": 18,
+  "court_two": 5,
+  "columns": 13,
+  "apse": 2,
+  "key_two": 26,
+  "key_any": 27,
+  "nothing": 15,
+  "rejected": 22,
+  "rx_outer": 15,
+  "rx_room": 13,
+  "rx_court": 4
+ },
+ "agree": {
+  "outer": 37,
+  "room": 38,
+  "court": 43
+ }
+}

@@ -1,0 +1,8 @@
+flat800 {'mean': 0.234, 'pick': 0.219, 'near': 0.311, 'top': 0.321, 'P': 0.705, 'R': 0.154, 'vote': 0.244, 'rooms': 0.629, 'found': 0.025, 'wide': 0.587} 100s
+half800 {'mean': 0.268, 'pick': 0.273, 'near': 0.299, 'top': 0.317, 'P': 0.187, 'R': 0.583, 'vote': 0.324, 'rooms': 0.323, 'found': 0.222, 'wide': 0.743} 96s
+own800 {'mean': 0.571, 'pick': 0.575, 'near': 0.594, 'top': 0.619, 'P': 0.588, 'R': 0.578, 'vote': 0.582, 'rooms': 0.79, 'found': 0.398, 'wide': 0.535} 96s
+other800 {'mean': 0.323, 'pick': 0.321, 'near': 0.352, 'top': 0.369, 'P': 0.327, 'R': 0.371, 'vote': 0.34, 'rooms': 0.691, 'found': 0.246, 'wide': 0.523} 96s
+k16_facts_800 {'mean': 0.657, 'pick': 0.673, 'near': 0.671, 'top': 0.732, 'P': 0.678, 'R': 0.683, 'vote': 0.675, 'rooms': 0.761, 'found': 0.501, 'wide': 0.533} 384s
+   rules 4 {'first': 0.654, 'alike': 0.663, 'near': 0.666, 'likely': 0.668, 'misfit': 0.665, 'app': 0.661, 'near_misfit': 0.667, 'near_alike': 0.662, 'all3': 0.665, 'best': 0.707}
+   rules 8 {'first': 0.654, 'alike': 0.665, 'near': 0.67, 'likely': 0.663, 'misfit': 0.666, 'app': 0.668, 'near_misfit': 0.668, 'near_alike': 0.667, 'all3': 0.666, 'best': 0.72}
+   rules 16 {'first': 0.654, 'alike': 0.673, 'near': 0.671, 'likely': 0.66, 'misfit': 0.665, 'app': 0.675, 'near_misfit': 0.672, 'near_alike': 0.676, 'all3': 0.671, 'best': 0.732}

@@ -70,7 +70,7 @@ def _b64(path: Path, max_side: int = 1600) -> str:
 def read_plan(path: Path, model: str = "gemma4:26b", timeout: int = 900) -> dict:
     body = {
         "model": model, "stream": False, "think": False, "format": SCHEMA,
-        "options": {"temperature": 0, "num_ctx": 8192, "num_predict": 1024},
+        "options": {"temperature": 0, "num_ctx": 8192, "num_predict": 1024, "use_mmap": True},
         "messages": [{"role": "user", "content": PROMPT, "images": [_b64(path)]}],
     }
     req = urllib.request.Request(OLLAMA, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})

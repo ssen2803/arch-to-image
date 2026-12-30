@@ -1,0 +1,118 @@
+{
+ "all": {
+  "tuned_outline - rule_walls": {
+   "diff": 0.081,
+   "lo": 0.007,
+   "hi": 0.139,
+   "wins": 8,
+   "plans": 12,
+   "reports": 9
+  },
+  "base_outline - rule_walls": {
+   "diff": 0.029,
+   "lo": -0.036,
+   "hi": 0.085,
+   "wins": 5,
+   "plans": 12,
+   "reports": 9
+  },
+  "base_pair_outline - rule_walls": {
+   "diff": -0.022,
+   "lo": -0.097,
+   "hi": 0.032,
+   "wins": 6,
+   "plans": 12,
+   "reports": 9
+  },
+  "base_outline - base_walls": {
+   "diff": 0.05,
+   "lo": -0.008,
+   "hi": 0.102,
+   "wins": 8,
+   "plans": 12,
+   "reports": 9
+  },
+  "tuned_outline - tuned_walls": {
+   "diff": 0.107,
+   "lo": 0.046,
+   "hi": 0.154,
+   "wins": 10,
+   "plans": 12,
+   "reports": 9
+  },
+  "base_pair_outline - base_pair_walls": {
+   "diff": 0.043,
+   "lo": -0.017,
+   "hi": 0.097,
+   "wins": 7,
+   "plans": 12,
+   "reports": 9
+  },
+  "rule_outline - rule_walls": {
+   "diff": -0.04,
+   "lo": -0.112,
+   "hi": 0.032,
+   "wins": 5,
+   "plans": 12,
+   "reports": 9
+  }
+ },
+ "passed QA": {
+  "tuned_outline - rule_walls": {
+   "diff": 0.083,
+   "lo": -0.009,
+   "hi": 0.164,
+   "wins": 5,
+   "plans": 8,
+   "reports": 7
+  },
+  "base_outline - rule_walls": {
+   "diff": 0.019,
+   "lo": -0.079,
+   "hi": 0.102,
+   "wins": 2,
+   "plans": 8,
+   "reports": 7
+  },
+  "base_pair_outline - rule_walls": {
+   "diff": 0.007,
+   "lo": -0.053,
+   "hi": 0.061,
+   "wins": 5,
+   "plans": 8,
+   "reports": 7
+  },
+  "base_outline - base_walls": {
+   "diff": 0.043,
+   "lo": -0.024,
+   "hi": 0.123,
+   "wins": 5,
+   "plans": 8,
+   "reports": 7
+  },
+  "tuned_outline - tuned_walls": {
+   "diff": 0.105,
+   "lo": 0.062,
+   "hi": 0.148,
+   "wins": 7,
+   "plans": 8,
+   "reports": 7
+  },
+  "base_pair_outline - base_pair_walls": {
+   "diff": 0.081,
+   "lo": 0.03,
+   "hi": 0.14,
+   "wins": 5,
+   "plans": 8,
+   "reports": 7
+  },
+  "rule_outline - rule_walls": {
+   "diff": 0.005,
+   "lo": -0.078,
+   "hi": 0.104,
+   "wins": 5,
+   "plans": 8,
+   "reports": 7
+  }
+ }
+}

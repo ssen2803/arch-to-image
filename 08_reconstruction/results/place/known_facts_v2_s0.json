@@ -1,0 +1,65 @@
+{
+ "true": {
+  "all": 0.409,
+  "shivta": 0.489,
+  "pompeii": 0.364,
+  "fustat": 0.264,
+  "window": 0.313,
+  "hole": 0.377,
+  "squares": 0.539
+ },
+ "hull": {
+  "all": 0.281,
+  "shivta": 0.319,
+  "pompeii": 0.243,
+  "fustat": 0.254,
+  "window": 0.305,
+  "hole": 0.221,
+  "squares": 0.316
+ },
+ "shut2.5": {
+  "all": 0.371,
+  "shivta": 0.442,
+  "pompeii": 0.309,
+  "fustat": 0.301,
+  "window": 0.294,
+  "hole": 0.368,
+  "squares": 0.451
+ },
+ "rooms": {
+  "all": 0.379,
+  "shivta": 0.449,
+  "pompeii": 0.316,
+  "fustat": 0.314,
+  "window": 0.291,
+  "hole": 0.369,
+  "squares": 0.478
+ },
+ "walls": {
+  "all": 0.395,
+  "shivta": 0.465,
+  "pompeii": 0.334,
+  "fustat": 0.324,
+  "window": 0.301,
+  "hole": 0.372,
+  "squares": 0.511
+ },
+ "shut3.5": {
+  "all": 0.364,
+  "shivta": 0.431,
+  "pompeii": 0.303,
+  "fustat": 0.308,
+  "window": 0.3,
+  "hole": 0.368,
+  "squares": 0.425
+ },
+ "closed": {
+  "all": 0.394,
+  "shivta": 0.463,
+  "pompeii": 0.333,
+  "fustat": 0.324,
+  "window": 0.302,
+  "hole": 0.372,
+  "squares": 0.507
+ }
+}

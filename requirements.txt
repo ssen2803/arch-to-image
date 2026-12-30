@@ -3,3 +3,7 @@
 -r 02_layout_pipeline/requirements.txt
 -r 03_controlled_generation/requirements.txt
 torchvision==0.26.0
+# stages 06 to 08: the classifiers that read walls from plans
+scikit-learn==1.10.0
+# stage 08: reading PDF reports in the app (BSD-3-Clause / Apache-2.0)
+pypdfium2==5.16.0

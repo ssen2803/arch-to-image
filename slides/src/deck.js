@@ -2,6 +2,8 @@
   const stage = document.getElementById('stage');
   const slides = [...document.querySelectorAll('.slide')];
   const N = slides.length;
+  const M = N - slides.filter(s => s.classList.contains('extra')).length;   // backup slides come last and are not counted
+  const label = i => (i < M ? `${i + 1} / ${M}` : `backup ${i - M + 1}`);
   const q = new URLSearchParams(location.search);
   let cur = 0, step = 0, viewer = null;
 
@@ -9,8 +11,8 @@
   slides.forEach((s, i) => {
     if (!s.classList.contains('norod')) {
       const r = document.createElement('div'); r.className = 'rod';
-      for (let k = 0; k < N; k++) { const b = document.createElement('i'); if (k <= i) b.className = 'f'; r.appendChild(b); }
-      const n = document.createElement('div'); n.className = 'rodn'; n.textContent = `${i + 1} / ${N}`;
+      for (let k = 0; k < M; k++) { const b = document.createElement('i'); if (k <= i) b.className = 'f'; r.appendChild(b); }
+      const n = document.createElement('div'); n.className = 'rodn'; n.textContent = label(i);
       s.append(r, n);
     }
     const keys = (s.dataset.keys || '').split(',').filter(Boolean).map(k => ({ k }));
@@ -104,10 +106,10 @@
   const title = s => (s && s.querySelector('h1,h2') ? s.querySelector('h1,h2').textContent : '');
   function drawViewer() {
     const d = viewer.document, s = slides[cur], nx = slides[cur + 1];
-    d.getElementById('n').textContent = `${cur + 1} / ${N}`;
+    d.getElementById('n').textContent = label(cur);
     d.getElementById('h').textContent = title(s);
     d.getElementById('t').textContent = window.deck.notes(cur);
-    d.getElementById('x').textContent = nx ? 'Next: ' + title(nx) : 'Last slide';
+    d.getElementById('x').textContent = nx && cur !== M - 1 ? 'Next: ' + title(nx) : 'Last slide';
   }
   function speaker() {
     viewer = window.open('', 'speaker', 'width=900,height=700');
@@ -132,7 +134,7 @@
     if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault && e.preventDefault(); next(); }
     else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault && e.preventDefault(); prev(); }
     else if (k === 'Home') show(0);
-    else if (k === 'End') show(N - 1, 'end');
+    else if (k === 'End') show(M - 1, 'end');
     else if (k === 'f' || k === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
     else if (k === 'o' || k === 'O') overview(!document.body.classList.contains('ov'));
     else if (k === 'Escape') overview(false);

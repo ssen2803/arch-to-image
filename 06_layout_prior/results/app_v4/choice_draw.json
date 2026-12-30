@@ -1,0 +1,33 @@
+{
+ "gain": 0.002,
+ "lo": -0.0017,
+ "hi": 0.0059,
+ "ok": false,
+ "shown": {
+  "clean bare": {
+   "plain_v5_s0_h4+facts_v3_s0@700:walls:160": 0.5584,
+   "plain_v5_s0_h4+facts_v5_s0@700:walls:160": 0.5634
+  },
+  "clean facts": {
+   "plain_v5_s0_h4+facts_v3_s0@700:walls:160": 0.6317,
+   "plain_v5_s0_h4+facts_v5_s0@700:walls:160": 0.6267
+  },
+  "worn bare": {
+   "plain_v5_s0_h4+facts_v3_s0@700:walls:160": 0.6347,
+   "plain_v5_s0_h4+facts_v5_s0@700:walls:160": 0.6435
+  },
+  "worn facts": {
+   "plain_v5_s0_h4+facts_v3_s0@700:walls:160": 0.6935,
+   "plain_v5_s0_h4+facts_v5_s0@700:walls:160": 0.6929
+  }
+ },
+ "old": "plain_v5_s0_h4+facts_v3_s0@700:walls:160",
+ "new": "plain_v5_s0_h4+facts_v5_s0@700:walls:160",
+ "steps": {
+  "999": 0.5345,
+  "900": 0.576,
+  "800": 0.5876,
+  "700": 0.5951,
+  "600": 0.5997
+ }
+}

@@ -1,0 +1,7 @@
+data 26
+fit 44
+generator val acc 0.82
+pompeii_side    roman_house        n= 23 acc 0.39  among houses 0.43478260869565216  said rom/byz/church/isl [9, 4, 2, 8]
+fustat          islamic_house      n=  6 acc 0.83  among houses 1.0  said rom/byz/church/isl [0, 0, 1, 5]
+shivta_side     byzantine_house    n= 20 acc 1.00  among houses 1.0  said rom/byz/church/isl [0, 20, 0, 0]
+48 s

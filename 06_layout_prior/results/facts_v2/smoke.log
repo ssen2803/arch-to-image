@@ -1,0 +1,7 @@
+15:21:39 step 50 loss 0.0019 place 1.089 (0.5 min)
+15:21:49 step 100 loss 0.0019 place 0.903 (0.6 min)
+15:21:59 step 150 loss 0.0019 place 0.734 (0.8 min)
+15:22:10 step 200 loss 0.0019 place 0.634 (1.0 min)
+15:22:20 step 250 loss 0.0019 place 0.567 (1.2 min)
+15:22:29 done 293 steps 1.3 min
+15:22:57 smoke eval ok

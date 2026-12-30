@@ -1,0 +1,444 @@
+{
+ "note": "כל הפסקאות הומצאו לפרויקט הזה. שום אתר אמיתי לא מתואר. facts: מה שצריך לצאת גם מהעברית וגם מהאנגלית.",
+ "dev": [
+  {
+   "id": "d1",
+   "he": "בחפירת הצלה נחשף מבנה מלבני (12.5 × 9.0 מ') מהתקופה הביזנטית. קירותיו (עובי 0.7 מ') נבנו מאבני גיר ונשתמרו לגובה שלושה נדבכים.",
+   "en": "A rectangular building (12.5 × 9.0 m) from the Byzantine period was exposed in a salvage excavation. Its walls (0.7 m thick) were built of limestone and were preserved to a height of three courses.",
+   "facts": [
+    {
+     "kind": "size",
+     "v": [
+      12.5,
+      9
+     ]
+    },
+    {
+     "kind": "wall_width",
+     "v": [
+      0.7
+     ]
+    },
+    {
+     "kind": "period",
+     "name": "byzantine"
+    },
+    {
+     "kind": "material",
+     "name": "limestone"
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "he": "המבנה כלל חצר מרכזית וארבעה חדרים סביבה. החצר רוצפה באבן, ובמרכזה נחצב בור מים.",
+   "en": "The building consisted of a central courtyard and four rooms around it. The courtyard was paved with stone, and a cistern was hewn in its center.",
+   "facts": [
+    {
+     "kind": "court"
+    },
+    {
+     "kind": "rooms",
+     "v": [
+      4
+     ]
+    },
+    {
+     "kind": "feature",
+     "name": "cistern"
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "he": "החדר הצפון-מערבי (L12; 4.5 × 3.2 מ') רוצף בפסיפס לבן. מדרום לו נחשף מסדרון צר.",
+   "en": "The northwestern room (L12; 4.5 × 3.2 m) was paved with a white mosaic. A narrow corridor was exposed to its south.",
+   "facts": [
+    {
+     "kind": "room",
+     "v": [
+      4.5,
+      3.2
+     ],
+     "loc": "NW"
+    },
+    {
+     "kind": "feature",
+     "name": "mosaic"
+    }
+   ]
+  },
+  {
+   "id": "d4",
+   "he": "לא נמצאו עדויות לקומה שנייה, ולא נחשפו מתקנים בחצר. הקירות נבנו מאבני גוויל.",
+   "en": "No evidence of a second story was found, and no installations were exposed in the courtyard. The walls were built of fieldstones.",
+   "facts": [],
+   "never": [
+    "upper_story"
+   ]
+  },
+  {
+   "id": "d5",
+   "he": "קירות המבנה נבנו מלבני בוץ על יסוד אבן, ועוביים 90 ס\"מ. המבנה מתוארך לתקופת הברזל.",
+   "en": "The walls of the building were built of mudbrick on a stone foundation and were 90 cm thick. The building is dated to the Iron Age.",
+   "facts": [
+    {
+     "kind": "wall_width",
+     "v": [
+      0.9
+     ]
+    },
+    {
+     "kind": "material",
+     "name": "mudbrick"
+    },
+    {
+     "kind": "period",
+     "name": "iron age"
+    }
+   ]
+  }
+ ],
+ "test": [
+  {
+   "id": "t1",
+   "he": "בפינה הדרום-מזרחית של החצר נחשפו גרם מדרגות ותנור. המדרגות הובילו כנראה אל קומה עליונה.",
+   "en": "A staircase and an oven were exposed in the southeastern corner of the courtyard. The stairs probably led to an upper story.",
+   "facts": [
+    {
+     "kind": "feature",
+     "name": "stairs"
+    },
+    {
+     "kind": "feature",
+     "name": "oven"
+    },
+    {
+     "kind": "feature",
+     "name": "upper_story"
+    }
+   ]
+  },
+  {
+   "id": "t2",
+   "he": "נחשפו שרידי כנסייה ובה אולם תווך ושתי סיטראות. האפסיס, שקוטרו 5.4 מ', נבנה בצד המזרחי. רצפת האולם עוטרה בפסיפס צבעוני.",
+   "en": "Remains of a church with a nave and two aisles were exposed. The apse, 5.4 m in diameter, was built on the eastern side. The floor of the nave was decorated with a colorful mosaic.",
+   "facts": [
+    {
+     "kind": "apse",
+     "v": [
+      5.4
+     ]
+    },
+    {
+     "kind": "feature",
+     "name": "mosaic"
+    }
+   ]
+  },
+  {
+   "id": "t3",
+   "he": "בית המגורים, מהתקופה הממלוכית, נבנה מאבני בזלת. היו בו שלושה חדרים, והגדול שבהם (6.0 × 3.5 מ') נמצא בצד המערבי.",
+   "en": "The dwelling, from the Mamluk period, was built of basalt stones. It had three rooms, the largest of which (6.0 × 3.5 m) was on the western side.",
+   "facts": [
+    {
+     "kind": "period",
+     "name": "mamluk"
+    },
+    {
+     "kind": "material",
+     "name": "basalt"
+    },
+    {
+     "kind": "rooms",
+     "v": [
+      3
+     ]
+    },
+    {
+     "kind": "room",
+     "v": [
+      6,
+      3.5
+     ],
+     "loc": "W"
+    }
+   ]
+  },
+  {
+   "id": "t4",
+   "he": "מצפון למבנה נחשפה גת ובה משטח דריכה (4.0 × 4.0 מ') ושתי בריכות איסוף.",
+   "en": "A winepress with a treading floor (4.0 × 4.0 m) and two collecting vats was exposed north of the building.",
+   "facts": [
+    {
+     "kind": "feature",
+     "name": "winepress"
+    }
+   ],
+   "never": [
+    "room"
+   ]
+  },
+  {
+   "id": "t5",
+   "he": "מידות המבנה 20 על 15 מ'. קומתו העליונה קרסה, ועל רצפות החדרים נמצאו רעפים שבורים רבים.",
+   "en": "The building measured 20 × 15 m. Its upper story had collapsed, and many broken roof tiles were found on the floors of the rooms.",
+   "facts": [
+    {
+     "kind": "size",
+     "v": [
+      20,
+      15
+     ]
+    },
+    {
+     "kind": "feature",
+     "name": "upper_story"
+    },
+    {
+     "kind": "feature",
+     "name": "roof_tiles"
+    }
+   ]
+  },
+  {
+   "id": "t6",
+   "he": "נחשף מבנה חצר גדול מן התקופה האסלאמית הקדומה. סביב החצר (14 × 12 מ') נבנו שמונה חדרים. בצד הדרומי של המבנה ניצב מגדל.",
+   "en": "A large courtyard building from the Early Islamic period was exposed. Eight rooms were built around the courtyard (14 × 12 m). A tower stood on the southern side of the building.",
+   "facts": [
+    {
+     "kind": "period",
+     "name": "early islamic"
+    },
+    {
+     "kind": "court",
+     "v": [
+      14,
+      12
+     ]
+    },
+    {
+     "kind": "rooms",
+     "v": [
+      8
+     ]
+    },
+    {
+     "kind": "feature",
+     "name": "tower"
+    }
+   ]
+  },
+  {
+   "id": "t7",
+   "he": "החדר המזרחי שימש אורווה, ולאורך קירו הצפוני נקבעו אבוסים. החדר שממערב לו (3.8 × 3.1 מ') נחפר במלואו.",
+   "en": "The eastern room was used as a stable, and mangers were set along its northern wall. The room to its west (3.8 × 3.1 m) was excavated in full.",
+   "facts": [
+    {
+     "kind": "feature",
+     "name": "stable"
+    },
+    {
+     "kind": "room",
+     "v": [
+      3.8,
+      3.1
+     ]
+    }
+   ]
+  },
+  {
+   "id": "t8",
+   "he": "נחפר רק חלקו המערבי של בית מהתקופה הרומית המאוחרת. החלק שנחשף גודלו 11 על 6.5 מ'. לא נמצאו רעפים, ולכן ייתכן שהגג היה שטוח.",
+   "en": "Only the western part of a house from the Late Roman period was excavated. The exposed part measured 11 × 6.5 m. No roof tiles were found, and the roof may therefore have been flat.",
+   "facts": [
+    {
+     "kind": "period",
+     "name": "late roman"
+    },
+    {
+     "kind": "size",
+     "v": [
+      11,
+      6.5
+     ]
+    }
+   ],
+   "never": [
+    "roof_tiles"
+   ]
+  },
+  {
+   "id": "t9",
+   "he": "בית הבד נבנה בתוך חדר מוארך (9.2 × 4.1 מ') ממזרח לחצר. קירות החדר נבנו מאבני כורכר, ועוביים מטר אחד.",
+   "en": "The oil press was built inside an elongated room (9.2 × 4.1 m) east of the courtyard. The walls of the room were built of kurkar and were one meter thick.",
+   "facts": [
+    {
+     "kind": "feature",
+     "name": "oil_press"
+    },
+    {
+     "kind": "room",
+     "v": [
+      9.2,
+      4.1
+     ]
+    },
+    {
+     "kind": "material",
+     "name": "kurkar"
+    },
+    {
+     "kind": "wall_width",
+     "v": [
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "id": "t10",
+   "he": "המבנה (16.4 × 10.8 מ') חולק לשני אגפים. באגף הדרומי נחשפו חמישה חדרים שנפתחו צפונה אל חצר פתוחה. בחצר נמצאה בריכה מטויחת.",
+   "en": "The building (16.4 × 10.8 m) was divided into two wings. In the southern wing, five rooms that opened northward onto an open courtyard were exposed. A plastered pool was found in the courtyard.",
+   "facts": [
+    {
+     "kind": "size",
+     "v": [
+      16.4,
+      10.8
+     ]
+    },
+    {
+     "kind": "rooms",
+     "v": [
+      5
+     ]
+    },
+    {
+     "kind": "court"
+    },
+    {
+     "kind": "feature",
+     "name": "pool"
+    }
+   ]
+  },
+  {
+   "id": "t11",
+   "he": "אל המבנה נכנסו בפתח שנקבע בקיר המזרחי, ורוחבו 1.2 מ'. מן הפתח הגיעו למבואה קטנה, וממנה אל חדר מרובע (4.0 × 4.0 מ') בפינה הצפון-מזרחית.",
+   "en": "The building was entered through a doorway set in the eastern wall, 1.2 m wide. The doorway led to a small vestibule, and from it to a square room (4.0 × 4.0 m) in the northeastern corner.",
+   "facts": [
+    {
+     "kind": "room",
+     "v": [
+      4,
+      4
+     ],
+     "loc": "NE"
+    }
+   ],
+   "never": [
+    "wall_width"
+   ]
+  },
+  {
+   "id": "t12",
+   "he": "בשלב השני נוספו למבנה שלושה חדרים בצד הצפוני, וקירותיהם נבנו מאבני גזית של גיר. שלב זה מתוארך למאה השביעית לסה\"נ, לתקופה האומיית.",
+   "en": "In the second phase three rooms were added to the building on the northern side, and their walls were built of limestone ashlars. This phase is dated to the seventh century CE, to the Umayyad period.",
+   "facts": [
+    {
+     "kind": "material",
+     "name": "limestone"
+    },
+    {
+     "kind": "period",
+     "name": "umayyad"
+    }
+   ]
+  }
+ ],
+ "after": [
+  {
+   "id": "a1",
+   "he": "המבנה מתוארך למאה השביעית לסה\"נ, לתקופה האומיית. הוא נבנה מאבני גיר.",
+   "en": "The building is dated to the seventh century CE, to the Umayyad period. It was built of limestone.",
+   "facts": [
+    {
+     "kind": "material",
+     "name": "limestone"
+    },
+    {
+     "kind": "period",
+     "name": "umayyad"
+    }
+   ]
+  },
+  {
+   "id": "a2",
+   "he": "בית החווה נבנה במאה השנייה לפנה\"ס, בתקופה ההלניסטית. היו בו חמישה חדרים סביב חצר.",
+   "en": "The farmhouse was built in the second century BCE, in the Hellenistic period. It had five rooms around a courtyard.",
+   "facts": [
+    {
+     "kind": "period",
+     "name": "hellenistic"
+    },
+    {
+     "kind": "rooms",
+     "v": [
+      5
+     ]
+    },
+    {
+     "kind": "court"
+    }
+   ]
+  },
+  {
+   "id": "a3",
+   "he": "בכנסייה היו שתי סיטראות, ואפסיס שקוטרו 4.2 מ'. היא נבנתה במאה השישית לספירה, בתקופה הביזנטית.",
+   "en": "The church had two aisles, and an apse 4.2 m in diameter. It was built in the sixth century CE, in the Byzantine period.",
+   "facts": [
+    {
+     "kind": "apse",
+     "v": [
+      4.2
+     ]
+    },
+    {
+     "kind": "period",
+     "name": "byzantine"
+    }
+   ]
+  },
+  {
+   "id": "a4",
+   "he": "המבנה הוקם במאה ה-13 לסה\"נ, בתקופה הממלוכית. מתחתיו נמצאו שרידים מן המאה ה-1 לפנה\"ס.",
+   "en": "The building was erected in the 13th century CE, in the Mamluk period. Beneath it were remains of the 1st century BCE.",
+   "facts": [
+    {
+     "kind": "period",
+     "name": "mamluk"
+    }
+   ]
+  },
+  {
+   "id": "a5",
+   "he": "במאה הראשונה לסה\"נ, בתקופה הרומית הקדומה, נוספה למבנה קומה שנייה. גרם מדרגות נחשף בחצר.",
+   "en": "In the first century CE, in the Early Roman period, a second story was added to the building. A staircase was exposed in the courtyard.",
+   "facts": [
+    {
+     "kind": "period",
+     "name": "early roman"
+    },
+    {
+     "kind": "feature",
+     "name": "upper_story"
+    },
+    {
+     "kind": "feature",
+     "name": "stairs"
+    }
+   ]
+  }
+ ]
+}

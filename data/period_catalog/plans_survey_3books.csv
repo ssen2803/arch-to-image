@@ -1,0 +1,61 @@
+﻿book,pdf_page,building,site,period,period_basis,kind,scale,use,note
+Briggs 1924,134,Mosque of Baybars I,Cairo,mamluk,book,mosque,bar,geometry,"~100 m, crops only"
+Briggs 1924,138,Madrasa and mausoleum of Qalawun,Cairo,mamluk,book,madrasa,bar,geometry,bar figures need close reading
+Briggs 1924,144,"Mosque of an-Nasir, Citadel",Cairo,mamluk,book,mosque,none,needs_scale,
+Briggs 1924,145,Madrasa of Zayn ad-Din Yusuf,Cairo,mamluk,book,madrasa,none,needs_scale,sketch-plan
+Briggs 1924,149,Madrasa of Salar and Sanjar al-Jawli,Cairo,mamluk,book,madrasa,none,needs_scale,
+Briggs 1924,153,Madrasa of Sultan Hasan,Cairo,mamluk,book,madrasa,external 150x68 m (Wikipedia/web),geometry,verify extent definition first
+Briggs 1924,165,Madrasa of Barquq (intra muros),Cairo,mamluk,book,madrasa,none,needs_scale,sketch-plan
+Briggs 1924,168,Mausoleum of Barquq and Faraj,Cairo,mamluk,book,mausoleum,none,needs_scale,
+Briggs 1924,183,Madrasa of Qaytbay (extra muros),Cairo,mamluk,book,madrasa,bar,geometry,bar figures need close reading
+Briggs 1924,184,Madrasa of Janim al-Bahlawan,Cairo,mamluk,book,madrasa,bar,geometry,fits 32 m
+Briggs 1924,188,Mosque of Qajmas al-Ishaqi,Cairo,mamluk,book,mosque,none,needs_scale,sketch-plan
+Briggs 1924,189,Madrasa of al-Ghuri,Cairo,mamluk,book,madrasa,none,needs_scale,upper plan
+Briggs 1924,189,Mausoleum of al-Ghuri,Cairo,mamluk,book,mausoleum,none,needs_scale,lower plan
+Briggs 1924,121,Church of St John (Great Mosque),Gaza,crusader,book,church,bar,geometry,only Crusader plan; later mosque additions hatched
+Briggs 1924,76,Mosque of Ibn Tulun,Cairo,abbasid_tulunid,book,mosque,bar,geometry,"large, crops only"
+Briggs 1924,101,Great Mosque of Hakim,Cairo,fatimid,book,mosque,bar,geometry,
+Briggs 1924,105,Mosque of al-Juyushi,Cairo,fatimid,book,mosque,bar,geometry,
+Briggs 1924,109,Mosque of al-Aqmar,Cairo,fatimid,book,mosque,bar,geometry,
+Briggs 1924,203,Mosque of Sinan Pasha,Cairo,ottoman,book,mosque,none,needs_scale,
+Briggs 1924,206,Mosque of al-Malikah Safiyyah,Cairo,ottoman,book,mosque,none,needs_scale,
+Briggs 1924,207,Mosque of Selim II,Edirne,ottoman,book,mosque,none,needs_scale,
+Briggs 1924,201,Takiyya,Damascus,ottoman,book,mosque,none,needs_scale,
+Briggs 1924,221,"Typical house, 3 floors",Cairo,unknown,book gives no date,house,none,needs_scale,ground floor most useful
+Briggs 1924,59,Haram ash-Sharif,,mixed,book,site,bar,skip,too large / site plan
+Briggs 1924,67,"Great Mosque, Damascus",,mixed,book,site,bar,skip,too large / site plan
+Briggs 1924,79,"Great Mosque, Samarra",,mixed,book,site,bar,skip,too large / site plan
+Bruennow-Domaszewski II,28,Daganiya fort,Jordan,roman,book,fort,dimensions,geometry,
+Bruennow-Domaszewski II,46,Lejjun legionary camp,Jordan,roman,book,fort,dimensions,geometry,
+Bruennow-Domaszewski II,62,Khirbet el-Fityan,Jordan,roman,book,fort,dimensions,geometry,
+Bruennow-Domaszewski II,72,Qasr Bshir,Jordan,roman,book,fort,dimensions,geometry,
+Bruennow-Domaszewski II,35,Qasr el-Bint,Jordan,roman,book,tower,dimensions,geometry,
+Bruennow-Domaszewski II,66,Abu Rukbe,Jordan,roman,book,tower,dimensions,geometry,
+Bruennow-Domaszewski II,70,"Rujum Rishan, tower 2h14",Jordan,roman,book,tower,dimensions,geometry,
+Bruennow-Domaszewski II,71,Wadi l-Mighaz tower,Jordan,roman,book,tower,dimensions,geometry,
+Bruennow-Domaszewski II,71,Tower 3h52,Jordan,roman,book,tower,dimensions,geometry,
+Bruennow-Domaszewski II,86,Rujm el-Al,Jordan,roman,book,tower,dimensions,geometry,
+Bruennow-Domaszewski II,243,Qasr es-Sahl,Jordan,roman,book,tomb,dimensions,geometry,
+Bruennow-Domaszewski II,24,"el-Mutrab, south half",Jordan,roman,book,fort,dimensions,geometry,
+Bruennow-Domaszewski II,88,Trayya,Jordan,roman,book,fort,dimensions,skip,enclosure only
+Bruennow-Domaszewski II,252,el-Hadid,Jordan,roman,book,fort,dimensions,skip,enclosure only
+Bruennow-Domaszewski II,90,"Umm er-Rasas, enclosure",Jordan,byzantine,book,settlement,dimensions (some in paces),needs_check,schematic plan
+Bruennow-Domaszewski II,92,"Umm er-Rasas, single room",Jordan,byzantine,book,house,dimensions,geometry,one room
+Bruennow-Domaszewski II,132,Mshatta,Jordan,early_islamic,modern identification; book classifies otherwise or leaves open,palace,dimensions,geometry,"p139,p148,p158 are details of Mshatta"
+Bruennow-Domaszewski II,114,Umm el-Walid,Jordan,early_islamic,modern identification; book classifies otherwise or leaves open,caravanserai,dimensions,geometry,
+Bruennow-Domaszewski II,122,el-Qastal,Jordan,early_islamic,modern identification; book classifies otherwise or leaves open,palace,dimensions,geometry,
+Bruennow-Domaszewski II,103,Khan ez-Zebib,Jordan,unknown,book: presumably Saracen; modern: disputed,caravanserai,dimensions,geometry,train as UNK
+Bruennow-Domaszewski II,212,el-Muwaqqar main building,Jordan,unknown,not settled in this review,palace,dimensions,geometry,
+Bruennow-Domaszewski II,219,Ras el-Musherife,Jordan,unknown,not settled in this review,tower,dimensions,geometry,
+Bruennow-Domaszewski II,221,er-Ramadan,Jordan,unknown,not settled in this review,tower,dimensions,geometry,
+Bruennow-Domaszewski II,222,el-Manahir khan,Jordan,unknown,not settled in this review,caravanserai,dimensions,geometry,
+Bruennow-Domaszewski II,84,Weli Bshir,Jordan,unknown,not settled in this review,tower,dimensions,geometry,
+Bruennow-Domaszewski II,22,el-Hammam building,Jordan,unknown,not settled in this review,other,dimensions,geometry,
+Bruennow-Domaszewski II,107,"Khan ez-Zebib, second building",Jordan,unknown,book: Roman or Byzantine,caravanserai,dimensions,skip,almost no inner walls
+Bruennow-Domaszewski II,107,"Khan ez-Zebib, third building",Jordan,unknown,book: Byzantine; modern: mosque,other,dimensions,geometry,
+Bruennow-Domaszewski II,292,Qasr el-Abyad,Syria,unknown,disputed,palace,bar,skip,two contradicting schematic plans
+Butler 1907 II.A.1,30,"Qasr il-Abd, Araq il-Emir",Jordan,hellenistic,modern identification,palace,dimensions,geometry,restored plan
+Butler 1907 II.A.1,57,Khirbit il-Bardhon villa,Jordan,unknown,book: antiquity,house,dimensions,geometry,12.80 m wide
+Butler 1907 II.A.1,64,Khirbit Sar,Jordan,unknown,book: several ages,other,dimensions,geometry,
+Butler 1907 II.A.1,76,"Amman, building C on acropolis",Jordan,early_islamic,modern identification,palace,printed,test_only,Amman is a test site
+Butler 1907 II.A.1,98,Amman nymphaeum,Jordan,roman,book,public,dimensions,test_only,Amman is a test site

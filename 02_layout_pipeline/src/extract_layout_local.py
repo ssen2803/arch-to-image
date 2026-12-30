@@ -29,14 +29,30 @@ from layout_core import api_schema, errors_only  # noqa: E402
 OLLAMA_CHAT = "http://localhost:11434/api/chat"
 
 
-def chat(model: str, messages: list, schema: dict, num_ctx: int, timeout: int, num_predict: int = 16384) -> dict:
+def chat(model: str, messages: list, schema: dict, num_ctx: int, timeout: int, num_predict: int = 16384, stop=None, **options) -> dict:
+    # stop: פונקציה שמקבלת את מה שנכתב עד עכשיו ואומרת אם לעצור. אז התשובה נקראת תוך כדי הכתיבה, ו-done_reason הוא 'stuck'
+    # options: temperature, seed ועוד, במקום ברירות המחדל
     # think=False: במודלים עם מצב חשיבה (gemma4) החשיבה אכלה כ-29 אלף טוקנים בבדיקה, והתוכן חזר ריק
-    body = {"model": model, "messages": messages, "stream": False, "format": schema, "think": False,
-            "options": {"temperature": 0, "num_ctx": num_ctx, "num_predict": num_predict}}
+    # use_mmap: בלעדיו כל המודל נטען לזיכרון נעול (15 GB), ו-Windows מפיל את התשובה כשאין מספיק ממנו
+    body = {"model": model, "messages": messages, "stream": stop is not None, "format": schema, "think": False,
+            "options": {"temperature": 0, "num_ctx": num_ctx, "num_predict": num_predict, "use_mmap": True, **options}}
     req = urllib.request.Request(OLLAMA_CHAT, data=json.dumps(body).encode("utf-8"),
                                  headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
-        return json.loads(r.read())
+        if stop is None:
+            return json.loads(r.read())
+        text, last, size = "", {}, 0
+        for line in r:
+            last = json.loads(line)
+            if last.get("error"):
+                raise OSError(last["error"])
+            text += last.get("message", {}).get("content", "")
+            if len(text) - size >= 100 and not last.get("done"):          # בודקים כל 100 תווים, לא כל טוקן
+                size = len(text)
+                if stop(text):
+                    last["done_reason"] = "stuck"          # יציאה מה-with סוגרת את החיבור, והשרת מפסיק לכתוב
+                    break
+        return {**last, "message": {"role": "assistant", "content": text}}
 
 
 def extract_local(text: str, source_id: str, model: str, attempts: int, num_ctx: int, timeout: int):

@@ -1,0 +1,106 @@
+{
+ "passed QA": {
+  "plans": 8,
+  "cases": 32,
+  "f1": {
+   "extend": 0.443,
+   "nearest": 0.303,
+   "regress": 0.4,
+   "before": 0.33,
+   "before pick": 0.357,
+   "diffusion": 0.301,
+   "diffusion pick": 0.352,
+   "joint": 0.371,
+   "joint pick": 0.357
+  },
+  "D-1": {
+   "diff": 0.049,
+   "lo": -0.03,
+   "hi": 0.131,
+   "wins": 6
+  },
+  "D-2": {
+   "diff": -0.091,
+   "lo": -0.154,
+   "hi": -0.024,
+   "wins": 2
+  },
+  "by report": {
+   "D-1": {
+    "diff": 0.049,
+    "lo": -0.044,
+    "hi": 0.121,
+    "wins": 6,
+    "plans": 8,
+    "reports": 7
+   },
+   "D-2": {
+    "diff": -0.091,
+    "lo": -0.143,
+    "hi": -0.05,
+    "wins": 2,
+    "plans": 8,
+    "reports": 7
+   }
+  }
+ },
+ "all": {
+  "plans": 12,
+  "cases": 56,
+  "f1": {
+   "extend": 0.396,
+   "nearest": 0.301,
+   "regress": 0.417,
+   "before": 0.323,
+   "before pick": 0.329,
+   "diffusion": 0.3,
+   "diffusion pick": 0.354,
+   "joint": 0.358,
+   "joint pick": 0.357
+  },
+  "D-1": {
+   "diff": 0.053,
+   "lo": -0.003,
+   "hi": 0.108,
+   "wins": 10
+  },
+  "D-2": {
+   "diff": -0.042,
+   "lo": -0.102,
+   "hi": 0.019,
+   "wins": 5
+  },
+  "by report": {
+   "D-1": {
+    "diff": 0.053,
+    "lo": -0.008,
+    "hi": 0.105,
+    "wins": 10,
+    "plans": 12,
+    "reports": 9
+   },
+   "D-2": {
+    "diff": -0.042,
+    "lo": -0.105,
+    "hi": 0.006,
+    "wins": 5,
+    "plans": 12,
+    "reports": 9
+   }
+  }
+ },
+ "agree 7 of 8": {
+  "cells": 126,
+  "right": 0.746
+ },
+ "by agreement": [
+  0.2,
+  0.239,
+  0.334,
+  0.443,
+  0.516,
+  0.603,
+  0.717,
+  1.0
+ ]
+}

@@ -1,0 +1,105 @@
+{
+ "type": "Byzantine dwelling (basalt/limestone village and town)",
+ "umm_el_jimal": {
+  "source": "Butler 1913, Ill. 174, 177, 178, 182 (public domain); measured from the drawings, both standing and restored walls",
+  "plates": 4,
+  "courtyards": 6,
+  "room_short_m": {
+   "n": 59,
+   "p10": 2.49,
+   "median": 3.46,
+   "p90": 5.54
+  },
+  "room_long_m": {
+   "n": 59,
+   "p10": 3.47,
+   "median": 4.6,
+   "p90": 7.52
+  },
+  "room_area_m2": {
+   "n": 59,
+   "p10": 8.54,
+   "median": 14.3,
+   "p90": 36.12
+  },
+  "court_area_m2": [
+   499.2,
+   200.4,
+   193.2,
+   164.6
+  ],
+  "wall_thickness_m": [
+   0.83,
+   0.76,
+   0.76,
+   0.74
+  ],
+  "note": "small sample from one site: 4 plates; two courts (III, XIX) are open on the drawing and not measured"
+ },
+ "shivta": {
+  "source": "Roehl 2010 text volume, parsed counts (shivta_units.py)",
+  "units": 74,
+  "rooms_per_unit": {
+   "n": 74,
+   "p10": 4.3,
+   "median": 8.0,
+   "p90": 21.1
+  },
+  "variants": {
+   "1": 3,
+   "2": 16,
+   "3": 37,
+   "4": 14,
+   "5": 3
+  }
+ },
+ "shivta_geometry": {
+  "source": "Roehl 2010 general plan, 50 m grid; measured by shivta_plan.py",
+  "units": 124,
+  "note": "all units, domestic and economic not separated yet; rooms include courts",
+  "house_long_m": {
+   "n": 124,
+   "p10": 16.69,
+   "median": 24.3,
+   "p90": 36.19
+  },
+  "house_short_m": {
+   "n": 124,
+   "p10": 12.36,
+   "median": 16.9,
+   "p90": 26.35
+  },
+  "house_area_m2": {
+   "n": 124,
+   "p10": 165.49,
+   "median": 301.45,
+   "p90": 565.21
+  },
+  "rooms_per_unit": {
+   "n": 124,
+   "p10": 5.0,
+   "median": 9.0,
+   "p90": 16.7
+  },
+  "room_short_m": {
+   "n": 1259,
+   "p10": 3.15,
+   "median": 4.7,
+   "p90": 6.64
+  },
+  "room_long_m": {
+   "n": 1259,
+   "p10": 4.36,
+   "median": 5.89,
+   "p90": 10.06
+  },
+  "wall_thickness_m": {
+   "n": 124,
+   "p10": 0.63,
+   "median": 0.63,
+   "p90": 0.7
+  },
+  "fit_16m": 9,
+  "fit_32m": 100
+ }
+}

@@ -1,0 +1,38 @@
+{
+ "spots": {
+  "all": 0.411,
+  "shivta": 0.492,
+  "pompeii": 0.364,
+  "fustat": 0.27,
+  "window": 0.313,
+  "hole": 0.379,
+  "squares": 0.542
+ },
+ "128": {
+  "all": 0.409,
+  "shivta": 0.489,
+  "pompeii": 0.364,
+  "fustat": 0.264,
+  "window": 0.313,
+  "hole": 0.377,
+  "squares": 0.539
+ },
+ "160": {
+  "all": 0.349,
+  "shivta": 0.421,
+  "pompeii": 0.319,
+  "fustat": 0.188,
+  "window": 0.271,
+  "hole": 0.323,
+  "squares": 0.453
+ },
+ "192": {
+  "all": 0.316,
+  "shivta": 0.355,
+  "pompeii": 0.316,
+  "fustat": 0.185,
+  "window": 0.255,
+  "hole": 0.278,
+  "squares": 0.413
+ }
+}

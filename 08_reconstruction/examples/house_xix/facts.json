@@ -1,0 +1,76 @@
+{
+ "facts": [
+  {
+   "kind": "rooms",
+   "v": [
+    14.0
+   ],
+   "quote": "It had fourteen rooms",
+   "src": 1
+  },
+  {
+   "kind": "court",
+   "v": [],
+   "quote": "It occupies the east side of a small court",
+   "src": 1,
+   "loc": "",
+   "outside": "W"
+  },
+  {
+   "kind": "room",
+   "v": [],
+   "quote": "a large arched room, facing west",
+   "src": 1,
+   "loc": "",
+   "n": 1,
+   "word": "large"
+  },
+  {
+   "kind": "room",
+   "v": [],
+   "quote": "three small rooms in a row on the north of it",
+   "src": 1,
+   "loc": "N",
+   "n": 3,
+   "word": "small"
+  },
+  {
+   "kind": "room",
+   "v": [],
+   "quote": "a long narrow room on the south",
+   "src": 1,
+   "loc": "S",
+   "n": 1,
+   "word": "narrow"
+  },
+  {
+   "kind": "room",
+   "v": [],
+   "quote": "a third pair of small rooms in two storeys on the north of it",
+   "src": 1,
+   "loc": "N",
+   "n": 1,
+   "word": "small"
+  },
+  {
+   "kind": "feature",
+   "v": [],
+   "quote": "two stairs, one in an angle of the large room",
+   "src": 1,
+   "name": "stairs",
+   "where": "inside"
+  },
+  {
+   "kind": "feature",
+   "v": [],
+   "quote": "The transverse arch of the large room raises the ceiling to such a height that there is room for two storeys of corbel construction in the three small rooms, within the same space.",
+   "src": 1,
+   "name": "upper_story",
+   "where": "",
+   "by": "word"
+  }
+ ],
+ "clash": [],
+ "places": [],
+ "arched": true
+}

@@ -1,0 +1,82 @@
+{
+ "truth": {
+  "f1": 1.0,
+  "precision": 0.999,
+  "recall": 1.0,
+  "width_m": 0.785,
+  "area_ratio": 1.0,
+  "window": 0.999,
+  "hole": 1.0,
+  "squares": 1.0
+ },
+ "extend": {
+  "f1": 0.366,
+  "precision": 0.46,
+  "recall": 0.352,
+  "width_m": 0.797,
+  "area_ratio": 0.934,
+  "window": 0.301,
+  "hole": 0.28,
+  "squares": 0.517
+ },
+ "nearest": {
+  "f1": 0.274,
+  "precision": 0.24,
+  "recall": 0.35,
+  "width_m": 0.792,
+  "area_ratio": 1.816,
+  "window": 0.249,
+  "hole": 0.267,
+  "squares": 0.306
+ },
+ "llm": {
+  "f1": 0.186,
+  "precision": 0.203,
+  "recall": 0.199,
+  "width_m": 0.746,
+  "area_ratio": 1.276,
+  "window": 0.146,
+  "hole": 0.194,
+  "squares": 0.239
+ },
+ "regress": {
+  "f1": 0.591,
+  "precision": 0.555,
+  "recall": 0.657,
+  "width_m": 1.137,
+  "area_ratio": 1.949,
+  "window": 0.536,
+  "hole": 0.56,
+  "squares": 0.675
+ },
+ "before": {
+  "f1": 0.465,
+  "precision": 0.439,
+  "recall": 0.522,
+  "width_m": 0.786,
+  "area_ratio": 1.419,
+  "window": 0.392,
+  "hole": 0.416,
+  "squares": 0.586
+ },
+ "diffusion": {
+  "f1": 0.496,
+  "precision": 0.482,
+  "recall": 0.538,
+  "width_m": 0.762,
+  "area_ratio": 1.229,
+  "window": 0.43,
+  "hole": 0.45,
+  "squares": 0.607
+ },
+ "joint": {
+  "f1": 0.596,
+  "precision": 0.577,
+  "recall": 0.64,
+  "width_m": 0.729,
+  "area_ratio": 1.098,
+  "window": 0.539,
+  "hole": 0.568,
+  "squares": 0.68
+ }
+}

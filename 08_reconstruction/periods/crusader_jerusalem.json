@@ -1,0 +1,174 @@
+{
+ "period": "crusader",
+ "names": [
+  "crusader",
+  "crusaders",
+  "frankish",
+  "franks",
+  "latin kingdom"
+ ],
+ "region": "jerusalem",
+ "place": "the Judean hills",
+ "years": [
+  1099,
+  1291
+ ],
+ "note": "documented = תועד בירושלים או סביבה בתקופה הצלבנית; regional = תועד במקום אחר בארץ באותה תקופה; assumed = השערה בלי מקור שבדקנו.",
+ "stone": [
+  214,
+  196,
+  160
+ ],
+ "stone_word": "limestone",
+ "roof": "plaster",
+ "places": [
+  "jerusalem",
+  "bethlehem",
+  "judean hills",
+  "judea",
+  "judaea",
+  "ein karem",
+  "abu ghosh",
+  "emmaus"
+ ],
+ "buildings": [
+  {
+   "what": "קירות מאבני גזית. על פני האבן פסים דקים באלכסון, בזווית של 40 עד 45 מעלות: הסימן של הסיתות הצלבני",
+   "prompt": "smooth ashlar limestone walls",
+   "grade": "regional",
+   "source": "C. Clermont-Ganneau, Archaeological Researches in Palestine I, 1899, עמ' 38-41: https://archive.org/details/archaeologicalre01cler"
+  },
+  {
+   "what": "בתים גבוהים מאבן מסותתת בקפידה, עם גגות ישרים ושטוחים, ולא משופעים כמו באירופה",
+   "prompt": "flat stone roofs",
+   "grade": "documented",
+   "source": "Theoderich, Description of the Holy Places (בערך 1172), פרק 3, תרגום A. Stewart, Palestine Pilgrims' Text Society 5: https://archive.org/details/libraryofpalesti05paleuoft"
+  },
+  {
+   "what": "כמעט כל הרחובות מרוצפים באבנים גדולות, ורבים מהם מקורים בקמרון אבן עם חלונות לאור",
+   "prompt": "",
+   "grade": "documented",
+   "source": "Theoderich, Description of the Holy Places (בערך 1172), פרק 3, תרגום A. Stewart, Palestine Pilgrims' Text Society 5: https://archive.org/details/libraryofpalesti05paleuoft"
+  },
+  {
+   "what": "מי הגשם שיורדים על הגג נאספים בבורות מים, ואלה המים היחידים של התושבים",
+   "prompt": "",
+   "grade": "documented",
+   "source": "Theoderich, Description of the Holy Places (בערך 1172), פרק 3, תרגום A. Stewart, Palestine Pilgrims' Text Society 5: https://archive.org/details/libraryofpalesti05paleuoft"
+  }
+ ],
+ "people": [
+  {
+   "what": "חלוקים ארוכים וגלימות",
+   "prompt": "townsfolk in long tunics and mantles",
+   "grade": "assumed",
+   "source": null,
+   "unknown": "לא מצאנו מקור פתוח על הלבוש של תושבים פשוטים. בקבר מתחת לקתדרלה הצלבנית בקיסריה נמצא משי עם רקמת זהב, של אדם ממעמד גבוה: Shamir 2017, ICOM Costume London",
+   "dress": {
+    "colors": [
+     [
+      222,
+      212,
+      190
+     ],
+     [
+      150,
+      112,
+      80
+     ],
+     [
+      112,
+      122,
+      144
+     ],
+     [
+      150,
+      78,
+      62
+     ]
+    ],
+    "head": "hair"
+   }
+  },
+  {
+   "what": "אנשי המסדרים: ההוספיטלרים שמו צלב לבן על הבגד, והטמפלרים לבשו בגד לבן ועליו צלב אדום",
+   "prompt": "",
+   "grade": "documented",
+   "source": "Jacques de Vitry, The History of Jerusalem, תרגום A. Stewart, Palestine Pilgrims' Text Society 11, עמ' 48, 51: https://archive.org/details/libraryofpalesti11paleuoft"
+  },
+  {
+   "what": "הנוצרים המקומיים (\"סורים\") התלבשו כמו המוסלמים, עם חגורת צמר, וגידלו זקן",
+   "prompt": "",
+   "grade": "regional",
+   "source": "Burchard of Mount Sion, A Description of the Holy Land (1283), תרגום A. Stewart, Palestine Pilgrims' Text Society 12, עמ' 103-104: https://archive.org/details/libraryofpalesti12pale; Jacques de Vitry, The History of Jerusalem, תרגום A. Stewart, Palestine Pilgrims' Text Society 11, עמ' 67-68: https://archive.org/details/libraryofpalesti11paleuoft"
+  }
+ ],
+ "plants": [
+  {
+   "what": "גפנים: היין של הארץ טוב מאוד, ובמיוחד סביב בית לחם ובעמק רפאים",
+   "prompt": "vineyards",
+   "grade": "documented",
+   "source": "Burchard of Mount Sion, A Description of the Holy Land (1283), תרגום A. Stewart, Palestine Pilgrims' Text Society 12, עמ' 101: https://archive.org/details/libraryofpalesti12pale"
+  },
+  {
+   "what": "תאנים, רימונים ושמן בשפע",
+   "prompt": "fig and olive orchards",
+   "grade": "regional",
+   "source": "Burchard of Mount Sion, A Description of the Holy Land (1283), תרגום A. Stewart, Palestine Pilgrims' Text Society 12, עמ' 102: https://archive.org/details/libraryofpalesti12pale",
+   "unknown": "הטקסט אומר \"שמן\", ולא ממה"
+  },
+  {
+   "what": "דגן: הארץ פורייה מאוד, והוא גדל כמעט בלי עמל",
+   "prompt": "wheat fields",
+   "grade": "regional",
+   "source": "Burchard of Mount Sion, A Description of the Holy Land (1283), תרגום A. Stewart, Palestine Pilgrims' Text Society 12, עמ' 99: https://archive.org/details/libraryofpalesti12pale"
+  }
+ ],
+ "animals": [
+  {
+   "what": "כבשים ועזים בהרים, ובקר וגמלים במישור. לכבשים זנב שמן וגדול",
+   "prompt": "sheep and goats",
+   "grade": "regional",
+   "source": "Burchard of Mount Sion, A Description of the Holy Land (1283), תרגום A. Stewart, Palestine Pilgrims' Text Society 12, עמ' 105: https://archive.org/details/libraryofpalesti12pale"
+  }
+ ],
+ "avoid": [
+  "modern building",
+  "car",
+  "road",
+  "asphalt",
+  "glass window",
+  "minaret",
+  "electricity pole"
+ ],
+ "ground_word": "light brown earth, dry grass",
+ "land": {
+  "fields": {
+   "orchard": 0.4,
+   "vine": 0.35,
+   "grain": 0.25
+  },
+  "wild": [
+   150,
+   0.3
+  ],
+  "herd": {
+   "sheep": 12
+  },
+  "grass": 0.35,
+  "ground": [
+   178,
+   152,
+   114
+  ],
+  "note": "קרקע וצמחיית בר: היכרות כללית, בלי מקור. כמה מכל גידול: הערכה לפי הסדר במקורות, לא מדידה"
+ },
+ "church": {
+  "slabs": false,
+  "vault": true,
+  "what": "הכנסייה מקורה בקמרונות אבן, ומעליהם גג אבן שטוח",
+  "grade": "regional",
+  "source": "G. Jeffery, A Brief Description of the Holy Sepulchre, 1919, עמ' 85: https://archive.org/details/briefdescription00jeffuoft (קמרונות שבנו בנאים אירופים בכל הארץ במאה ה-12)",
+  "unknown": "צורת הגג שמעל הקמרונות היא השערה, לפי גגות הבתים"
+ }
+}

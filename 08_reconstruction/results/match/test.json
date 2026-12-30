@@ -1,0 +1,92 @@
+{
+ "link: words": {
+  "right": 122,
+  "wrong": 15,
+  "of": 171,
+  "sure": 0.891,
+  "sure_90": [
+   0.839,
+   0.936
+  ],
+  "found": 0.713,
+  "found_90": [
+   0.643,
+   0.782
+  ]
+ },
+ "place: words": {
+  "right": 91,
+  "wrong": 44,
+  "of": 171,
+  "sure": 0.674,
+  "sure_90": [
+   0.609,
+   0.736
+  ],
+  "found": 0.532,
+  "found_90": [
+   0.474,
+   0.59
+  ]
+ },
+ "model: words": {
+  "right": 89,
+  "wrong": 63,
+  "of": 171,
+  "sure": 0.586,
+  "sure_90": [
+   0.497,
+   0.674
+  ],
+  "found": 0.52,
+  "found_90": [
+   0.435,
+   0.609
+  ]
+ },
+ "both: words": {
+  "right": 66,
+  "wrong": 5,
+  "of": 171,
+  "sure": 0.93,
+  "sure_90": [
+   0.869,
+   0.984
+  ],
+  "found": 0.386,
+  "found_90": [
+   0.306,
+   0.471
+  ]
+ },
+ "link: words and sizes": {
+  "right": 128,
+  "wrong": 6,
+  "of": 171,
+  "sure": 0.955,
+  "sure_90": [
+   0.915,
+   0.986
+  ],
+  "found": 0.749,
+  "found_90": [
+   0.68,
+   0.817
+  ]
+ },
+ "pick": "link",
+ "over_place": {
+  "diff": 0.216,
+  "diff_90": [
+   0.149,
+   0.287
+  ]
+ },
+ "pass": {
+  "M-1": true,
+  "M-2": true,
+  "M-3": true,
+  "M-4": true
+ },
+ "buildings": 44
+}

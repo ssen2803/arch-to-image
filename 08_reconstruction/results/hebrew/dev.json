@@ -1,0 +1,189 @@
+{
+ "summary": {
+  "facts": 12,
+  "found": {
+   "he": 10,
+   "en": 11
+  },
+  "sentences": 10,
+  "passed": 1.0,
+  "kept": 0.9090909090909091,
+  "wrong": [],
+  "pass": {
+   "H-1": true,
+   "H-2": true,
+   "H-3": true
+  }
+ },
+ "rows": [
+  {
+   "id": "d1",
+   "sentences": 2,
+   "passed": 2,
+   "translation": [
+    [
+     "In a rescue excavation, a rectangular building (12.5 × 9.0 m) from the Byzantine period was exposed.",
+     true,
+     ""
+    ],
+    [
+     "Its walls (thickness 0.7 m) were built of limestone and were preserved to a height of three courses.",
+     true,
+     ""
+    ]
+   ],
+   "he": {
+    "found": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "extra": []
+   },
+   "en": {
+    "found": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "extra": []
+   },
+   "lost": []
+  },
+  {
+   "id": "d2",
+   "sentences": 2,
+   "passed": 2,
+   "translation": [
+    [
+     "The building included a central courtyard and four rooms around it.",
+     true,
+     ""
+    ],
+    [
+     "The courtyard was paved with stone, and in its center a cistern was carved.",
+     true,
+     ""
+    ]
+   ],
+   "he": {
+    "found": [
+     true,
+     false,
+     true
+    ],
+    "extra": []
+   },
+   "en": {
+    "found": [
+     true,
+     false,
+     true
+    ],
+    "extra": []
+   },
+   "lost": []
+  },
+  {
+   "id": "d3",
+   "sentences": 2,
+   "passed": 2,
+   "translation": [
+    [
+     "The northwestern room (L12; 4.5 × 3.2 m) is paved with white mosaic.",
+     true,
+     ""
+    ],
+    [
+     "To its south, a narrow corridor was exposed.",
+     true,
+     ""
+    ]
+   ],
+   "he": {
+    "found": [
+     true,
+     true
+    ],
+    "extra": []
+   },
+   "en": {
+    "found": [
+     true,
+     true
+    ],
+    "extra": []
+   },
+   "lost": []
+  },
+  {
+   "id": "d4",
+   "sentences": 2,
+   "passed": 2,
+   "translation": [
+    [
+     "No evidence of a second story was found, and no installations were exposed in the courtyard.",
+     true,
+     ""
+    ],
+    [
+     "The walls were built of fieldstones.",
+     true,
+     ""
+    ]
+   ],
+   "he": {
+    "found": [],
+    "extra": []
+   },
+   "en": {
+    "found": [],
+    "extra": []
+   },
+   "lost": []
+  },
+  {
+   "id": "d5",
+   "sentences": 2,
+   "passed": 2,
+   "translation": [
+    [
+     "The building walls were built of mudbricks on a stone foundation, and they are 90 cm thick.",
+     true,
+     ""
+    ],
+    [
+     "The building is dated to the Iron Age.",
+     true,
+     ""
+    ]
+   ],
+   "he": {
+    "found": [
+     false,
+     true,
+     true
+    ],
+    "extra": []
+   },
+   "en": {
+    "found": [
+     true,
+     true,
+     true
+    ],
+    "extra": []
+   },
+   "lost": [
+    {
+     "kind": "wall_width",
+     "v": [
+      0.9
+     ]
+    }
+   ]
+  }
+ ]
+}
