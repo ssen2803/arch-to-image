@@ -871,6 +871,7 @@ def SURE_REAL():
         .replace("<b>real excavations</b>", "real excavations")
         .replace("<b>", "**")
         .replace("</b>", "**")
+        .replace(" plans of real excavations it was ", " plans the percentage was ")
         .strip()
     )
     if t and F.own():
@@ -1009,7 +1010,8 @@ def HOWTO():
     """How a pass mark is read, in both files that print the long table."""
     return (
         'How to read them: "at least 0.05" is met when the difference reaches that number and the lower end of its 90% interval is above 0. "Not worse by more than 0.02" is met when the lower end is above \u22120.02. '
-        '"Above 0" is met when the lower end is above 0, and "below 0" when the upper end is below 0. So a small gain can still fail.'
+        '"Above 0" is met when the lower end is above 0, and "below 0" when the upper end is below 0. So a small gain can still fail. '
+        "AUC says how well a percentage separates right walls from wrong ones: 0.5 is chance and 1 is perfect."
     )
 
 

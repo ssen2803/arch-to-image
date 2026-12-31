@@ -249,14 +249,14 @@ The registered test of this question used the view of the app: the found walls a
 ![Certainty](visuals/final/fig_sure.jpg)
 *Left: how likely each proposed wall is. Right: what the app said, and how often a wall was really there.*
 
-**On real excavations.** On 12 plans of real excavations it was too high: it said 50% on average, and the wall was there in **26%** of the places. The app says so next to the number. I tried two ways to correct it, and each of them missed one of its pass marks ([first](08_reconstruction/results/place/criteria_field.md), [second](08_reconstruction/results/place/criteria_field_2.md)), so neither is in the app. On the eight plans that passed the check of the plan reader both are still off by 11 points, and my mark was 10. When the user outlines the excavated ground, it said 52% and the wall was there in 33%. Only averages are published, because these plans are not in the repository.
+**On real excavations.** On 12 plans the percentage was too high: it said 50% on average, and the wall was there in **26%** of the places. The app says so next to the number. I tried two ways to correct it, and each of them missed one of its pass marks ([first](08_reconstruction/results/place/criteria_field.md), [second](08_reconstruction/results/place/criteria_field_2.md)), so neither is in the app. On the eight plans that passed the check of the plan reader both are still off by 11 points, and my mark was 10. When the user outlines the excavated ground, it said 52% and the wall was there in 33%. Only averages are published, because these plans are not in the repository.
 
 **The main tests of the completion had 53 pass marks, written before the runs: 29 were met and 24 were not.** The ones that were not met are part of the result: they say what the networks do not add. Three later tests have their own pass marks in their own sections: larger buildings, what each input gives, and how much the text must say. The tests of the other stations are in [the table of experiments](#experiments-that-led-here-including-those-that-failed).
 
 <details>
 <summary><b>Every pass mark of the completion tests, its result and its 90% interval</b> (click to open)</summary>
 
-How to read them: "at least 0.05" is met when the difference reaches that number and the lower end of its 90% interval is above 0. "Not worse by more than 0.02" is met when the lower end is above −0.02. "Above 0" is met when the lower end is above 0, and "below 0" when the upper end is below 0. So a small gain can still fail.
+How to read them: "at least 0.05" is met when the difference reaches that number and the lower end of its 90% interval is above 0. "Not worse by more than 0.02" is met when the lower end is above −0.02. "Above 0" is met when the lower end is above 0, and "below 0" when the upper end is below 0. So a small gain can still fail. AUC says how well a percentage separates right walls from wrong ones: 0.5 is chance and 1 is perfect.
 
 | | Criterion, written before the run | Result | |
 |---|---|---|---|
