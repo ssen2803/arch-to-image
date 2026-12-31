@@ -52,7 +52,7 @@ def test_a_number_along_a_wall_is_read_and_put_back_in_its_place(monkeypatch):
     for k in (1, 3):
         g = np.ascontiguousarray(np.rot90(flat, -k))  # הכיתוב לאורך קיר, ו-aside מסובב אותו בחזרה
         seen = []
-        monkeypatch.setattr(pt, "read_boxes", lambda r, B: seen.append(r.shape) or ["W12"] * len(B))
+        monkeypatch.setattr(pt, "read_boxes", lambda r, B, **k: seen.append(r.shape) or ["W12"] * len(B))
         one = T("L", "9", 0, 0, 12, 8)
         (l,) = pt.aside(g, [one])
         y, x = np.where(g < 255)
@@ -62,13 +62,20 @@ def test_a_number_along_a_wall_is_read_and_put_back_in_its_place(monkeypatch):
         )
         assert (x1 - x0) * (y1 - y0) < 2 * (np.ptp(x) + 1) * (np.ptp(y) + 1)
         assert pt.aside(g, [T("W", "12", *l["box"])]) == []  # מה שכבר נקרא לא מחפשים שוב
-        monkeypatch.setattr(pt, "read_boxes", lambda r, B: ["100"] * len(B))
+        monkeypatch.setattr(pt, "read_boxes", lambda r, B, **k: ["100"] * len(B))
         assert pt.aside(g, [one]) == []  # שורה של אבנים נקראת לפעמים כמספר בלי אות
     assert pt.aside(flat, []) == []
 
 
+def test_only_what_looks_like_a_number_is_read():
+    L = [T("L", "9", 0, 0, 30, 10), T("W", "12", 0, 0, 28, 11)]
+    number, stone, big, line = (0, 0, 28, 10), (0, 0, 12, 10), (0, 0, 90, 30), (0, 0, 99, 9)
+    assert pt.alike([number, stone, big, line], L) == [number]
+    assert pt.alike([number, stone, big, line], []) == [number, big]  # בלי אף מספר לא ידוע מה הגובה
+
+
 def test_the_three_readings_grow_and_the_first_stays_as_it_was(monkeypatch):
-    monkeypatch.setattr(pt, "read_boxes", lambda g, B: ["W77"] * len(B))
+    monkeypatch.setattr(pt, "read_boxes", lambda g, B, **k: ["W77"] * len(B))
     first = [T("L", "9", 0, 0, 12, 8)]
     Q = r2.readings(tiny(), first, [])
     assert Q["first"] == first == [T("L", "9", 0, 0, 12, 8)]

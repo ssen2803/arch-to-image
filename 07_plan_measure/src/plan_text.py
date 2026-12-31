@@ -127,6 +127,10 @@ _PROMPT = (
     "Transcribe exactly the characters in each crop, ignoring the row number. Typical crops: L105, W12, 1203, +12.34. "
     "If a crop has no readable text (stones, lines, hatching), give an empty string. Return one entry per row."
 )
+_FEW = _PROMPT.split("If a crop")[0] + (
+    "Most crops here show only stones, lines or hatching: leave those rows out of the answer. Return an entry only for "
+    "a row whose crop has readable letters or digits. If no row has any, return an empty list."
+)
 
 
 def answered(text: str) -> list[dict]:
@@ -139,7 +143,10 @@ def answered(text: str) -> list[dict]:
         ]
 
 
-def read_boxes(g: np.ndarray, boxes: list, model: str = "gemma4:26b", per_sheet: int = 12) -> list[str]:
+def read_boxes(
+    g: np.ndarray, boxes: list, model: str = "gemma4:26b", per_sheet: int = 12, few: bool = False
+) -> list[str]:
+    """מה כתוב בכל קופסה, או מחרוזת ריקה. few: כמעט כולן אבנים, ולכן המודל עונה רק על מה שיש בו כיתוב."""
     out = [""] * len(boxes)
     for k in range(0, len(boxes), per_sheet):
         chunk = boxes[k : k + per_sheet]
@@ -151,7 +158,13 @@ def read_boxes(g: np.ndarray, boxes: list, model: str = "gemma4:26b", per_sheet:
             "think": False,
             "format": _SCHEMA,
             "options": {"temperature": 0, "num_ctx": 8192, "num_predict": 1024, "use_mmap": True},
-            "messages": [{"role": "user", "content": _PROMPT, "images": [base64.b64encode(buf.getvalue()).decode()]}],
+            "messages": [
+                {
+                    "role": "user",
+                    "content": _FEW if few else _PROMPT,
+                    "images": [base64.b64encode(buf.getvalue()).decode()],
+                }
+            ],
         }
         req = urllib.request.Request(
             OLLAMA, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"}
@@ -207,28 +220,41 @@ def single(L: list[dict]) -> list[dict]:
     return o
 
 
+def alike(boxes: list, L: list[dict]) -> list:
+    """הקופסאות שהצורה שלהן כמו של מספר, והגובה שלהן כמו של המספרים שכבר נקראו (L). רוב השאר הן אבנים."""
+    tall = np.median([l["box"][3] - l["box"][1] for l in L]) if L else None
+    size = [(b, b[2] - b[0], b[3] - b[1]) for b in boxes]
+    return [b for b, w, h in size if 1.6 * h <= w <= 6 * h and (tall is None or 0.6 * tall <= h <= 1.7 * tall)]
+
+
 def numbers(g: np.ndarray, L: list[dict], boxes: list) -> list[dict]:
     """L, המספרים מהחיפוש הרגיל, ועוד מה שהחיפוש השני מוצא. boxes: הקופסאות של החיפוש הרגיל."""
-    X = closer(g, boxes)
+    X = alike(closer(g, boxes), L)
     return single(L + found(X, read_boxes(g, X) if X else [], True))
 
 
 def aside(g: np.ndarray, L: list[dict]) -> list[dict]:
-    """מספרים שכתובים לאורך קיר, ברבע סיבוב לכל צד. L: המספרים שכבר נקראו. מחפשים רק כיתוב בגובה דומה לשלהם,
+    """מספרים שכתובים לאורך קיר, ברבע סיבוב לכל צד. L: המספרים שכבר נקראו. מחפשים רק כיתוב שדומה להם (alike)
     ולא במקום שכבר נקרא בו מספר. מספר בלי אות לא נספר כאן: שורה של אבנים נקראת לפעמים '100'."""
     if not L:
         return []
     h, w = g.shape
-    tall = float(np.median([l["box"][3] - l["box"][1] for l in L]))
     put = {1: lambda b: (w - b[3], b[0], w - b[1], b[2]), 3: lambda b: (b[1], h - b[2], b[3], h - b[0])}
     o = []
     for k, back in put.items():
         r = np.ascontiguousarray(np.rot90(g, k))
         B = find_text_boxes(r)
         B += closer(r, B)
-        B = [b for b in B if 0.6 * tall <= b[3] - b[1] <= 1.7 * tall and b[2] - b[0] <= 7 * tall]
-        B = [b for b in B if not any(max(inside(back(b), l["box"]), inside(l["box"], back(b))) > 0.2 for l in L)]
-        o += [dict(l, box=list(back(l["box"]))) for l in found(B, read_boxes(r, B) if B else [], True) if l["kind"]]
+        B = [
+            b
+            for b in alike(B, L)
+            if not any(max(inside(back(b), l["box"]), inside(l["box"], back(b))) > 0.2 for l in L)
+        ]
+        o += [
+            dict(l, box=list(back(l["box"])))
+            for l in found(B, read_boxes(r, B, per_sheet=36, few=True) if B else [], True)
+            if l["kind"]
+        ]
     return single(o)
 
 
