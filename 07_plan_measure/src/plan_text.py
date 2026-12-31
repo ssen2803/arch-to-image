@@ -20,7 +20,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage as ndi
 
-from plan_cv import binarize
+from plan_cv import binarize, otsu
 
 OLLAMA = "http://localhost:11434/api/chat"
 LOCUS_RE = re.compile(r"^(?:([WLwl])\s*\.?\s*)?(\d{2,5})$")
@@ -28,10 +28,11 @@ LOCUS_RE = re.compile(r"^(?:([WLwl])\s*\.?\s*)?(\d{2,5})$")
 
 # ---------------------------------------------------------------- מציאת קופסאות
 def find_text_boxes(
-    g: np.ndarray, hmin: int = 5, hmax: int = 45, max_boxes: int = 240
+    g: np.ndarray, hmin: int = 5, hmax: int = 45, max_boxes: int = 240, ink: np.ndarray | None = None
 ) -> list[tuple[int, int, int, int]]:
-    """קופסאות (x0, y0, x1, y1) של מילים קצרות: שתי אותיות ומעלה, באותו גובה ובאותה שורה."""
-    ink = binarize(g)
+    """קופסאות (x0, y0, x1, y1) של מילים קצרות: שתי אותיות ומעלה, באותו גובה ובאותה שורה. ink: מה נחשב דיו,
+    כשזה לא לפי binarize."""
+    ink = binarize(g) if ink is None else ink
     lab, n = ndi.label(ink, structure=np.ones((3, 3)))
     chars = []
     for i, sl in enumerate(ndi.find_objects(lab), 1):
@@ -173,15 +174,67 @@ def parse_locus(text: str) -> tuple[str | None, str] | None:
     return (m.group(1).upper() if m.group(1) else None, m.group(2))
 
 
+def inside(a, b) -> float:
+    """איזה חלק של הקופסה a נמצא בתוך b."""
+    w, h = min(a[2], b[2]) - max(a[0], b[0]), min(a[3], b[3]) - max(a[1], b[1])
+    return w * h / ((a[2] - a[0]) * (a[3] - a[1])) if w > 0 and h > 0 else 0.0
+
+
+def closer(g: np.ndarray, boxes: list) -> list[tuple[int, int, int, int]]:
+    """חיפוש שני, לכיתוב קטן: בתמונה מוגדלת פי 2 ובסף בהיר יותר. בסף הרגיל ספרה קטנה נשברת לשני חלקים נמוכים
+    מדי, ו-L749 נחתך ל-L7. מחזיר רק קופסאות שאין כמותן ב-boxes."""
+    u = np.asarray(Image.fromarray(g).resize((2 * g.shape[1], 2 * g.shape[0]), Image.LANCZOS))
+    ink = u < max(min((otsu(u) + 255) / 2, 225), int(u.min()) + 1)
+    B = [(x0 // 2, y0 // 2, (x1 + 1) // 2, (y1 + 1) // 2) for x0, y0, x1, y1 in find_text_boxes(u, 7, 90, ink=ink)]
+    return [b for b in B if not any(inside(b, q) >= 0.85 and inside(q, b) >= 0.8 for q in boxes)]
+
+
+def found(boxes: list, texts: list, loose: bool = False) -> list[dict]:
+    """המספרים שבקופסאות שנקראו: [{kind, num, box}]. loose: גם מספר עם אות שנקרא יחד עם קו שלידו, כמו '-W37'."""
+    tidy = lambda t: re.sub(r"^\W+(?=[WL])|(?<=\d)\W+$", "", t or "") if loose and re.search("[WL]", t or "") else t
+    L = [(parse_locus(tidy(t)), b) for b, t in zip(boxes, texts)]
+    return [dict(kind=p[0], num=p[1], box=[int(v) for v in b]) for p, b in L if p]
+
+
+def single(L: list[dict]) -> list[dict]:
+    """כששתי קריאות נמצאות באותו מקום נשאר המספר הארוך, כי הקצר נחתך ממנו. לאותו מספר מספיקה חפיפה קטנה."""
+    size = lambda l: (l["box"][2] - l["box"][0]) * (l["box"][3] - l["box"][1])
+    over = lambda l, k: max(inside(l["box"], k["box"]), inside(k["box"], l["box"]))
+    o = []
+    for l in sorted(L, key=lambda l: (-len(l["num"]) - bool(l["kind"]), size(l))):
+        if not any(over(l, k) > (0.05 if l["num"] in k["num"] else 0.5) for k in o):
+            o.append(l)
+    return o
+
+
+def numbers(g: np.ndarray, L: list[dict], boxes: list) -> list[dict]:
+    """L, המספרים מהחיפוש הרגיל, ועוד מה שהחיפוש השני מוצא. boxes: הקופסאות של החיפוש הרגיל."""
+    X = closer(g, boxes)
+    return single(L + found(X, read_boxes(g, X) if X else [], True))
+
+
+def aside(g: np.ndarray, L: list[dict]) -> list[dict]:
+    """מספרים שכתובים לאורך קיר, ברבע סיבוב לכל צד. L: המספרים שכבר נקראו. מחפשים רק כיתוב בגובה דומה לשלהם,
+    ולא במקום שכבר נקרא בו מספר. מספר בלי אות לא נספר כאן: שורה של אבנים נקראת לפעמים '100'."""
+    if not L:
+        return []
+    h, w = g.shape
+    tall = float(np.median([l["box"][3] - l["box"][1] for l in L]))
+    put = {1: lambda b: (w - b[3], b[0], w - b[1], b[2]), 3: lambda b: (b[1], h - b[2], b[3], h - b[0])}
+    o = []
+    for k, back in put.items():
+        r = np.ascontiguousarray(np.rot90(g, k))
+        B = find_text_boxes(r)
+        B += closer(r, B)
+        B = [b for b in B if 0.6 * tall <= b[3] - b[1] <= 1.7 * tall and b[2] - b[0] <= 7 * tall]
+        B = [b for b in B if not any(max(inside(back(b), l["box"]), inside(l["box"], back(b))) > 0.2 for l in L)]
+        o += [dict(l, box=list(back(l["box"]))) for l in found(B, read_boxes(r, B) if B else [], True) if l["kind"]]
+    return single(o)
+
+
 def plan_labels(g: np.ndarray, **kw) -> list[dict]:
     boxes = find_text_boxes(g, **kw)
-    texts = read_boxes(g, boxes) if boxes else []
-    out = []
-    for b, t in zip(boxes, texts):
-        p = parse_locus(t)
-        if p:
-            out.append({"kind": p[0], "num": p[1], "box": list(b)})
-    return out
+    return found(boxes, read_boxes(g, boxes) if boxes else [])
 
 
 if __name__ == "__main__":

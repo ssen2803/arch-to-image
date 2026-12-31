@@ -83,9 +83,9 @@ def judge(J, truth, on, size, pad=3):
     )
 
 
-def read(seed, i):
-    """תוכנית מלאכותית: (הסגנון, מה שכתוב עליה, רוחב וגובה, מה שהיישום קורא ממנה)."""
-    import plan_text as pt, synth_plans as sp
+def drawn(seed, i):
+    """תוכנית מלאכותית: (הסגנון, מה שכתוב עליה, התמונה באפור, סרגל קנה המידה)."""
+    import synth_plans as sp
 
     style = sp.ALL_STYLES2[i % len(sp.ALL_STYLES2)]
     p = sp.make_plan(seed + i, style=style, realism=True)
@@ -94,10 +94,13 @@ def read(seed, i):
         f = Path(d) / "p.png"
         p.image.save(f)
         B = fp.bars(f)
-    bar = [B[0].x0, B[0].x1, B[0].y0, B[0].y1] if B else None
-    L = [l for l in pt.plan_labels(g) if not fp.on_scale(l, bar)]
+    return style, p.meta["labels"], g, [B[0].x0, B[0].x1, B[0].y0, B[0].y1] if B else None
+
+
+def put(L, bar, g):
+    """המספרים שנקראו כמו ב-plan.json: המקום הוא חלק מרוחב התמונה ומגובהה, ובלי מה שכתוב ליד הסרגל."""
     H, W = g.shape
-    L = [
+    return [
         dict(
             kind=l["kind"] or "",
             num=l["num"],
@@ -105,8 +108,16 @@ def read(seed, i):
             y=(l["box"][1] + l["box"][3]) / 2 / H,
         )
         for l in L
+        if not fp.on_scale(l, bar)
     ]
-    return style, p.meta["labels"], (W, H), L
+
+
+def read(seed, i):
+    """תוכנית מלאכותית: (הסגנון, מה שכתוב עליה, רוחב וגובה, מה שנקרא ממנה בקריאה הראשונה)."""
+    import plan_text as pt
+
+    style, truth, g, bar = drawn(seed, i)
+    return style, truth, g.shape[::-1], put(pt.plan_labels(g), bar, g)
 
 
 def case(i):
