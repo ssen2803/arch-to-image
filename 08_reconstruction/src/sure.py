@@ -6,6 +6,7 @@
 למודל שנבדק, ורק למבנה שנכנס לרשת אחת.
 בתוכניות של חפירות אמיתיות האחוז הזה גבוה מדי. כמה, נמדד לחוד (place_test.py real), והיישום אומר את זה ליד
 האחוז (field).
+כשהרשתות לא קיבלו אף עובדה הן יודעות פחות, ולמצב הזה יש כיול משלו (place_test.py unaided), אם הוא עבר את המבחן שלו.
 שני תיקונים נוסו (field_sure.py). בממוצע הם קירבו אותו לאמת, אבל כל אחד מהם נכשל באחד התנאים שלו, ולכן אף אחד
 מהם לא נמצא כאן.
 """
@@ -136,28 +137,43 @@ def counted(key):
 
 
 def shown(q, key):
-    """(המפה שהיישום מראה, על כמה מבנים היא נמדדה). q: המפות share ו-chance של ההצעה, seen, ו-ring: האם המשתמש
-    הקיף את השטח שנחפר. כשלא נמדד כלום למודל הזה: אחוז ההצעות שמסכימות, ו-None. כשגם הוא לא אמין: (None, None)."""
+    """(המפה שהיישום מראה, על כמה מבנים היא נמדדה). q: המפות share ו-chance של ההצעה, seen, ring: האם המשתמש
+    הקיף את השטח שנחפר, ו-told: האם הרשתות קיבלו עובדה. כשלא נמדד כלום למודל הזה: אחוז ההצעות שמסכימות, ו-None.
+    כשגם הוא לא אמין: (None, None)."""
     if not counted(key):
         return None, None
-    r = trusted(key)
+    r = trusted(key, helped(q))
     return (
         (q["share"], None)
         if r is None or len(r["coef"]) < 4 and "chance" not in q
         else (
             percent(q["share"], q["seen"], r["coef"], q["chance"] if "chance" in q else None),
-            dict(n=r["n"], **field("ring" in q and bool(q["ring"]))),
+            dict(n=r["n"], **field("ring" in q and bool(q["ring"]), helped(q))),
         )
     )
 
 
-def field(ring=False):
+def helped(q):
+    """האם הרשתות קיבלו עובדה אחת לפחות. תוכנית שנשמרה לפני שזה נרשם: כמו קודם, הכיול עם עובדות."""
+    return "told" not in q or bool(q["told"])
+
+
+def unaided():
+    """הכיול למצב שבו הרשתות לא קיבלו אף עובדה (place_test.py unaided). ריק כשהוא של מודל אחר, או כשלא עבר."""
+    q = load("trust_bare")
+    return q if q.get("pass") and all(q["pass"].values()) and q["weights"] == load().get("weights") else {}
+
+
+def field(ring=False, told=True):
     """מה קרה לאחוז הזה בתוכניות של חפירות אמיתיות: dict(real=(מה הובטח, מה היה, כמה תוכניות)). ריק כשזה לא
     נמדד על המודל הזה, או כשההפרש קטן מ-5%.
-    ring: המשתמש הקיף את השטח שנחפר, ולזה יש מדידה נפרדת (place_test.py line)."""
+    ring: המשתמש הקיף את השטח שנחפר, ולזה יש מדידה נפרדת (place_test.py line). told: helped."""
     q = load("sure_real")
     u = load("sure_line") if ring else {}
     q = dict(u["real"], weights=u["weights"]) if u.get("real") else q
+    if not told and unaided():  # לכיול הנפרד יש מדידה משלו (place_test.py unaided_real)
+        u = load("real_bare")
+        q = dict(u["line" if ring else "real"]["after"], weights=u["weights"]) if u else {}
     a, b = (round(100 * q.get(k, 0)) for k in ("promised", "there"))
     return (
         dict(real=[a, b, q["plans"]])
@@ -166,23 +182,31 @@ def field(ring=False):
     )
 
 
-def checked():
+def checked(told=True):
     """מה נמצא כשהאחוזים נבדקו על מבנים שלא השתתפו בכיול (place_test.py sure): dict(test=(כמה מבנים, בכמה
-    נקודות הם סטו על כולם יחד, ובכמה בתוך בניין אחד)). ריק כשזה לא נבדק על המודל הזה, או לא עבר."""
-    q = load("sure_test")
-    return (
-        dict(test=[q["buildings"], round(100 * q["gap"]), round(100 * q["each"])])
-        if q.get("pass", {}).get("S-1") and q["weights"] == load().get("weights")
-        else {}
+    נקודות הם סטו על כולם יחד, ובכמה בתוך בניין אחד)). ריק כשזה לא נבדק על המודל הזה, או לא עבר.
+    שם הרשתות קיבלו עובדות מהמבנה השלם. bare: מה הובטח ומה היה כשאין אף עובדה (place_test.py bare), אם זה נמדד
+    ואין למצב הזה כיול משלו. told=False: המבחן של הכיול הנפרד, שגם בו לא הייתה אף עובדה."""
+    own = unaided()
+    if not told and own:
+        q = own["test"]["after"]
+        return dict(test=[q["plans"], round(100 * q["gap"]), round(100 * q["each"])], told=False)
+    q, u, w = load("sure_test"), load("sure_bare"), load().get("weights")
+    if not q.get("pass", {}).get("S-1") or q["weights"] != w:
+        return {}
+    return dict(
+        test=[q["buildings"], round(100 * q["gap"]), round(100 * q["each"])],
+        **(dict(bare=[round(100 * u[k]) for k in ("promised", "there")]) if u.get("weights") == w and not own else {}),
     )
 
 
-def trusted(key):
+def trusted(key, told=True):
     """המקדמים, אם הם נמדדו על המודל של התוכנית הזאת. key: המפתח של התוכנית, ובו שם המשקלים, ו-mosaic כשאחד
-    המבנים גדול מרשת אחת (counted). אחרת None."""
+    המבנים גדול מרשת אחת (counted). אחרת None. told: האם הרשתות קיבלו עובדה (helped)."""
     q = load()
     name = q.get("weights", "").removesuffix(".pt")
     mine = any(json.dumps(name + e) in key for e in ("", ".pt"))  # במפתח השם כתוב עם סיומת הקובץ
     if not (q.get("coef") and mine and counted(key)):
         return None
+    q = q if told else unaided() or q
     return dict(coef=q["coef"], n=q["buildings"])

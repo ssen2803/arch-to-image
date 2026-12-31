@@ -13,11 +13,15 @@
   python src/place_test.py sure facts_v2_s0 כלל
       האם זה נכון גם על 50 מבני המבחן. קריטריונים: results/place/criteria_sure.md
   python src/place_test.py real facts_v2_s0 כלל
-      אותו אחוז על תוכניות של חפירות אמיתיות, ממוצעים בלבד, בלי סף
+      אותו אחוז על תוכניות של חפירות אמיתיות, ממוצעים בלבד, בלי סף. התוכניות האלה לא במאגר
   python src/place_test.py line facts_v2_s0 כלל
-      שני האחוזים האלה כשהמשתמש הקיף את השטח שנחפר, בלי סף
+      שני האחוזים האלה כשהמשתמש הקיף את השטח שנחפר, בלי סף. גם כאן צריך את התוכניות שלא במאגר
   python src/place_test.py bare facts_v2_s0 כלל
       האחוז על מבני המבחן כשאין שום עובדה מהדו"ח, בלי סף
+  python src/place_test.py unaided facts_v2_s0 כלל
+      כיול נפרד למצב הזה, והמבחן שלו. קריטריונים: results/place/criteria_bare.md
+  python src/place_test.py unaided_real facts_v2_s0 כלל
+      הכיול הזה על התוכניות של חפירות אמיתיות, בלי סף. התוכניות לא במאגר
 הציון: F1 של קווי הקיר, בכל מקום חוץ מהקירות שנמצאו. לכן גם קיר שהומצא בתוך השטח שנחפר נחשב טעות.
 """
 
@@ -375,6 +379,56 @@ def bare(name, rule):
     print("BARE", json.dumps(S), f"{time.time() - t:.0f}s")
 
 
+def both(m, J, C, Q, of, rule, name):
+    """אותן הצעות פעמיים: עם הכיול של היישום (before) ועם מקדמים אחרים C (after). name: התיקייה שבה ההצעות נשמרות."""
+    keep = R / "out" / name
+    keep.mkdir(parents=True, exist_ok=True)
+    return {
+        k: scored(m, dict(J, coef=c), Q, of, rule, keep)[0] for k, c in (("before", J["coef"]), ("after", C["coef"]))
+    }
+
+
+def unaided(name, rule):
+    """כיול נפרד למצב שבו הרשתות לא מקבלות אף עובדה: המקדמים ממבני הפיתוח, והמבחן על מבני המבחן, על ההצעות ש-bare
+    שמר. קריטריונים: results/place/criteria_bare.md. פעם אחת."""
+    import sure
+
+    m, J = loaded(name, rule)
+    t = time.time()
+    keep = R / "out/sure_bare_dev"
+    keep.mkdir(parents=True, exist_ok=True)
+    E = trust(m, [(*q[:4], np.zeros_like(q[4])) for q in cases()], rule, keep)
+    b = E[:, 0].astype(int) // 3
+    X, _, y = signs(E, name)
+    g, T = sure.gap(sure.left_out(X, y, b), y, b)
+    C = dict(
+        weights=name,
+        side=fp.SIDE,
+        rule=rule,
+        buildings=len(np.unique(b)),
+        cells=len(E),
+        coef=sure.fit(X, y, b),
+        gap=round(g, 3),
+        groups=T,
+    )
+    Q, of = digs()
+    S = both(m, J, C, [(*q[:4], np.zeros_like(q[4])) for q in Q], of, rule, "sure_bare")
+    a, z = S["before"], S["after"]
+    C = dict(C, test=S, **{"pass": {"T-1": z["gap"] <= 0.05, "T-2": z["each"] <= a["each"]}})
+    (O / "trust_bare.json").write_text(json.dumps(C, indent=1), encoding="utf-8")
+    print("UNAIDED", json.dumps(C), f"{time.time() - t:.0f}s")
+
+
+def unaided_real(name, rule):
+    """לתיאור, בלי סף: אותו כיול על התוכניות של חפירות אמיתיות, בלי הקו שמקיף את השטח שנחפר ואיתו. ממוצעים בלבד."""
+    m, J = loaded(name, rule)
+    C = json.loads((O / "trust_bare.json").read_text(encoding="utf-8"))
+    assert C["weights"] == name, "trust_bare.json is of another model"
+    S = {k: both(m, J, C, *field(k == "line"), rule, f"sure_field_{k}") for k in ("real", "line")}
+    (O / "real_bare.json").write_text(json.dumps(dict(weights=name, **S), indent=1), encoding="utf-8")
+    print("UNAIDED REAL", json.dumps(S))
+
+
 def table(e, Q):
     s, k = np.array([q[0] for q in Q]), np.array([q[1] for q in Q])
     return dict(
@@ -388,8 +442,17 @@ def main(what, name, *A):
     import dev_dig as V
 
     O.mkdir(parents=True, exist_ok=True)
-    if what in ("trust", "sure", "real", "line", "bare"):
-        dict(trust=certain, sure=promised, real=excavated, line=circled, bare=bare)[what](name, A[0])
+    measured = dict(
+        trust=certain,
+        sure=promised,
+        real=excavated,
+        line=circled,
+        bare=bare,
+        unaided=unaided,
+        unaided_real=unaided_real,
+    )
+    if what in measured:
+        measured[what](name, A[0])
         return
     Q = cases()
     m = V.load(name)

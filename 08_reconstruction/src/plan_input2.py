@@ -1,6 +1,6 @@
 """סבב 2 של plan_input: כל 50 מבני המבחן, חפירות חדשות, הקוד של היישום. קריטריונים: results/plan_input/criteria_2.md
 
-python src/plan_input2.py read            # ציור וקריאה, בלי כרטיס מסך
+python src/plan_input2.py read [dev N]    # ציור וקריאה, בלי כרטיס מסך
 python src/plan_input2.py run [dev N]     # השלמה. dev: בדיקת צינור על בתים שאינם במבחן
 python src/plan_input2.py score
 python src/plan_input2.py nothing         # בסיס להשוואה: בלי תוכנית ובלי שום עובדה -> results/plan_input/nothing.json

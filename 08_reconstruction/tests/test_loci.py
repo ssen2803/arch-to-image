@@ -42,11 +42,12 @@ def test_every_sentence_that_mentions_a_number_is_kept_once():
 
 
 def test_a_sentence_that_ends_with_a_number_is_cut_there():
-    t = "A floor was found in L202. A bench stood in L365. The wall (Fig. 3) was W21."
+    t = "A floor was found in L202. A bench stood in L365. The wall (Fig. 3) was W21. It dates to 324 CE. L7 was a pit."
     assert [v for v in loci.said(t).values()] == [
         ["A floor was found in L202."],
         ["A bench stood in L365."],
         ["The wall (Fig. 3) was W21."],
+        ["L7 was a pit."],
     ]
 
 

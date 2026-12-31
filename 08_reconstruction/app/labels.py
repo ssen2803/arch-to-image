@@ -402,11 +402,15 @@ def likely(q):
         if q.get("expect") is not None
         else ""
     )
-    return o + field(q.get("real")), f" האחוז כויל על {q['n']} מבנים אמיתיים." + (
-        " בבדיקה על {} מבנים אחרים הוא סטה ב-{} נקודות על כולם יחד, וב-{} נקודות בתוך בניין אחד.".format(*q["test"])
-        if q.get("test")
-        else ""
-    )
+    t = f" האחוז כויל על {q['n']} מבנים אמיתיים."
+    if q.get("test"):
+        t += " בבדיקה על {} מבנים אחרים הוא סטה ב-{} נקודות על כולם יחד, וב-{} נקודות בתוך בניין אחד.".format(
+            *q["test"]
+        )
+        t += " גם שם לא הייתה אף עובדה." if q.get("told") is False else " שם הרשתות קיבלו עובדות מהמבנה השלם."
+    if q.get("bare"):
+        t += " בלי אף עובדה הובטחו {}%, והקיר היה שם ב-{}% מהמקומות.".format(*q["bare"])
+    return o + field(q.get("real")), t
 
 
 def sure_map(q, square):
@@ -431,6 +435,40 @@ def rooms(q):
             for i, f in enumerate(q, 1)
         )
     )
+
+
+def apart(q):
+    """ההבדלים בין הדו"ח לתוכנית (loci.apart), ומה כתוב עליהם ביישום ובדו"ח השמור. מספר שעל התוכנית בלי אות ושהדו"ח
+    לא מזכיר הוא לפעמים גובה או נקודת ציון, ולכן הוא נספר לבד ולא מסומן. beside: מה אומר near של loci.apart.
+    slipsay: כמה אפשר לסמוך על slips."""
+    import loci
+
+    P = [p for p in q["plan"] if not p["name"].isdigit()]
+    bare, f, s = len(q["plan"]) - len(P), loci.follows(), loci.trusted() if q["slips"] else {}
+    slipsay = beside = ""
+    if s:
+        slipsay = (
+            "מספרים קרובים הם לפעמים שני מקומות שונים, ולכן זה רק רמז לבדיקה. "
+            f"במספור של {s['real']} תוכניות אמיתיות, שורה כזאת הייתה מראה את המספר הנכון ב-{100 * s['found']:.0f}% מהטעויות האפשריות בספרה אחת. "
+            f"במבחן על {s['made']} תוכניות מלאכותיות היו בממוצע גם {s['extra']:.3g} שורות מיותרות לתוכנית."
+        )
+    if f and any(r["near"] for r in q["report"]):
+        beside = (
+            "ליד המספר כתוב מי מוזכר איתו באותו משפט ונמצא על התוכנית. כדאי לחפש אותו לידם: "
+            f"ב-{f['plans']} תוכניות אמיתיות, המרחק בין שני מספרים של אותו משפט היה בממוצע {f['ratio']:.2f} מהמרחק בין מספרים אחרים."
+        )
+    n = lambda k: {0: "אף מספר", 1: "מספר אחד"}.get(k, f"{k} מספרים")
+    if not q["both"] + len(q["plan"]):
+        say = f'בדו"ח מוזכרים {n(len(q["report"]))}, אבל על התוכנית לא נקרא אף מספר. לכן אי אפשר להשוות ביניהם.'
+        return dict(q, say=say if q["report"] else "", plan=P, beside=beside, slipsay=slipsay)
+    say = f'בדו"ח וגם על התוכנית: {n(q["both"])}. רק בדו"ח: {n(len(q["report"]))}. רק על התוכנית: {n(len(P))}. '
+    say += (
+        'הבדל הוא לא תמיד טעות. מקום שכתוב רק בדו"ח יכול להיות בשטח חפירה אחר או בתוכנית אחרת, ומספר שהמערכת קראה לא '
+        "נכון נראה כאן כמו הבדל. לכן כדאי להשוות למקור."
+    )
+    if bare:
+        say += f' על התוכנית יש עוד {n(bare)} בלי אות, שהדו"ח לא מזכיר. אולי אלה גבהים, ולא מקומות.'
+    return dict(q, say=say, plan=P, beside=beside, slipsay=slipsay)
 
 
 def built(name, plan, c=None):

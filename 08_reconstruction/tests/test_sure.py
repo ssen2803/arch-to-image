@@ -106,6 +106,12 @@ def test_the_app_says_how_the_percentages_did_on_new_buildings(monkeypatch):
         and "ב-14 נקודות בתוך בניין אחד" in t
         and "מבנים אחרים" not in labels.built("sure.png", True, dict(trust=dict(n=42, expect=60)))
     )
+    J["sure_bare"] = dict(weights="m", promised=0.602, there=0.5)  # בלי אף עובדה, מדידה נפרדת
+    assert sure.checked() == dict(test=[46, 4, 14], bare=[60, 50])
+    u = labels.built("sure.png", True, dict(trust=dict(n=42, expect=60, **sure.checked())))
+    assert "עובדות מהמבנה השלם" in t and "בלי אף עובדה הובטחו 60%, והקיר היה שם ב-50%" in u and "בלי אף עובדה" not in t
+    J["sure_bare"]["weights"] = "other"
+    assert sure.checked() == dict(test=[46, 4, 14])
     J["sure_test"]["pass"] = {"S-1": False}
     assert sure.checked() == {}
     J["sure_test"].update({"pass": {"S-1": True}, "weights": "other"})
@@ -140,6 +146,44 @@ def test_the_app_says_what_happened_on_real_excavations(monkeypatch):
     assert sure.field() == {}
     del J["sure_real"]
     assert sure.field() == {} and "גבוה מדי" not in labels.built("sure.png", True, dict(trust=dict(n=42, expect=60)))
+
+
+def test_without_any_fact_the_app_uses_the_calibration_that_was_made_without_facts(monkeypatch):
+    """רק כשהכיול הנפרד עבר את המבחן שלו, הוא של אותו מודל, והתוכנית נשמרה עם הסימון שהרשתות לא קיבלו אף עובדה."""
+    import labels
+
+    J = dict(
+        trust=dict(weights="m.pt", coef=[0.3, 0.6], buildings=42),
+        sure_test={"weights": "m.pt", "buildings": 46, "gap": 0.036, "each": 0.137, "pass": {"S-1": True}},
+        sure_real=dict(weights="m.pt", plans=12, promised=0.5, there=0.26),
+        sure_bare=dict(weights="m.pt", promised=0.6, there=0.5),
+        trust_bare={
+            "weights": "m.pt",
+            "coef": [-0.2, 0.6],
+            "buildings": 42,
+            "pass": {"T-1": True, "T-2": True},
+            "test": dict(after=dict(plans=46, gap=0.041, each=0.152)),
+        },
+        real_bare=dict(
+            weights="m.pt",
+            real=dict(after=dict(plans=12, promised=0.42, there=0.26)),
+            line=dict(after=dict(plans=12, promised=0.45, there=0.33)),
+        ),
+    )
+    monkeypatch.setattr(sure, "load", lambda name="trust": J.get(name, {}))
+    q = dict(share=np.zeros((4, 4)), chance=np.full((4, 4), 50), seen=np.zeros((4, 4), bool))
+    see = lambda **k: (lambda a, r: (int(a[0, 0]), r["real"][:2]))(*sure.shown(dict(q, **k), '["m.pt"]'))
+    old, no = (55, [50, 26]), np.bool_(False)
+    assert see() == see(told=np.bool_(True)) == old
+    assert see(told=no) == (45, [42, 26]) and see(told=no, ring=np.bool_(True)) == (45, [45, 33])
+    t = labels.built("sure.png", True, dict(trust=dict(n=42, expect=45, **sure.checked(False))))
+    assert "ב-4 נקודות על כולם יחד, וב-15" in t and "גם שם לא הייתה אף עובדה" in t and "מהמבנה השלם" not in t
+    assert sure.checked() == dict(test=[46, 4, 14])  # המשפט "בלי אף עובדה הובטחו 60%" כבר לא נכון
+    was = dict(test=[46, 4, 14], bare=[60, 50])
+    J["trust_bare"]["pass"]["T-2"] = False
+    assert see(told=no) == old and sure.checked(False) == sure.checked() == was
+    J["trust_bare"].update({"pass": {"T-1": True, "T-2": True}, "weights": "other.pt"})
+    assert see(told=no) == old and sure.checked(False) == sure.checked() == was
 
 
 def test_with_an_outline_the_app_quotes_the_measurement_that_was_made_with_one(monkeypatch):

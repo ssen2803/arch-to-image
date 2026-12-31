@@ -157,7 +157,8 @@ def case(arm="joint"):
     # the language model ran on one dig per building, so the median case is the closest one that every method
     # ran
     mid = min((q for q in R if q[2] in ran[q[1]]), key=lambda q: abs(q[0] - R[len(R) // 2][0]))
-    for tag, (score, s, j) in (("median", mid), ("low", R[len(R) // 10])):
+    # a weak and a strong one, chosen by their place in the list: nine of ten are better, nine of ten are worse
+    for tag, (score, s, j) in (("median", mid), ("low", R[len(R) // 10]), ("high", R[-1 - len(R) // 10])):
         X, ids, M, F = S[s]
         i, c = M[j]
         t, free = X[i][0], ~c[1]
@@ -191,6 +192,45 @@ def case(arm="joint"):
         )
     (OUT / "case.json").write_text(json.dumps(info, indent=1, ensure_ascii=False), encoding="utf-8")
     print(json.dumps(info, indent=1)[:1500])
+
+
+def three(side=500, gap=24, line=36):
+    """The strong, the median and the weak case for README.md, each with what was found, the answer of both networks
+    and the answer of the rule. The pictures come from case(). -> fig_cases.jpg"""
+    info = json.loads((OUT / "case.json").read_text(encoding="utf-8"))
+    title, small = (ImageFont.truetype(f, n) for f, n in (("arialbd.ttf", 27), ("arial.ttf", 23)))
+    top = 84
+    o = Image.new("RGB", (3 * side + 2 * gap, top + 3 * (side + line) + 2 * gap), "white")
+    pen = ImageDraw.Draw(o)
+    head = (
+        ("high", "Strong: nine of ten score lower"),
+        ("median", "The median"),
+        ("low", "Weak: nine of ten score higher"),
+    )
+    for x, (tag, t) in enumerate(head):
+        q, X = info[tag], x * (side + gap)
+        name = q["name"].split(",")[0]
+        pen.text((X, 2), t, fill=INK, font=title)
+        pen.text((X, 42), name[0].upper() + name[1:], fill=INK, font=small)
+        # a scale bar of 10 m, beside the name
+        s = side * 10 / q["side_m"] / 2
+        A, B = X + side - 2 * s - 2, 66
+        pen.rectangle([A, B, A + s, B + 8], fill=INK, outline=INK)
+        pen.rectangle([A + s, B, A + 2 * s, B + 8], fill="white", outline=INK)
+        pen.text((A, B - 25), "0", fill=INK, font=small)
+        pen.text((A + 2 * s, B - 25), "10 m", fill=INK, font=small, anchor="ra")
+        rows = (
+            ("dig", "What was found"),
+            ("joint", f"Both networks: {q['score']['joint']:.2f}"),
+            ("extend", f"The rule: {q['score']['extend']:.2f}"),
+        )
+        for y, (k, t_) in enumerate(rows):
+            Y = top + y * (side + gap + line) + line
+            pen.text((X, Y - 29), t_, fill=INK, font=small)
+            o.paste(Image.open(OUT / f"{tag}_{k}.png").convert("RGB").resize((side, side), 1), (X, Y))
+            pen.rectangle([X, Y, X + side - 1, Y + side - 1], outline=(181, 196, 191), width=2)
+    o.save(OUT / "fig_cases.jpg", quality=90, optimize=True)
+    print("fig_cases.jpg", o.size)
 
 
 def steps(samples=4):
@@ -893,6 +933,8 @@ def curve(boot=5000):
 
 # data-id of a slide -> figure of README.md
 FIGS = dict(flow="flow", data="data", methods="methods", sure="sure", periods="periods", xix="house", fail="fail")
+# only the pictures of the slide: its text speaks about other slides
+CROPS = dict(periods=(110 / 1920, 176 / 1080, 1290 / 1920, 924 / 1080))
 
 
 def readme(shots):
@@ -901,7 +943,7 @@ def readme(shots):
     from final_parts import NO
 
     for key, name in FIGS.items():
-        jpg(Path(shots) / f"s{NO(key):02d}.png", f"fig_{name}.jpg", crop=(0, 0, 1, 0.945), w=1600)
+        jpg(Path(shots) / f"s{NO(key):02d}.png", f"fig_{name}.jpg", crop=CROPS.get(key, (0, 0, 1, 0.945)), w=1600)
 
 
 if __name__ == "__main__":
@@ -913,6 +955,7 @@ if __name__ == "__main__":
         readme(sys.argv[2])
     else:
         dict(
+            three=three,
             steps=steps,
             sure=certain,
             next=nextdig,

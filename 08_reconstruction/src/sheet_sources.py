@@ -5,8 +5,12 @@ python src/sheet_sources.py
 
 import json
 import re
+import sys
 from collections import Counter
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+from hebrew_md import fix
 
 SHEETS = Path(__file__).resolve().parents[1] / "periods"
 PARTS = dict(
@@ -63,7 +67,7 @@ def text():
             s = [linked(q["source"])] if q.get("source") else []
             s = ". ".join(s + (["לא ידוע: " + q["unknown"]] if q.get("unknown") else [])) or "–"
             o.append(f"| {PARTS[k]} | {cell(q['what'])} | {GRADES[q['grade']]} | {cell(s)} |")
-    return "\n".join(o) + "\n"
+    return fix("\n".join(o) + "\n", every=True)[0]
 
 
 if __name__ == "__main__":

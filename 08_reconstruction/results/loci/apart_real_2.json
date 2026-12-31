@@ -1,0 +1,15 @@
+{
+ "what": "שורות של מועמדים לטעות, הדו\"חות המאושרים כמו שהם, ספירות בלבד",
+ "plans": 16,
+ "lines": 15,
+ "per_plan": 0.94,
+ "most": 7,
+ "with_enough_numbers": {
+  "plans": 9,
+  "per_plan": 1.67
+ },
+ "report_only": 200,
+ "criteria": {
+  "X-5": true
+ }
+}

@@ -1,4 +1,4 @@
-import re, json, sys, threading, urllib.request, urllib.error
+import html, json, re, shutil, subprocess, sys, threading, urllib.request, urllib.error
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 import pytest
@@ -867,6 +867,21 @@ def test_the_report_says_what_was_checked_and_by_whom(web):
     assert nobody in page() and "לא מתחום הארכאולוגיה" in page()
 
 
+def test_who_got_the_report_by_mail_can_answer_without_the_app(web):
+    """שאלה בכל שורה, עם מספר. אחרי תשובה של ארכאולוג השאלות יורדות, ותשובה של מי שלא מהתחום לא מורידה אותן."""
+    go, ran, d = web
+    n = reviewed(go, d)
+    ask = json.loads(go("/api/site/" + n)[1])["review"]["ask"]
+    here = lambda: go("/api/export/" + n)[1].decode()
+    rows = lambda: re.findall(r"<tr><td>(\d)</td><td>([^<]+)</td><td class=blank></td></tr>", here())
+    want = [(str(i), html.escape(s.labels.ASKED[k])) for i, k in enumerate(ask, 1)]
+    assert rows() == want and len(want) == 6
+    assert ", ".join(s.labels.ANSWER.values()) in here()
+    say = lambda role: go("/api/review", dict(name=n, answers=dict(walls="no"), role=role, note=""))[0]
+    assert say("other") == 200 and rows() == want
+    assert say("dug") == 200 and rows() == []
+
+
 def test_only_counts_of_the_checks_leave_the_computer(tmp_path):
     import reviews
 
@@ -1023,6 +1038,29 @@ def test_a_plan_of_the_whole_building_is_not_called_excavated_and_has_no_options
     assert "בעלי הזכויות" not in export.model_page(b, "x") + export.model_page(p, "x", free=True)
 
 
+@pytest.mark.skipif(not shutil.which("node"), reason="needs Node")
+def test_a_tall_tree_does_not_stretch_the_cut():
+    """המחוון של החתך נגמר בראש המבנה. פעם הוא נגמר בראש העץ הגבוה, ורוב התנועה שלו לא שינתה כלום."""
+    import export, mesh, numpy as np, scene as sc
+
+    S = sc.Scene(6.0, 6.0, 0.125, 3)
+    m = np.zeros(S.n, bool)
+    m[8:20, 8:30] = True
+    S.add(m, 0.0, 3.0, sc.WALL, sc.EXC)
+    t = np.zeros(S.n, bool)
+    t[30:34, 30:34] = True
+    S.add(t, 0.0, 15.0, sc.LEAF, sc.MOOD)
+    h, q = mesh.unpack(mesh.pack(S, np.zeros((20, 3)), np.zeros((7, 3))))
+    assert h["top"] == 15.0
+    js = (Path(export.__file__).parent / "viewer.js").read_text(encoding="utf-8")
+    assert "v.info.top" not in js and "Math.ceil(v.tall" in js
+    f = js[js.index("  function tallest(") :]
+    f = f[: f.index("\n  }\n") + 4]
+    run = f"{f};const b=Uint8Array.from(Buffer.from('{q.tobytes().hex()}','hex')).buffer;console.log(tallest(b,0,{len(q)},{h['unit']}))"
+    got = subprocess.run(["node", "-e", run], capture_output=True, text=True, timeout=60)
+    assert got.returncode == 0 and abs(float(got.stdout) - 3.0) < 0.05, got.stderr[-500:]
+
+
 def test_every_part_that_the_model_page_makes_has_a_style():
     """השמות ב-viewer.js הם השמות שב-MODEL_CSS. בלי העיצוב המספרים מהדו"ח עומדים מתחת למודל, ולא מעל המקום שלהם."""
     import export
@@ -1144,8 +1182,9 @@ def test_the_numbers_of_the_plan_are_shown_with_what_the_reports_say(web):
             dict(reports=["A pit (L12) was found. L99 was a floor.", "L12 was sealed."], plan=dict(data=png())),
         )[1]
     )["name"]
-    look = lambda: json.loads(go("/api/site/" + n)[1])["loci"]
-    assert look() == []
+    site = lambda: json.loads(go("/api/site/" + n)[1])
+    look = lambda: site()["loci"]
+    assert look() == [] and site()["apart"] is None
     (d / n / "plan.json").write_text(
         json.dumps(
             dict(
@@ -1170,5 +1209,8 @@ def test_the_numbers_of_the_plan_are_shown_with_what_the_reports_say(web):
             more=0,
         )
     ]
+    q = site()["apart"]  # ומה כתוב רק באחד מהם
+    assert (q["both"], q["slips"], q["plan"]) == (1, [], [dict(name="W7", at=[[0.1, 0.1]])])
+    assert [r["name"] for r in q["report"]] == ["L99"] and "רק על התוכנית: מספר אחד" in q["say"]
     page = bare(go("/")[1].decode())
     assert 'id="locibox"' in page and "spots(s)" in page and 'id="cutnote"hidden' in page and "fix&&p.section" in page

@@ -1,0 +1,32 @@
+{
+ "what": "מספרים שהדו\"ח מזכיר באותו משפט, והמרחק ביניהם על התוכנית. הדו\"חות המאושרים, ממוצעים בלבד",
+ "plans": 5,
+ "reports": 5,
+ "numbers": 50,
+ "pairs": 258,
+ "together": 43,
+ "ratio": 0.616,
+ "ratio_chance": 0.0014,
+ "each": [
+  0.44,
+  0.51,
+  0.56,
+  0.68,
+  1.05
+ ],
+ "metres": [
+  16.4,
+  27.9
+ ],
+ "order": 0.203,
+ "order_chance": 0.027,
+ "not_consecutive": {
+  "ratio": 0.636,
+  "plans": 5
+ },
+ "criteria": {
+  "Y-1": true,
+  "Y-2": true,
+  "Y-3": true
+ }
+}

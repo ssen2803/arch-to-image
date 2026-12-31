@@ -802,21 +802,25 @@ def settle(O, key):
         own = [j for j, k in enumerate(K) if k.get("ruled")]
         i = u["i"] if u.get("of") == of and 0 <= u["i"] < n else 0
         q = {
-            k: G[k][i] for k in ("plan", "seen", "fence", "upper", "part", "share", "chance", "ring", "next") if k in G
+            k: G[k][i]
+            for k in ("plan", "seen", "fence", "upper", "part", "share", "chance", "ring", "told", "next")
+            if k in G
         }
         c = dict(K[i], option=i, options=n - len(own), of=of, **({"simple": own[0]} if own else {}))
     if c.get("ruled"):
-        q = {k: v for k, v in q.items() if k not in ("share", "chance", "ring", "next")}
+        q = {k: v for k, v in q.items() if k not in ("share", "chance", "ring", "told", "next")}
         q["ruled"] = True  # האחוזים והריבוע לחפירה נבדקו על ההצעות של הרשתות
     if "share" in q:  # trust: כמה מהקירות המוצעים צפויים להיות נכונים, כשזה נמדד למודל הזה
         A, r = sure.shown(q, key)
         c["trust"] = None
         if A is None:  # מבנה שהושלם בחלקים חופפים: אין מספר שאפשר לסמוך עליו, ולכן אין מפת ביטחון
-            q = {k: v for k, v in q.items() if k not in ("share", "chance", "ring")}
+            q = {k: v for k, v in q.items() if k not in ("share", "chance", "ring", "told")}
             (O / "sure.png").unlink(missing_ok=True)  # מפה מבנייה קודמת
         elif r:
             new = q["plan"][0] & (sure.away(q["seen"]) > sure.NEAR)
-            c["trust"] = dict(r, expect=round(float(A[new].mean())) if new.any() else None, **sure.checked())
+            c["trust"] = dict(
+                r, expect=round(float(A[new].mean())) if new.any() else None, **sure.checked(sure.helped(q))
+            )
     if "next" in q:
         c["next"] = next_square()
     if (
@@ -1306,6 +1310,7 @@ def main(a):
                 )
             if "share" in maps:
                 maps["ring"] = [np.bool_(dug[2].get("dug_m2"))] * len(Z)
+                maps["told"] = [np.bool_(parts is None and F[:, 0].any())] * len(Z)  # sure.helped
             if parts is None and dug[2].get("next"):
                 maps["next"] = [np.array(dug[2]["next"]) + s for *_, s in Z]
             base.update(

@@ -195,6 +195,20 @@ def dig(site, monkeypatch):
 @pytest.mark.skipif(
     not (R.parent / "07_plan_measure/models/plan_graph_v5.pkl").exists(), reason="המודל של שלב 07 לא הותקן"
 )
+def test_the_plan_remembers_whether_the_networks_were_told_anything(dig):
+    """הכיול של האחוזים תלוי בזה (sure.helped). בדו"ח הזה אין דבר שהרשתות יודעות לקרוא, ומידות חוץ הן עובדה."""
+    d, run, _ = dig
+    run(facts_only=True)
+    for size, told in ((None, False), ([14.0, 10.0], True)):
+        run(size=size)
+        z, G = np.load(d / "plan.npz"), np.load(d / "options.npz")
+        assert bool(z["told"]) == told and G["told"].tolist() == [told] * len(G["plan"])
+        z.close(), G.close()
+
+
+@pytest.mark.skipif(
+    not (R.parent / "07_plan_measure/models/plan_graph_v5.pkl").exists(), reason="המודל של שלב 07 לא הותקן"
+)
 def test_excavated_plan_sets_the_walls_and_the_text_does_not_move_them(dig):
     d, run, q = dig
     run(facts_only=True)

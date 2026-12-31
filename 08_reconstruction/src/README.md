@@ -4,6 +4,8 @@
 
 ## מה שהיישום טוען
 
+<div dir="rtl">
+
 | קובץ | |
 |---|---|
 | [`church.py`](church.py) | כנסייה: איפה בתוכנית האולם, האפסיס ושורות העמודים, ואיזה גג מונח מעליהם. הכול כלל ולא ממצא: בתוכנית רואים קירות, לא גג. |
@@ -48,10 +50,15 @@
 | [`app/labels.py`](../app/labels.py) | השמות בעברית של העובדות, התקופות והדרגות. מקור אחד לדף של היישום ולדו"ח שמורידים. |
 | [`app/server.py`](../app/server.py) | אפליקציה מקומית: דו"חות -> עובדות -> תלת-ממד -> ציור. מאזינה רק ל-127.0.0.1, ושום טקסט לא יוצא מהמחשב. |
 
+</div>
+
 ## אימון, ניסויים ומבחנים
+
+<div dir="rtl">
 
 | קובץ | |
 |---|---|
+| [`apart_test.py`](apart_test.py) | מה לא מסכים בין הדו"ח לתוכנית: [loci/criteria_apart.md](../results/loci/criteria_apart.md), ובסבב השני [loci/criteria_apart_2.md](../results/loci/criteria_apart_2.md). |
 | [`big_test.py`](big_test.py) | מבנים אמיתיים שגדולים מהרשת של המודל (יותר מ-29.5 מ' ועד 60 מ'). הקריטריונים נרשמו מראש: [big/criteria.md](../results/big/criteria.md) |
 | [`clean_test.py`](clean_test.py) | מה הדיפוזיה מוסיפה אחרי אותו ניקוי שהיישום עושה לכל הצעה (straight.py). קריטריונים: [straight/criteria_2.md](../results/straight/criteria_2.md) |
 | [`closeness.py`](closeness.py) | כמה התוכנית קרובה לבית האמיתי: F1 של קירות (סובלנות 0.5 מ') אחרי יישור זווית והזזה. בסיס: אותו חישוב מול בית אמיתי אחר. |
@@ -71,6 +78,7 @@
 | [`join_test.py`](join_test.py) | סגירת פתחים בקירות מוצעים (straight.joined): כמה חדרים נכונים היא מוסיפה, ומה קורה למקום הקירות. קריטריונים: [straight/criteria.md](../results/straight/criteria.md). |
 | [`loci_test.py`](loci_test.py) | כמה מהחיבורים בין מספר בדו"ח למספר על התוכנית נכונים. הקריטריונים: [loci/criteria.md](../results/loci/criteria.md). |
 | [`long_test.py`](long_test.py) | האם עובדות בדו"ח ארוך נמצאות גם כשהן באמצע ובסוף. הקריטריונים: [long/criteria.md](../results/long/criteria.md). |
+| [`near_test.py`](near_test.py) | האם מספרים שהדו"ח מזכיר באותו משפט גם קרובים זה לזה על התוכנית. הקריטריונים: [loci/criteria_near.md](../results/loci/criteria_near.md). |
 | [`offset_test.py`](offset_test.py) | כמה מההשלמה נשענת על כך שהבית תמיד במרכז הרשת? הסבר: [position/notes.md](../results/position/notes.md). |
 | [`openings_test.py`](openings_test.py) | האם הפתחים נשארים בציור, והאם התיקון לא מכער אותו. קריטריונים: [openings/criteria.md](../results/openings/criteria.md). כל שלב נקטע וממשיך. |
 | [`paint_report.py`](paint_report.py) | ציור סצנה שנבנתה מדו"ח. כל אריח מתואר לפי מה שיש בו בסצנה; הבנייה והלבוש מגיליון התקופה, ונשמרים עם המקורות. |
@@ -96,3 +104,5 @@
 | [`views.py`](views.py) | מבטים קבועים על היישוב כולו (town.py): צבע, עומק ומקור של כל חלק. לבדיקה בעין. |
 | [`words_test.py`](words_test.py) | האם המערכת יודעת איזה חדר בתוכנית הוא החדר שהטקסט מתאר? קריטריונים: [match/criteria.md](../results/match/criteria.md) |
 | [`writing_fit.py`](writing_fit.py) | השכבה שמזהה כתב בציורים (writing.py). לוקחת קטעים מציורים שלנו, מדביקה על חצי מהם מילה דהויה, ולומדת להבדיל. שום כתב שהצייר המציא באמת לא נכנס לאימון: הוא נשמר לבדיקה. |
+
+</div>

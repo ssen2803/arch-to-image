@@ -45,15 +45,20 @@ def report(names, seed, lang):
         while q in names or q in off:
             q = n[0] + str(r.randrange(10 ** (len(n) - 2), 10 ** (len(n) - 1)))
         off.add(q)
+    return write(on + sorted(off), r, lang), on
+
+
+def write(names, r, lang):
+    """דו"ח קצר שמזכיר את כל המספרים ב-names. r: random.Random."""
     o = []
     for k in "LW":
-        q = [n[1:] for n in on + sorted(off) if n[0] == k]
+        q = [n[1:] for n in names if n[0] == k]
         r.shuffle(q)
         while q:
             s = r.choice(SAYS[lang][k][:-1] if len(q) < 2 else SAYS[lang][k])
             o.append(s.format(*(q.pop() for _ in range(s.count("{}")))))
     r.shuffle(o)
-    return " ".join(o), on
+    return " ".join(o)
 
 
 def judge(J, truth, on, size, pad=3):
@@ -78,13 +83,13 @@ def judge(J, truth, on, size, pad=3):
     )
 
 
-def case(i):
+def read(seed, i):
+    """תוכנית מלאכותית: (הסגנון, מה שכתוב עליה, רוחב וגובה, מה שהיישום קורא ממנה)."""
     import plan_text as pt, synth_plans as sp
 
-    p = sp.make_plan(SEED + i, style=sp.ALL_STYLES2[i % len(sp.ALL_STYLES2)], realism=True)
+    style = sp.ALL_STYLES2[i % len(sp.ALL_STYLES2)]
+    p = sp.make_plan(seed + i, style=style, realism=True)
     g = np.asarray(p.image.convert("L"))
-    truth = p.meta["labels"]
-    t, on = report([q["text"] for q in truth], SEED + i, "he" if i % 2 else "en")
     with tempfile.TemporaryDirectory() as d:
         f = Path(d) / "p.png"
         p.image.save(f)
@@ -92,21 +97,22 @@ def case(i):
     bar = [B[0].x0, B[0].x1, B[0].y0, B[0].y1] if B else None
     L = [l for l in pt.plan_labels(g) if not fp.on_scale(l, bar)]
     H, W = g.shape
-    J = loci.joined(
-        [
-            dict(
-                kind=l["kind"] or "",
-                num=l["num"],
-                x=(l["box"][0] + l["box"][2]) / 2 / W,
-                y=(l["box"][1] + l["box"][3]) / 2 / H,
-            )
-            for l in L
-        ],
-        [t],
-    )
-    return dict(
-        style=sp.ALL_STYLES2[i % len(sp.ALL_STYLES2)], labels=len(truth), read=len(L), **judge(J, truth, on, (W, H))
-    )
+    L = [
+        dict(
+            kind=l["kind"] or "",
+            num=l["num"],
+            x=(l["box"][0] + l["box"][2]) / 2 / W,
+            y=(l["box"][1] + l["box"][3]) / 2 / H,
+        )
+        for l in L
+    ]
+    return style, p.meta["labels"], (W, H), L
+
+
+def case(i):
+    style, truth, size, L = read(SEED, i)
+    t, on = report([q["text"] for q in truth], SEED + i, "he" if i % 2 else "en")
+    return dict(style=style, labels=len(truth), read=len(L), **judge(loci.joined(L, [t]), truth, on, size))
 
 
 def summary(C, n=4000):

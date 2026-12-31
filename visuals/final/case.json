@@ -45,5 +45,29 @@
   },
   "words": "4 columns spaced 4 m apart in the north-west. A room of 16.5 x 10 m in the north-west. A room of 21 x 6.5 m in the east. A room of 8.5 x 5 m in the west.",
   "n": 90
+ },
+ "high": {
+  "site": "uej_churches",
+  "name": "the North Church, Umm idj-Djimal",
+  "dig": "gap",
+  "j": 22,
+  "box": [
+   3,
+   1,
+   127,
+   125
+  ],
+  "side_m": 31.0,
+  "score": {
+   "extend": 0.274,
+   "nearest": 0.101,
+   "llm": 0.138,
+   "regress": 0.795,
+   "before": 0.505,
+   "diffusion": 0.568,
+   "joint": 0.779
+  },
+  "words": "The building measures 19 x 16 m. It has 2 rooms. An apse 6 m wide in the north. 6 columns spaced 3.5 m apart in the south. A room of 17 x 14 m in the centre. A room of 4 x 3 m in the east.",
+  "n": 90
  }
 }

@@ -9,6 +9,8 @@ import re
 import sys
 from pathlib import Path
 
+from hebrew_md import fix
+
 ROOT = Path(__file__).resolve().parents[1]
 STAGES = ("06_layout_prior", "07_plan_measure", "08_reconstruction")
 # מה שהמשתמש מפעיל. כל מה שהם מייבאים הוא המערכת
@@ -102,7 +104,7 @@ def page(stage, files, used):
                 name = f"[`{f.name}`]({f.name})" if f.parent.name == "src" else f"[`app/{f.name}`](../app/{f.name})"
                 out.append(f"| {name} | {about(f, tree)} |")
             out.append("")
-    return "\n".join(out)
+    return fix("\n".join(out))[0]
 
 
 def main(check):

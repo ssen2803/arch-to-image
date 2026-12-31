@@ -161,13 +161,16 @@
       border-color: #fff;
       color: #fff;
     }
-    .spots button:hover { background: #163f2d }
-    .spots button[aria-pressed=true] { background: var(--ink); z-index: 1 }
+    .spots button:hover { background: #163f2d; z-index: 2 }
+    .spots button.only { background: #fff; border-color: #8a5a00; color: #8a5a00 }
+    .spots button.only:hover { background: #fff3d8 }
+    .spots button[aria-pressed=true] { background: var(--ink); color: #fff; z-index: 1 }
     #says { max-height: 70vh; overflow: auto; position: relative }
     .say { border-bottom: 1px solid var(--line); padding: 8px }
     .say.on { background: #e6f0ea; border-radius: 6px }
     .say p { margin: 6px 0 0; font-size: 14px }
     .say button { padding: 2px 10px }
+    #slips > .mut { margin-top: 10px }
     .pad { position: relative; direction: ltr; width: fit-content; max-width: 100%; margin-inline: auto }
     .pad img { display: block; width: auto; max-width: 100%; max-height: 78vh }
     .pad.on { width: auto }
@@ -385,11 +388,17 @@
       <div id="locibox" class="sub" hidden>
         <h3>מה הדו"ח אומר על כל מקום בתוכנית</h3>
         <p class="mut" id="locisay"></p>
-        <div class="two">
+        <div class="two" id="spotbox">
           <div>
             <div id="spots" class="spots"></div>
           </div>
           <div id="says" tabindex="0" role="region" aria-label="מה כתוב על כל מספר"></div>
+        </div>
+        <div id="apart" hidden>
+          <h3 style="margin-top:16px">מה לא מסכים בין הדו"ח לתוכנית</h3>
+          <p class="mut" id="apartsay"></p>
+          <div id="slips"></div>
+          <details id="onlyreport"></details>
         </div>
       </div>
       <p id="how" style="margin-top:12px"></p>
@@ -482,7 +491,8 @@
       <h2>5. בדיקה של מי שמכיר את האתר</h2>
       <p class="mut">
         לא חובה. כאן ארכאולוגית או ארכאולוג אומרים עד כמה כל חלק מתאים למה שידוע על האתר. התשובות נשמרות במחשב הזה
-        ונכנסות לדו"ח השחזור, כדי שמי שקורא אותו יידע מה נבדק.
+        ונכנסות לדו"ח השחזור, כדי שמי שקורא אותו יידע מה נבדק. כשמי שבודק נמצא במקום אחר, אפשר לשלוח לו את דו"ח
+        השחזור: השאלות האלה מופיעות בסופו. הוא עונה במייל חוזר, ואת התשובות מכניסים כאן.
       </p>
       <table>
         <thead>
@@ -827,55 +837,103 @@ function said(f) {
 
 /* אותו מספר בדו"ח ועל התוכנית: לחיצה עליו מראה מה כתוב על המקום */
 function spots(s) {
-  const L = s.loci || [], p = s.plan, d = $('spots'), B = $('says');
-  $('locibox').hidden = !(L.length && p && p.image);
+  const L = s.loci || [], q = s.apart || {}, O = q.plan || [], p = s.plan, d = $('spots'), B = $('says');
+  $('locibox').hidden = !(p && p.image && (L.length || q.say));
   if ($('locibox').hidden) return;
 
   const m = E('img');
   const row = k => [...B.children].find(r => r.dataset.k === k);
-  const pick = k => {
-    for (const b of d.querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.k === k);
-    for (const r of B.children) r.classList.toggle('on', r.dataset.k === k);
-    if (VIEW && VIEW.place) VIEW.place(k);
+  const told = (l, name) => {
+    const r = E('div', null, 'say');
+    r.dataset.k = l.name;
+    r.append(
+      name,
+      ...l.says.map(q => {
+        const t = E('p', q.text + (s.reports > 1 ? ' (דו"ח ' + q.src + ')' : ''));
+        t.dir = 'auto';
+        return t;
+      }),
+      ...(l.more ? [E('p', 'ועוד ' + l.more + ' אזכורים', 'mut')] : [])
+    );
+    return r;
+  };
+  const pick = (...K) => {
+    for (const b of d.querySelectorAll('button')) b.setAttribute('aria-pressed', K.includes(b.dataset.k));
+    for (const r of B.children) r.classList.toggle('on', K.includes(r.dataset.k));
+    if (VIEW && VIEW.place) VIEW.place(K[0]);
   };
 
   m.src = '/img/' + s.name + '/' + p.image.file + '?' + p.image.t;
   m.alt = 'התוכנית, ועליה המספרים שהדו"ח מזכיר';
-  $('locisay').textContent =
-    (L.length === 1 ? 'מספר אחד כתוב' : L.length + ' מספרים כתובים') +
-      ' גם על התוכנית וגם בדו"ח. לחיצה על מספר מראה מה כתוב על המקום הזה. L הוא מקום (לוקוס), ו-W הוא קיר. המספרים ' +
-      'נקראו במודל שפה, ולכן כל סימון עומד מעל המספר המקורי ואפשר להשוות ביניהם.';
+  $('locisay').textContent = L.length
+    ? (L.length === 1 ? 'מספר אחד כתוב' : L.length + ' מספרים כתובים') +
+      ' גם על התוכנית וגם בדו"ח. לחיצה על מספר ירוק מראה מה כתוב על המקום הזה. L הוא מקום (לוקוס), ו-W הוא קיר. ' +
+      'המספרים נקראו במודל שפה, ולכן כל סימון עומד מעל המספר המקורי ואפשר להשוות ביניהם.' +
+      (O.length ? ' מספר לבן כתוב רק על התוכנית.' : '')
+    : '';
+  $('spotbox').hidden = !(L.length || O.length);
   d.replaceChildren(
     m,
-    ...L.flatMap(l => l.at.map(([x, y]) => {
-      const b = E('button', l.name);
+    ...[...O, ...L].flatMap(l => l.at.map(([x, y]) => {
+      const b = E('button', l.name, l.says ? '' : 'only');
       b.dataset.k = l.name;
       b.style.left = x * 100 + '%';
       b.style.top = y * 100 + '%';
       b.setAttribute('aria-pressed', false);
+      if (!l.says) b.title = 'הדו"ח לא מזכיר את ' + l.name;
       b.onclick = () => {
         pick(l.name);
-        B.scrollTop = row(l.name).offsetTop;
+        if (l.says) B.scrollTop = row(l.name).offsetTop;
       };
       return b;
     }))
   );
   B.replaceChildren(
     ...L.map(l => {
-      const r = E('div', null, 'say'), b = E('button', l.name, 'alt');
-      r.dataset.k = l.name;
+      const b = E('button', l.name, 'alt');
       b.setAttribute('aria-label', 'הצגת ' + l.name + ' על התוכנית');
       b.onclick = () => pick(l.name);
-      r.append(
-        b,
-        ...l.says.map(q => {
-          const t = E('p', q.text + (s.reports > 1 ? ' (דו"ח ' + q.src + ')' : ''));
-          t.dir = 'auto';
-          return t;
-        }),
-        ...(l.more ? [E('p', 'ועוד ' + l.more + ' אזכורים', 'mut')] : [])
-      );
-      return r;
+      return told(l, b);
+    })
+  );
+
+  // מה כתוב רק באחד מהם
+  const R = q.report || [], only = $('onlyreport');
+  $('apart').hidden = !q.say;
+  $('apartsay').textContent = q.say || '';
+  $('slips').replaceChildren(
+    ...(q.slips || []).map(v => {
+      const h = E('p');
+      const near = v.plan.flatMap((n, i) => {
+        const b = E('button', n, 'alt');
+        b.setAttribute('aria-label', 'הצגת ' + n + ' על התוכנית');
+        b.onclick = () => {
+          pick(n);
+          d.scrollIntoView({ block: 'nearest' });
+        };
+        return i ? [' או ', b] : [b];
+      });
+      h.append('אולי אותו מספר, עם טעות בספרה: ', E('b', v.report), ' בדו"ח, ', ...near, ' על התוכנית.');
+      return told(R.find(r => r.name === v.report), h);
+    }),
+    ...(q.slipsay ? [E('p', q.slipsay, 'mut')] : [])
+  );
+  only.hidden = !R.length;
+  only.open = false;
+  only.replaceChildren(
+    E('summary', 'מה כתוב על המספרים שנמצאים רק בדו"ח (' + R.length + ')'),
+    ...(q.beside ? [E('p', q.beside, 'mut')] : []),
+    ...R.map(l => {
+      const h = E('p'), b = E('button', (l.near || []).join(', '), 'alt');
+      h.append(E('b', l.name));
+      if (!b.textContent) return told(l, h);
+      b.setAttribute('aria-label', 'הצגת ' + b.textContent + ' על התוכנית');
+      b.onclick = () => {
+        pick(...l.near);
+        d.scrollIntoView({ block: 'nearest' });
+      };
+      h.append(' מוזכר באותו משפט עם ', b);
+      return told(l, h);
     })
   );
 }

@@ -78,6 +78,17 @@ def said():
     yield "ב-{:.0f}% מההצעות יש גוש של קיר, והסף שלי היה 5%", 100 * K["new"]["lumps"]
     yield "של המקרה החציוני מבין {} החפירות שמותר להראות", P._CASE["median"]["n"]
     yield "מבין {} החפירות שמותר להראות, תשע מכל עשר מקבלות ציון גבוה יותר", P._CASE["low"]["n"]
+    yield (
+        "למעלה חזקה, {:.2f} מול {:.2f} לכלל",
+        *(P._CASE["high"]["score"][k] for k in ("joint", "extend")),
+    )
+    yield "למטה חלשה, {:.2f} מול {:.2f}", *(P._CASE["low"]["score"][k] for k in ("joint", "extend"))
+    yield (
+        "ושם שתי הרשתות יחד מקבלות {:.2f}, בלי שום עובדה {:.2f}, והכלל {:.2f}",
+        get(APP, "means/app/pick"),
+        BARE["app"]["app"]["f1"],
+        get(APP, "means/extend/pick"),
+    )
     yield "הדומות ביותר זה היה {:.0f}%", 100 * K["now"]["rooms_any"]
     yield (
         "({:.2f} לכלל, {:.2f} לרשת הטובה ביותר)",
@@ -114,8 +125,19 @@ def said():
     )
     yield "על כל {} התוכניות ההפרש ברור", P._TUNE["plans"]
     yield "הציון על מבני הפיתוח עלה מ-{:.2f} ל-{:.2f}", get(PICK, "hull/first/all"), get(PICK, "both/first/all")
-    yield "היישום קיבל {:.2f} והכלל {:.2f}", worn["app"], worn["extend"]
-    yield "האחוזים שהוא כותב היו שם גבוהים מדי, ב-{:.0f} נקודות", 100 * P._FIELD["gap"]
+    yield (
+        "על מבנים שפורסמו הציון הוא {}, כשהרשת הרגילה מנחשת קודם, וכלל פשוט מקבל {}",
+        P.V3("means/joint/pick"),
+        P.V3("means/extend/pick"),
+    )
+    yield (
+        "על {} תוכניות של חפירות אמיתיות היישום לא ניצח את הכלל: {:.2f} מול {:.2f}",
+        P._WORN["all"]["plans"],
+        worn["app"],
+        worn["extend"],
+    )
+    yield "על מבנים שפורסמו האחוז סטה ב-{:.0f} נקודות", 100 * S["gap"]
+    yield "בחפירות אמיתיות הוא היה גבוה מדי ב-{:.0f} נקודות", 100 * P._FIELD["gap"]
     yield "הוא מגיע ל-{:.2f}, כמו הכלל", two["tuned pair outline"]
     yield "מרעש: {:.2f}.", get(WHY, "start/facts/from noise/shown")
     yield "מהניחוש של הרשת הרגילה: {:.2f}", get(WHY, "start/facts/800/shown")
@@ -130,7 +152,6 @@ def said():
     yield "שתי הרשתות יחד קיבלו {:.2f} והכלל הפשוט {:.2f}", get(APP, "means/app/pick"), get(APP, "means/extend/pick")
     yield "שהיישום אמר עליהם {:.0f}%, {:.0f}% היו שם", *(100 * v for v in G[-1])
     yield "על זה מדברים בשקף {:.0f}", P.NO("fail")
-    yield "אני טוען {} דברים", {3: "שלושה", 4: "ארבעה", 5: "חמישה"}[len(P.claims())]
     yield "המקרה החלש בשקף {:.0f}", P.NO("fail")
     yield "שקף {:.0f} הוא תמונה בלבד", P.NO("front")
     yield "מאלה שבשקף {:.0f}", P.NO("methods")
@@ -155,11 +176,12 @@ def said():
         "על סצנה אחת, {}, כמה הקווים של המבנה ברורים בציור",
         {4: "מארבעה כיוונים", 6: "משישה כיוונים"}[len(q["views"])],
     )
-    yield "ועליהם מדברים בשקף {:.0f}", P.NO("fail")
+    yield "על חלונות קטנים מדברים בשקף {:.0f}", P.NO("fail")
     if P._FIG2:
         yield "הוא מצא את האנשים ב-{:.0f}% מהתקריבים, ואת הכבשים והעיזים רק ב-{:.0f}%", *P._seen(P._FIG2)
     if w := P.opened():
-        yield "לא נשאר אף אחד מ-{:.0f} הפתחים", P._windows()[0]
+        n, kept = P._windows()
+        yield "בבית אחד הוא מחק {} מ-{} הפתחים", n - kept, n
         yield (
             "במבחן על {} ציורים נשארו כך {:.0f}% מ-{} הפתחים, לעומת {:.0f}% בלי זה",
             w["paintings"],
@@ -201,6 +223,43 @@ def said():
             100 * n["right"]["share"],
             n["right"]["of"],
         )
+    if q := P._load(P._R08 / "loci" / "apart_real.json"):
+        own, far = q["own"], q["other"]
+        here, there = 100 * own["of_report_on_plan"], 100 * own["of_plan_in_report"]
+        yield (
+            'ב-{} תוכניות אמיתיות רק {:.0f}% בממוצע מהמספרים שבדו"ח כתובים גם על התוכנית שלו',
+            own["asked"],
+            here,
+        )
+        yield "רק {:.0f}% בממוצע כתובים גם על התוכנית שלו. מה שכן מצאתי", here
+        yield (
+            '{:.0f}% מהמספרים שבדו"ח כתובים גם על התוכנית שלו, ו-{:.0f}% ממה שעל התוכנית מוזכר בדו"ח. מול דו"ח של חפירה אחרת זה {:.0f}%',
+            here,
+            there,
+            100 * far["of_report_on_plan"],
+        )
+    if q := P._load(P._R08 / "loci" / "near.json"):
+        assert q["criteria"]["Y-1"] and q["criteria"]["Y-2"], "the distances did not pass"
+        yield (
+            "ב-{} תוכניות, המרחק בין שני מספרים של אותו משפט הוא בממוצע {:.2f} מהמרחק בין מספרים אחרים",
+            q["plans"],
+            q["ratio"],
+        )
+        yield (
+            "המרחק ביניהם הוא {:.2f} מהמרחק בין מספרים אחרים, ובערבוב מקרי זה קורה ב-{:.1f}% מהמקרים",
+            q["ratio"],
+            100 * q["ratio_chance"],
+        )
+    if q := P._load(P._R08 / "loci" / "slips_real.json"):
+        t = P._load(P._R08 / "loci" / "apart_2.json")
+        assert all(t["criteria"].values()), "the second rule did not pass"
+        yield (
+            "במספור של {} תוכניות אמיתיות הוא היה מראה את המספר הנכון ב-{:.0f}% מהטעויות האפשריות",
+            q["plans"],
+            100 * q["found"],
+        )
+    q = P._load(P._ROOT / "07_plan_measure" / "results" / "compare_summary.json")["summary"]
+    yield "{:.0f}% מהמקומות שהמודל מצא בטקסט כתובים על התוכנית", 100 * q["loci_precision"][0]
     c = P._load(P._R08 / "info_curve" / "results.json")
     yield "בדקתי על {} בתים אמיתיים, בלי תוכנית", c["all"]["n"]
     yield (
@@ -213,6 +272,21 @@ def said():
         "הסטייה ירדה מ-{:.0f} נקודות ל-{:.0f} ול-{:.0f}",
         *(100 * v for v in (P._AGAIN["before"]["gap"], P._AGAIN["after"]["gap"], P._STEP["walls"]["after"]["gap"])),
     )
+    if q := P._load(P._ROOT / "06_layout_prior/results/dig_v3/second_seed.json"):
+        yield (
+            "הרשת הרגילה קיבלה {:.2f} ו-{:.2f}, הדיפוזיה {:.2f} ו-{:.2f}, ושתיהן יחד {:.2f} ו-{:.2f}",
+            *(v for a in ("regress", "diffusion", "joint") for v in q["f1"][a]),
+        )
+        yield "ואף ציון של שקף {} לא זז ביותר מ-{:.2f}", P.NO("methods"), max(abs(v) for v in q["move"].values())
+    if P._OWN and P.own():
+        yield "אחרי כיול נפרד, בלי אף עובדה, הסטייה היא {:.0f} נקודות", 100 * P.own()["gap"]
+        yield (
+            "הכיול הנפרד הוריד שם את הסטייה מ-{:.0f} נקודות ל-{:.0f}",
+            100 * P._FIRST["gap"],
+            100 * P._FIELD["gap"],
+        )
+    elif P._OWN:
+        yield "ניסיתי כיול נפרד בלי עובדות, והסטייה ירדה רק ל-{:.0f} נקודות", 100 * P._OWN["test"]["after"]["gap"]
     a, b = (100 * get(q, k) for q, k in ((P._AGAIN, "checked/after/gap"), (P._STEP, "walls/checked/after/gap")))
     assert round(a) == round(b), "the two corrections differ on the checked plans"
     yield "היא נשארה {:.0f} נקודות בשני התיקונים, והסף שלי היה 10", a
@@ -234,8 +308,8 @@ def page():
             print("NOT BUILT YET:", name)
             continue
         size = f"{max(1, round(f.stat().st_size / 1e6))} MB"
-        tpl = P._ROOT / "slides/src" / name.replace(".html", ".tpl.html")
-        kinds = re.findall(r'<section class="(slide[^"]*)"', tpl.read_text(encoding="utf-8")) if tpl.exists() else []
+        text = f.read_text(encoding="utf-8") if f.suffix == ".html" else ""
+        kinds = re.findall(r'<section class="(slide[^"]*)"', text)
         extra = sum("extra" in k for k in kinds)
         slides = f"{len(kinds) - extra} slides" + (f" and {extra} backup slides" if extra else "")
         bad += [f"{name}: {t}" for t in ([size] if not kinds else [size, slides]) if t not in words]

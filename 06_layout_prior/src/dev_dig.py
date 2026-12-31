@@ -108,6 +108,8 @@ def main(names):
 def choose():
     """הציון: ממוצע הדגימות על מבני הפיתוח האמיתיים, ממוצע של בלי עובדות ועם עובדות. נקבע ב-criteria.md לפני האימון."""
     J = json.loads((O / "dev.json").read_text())
+    if "facts_v2_s0 facts" not in J:
+        sys.exit("ההשוואה היא לסבב 1. קודם להריץ: python src/dev_dig.py facts_v2_s0")
     S = {
         k[:-5]: round((J[k]["real"][0] + J[k[:-5] + " facts"]["real"][0]) / 2, 4)
         for k in J
