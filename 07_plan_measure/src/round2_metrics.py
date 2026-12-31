@@ -11,6 +11,7 @@
 
 python 07_plan_measure/src/round2_metrics.py
 """
+
 from __future__ import annotations
 
 import argparse
@@ -63,7 +64,7 @@ def open_strokes(g: np.ndarray, s: float) -> np.ndarray:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--v2", default=str(A / "plan_masks_v2"))
-    ap.add_argument("--v3", default=str(A / "plan_masks_v3"))   # מגרסה 4, plan_masks מחזיק את גרסה 4
+    ap.add_argument("--v3", default=str(A / "plan_masks_v3"))  # מגרסה 4, plan_masks מחזיק את גרסה 4
     ap.add_argument("--qa", default=str(A / "plan_masks_v2" / "qa_human_round2.json"))
     ap.add_argument("--private-out", default=str(A / "round2_metrics.json"))
     ap.add_argument("--gap-out", default=str(ROOT / "07_plan_measure" / "results" / "ink_gap.json"))
@@ -84,8 +85,13 @@ def main():
         m3 = np.asarray(Image.open(d3 / f"{stem}.mask.png")) > 127
         lp = A / "plan_labels" / f"{stem}.labels.json"
         lj = json.loads(lp.read_text(encoding="utf-8")) if lp.exists() else {}
-        row = {"stem": stem, "walls_round2": qa.get(stem, {}).get("walls"), "px_per_m": s,
-               "built_v2": r2.get("built_m2"), "built_v3": r3.get("built_m2")}
+        row = {
+            "stem": stem,
+            "walls_round2": qa.get(stem, {}).get("walls"),
+            "px_per_m": s,
+            "built_v2": r2.get("built_m2"),
+            "built_v3": r3.get("built_m2"),
+        }
         if s >= 10:
             row["gap"] = ink_profile(g, s, r3["bar_px"], lj.get("text_boxes", []))
         so = open_strokes(g, s)
@@ -109,15 +115,20 @@ def main():
     s2 = synth_gap(2, ALL_STYLES2)
     gap = {
         "what": "Realism gap (src/ink_profile.py): share of ink that the first stage of the wall mask leaves unclassified (unkept), "
-                "and the part of it that is open strokes. Medians. Real plans: aggregate over plans with >= 10 px/m, no per-plan values; "
-                "by_round2_walls_answer groups them by the human answer to 'most walls red?' in QA round 2. Synthetic: level 1 = realism set "
-                "of round 1, level 2 = realism set of round 2. Produced by src/round2_metrics.py.",
-        "real_median": {"n": len(real), **{k: _med([r[k] for r in real]) for k in ("unkept_share", "open_share", "open_diag_med_m")}},
+        "and the part of it that is open strokes. Medians. Real plans: aggregate over plans with >= 10 px/m, no per-plan values; "
+        "by_round2_walls_answer groups them by the human answer to 'most walls red?' in QA round 2. Synthetic: level 1 = realism set "
+        "of round 1, level 2 = realism set of round 2. Produced by src/round2_metrics.py.",
+        "real_median": {
+            "n": len(real),
+            **{k: _med([r[k] for r in real]) for k in ("unkept_share", "open_share", "open_diag_med_m")},
+        },
         "real_by_round2_walls_answer": by_grp,
         "synth_level1_median": {"n": len(s1), **{k: _med([r[k] for r in s1]) for k in ("unkept_share", "open_share")}},
         "synth_level2_median": {"n": len(s2), **{k: _med([r[k] for r in s2]) for k in ("unkept_share", "open_share")}},
-        "synth_level2_by_style": {stl: {k: _med([r[k] for r in s2 if r["style"] == stl]) for k in ("unkept_share", "open_share")}
-                                  for stl in ALL_STYLES2},
+        "synth_level2_by_style": {
+            stl: {k: _med([r[k] for r in s2 if r["style"] == stl]) for k in ("unkept_share", "open_share")}
+            for stl in ALL_STYLES2
+        },
     }
     Path(a.gap_out).write_text(json.dumps(gap, ensure_ascii=False, indent=1), encoding="utf-8")
 
@@ -126,15 +137,33 @@ def main():
     real_cmp = {
         "what": "Version 2 vs version 3 wall masks on the real plans, aggregates only (src/round2_metrics.py).",
         "n_plans": len(rows),
-        "open_strokes_in_mask_median": {"v2": _med([r["open_in_mask_v2"] for r in rows]), "v3": _med([r["open_in_mask_v3"] for r in rows])},
-        "built_area": {"grew": sum(x > 0.05 for x in d), "shrank": sum(x < -0.05 for x in d), "grew_over_5m2": sum(x > 5 for x in d),
-                       "change_median_m2": _med(d)},
-        "L_label_inside_mask": {"n_plans_with_L": len(Lr),
-                                "unchanged": sum(abs(r["L_inside_v3"] - r["L_inside_v2"]) < 1e-9 for r in Lr),
-                                "median_v2": _med([r["L_inside_v2"] for r in Lr]), "median_v3": _med([r["L_inside_v3"] for r in Lr])},
+        "open_strokes_in_mask_median": {
+            "v2": _med([r["open_in_mask_v2"] for r in rows]),
+            "v3": _med([r["open_in_mask_v3"] for r in rows]),
+        },
+        "built_area": {
+            "grew": sum(x > 0.05 for x in d),
+            "shrank": sum(x < -0.05 for x in d),
+            "grew_over_5m2": sum(x > 5 for x in d),
+            "change_median_m2": _med(d),
+        },
+        "L_label_inside_mask": {
+            "n_plans_with_L": len(Lr),
+            "unchanged": sum(abs(r["L_inside_v3"] - r["L_inside_v2"]) < 1e-9 for r in Lr),
+            "median_v2": _med([r["L_inside_v2"] for r in Lr]),
+            "median_v3": _med([r["L_inside_v3"] for r in Lr]),
+        },
     }
     Path(a.real_out).write_text(json.dumps(real_cmp, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(json.dumps({k: gap[k] for k in ("real_median", "real_by_round2_walls_answer", "synth_level1_median", "synth_level2_median")}, ensure_ascii=False))
+    print(
+        json.dumps(
+            {
+                k: gap[k]
+                for k in ("real_median", "real_by_round2_walls_answer", "synth_level1_median", "synth_level2_median")
+            },
+            ensure_ascii=False,
+        )
+    )
     print(json.dumps(gap["synth_level2_by_style"], ensure_ascii=False))
     print(json.dumps({k: v for k, v in real_cmp.items() if k != "what"}, ensure_ascii=False))
 

@@ -70,14 +70,16 @@ def _pixel_box(region: np.ndarray) -> Box:
     return Box(float(xs.min()), float(-ys.max()), float(xs.max() + 1), float(-ys.min() + 1))  # y הפוך: צפון למעלה
 
 
-def relation_fidelity(pred: np.ndarray, layout: dict, size: int = 512, tol_m: float = 0.3,
-                      min_overlap: float = 0.3) -> dict:
+def relation_fidelity(
+    pred: np.ndarray, layout: dict, size: int = 512, tol_m: float = 0.3, min_overlap: float = 0.3
+) -> dict:
     """לכל יחס בפריסה בין שני אלמנטים נראים שנמצאו בתמונה: האם הוא מתקיים גם בתמונה.
 
     pred: מפת תוויות ברזולוציה המלאה (5 מחלקות). כל אלמנט מיוצג ברכיבים מהמחלקה שלו שנוגעים במקומו.
     יחסי cuts ו-under לא נבדקים, כי מלמעלה הם לא נראים כיחס בין שני אזורים.
     """
     from hallucination import element_masks
+
     vis = visibility(layout, size)
     masks = {m["id"]: m for m in element_masks(layout, size)}
     _, px_per_m = image_transform(layout, size)
@@ -101,8 +103,9 @@ def relation_fidelity(pred: np.ndarray, layout: dict, size: int = 512, tol_m: fl
     # בלי השלב הזה אלמנט שזז רחוק פשוט "לא נמצא", והיחסים שלו לא נבדקים כלל.
     for eid in unmatched:
         m = masks[eid]
-        comps = comps_by_label.setdefault(m["label"],
-                                          ndimage.label(pred == m["label"], structure=np.ones((3, 3), bool))[0])
+        comps = comps_by_label.setdefault(
+            m["label"], ndimage.label(pred == m["label"], structure=np.ones((3, 3), bool))[0]
+        )
         ey, ex = (np.mean(a) for a in np.nonzero(m["mask"]))
         best, best_d = None, np.inf
         for i in np.unique(comps):
@@ -126,22 +129,38 @@ def relation_fidelity(pred: np.ndarray, layout: dict, size: int = 512, tol_m: fl
         ok, _ = check_relation(p, boxes[s], boxes[o], tol_m * px_per_m)
         checked.append({"relation": f"{s} {p} {o}", "holds": bool(ok)})
     n = len(checked)
-    return {"rate": round(sum(c["holds"] for c in checked) / n, 4) if n else None, "n_checked": n,
-            "n_relations": sum(r["predicate"] in DIRECTIONAL_AND_CONTAINMENT for r in layout["relations"]),
-            "checked": checked}
+    return {
+        "rate": round(sum(c["holds"] for c in checked) / n, 4) if n else None,
+        "n_checked": n,
+        "n_relations": sum(r["predicate"] in DIRECTIONAL_AND_CONTAINMENT for r in layout["relations"]),
+        "checked": checked,
+    }
 
 
 def three_way(pred: np.ndarray, text_layout: dict, plan_layout: dict | None = None, size: int = 512) -> dict:
     """שלוש העדשות לתמונה אחת. pred: מפת התוויות של התמונה (5 מחלקות, מהמעריך)."""
     t = layout_targets(text_layout, size)
-    rep = hallucination_report(pred, class_map(text_layout, size), t["elements"],
-                               HallucinationConfig(granularity="coarse"), t["valid"], t["uncertain"], t["occluded"])
+    rep = hallucination_report(
+        pred,
+        class_map(text_layout, size),
+        t["elements"],
+        HallucinationConfig(granularity="coarse"),
+        t["valid"],
+        t["uncertain"],
+        t["occluded"],
+    )
     out = {
-        "text_grounded": {**miou(pred, class_map(text_layout, size), t["valid"]),
-                          "object_recall": rep["object_recall"],
-                          "relation_fidelity": relation_fidelity(pred, text_layout, size)["rate"]},
-        "unsupported": {"HOR": rep["HOR"], "HOR_area": rep["HOR_area"], "HAR": rep["HAR"],
-                        "foreign_components": rep["foreign_components"]},
+        "text_grounded": {
+            **miou(pred, class_map(text_layout, size), t["valid"]),
+            "object_recall": rep["object_recall"],
+            "relation_fidelity": relation_fidelity(pred, text_layout, size)["rate"],
+        },
+        "unsupported": {
+            "HOR": rep["HOR"],
+            "HOR_area": rep["HOR_area"],
+            "HAR": rep["HAR"],
+            "foreign_components": rep["foreign_components"],
+        },
     }
     if plan_layout is not None:
         out["plan_agreement"] = miou(pred, class_map(plan_layout, size, frame=text_layout), t["valid"])
@@ -153,8 +172,14 @@ def layout_miou(layout: dict, reference: dict, size: int = 512, granularity: str
     return miou(class_map(layout, size, frame=reference), class_map(reference, size), granularity=granularity)["miou"]
 
 
-def retention(s_system: list[float], s_text: list[float], s_plan: list[float], min_gap: float = 0.05,
-              n_boot: int = 2000, seed: int = 0) -> dict:
+def retention(
+    s_system: list[float],
+    s_text: list[float],
+    s_plan: list[float],
+    min_gap: float = 0.05,
+    n_boot: int = 2000,
+    seed: int = 0,
+) -> dict:
     """Retention = (S_system − S_text) / (S_plan − S_text), כיחס ממוצעים על פני מקרים מזווגים.
 
     לא מוגדר (value=None) כשהפער הממוצע בין התוכנית לטקסט קטן מ-min_gap: המכנה קרוב לאפס והמדד לא יציב.
@@ -162,8 +187,11 @@ def retention(s_system: list[float], s_text: list[float], s_plan: list[float], m
     a, b, c = (np.asarray(v, float) for v in (s_system, s_text, s_plan))
     gap = float(np.mean(c - b))
     if len(a) == 0 or gap < min_gap:
-        return {"value": None, "gap": round(gap, 4) if len(a) else None,
-                "reason": f"הפער בין התוכנית לטקסט ({gap:.3f}) קטן מ-{min_gap}; המדד לא יציב" if len(a) else "אין מקרים"}
+        return {
+            "value": None,
+            "gap": round(gap, 4) if len(a) else None,
+            "reason": f"הפער בין התוכנית לטקסט ({gap:.3f}) קטן מ-{min_gap}; המדד לא יציב" if len(a) else "אין מקרים",
+        }
     rng = np.random.default_rng(seed)
     vals = []
     for _ in range(n_boot):
@@ -171,9 +199,13 @@ def retention(s_system: list[float], s_text: list[float], s_plan: list[float], m
         g = np.mean(c[i] - b[i])
         if g >= min_gap / 2:
             vals.append(float(np.mean(a[i] - b[i]) / g))
-    lo, hi = (np.quantile(vals, [0.025, 0.975]) if vals else (np.nan, np.nan))
-    return {"value": round(float(np.mean(a - b) / gap), 4), "gap": round(gap, 4),
-            "ci95": [round(float(lo), 4), round(float(hi), 4)], "n_cases": len(a)}
+    lo, hi = np.quantile(vals, [0.025, 0.975]) if vals else (np.nan, np.nan)
+    return {
+        "value": round(float(np.mean(a - b) / gap), 4),
+        "gap": round(gap, 4),
+        "ci95": [round(float(lo), 4), round(float(hi), 4)],
+        "n_cases": len(a),
+    }
 
 
 __all__ = ["COARSE", "LABEL", "class_map", "miou", "relation_fidelity", "three_way", "layout_miou", "retention"]

@@ -1,5 +1,6 @@
 """מבחן הלוקוסים על התוכניות האמיתיות. על המסך רק מספרים; הפירוט לכל דו"ח נשמר בתיקייה המוגנת,
 והסיכום המצרפי ב-results/."""
+
 from __future__ import annotations
 
 import argparse
@@ -45,9 +46,15 @@ def main():
         r.update({"rid": rid, "valid": valid, "px_per_m": plan["px_per_m"]})
         rows.append(r)
         ar = r["arrangement"]
-        print(f"{rid}: לוקוסים בפריסה {r['n_loci_layout']} | תוויות בתוכנית {r['n_labels_plan']} | הותאמו {r['n_matched']} | "
-              + (f"RMSE {ar['rmse_m']:.1f} מ' מול ערבוב {ar['perm_rmse_median_m']:.1f} מ', p={ar['p_value']:.3f}" if ar else "פחות מ-4 התאמות")
-              + f" | קירות עם עובי {len(r['walls'])}")
+        print(
+            f"{rid}: לוקוסים בפריסה {r['n_loci_layout']} | תוויות בתוכנית {r['n_labels_plan']} | הותאמו {r['n_matched']} | "
+            + (
+                f"RMSE {ar['rmse_m']:.1f} מ' מול ערבוב {ar['perm_rmse_median_m']:.1f} מ', p={ar['p_value']:.3f}"
+                if ar
+                else "פחות מ-4 התאמות"
+            )
+            + f" | קירות עם עובי {len(r['walls'])}"
+        )
     A = [r["arrangement"] for r in rows if r["arrangement"]]
     loc = [r["n_matched"] / r["n_loci_layout"] for r in rows if r["n_loci_layout"]]
     summary = {
@@ -66,8 +73,14 @@ def main():
     }
     print("סיכום:", json.dumps(summary, ensure_ascii=False))
     Path(a.private_out).write_text(json.dumps(rows, indent=1), encoding="utf-8")
-    Path(a.public_out).write_text(json.dumps({"what": "מבחן הלוקוסים: פריסות שחולצו מול תוויות הלוקוס בתוכניות (מצרפי בלבד)",
-                                              "summary": summary}, ensure_ascii=False, indent=1), encoding="utf-8")
+    Path(a.public_out).write_text(
+        json.dumps(
+            {"what": "מבחן הלוקוסים: פריסות שחולצו מול תוויות הלוקוס בתוכניות (מצרפי בלבד)", "summary": summary},
+            ensure_ascii=False,
+            indent=1,
+        ),
+        encoding="utf-8",
+    )
 
 
 if __name__ == "__main__":

@@ -8,6 +8,7 @@
 המודל בונה את הגרף שלו (model.build: שכנות KNN או Delaunay) ומצייר בצורת הגישור שלו (model.bridge), ולכן אותו
 סקריפט מכוונן גם את גרסה 6 (ב-6ב: הספים של שלב 2, כששלב 1 קבוע בתוך המודל).
 """
+
 from __future__ import annotations
 
 import argparse
@@ -24,7 +25,10 @@ sys.path.insert(0, str(HERE))
 RES = HERE.parent / "results"
 GRID_N = [0.3, 0.4, 0.5, 0.6, 0.7]
 GRID_E = [0.3, 0.5, 0.7]
-SETS = {"round2": (1000, "eval_synth_realism2_v4.json"), "round2_new_seeds": (20000, "eval_synth_realism2_holdout_v4.json")}
+SETS = {
+    "round2": (1000, "eval_synth_realism2_v4.json"),
+    "round2_new_seeds": (20000, "eval_synth_realism2_holdout_v4.json"),
+}
 
 
 def _plan(job):
@@ -33,6 +37,7 @@ def _plan(job):
     import plan_graph as pg
     from eval_synth import continuity, stray
     from synth_plans import VLM_STYLE, make_plan
+
     p = make_plan(seed, style=style, realism=2)
     g = np.asarray(p.image)
     tb = p.meta["text_boxes_read"]
@@ -50,9 +55,13 @@ def _plan(job):
             m = plan_cv.finish_graph(pg.render(G, pn >= tn, pe >= te, bridge=model.bridge), ctx).mask
             c = continuity(m, p.meta["wall_ids"], p.px_per_m)
             sy = stray(m, p.wall_mask, p.meta.get("other_mask"), p.px_per_m)
-            out[f"{tn}:{te}"] = {"iou": plan_cv.iou(m, p.wall_mask), "cont": c["continuous_share"],
-                                 "stray_m2": sy["stray_m2"], "dirty": sy["dirty"],
-                                 "precision": float((m & p.wall_mask).sum() / max(1, m.sum()))}
+            out[f"{tn}:{te}"] = {
+                "iou": plan_cv.iou(m, p.wall_mask),
+                "cont": c["continuous_share"],
+                "stray_m2": sy["stray_m2"],
+                "dirty": sy["dirty"],
+                "precision": float((m & p.wall_mask).sum() / max(1, m.sum())),
+            }
     return out
 
 
@@ -67,6 +76,7 @@ def main():
     grid_e = [float(x) for x in a.grid_e.split(",")] if a.grid_e else GRID_E
     from synth_plans import ALL_STYLES2
     import plan_graph as pg
+
     agg = {}
     for name, (seed0, _) in SETS.items():
         jobs = [(seed0 + i * 7 + ALL_STYLES2.index(stl), stl, a.model, grid_e) for i in range(8) for stl in ALL_STYLES2]
@@ -79,16 +89,28 @@ def main():
                 "cont": round(st.mean(r["cont"] for r in R if r["cont"] is not None), 4),
                 "stray_m2": round(st.median(r["stray_m2"] for r in R), 4),
                 "dirty": round(sum(r["dirty"] for r in R) / len(R), 4),
-                "precision": round(st.mean(r["precision"] for r in R), 4)}
+                "precision": round(st.mean(r["precision"] for r in R), 4),
+            }
     v4 = {name: json.loads((RES / f).read_text(encoding="utf-8"))["all"] for name, (_, f) in SETS.items()}
     ok = [k for k, v in agg.items() if all(v[n]["stray_m2"] <= v4[n]["stray_m2_median"] for n in SETS)]
     score = lambda k: (st.mean(agg[k][n]["iou"] for n in SETS), st.mean(agg[k][n]["cont"] for n in SETS))
     choice = max(ok, key=score) if ok else None
-    rep = {"what": "v5 threshold grid on the round-2 synthetic sets (tuning only; the test sets are 40000 and 80000).",
-           "rule": "max mean IoU over both sets, among combos whose clutter (median m2) is <= v4 on both sets; tie: continuity",
-           "v4": {n: {"iou": round(v4[n]["iou_true_scale_mean"], 4), "cont": round(v4[n]["walls_continuous_share_mean"], 4),
-                      "stray_m2": round(v4[n]["stray_m2_median"], 4), "dirty": round(v4[n]["dirty_rate"], 4)} for n in SETS},
-           "grid": agg, "eligible": ok, "choice": choice}
+    rep = {
+        "what": "v5 threshold grid on the round-2 synthetic sets (tuning only; the test sets are 40000 and 80000).",
+        "rule": "max mean IoU over both sets, among combos whose clutter (median m2) is <= v4 on both sets; tie: continuity",
+        "v4": {
+            n: {
+                "iou": round(v4[n]["iou_true_scale_mean"], 4),
+                "cont": round(v4[n]["walls_continuous_share_mean"], 4),
+                "stray_m2": round(v4[n]["stray_m2_median"], 4),
+                "dirty": round(v4[n]["dirty_rate"], 4),
+            }
+            for n in SETS
+        },
+        "grid": agg,
+        "eligible": ok,
+        "choice": choice,
+    }
     Path(a.out).write_text(json.dumps(rep, indent=1), encoding="utf-8")
     for k in sorted(agg, key=lambda k: -score(k)[0]):
         print(k, "eligible" if k in ok else "        ", {n: agg[k][n] for n in SETS})

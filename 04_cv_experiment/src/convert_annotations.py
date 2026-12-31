@@ -30,10 +30,11 @@ LABELS_JSON = ROOT / "annotation" / "labels.json"
 def color_table() -> dict[tuple[int, int, int], int]:
     """labels.json הוא בפורמט התוויות של CVAT (שם + צבע). האינדקס נגזר מהשם לפי האונטולוגיה."""
     from common import CLASSES
+
     spec = json.loads(LABELS_JSON.read_text(encoding="utf-8"))
     table = {(0, 0, 0): CLASSES.index("background")}  # CVAT מייצא פיקסל לא מתויג כשחור
     for lab in spec:
-        rgb = tuple(int(lab["color"][i:i + 2], 16) for i in (1, 3, 5))
+        rgb = tuple(int(lab["color"][i : i + 2], 16) for i in (1, 3, 5))
         table[rgb] = IGNORE if lab["name"] == "ignore" else CLASSES.index(lab["name"])
     return table
 

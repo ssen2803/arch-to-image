@@ -60,8 +60,10 @@ def user_message(report_text: str, source_id: str) -> str:
 
 def feedback_message(errors: list[Issue]) -> str:
     lines = "\n".join(f"- {e.where}: {e.message}" for e in errors)
-    return ("The layout failed validation. Fix every error below and return the full corrected JSON. "
-            "Keep elements and relations that were already correct.\n" + lines)
+    return (
+        "The layout failed validation. Fix every error below and return the full corrected JSON. "
+        "Keep elements and relations that were already correct.\n" + lines
+    )
 
 
 def build_request(messages: list, system_prompt: str, model: str = MODEL) -> dict:
@@ -94,7 +96,12 @@ def extract(report_text: str, source_id: str, attempts: int = 3, model: str = MO
     client = anthropic.Anthropic()
     system_prompt = PROMPT_PATH.read_text(encoding="utf-8")
     messages: list = [{"role": "user", "content": user_message(report_text, source_id)}]
-    meta = {"model": model, "backend": "Anthropic API (Python SDK), structured outputs", "attempts": [], "served_by": None}
+    meta = {
+        "model": model,
+        "backend": "Anthropic API (Python SDK), structured outputs",
+        "attempts": [],
+        "served_by": None,
+    }
     layout, issues = {}, []
 
     for attempt in range(1, attempts + 1):
@@ -104,10 +111,13 @@ def extract(report_text: str, source_id: str, attempts: int = 3, model: str = MO
         seconds = round(time.perf_counter() - t0, 1)
         meta["served_by"] = response.model
         u = response.usage
-        usage = {k: getattr(u, k, None) or 0 for k in ("input_tokens", "output_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")}
+        usage = {
+            k: getattr(u, k, None) or 0
+            for k in ("input_tokens", "output_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")
+        }
 
         if response.stop_reason == "refusal":
-            raise RuntimeError(f"הבקשה נדחתה ע\"י המודל: {response.stop_details}")
+            raise RuntimeError(f'הבקשה נדחתה ע"י המודל: {response.stop_details}')
         if response.stop_reason == "max_tokens":
             raise RuntimeError("התשובה נקטעה (max_tokens). קצר את הטקסט או פצל אותו.")
 
@@ -115,8 +125,15 @@ def extract(report_text: str, source_id: str, attempts: int = 3, model: str = MO
         layout = json.loads(text)
         issues = check(layout, report_text)
         errs = errors_only(issues)
-        meta["attempts"].append({"attempt": attempt, "errors": [str(e) for e in errs],
-                                 "request_id": response._request_id, "seconds": seconds, "usage": usage})
+        meta["attempts"].append(
+            {
+                "attempt": attempt,
+                "errors": [str(e) for e in errs],
+                "request_id": response._request_id,
+                "seconds": seconds,
+                "usage": usage,
+            }
+        )
         if not errs:
             break
         # שומרים את תוכן התשובה המלא (כולל בלוקי thinking) ומוסיפים משוב לתיקון
@@ -154,8 +171,11 @@ def main() -> int:
         out = args.out or report.parent / f"layout.pred{args.suffix}.json"
 
         if args.dry_run:
-            req = build_request([{"role": "user", "content": user_message(text, source_id)}],
-                                PROMPT_PATH.read_text(encoding="utf-8"), args.model)
+            req = build_request(
+                [{"role": "user", "content": user_message(text, source_id)}],
+                PROMPT_PATH.read_text(encoding="utf-8"),
+                args.model,
+            )
             req["system"] = f"<{len(req['system'])} chars from {PROMPT_PATH.name}>"
             req["output_config"]["format"]["schema"] = f"<api_schema(): {len(json.dumps(api_schema()))} chars>"
             print(json.dumps(req, ensure_ascii=False, indent=2))

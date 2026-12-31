@@ -28,19 +28,20 @@ for p in (PROJECT / "04_cv_experiment" / "src", PROJECT / "02_layout_pipeline" /
         sys.path.insert(0, str(p))
 
 from layout_core import errors_only, validate  # noqa: E402
-from synth_layouts import FLOORS, ROUND_INST, _Builder, _furnish, generate_layout  # noqa: E402
+from synth_layouts import FLOORS, _Builder, _furnish, generate_layout  # noqa: E402
 
 CHANNELS = ["wall", "floor", "installation", "pit"]
-G = 64            # תאים בכל ציר
-RES = 0.25        # מטרים לתא -> בד של 16x16 מ'
+G = 64  # תאים בכל ציר
+RES = 0.25  # מטרים לתא -> בד של 16x16 מ'
 CANVAS_M = G * RES
 
 _YY, _XX = np.mgrid[0:G, 0:G]
-_XC = (_XX + 0.5) * RES                 # מרכז התא במטרים, x ימינה
-_YC = (G - 1 - _YY + 0.5) * RES         # y למעלה (שורה 0 היא הצפון)
+_XC = (_XX + 0.5) * RES  # מרכז התא במטרים, x ימינה
+_YC = (G - 1 - _YY + 0.5) * RES  # y למעלה (שורה 0 היא הצפון)
 
 
 # ---------------------------------------------------------------- רסטור
+
 
 def element_mask(el: dict) -> np.ndarray:
     """מסכה בינארית (G,G) של אלמנט אחד: מלבן, או אליפסה החסומה בתיבה."""
@@ -67,8 +68,8 @@ def rasterize(elements: list[dict]) -> np.ndarray:
 
 # ---------------------------------------------------------------- טיפוס מבוקר: מבנה חצר
 
-def _wall_segment_with_door(b: _Builder, horizontal: bool, fixed: float, a0: float, a1: float, t: float,
-                            door: bool):
+
+def _wall_segment_with_door(b: _Builder, horizontal: bool, fixed: float, a0: float, a1: float, t: float, door: bool):
     """קיר לאורך ציר אחד, עם פתח אחד באמצע בערך כש-door=True והאורך מאפשר."""
     rng = b.rng
     if door and a1 - a0 >= 2.0:
@@ -88,8 +89,8 @@ def _wall_segment_with_door(b: _Builder, horizontal: bool, fixed: float, a0: flo
 
 def _courtyard(b: _Builder):
     rng, S = b.rng, b.S
-    t = rng.uniform(0.6, 0.9)          # קיר חיצוני
-    ti = t * 0.85                      # קירות פנימיים
+    t = rng.uniform(0.6, 0.9)  # קיר חיצוני
+    ti = t * 0.85  # קירות פנימיים
     W = rng.uniform(10.0, min(S + 2.0, 15.5))
     H = rng.uniform(10.0, min(S + 2.0, 15.5))
     # המתחם יכול לחרוג עד 1.5 מ' מגבול החפירה (truncated), כמו בדו"חות
@@ -107,7 +108,7 @@ def _courtyard(b: _Builder):
     _wall_segment_with_door(b, False, x0, y0 + t, y1 - t, t, door=entrance == "W")
     _wall_segment_with_door(b, False, x1 - t, y0 + t, y1 - t, t, door=entrance == "E")
 
-    cx0, cy0, cx1, cy1 = x0 + t, y0 + t, x1 - t, y1 - t      # החצר, מצטמצמת עם כל אגף
+    cx0, cy0, cx1, cy1 = x0 + t, y0 + t, x1 - t, y1 - t  # החצר, מצטמצמת עם כל אגף
     for side in wings:
         depth = rng.uniform(2.6, 3.6)
         if side in ("S", "N"):
@@ -135,12 +136,12 @@ def _courtyard(b: _Builder):
     if rng.random() < 0.6:
         sub, phr = rng.choice([FLOORS[0], FLOORS[2]])
         b.add("floor", cx0, cy0, cx1, cy1, subtype=sub, phrase=phr)
-    _furnish(b, max(cx0, 0), max(cy0, 0), min(cx1, S), min(cy1, S), n_inst=rng.randint(1, 3),
-             n_pit=rng.choice([0, 1, 1, 2]))
+    _furnish(
+        b, max(cx0, 0), max(cy0, 0), min(cx1, S), min(cy1, S), n_inst=rng.randint(1, 3), n_pit=rng.choice([0, 1, 1, 2])
+    )
 
 
-def _row_of_rooms(b: _Builder, horizontal: bool, a0: float, a1: float, r0: float, r1: float, wall_at: float,
-                  ti: float):
+def _row_of_rooms(b: _Builder, horizontal: bool, a0: float, a1: float, r0: float, r1: float, wall_at: float, ti: float):
     """שורת חדרים בעומק r0..r1 לאורך a0..a1; מחיצות ביניהם, ופתח מכל חדר אל החצר."""
     rng = b.rng
     n = max(1, round((a1 - a0) / rng.uniform(3.0, 4.2)))
@@ -148,7 +149,7 @@ def _row_of_rooms(b: _Builder, horizontal: bool, a0: float, a1: float, r0: float
     for k in range(n):
         s0 = cuts[k] + (ti / 2 if k > 0 else 0.0)
         s1 = cuts[k + 1] - (ti / 2 if k < n - 1 else 0.0)
-        if k > 0:   # מחיצה בין החדר הקודם לזה
+        if k > 0:  # מחיצה בין החדר הקודם לזה
             m0 = cuts[k] - ti / 2
             if horizontal:
                 b.add("wall", m0, r0, m0 + ti, r1, subtype="stone wall", phrase="stone wall")
@@ -179,10 +180,16 @@ def generate_courtyard(seed: int, max_tries: int = 50) -> dict:
             continue
         layout = {
             "schema_version": "1.1",
-            "source": {"id": f"court_{seed:05d}", "language": "en", "period": "synthetic typology",
-                       "context": "courtyard building (toy typology)"},
+            "source": {
+                "id": f"court_{seed:05d}",
+                "language": "en",
+                "period": "synthetic typology",
+                "context": "courtyard building (toy typology)",
+            },
             "area": {"label": "synthetic", "width_m": S, "height_m": S, "dims_source": "stated"},
-            "elements": b.elements, "relations": [], "unmapped_mentions": [],
+            "elements": b.elements,
+            "relations": [],
+            "unmapped_mentions": [],
         }
         if not errors_only(validate(layout)):
             return layout
@@ -199,12 +206,13 @@ def generate(kind: str, seed: int) -> dict:
 
 # ---------------------------------------------------------------- הסתרה
 
+
 @dataclass
 class Sample:
-    x: np.ndarray        # (6,G,G) float32: 4 ערוצים גלויים, ידוע, שטח
-    target: np.ndarray   # (4,G,G) bool: הפריסה המלאה בתוך השטח
+    x: np.ndarray  # (6,G,G) float32: 4 ערוצים גלויים, ידוע, שטח
+    target: np.ndarray  # (4,G,G) bool: הפריסה המלאה בתוך השטח
     visible: np.ndarray  # (4,G,G) bool: מה שהמודל ראה
-    region: np.ndarray   # (G,G) bool: איפה מותר להשלים ואיפה מודדים (שטח, לא "ידוע")
+    region: np.ndarray  # (G,G) bool: איפה מותר להשלים ואיפה מודדים (שטח, לא "ידוע")
     mode: str
 
 

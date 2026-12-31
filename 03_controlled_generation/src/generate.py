@@ -36,14 +36,20 @@ SIZE = 512
 
 STYLES = {
     # ההכרעה משלב 1: סכמה מקודדת-ראיות (התוצר הראשי)
-    "schematic": ("top-down archaeological site plan drawing of {context}, {period}, orthographic view, "
-                  "clean ink outlines, flat muted colours, technical illustration, high detail"),
+    "schematic": (
+        "top-down archaeological site plan drawing of {context}, {period}, orthographic view, "
+        "clean ink outlines, flat muted colours, technical illustration, high detail"
+    ),
     # ריצת השוואה בלבד (שלב 1: פוטוריאליזם רק כביקורת)
-    "photo": ("top-down drone orthophoto of an archaeological excavation, {context}, {period}, "
-              "exposed stone walls, packed soil, natural light, high detail"),
+    "photo": (
+        "top-down drone orthophoto of an archaeological excavation, {context}, {period}, "
+        "exposed stone walls, packed soil, natural light, high detail"
+    ),
 }
-NEGATIVE = ("people, person, workers, tools, car, vehicle, trees, plants, furniture, modern building, "
-            "sky, horizon, perspective view, text, letters, labels, watermark, blurry, lowres")
+NEGATIVE = (
+    "people, person, workers, tools, car, vehicle, trees, plants, furniture, modern building, "
+    "sky, horizon, perspective view, text, letters, labels, watermark, blurry, lowres"
+)
 
 
 def build_pipeline(offload: str = "model", use_xformers: bool = True):
@@ -55,9 +61,11 @@ def build_pipeline(offload: str = "model", use_xformers: bool = True):
 
     # (1) FP16: משקולות בחצי דיוק, ומורידים ישירות את קובצי ה-fp16
     controlnet = ControlNetModel.from_pretrained(
-        CONTROLNET_MODEL, dtype=torch.float16, variant="fp16", use_safetensors=True)
+        CONTROLNET_MODEL, dtype=torch.float16, variant="fp16", use_safetensors=True
+    )
     pipe = StableDiffusionControlNetPipeline.from_pretrained(
-        BASE_MODEL, controlnet=controlnet, dtype=torch.float16, variant="fp16", use_safetensors=True)
+        BASE_MODEL, controlnet=controlnet, dtype=torch.float16, variant="fp16", use_safetensors=True
+    )
     pipe.scheduler = UniPCMultistepScheduler.from_config(pipe.scheduler.config)
 
     # (2) xformers, עם נפילה מבוקרת ל-SDPA
@@ -79,9 +87,15 @@ def build_pipeline(offload: str = "model", use_xformers: bool = True):
     # (VAE slicing לא נדרש: מייצרים תמונה אחת בכל קריאה, ופענוח 512x512 נכנס בזיכרון.)
     pipe.set_progress_bar_config(disable=True)
 
-    info = {"base_model": BASE_MODEL, "controlnet": CONTROLNET_MODEL, "dtype": "float16",
-            "attention": attention, "offload": offload, "gpu": torch.cuda.get_device_name(0),
-            "gpu_total_mb": round(torch.cuda.get_device_properties(0).total_memory / 2**20)}
+    info = {
+        "base_model": BASE_MODEL,
+        "controlnet": CONTROLNET_MODEL,
+        "dtype": "float16",
+        "attention": attention,
+        "offload": offload,
+        "gpu": torch.cuda.get_device_name(0),
+        "gpu_total_mb": round(torch.cuda.get_device_properties(0).total_memory / 2**20),
+    }
     return pipe, info
 
 
@@ -90,6 +104,7 @@ def load_condition(layout_path: Path | None, mask_path: Path | None, mapping: di
     if layout_path:
         from layout_core import errors_only, load_layout, validate
         from render_layout import render_seg
+
         layout = load_layout(layout_path)
         errs = errors_only(validate(layout))
         if errs:
@@ -115,6 +130,7 @@ def is_blank(image) -> bool:
     """תמונה שחורה או אחידה. מסנן הבטיחות של SD מחזיר תמונה שחורה כשהוא מסמן תוצאה, וזה קרה
     גם על תמונות חפירה תמימות: 2 מתוך 600 בנתונים הסינתטיים, ו-1 מתוך 20 בניסוי GLIGEN."""
     import numpy as np
+
     g = np.asarray(image.convert("L"), dtype=np.float32)
     return bool(g.max() < 10 or g.std() < 2.0)
 
@@ -123,6 +139,7 @@ def run_with_retry(pipe, seed: int, **kwargs):
     """מריץ את ה-pipeline. אם התמונה סומנה או ריקה, מנסה שוב עם seed + 1000·ניסיון.
     מחזיר (תמונה, ה-seed שבו השתמשו בפועל). אחרי MAX_ATTEMPTS ניסיונות זורק RuntimeError."""
     import torch
+
     for attempt in range(MAX_ATTEMPTS):
         used = seed + RETRY_OFFSET * attempt
         result = pipe(generator=torch.Generator(device="cpu").manual_seed(used), **kwargs)
@@ -156,10 +173,15 @@ def main() -> int:
     ap.add_argument("--seeds", type=int, nargs="+", default=[0])
     ap.add_argument("--steps", type=int, default=30)
     ap.add_argument("--guidance", type=float, default=7.5)
-    ap.add_argument("--cond-scale", type=float, default=1.0,
-                    help="controlnet_conditioning_scale. 0 = תנאי בסיס text-only: אותו מודל, seed ופרומפט, בלי מידע מרחבי")
-    ap.add_argument("--map", nargs="*", default=[], metavar="CLASS=ADE",
-                    help="דריסת מיפוי התניה, למשל pit=sand installation=oven")
+    ap.add_argument(
+        "--cond-scale",
+        type=float,
+        default=1.0,
+        help="controlnet_conditioning_scale. 0 = תנאי בסיס text-only: אותו מודל, seed ופרומפט, בלי מידע מרחבי",
+    )
+    ap.add_argument(
+        "--map", nargs="*", default=[], metavar="CLASS=ADE", help="דריסת מיפוי התניה, למשל pit=sand installation=oven"
+    )
     ap.add_argument("--offload", choices=["model", "sequential"], default="model")
     ap.add_argument("--no-xformers", action="store_true")
     ap.add_argument("--out", type=Path, default=ROOT / "outputs")
@@ -169,13 +191,15 @@ def main() -> int:
     condition = args.style + ("_textonly" if args.cond_scale == 0 else "") + (f"_{args.tag}" if args.tag else "")
 
     import torch
+
     mapping = load_mapping(overrides=dict(kv.split("=", 1) for kv in args.map))
     pipe, info = build_pipeline(args.offload, use_xformers=not args.no_xformers)
     print(f"pipeline: {info}")
 
     for path in args.layout or args.mask:
         labels, control_rgb, layout, name = load_condition(
-            path if args.layout else None, path if args.mask else None, mapping)
+            path if args.layout else None, path if args.mask else None, mapping
+        )
         out_dir = args.out / name
         out_dir.mkdir(parents=True, exist_ok=True)
         control = Image.fromarray(control_rgb)
@@ -187,22 +211,49 @@ def main() -> int:
             torch.cuda.reset_peak_memory_stats()
             t0 = time.perf_counter()
             image, used_seed = run_with_retry(
-                pipe, seed, prompt=prompt, negative_prompt=NEGATIVE, image=control,
-                height=SIZE, width=SIZE, num_inference_steps=args.steps,
-                guidance_scale=args.guidance, controlnet_conditioning_scale=args.cond_scale)
+                pipe,
+                seed,
+                prompt=prompt,
+                negative_prompt=NEGATIVE,
+                image=control,
+                height=SIZE,
+                width=SIZE,
+                num_inference_steps=args.steps,
+                guidance_scale=args.guidance,
+                controlnet_conditioning_scale=args.cond_scale,
+            )
             dt = time.perf_counter() - t0
             fname = f"{condition}_s{seed}.png"
             image.save(out_dir / fname)
-            runs.append({"seed": seed, "used_seed": used_seed, "file": fname, "seconds": round(dt, 1),
-                         "peak_allocated_mb": round(torch.cuda.max_memory_allocated() / 2**20),
-                         "peak_reserved_mb": round(torch.cuda.max_memory_reserved() / 2**20)})
+            runs.append(
+                {
+                    "seed": seed,
+                    "used_seed": used_seed,
+                    "file": fname,
+                    "seconds": round(dt, 1),
+                    "peak_allocated_mb": round(torch.cuda.max_memory_allocated() / 2**20),
+                    "peak_reserved_mb": round(torch.cuda.max_memory_reserved() / 2**20),
+                }
+            )
             print(f"{name} seed={seed}: {dt:.1f}s, VRAM peak {runs[-1]['peak_allocated_mb']} MB -> {out_dir / fname}")
 
-        meta = {**info, "source": str(path), "condition": condition, "style": args.style, "prompt": prompt,
-                "negative_prompt": NEGATIVE, "steps": args.steps, "guidance": args.guidance,
-                "cond_scale": args.cond_scale, "condition_mapping": mapping["condition"], "size": SIZE, "runs": runs}
-        (out_dir / f"{condition}_meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2),
-                                                         encoding="utf-8")
+        meta = {
+            **info,
+            "source": str(path),
+            "condition": condition,
+            "style": args.style,
+            "prompt": prompt,
+            "negative_prompt": NEGATIVE,
+            "steps": args.steps,
+            "guidance": args.guidance,
+            "cond_scale": args.cond_scale,
+            "condition_mapping": mapping["condition"],
+            "size": SIZE,
+            "runs": runs,
+        }
+        (out_dir / f"{condition}_meta.json").write_text(
+            json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
     return 0
 
 

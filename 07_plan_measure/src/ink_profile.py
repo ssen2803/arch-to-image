@@ -10,6 +10,7 @@
   open        - קו פתוח (אין תא סגור), למשל קו מתאר של אבן שלא נסגר, או קווקוו של סלע;
   closed_small- תא סגור קטן מדי לאבן (טסרות, אותיות).
 """
+
 from __future__ import annotations
 
 import numpy as np
@@ -25,14 +26,24 @@ def ink_profile(g: np.ndarray, s: float, bar: tuple | None = None, text_boxes=No
     ink = g < thr
     if bar:
         x0, x1, y0, y1 = (int(v) for v in bar)
-        ink[max(0, y0 - 3):y1 + 4, max(0, x0 - 3):x1 + 4] = False
+        ink[max(0, y0 - 3) : y1 + 4, max(0, x0 - 3) : x1 + 4] = False
     ink = remove_thin_lines(ink, s)
     lab, n = ndi.label(ink, structure=np.ones((3, 3)))
     if not n:
-        return {"unkept_share": 0.0, "open_share": 0.0, "tiny_share": 0.0, "closed_small_share": 0.0, "open_diag_med_m": None}
+        return {
+            "unkept_share": 0.0,
+            "open_share": 0.0,
+            "tiny_share": 0.0,
+            "closed_small_share": 0.0,
+            "open_diag_med_m": None,
+        }
     dt = ndi.distance_transform_edt(ink)
     thick_px = max(2.0, 0.06 * s)
-    area = np.zeros(n); ring = np.zeros(n); diag = np.zeros(n); thick = np.zeros(n, bool); filled = np.zeros(n)
+    area = np.zeros(n)
+    ring = np.zeros(n)
+    diag = np.zeros(n)
+    thick = np.zeros(n, bool)
+    filled = np.zeros(n)
     for i, sl in enumerate(ndi.find_objects(lab)):
         c = lab[sl] == i + 1
         area[i] = c.sum()
@@ -46,6 +57,10 @@ def ink_profile(g: np.ndarray, s: float, bar: tuple | None = None, text_boxes=No
     tiny = un & (diag < 0.1)
     opn = un & ~tiny & (ring < 0.25)
     cls = un & ~tiny & (ring >= 0.25)
-    return {"unkept_share": float(area[un].sum() / tot), "open_share": float(area[opn].sum() / tot),
-            "tiny_share": float(area[tiny].sum() / tot), "closed_small_share": float(area[cls].sum() / tot),
-            "open_diag_med_m": float(np.median(diag[opn])) if opn.any() else None}
+    return {
+        "unkept_share": float(area[un].sum() / tot),
+        "open_share": float(area[opn].sum() / tot),
+        "tiny_share": float(area[tiny].sum() / tot),
+        "closed_small_share": float(area[cls].sum() / tot),
+        "open_diag_med_m": float(np.median(diag[opn])) if opn.any() else None,
+    }

@@ -33,7 +33,7 @@ from layout_core import errors_only  # noqa: E402
 def parse_json(text: str) -> dict:
     """מוציא את אובייקט ה-JSON מהתשובה, גם אם הוא עטוף ב-```json."""
     m = re.search(r"```(?:json)?\s*(\{.*\})\s*```", text, re.S)
-    raw = m.group(1) if m else text[text.index("{"): text.rindex("}") + 1]
+    raw = m.group(1) if m else text[text.index("{") : text.rindex("}") + 1]
     return json.loads(raw)
 
 
@@ -42,12 +42,26 @@ def call_claude(prompt: str, model: str, timeout: int = 600) -> tuple[str, dict]
     if not exe:
         raise RuntimeError("הפקודה claude לא נמצאה")
     env = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDECODE")}
-    with tempfile.TemporaryDirectory() as cwd:           # תיקייה ריקה: אין CLAUDE.md ואין קבצים
-        cmd = [exe, "-p", "--model", model, "--tools", "", "--system-prompt-file", str(PROMPT_PATH),
-               "--output-format", "json", "--no-session-persistence", "--setting-sources", "",
-               "--strict-mcp-config"]
-        r = subprocess.run(cmd, input=prompt, capture_output=True, text=True, encoding="utf-8",
-                           cwd=cwd, env=env, timeout=timeout)
+    with tempfile.TemporaryDirectory() as cwd:  # תיקייה ריקה: אין CLAUDE.md ואין קבצים
+        cmd = [
+            exe,
+            "-p",
+            "--model",
+            model,
+            "--tools",
+            "",
+            "--system-prompt-file",
+            str(PROMPT_PATH),
+            "--output-format",
+            "json",
+            "--no-session-persistence",
+            "--setting-sources",
+            "",
+            "--strict-mcp-config",
+        ]
+        r = subprocess.run(
+            cmd, input=prompt, capture_output=True, text=True, encoding="utf-8", cwd=cwd, env=env, timeout=timeout
+        )
     if r.returncode != 0:
         raise RuntimeError(f"claude נכשל ({r.returncode}): {r.stderr[-500:] or r.stdout[-500:]}")
     data = json.loads(r.stdout)
@@ -63,9 +77,12 @@ def extract(report_text: str, source_id: str, model: str, attempts: int) -> tupl
     for attempt in range(1, attempts + 1):
         t0 = time.perf_counter()
         text, data = call_claude(prompt, model)
-        entry = {"attempt": attempt, "seconds": round(time.perf_counter() - t0, 1),
-                 "usage": {k: v for k, v in (data.get("usage") or {}).items() if isinstance(v, int)},
-                 "models_used": sorted((data.get("modelUsage") or {}).keys())}
+        entry = {
+            "attempt": attempt,
+            "seconds": round(time.perf_counter() - t0, 1),
+            "usage": {k: v for k, v in (data.get("usage") or {}).items() if isinstance(v, int)},
+            "models_used": sorted((data.get("modelUsage") or {}).keys()),
+        }
         try:
             layout = parse_json(text)
             issues = check(layout, report_text)
@@ -78,7 +95,7 @@ def extract(report_text: str, source_id: str, model: str, attempts: int) -> tupl
         meta["attempts"].append(entry)
         if not errs:
             break
-        prompt = (f"{base}\n\nYour previous answer was:\n<previous>\n{text}\n</previous>\n\n{feedback}")
+        prompt = f"{base}\n\nYour previous answer was:\n<previous>\n{text}\n</previous>\n\n{feedback}"
     meta["valid"] = not errors_only(issues) and bool(layout)
     return layout, issues, meta
 
@@ -108,8 +125,11 @@ def main() -> int:
         layout.setdefault("source", {})["id"] = report.parent.name
         out.write_text(json.dumps(layout, ensure_ascii=False, indent=2), encoding="utf-8")
         out.with_suffix(".meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
-        print(f"{report.parent.name}: {'תקין' if meta['valid'] else 'לא תקין'} אחרי "
-              f"{len(meta['attempts'])} ניסיונות; אזהרות: {len(issues)}", flush=True)
+        print(
+            f"{report.parent.name}: {'תקין' if meta['valid'] else 'לא תקין'} אחרי "
+            f"{len(meta['attempts'])} ניסיונות; אזהרות: {len(issues)}",
+            flush=True,
+        )
     return 0
 
 

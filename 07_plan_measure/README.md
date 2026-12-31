@@ -434,7 +434,7 @@ IoU מחושב בקנה המידה האמיתי, אלא אם נכתב אחרת. 
 ## הרצה
 
 ```bash
-.venv/Scripts/python.exe -m pytest 07_plan_measure/tests -q                 # 41 בדיקות, סינתטי בלבד
+.venv/Scripts/python.exe -m pytest 07_plan_measure/tests -q                 # בדיקות, סינתטי בלבד
 # גרסה 5: אימון (כ-3.5 דקות), כוונון הספים על סטי סבב 2, והערכה מקבילית. המודל נכתב ל-models/ (לא נכנס לגיט)
 .venv/Scripts/python.exe -X utf8 07_plan_measure/src/train_graph.py
 .venv/Scripts/python.exe -X utf8 07_plan_measure/src/tune_v5.py

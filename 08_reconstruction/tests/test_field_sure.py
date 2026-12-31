@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 
 R = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(R / 'src'), str(R / 'app'), str(R.parent / '06_layout_prior/src')]
+sys.path[:0] = [str(R / "src"), str(R / "app"), str(R.parent / "06_layout_prior/src")]
 import field_sure as FS
 import sure
 
@@ -52,7 +52,7 @@ def test_the_second_calibration_is_right_for_both_kinds():
 def test_a_report_never_calibrates_itself(monkeypatch):
     X, y, b, field = world()
     seen = []
-    monkeypatch.setattr(FS, 'fit', lambda X, y, b, field: seen.append(set(np.unique(b))) or [0.0, 1.0, 0.0])
+    monkeypatch.setattr(FS, "fit", lambda X, y, b, field: seen.append(set(np.unique(b))) or [0.0, 1.0, 0.0])
     unit = np.where(field, 1000 + b % 3, b)  # שלושה דו"חות, לכל אחד כמה תוכניות
     FS.left_out(X, y, b, field, unit)
     everyone = set(np.unique(b))
@@ -68,10 +68,12 @@ def test_one_step_lowers_every_wall_alike_and_never_learns_from_its_own_report()
     assert sure.gap(first, y, b)[0] > 0.2 and sure.gap(p, y, b)[0] < 0.07
     assert FS.by_plan(p, y, b).mean() < FS.by_plan(first, y, b).mean() / 2
     for u in np.unique(b):
-        assert (np.argsort(p[b == u], kind='stable') == np.argsort(first[b == u], kind='stable')).all()
+        assert (np.argsort(p[b == u], kind="stable") == np.argsort(first[b == u], kind="stable")).all()
     k = rep == rep[0]
     other = np.where(k, 1 - y, y)  # התשובות של הדו"ח עצמו הפוכות, והאחוזים שלו לא משתנים
-    assert np.allclose(FS.one_step(first, other, b, rep)[k], p[k]) and not np.allclose(FS.one_step(first, other, b, rep)[~k], p[~k])
+    assert np.allclose(FS.one_step(first, other, b, rep)[k], p[k]) and not np.allclose(
+        FS.one_step(first, other, b, rep)[~k], p[~k]
+    )
 
 
 def test_a_step_is_the_distance_between_what_was_promised_and_what_was_there():
@@ -91,11 +93,17 @@ def test_digs_and_buildings_weigh_the_same():
 def test_the_app_does_not_use_a_correction_that_failed(monkeypatch):
     """קירות שבורים לא משנים את האחוז, ולידו כתוב מה קרה בחפירות."""
     chance, share = np.full((80, 80), 80, np.uint8), np.full((80, 80), 50, np.uint8)
-    J = dict(trust=dict(weights='net', coef=[0.0, 1.0], buildings=42), sure_real=dict(weights='net', plans=12, promised=0.5, there=0.26))
-    monkeypatch.setattr(sure, 'load', lambda name='trust': J.get(name, {}))
+    J = dict(
+        trust=dict(weights="net", coef=[0.0, 1.0], buildings=42),
+        sure_real=dict(weights="net", plans=12, promised=0.5, there=0.26),
+    )
+    monkeypatch.setattr(sure, "load", lambda name="trust": J.get(name, {}))
     whole, broken = (sure.shown(dict(share=share, chance=chance, seen=walls(k)), '["net.pt"]') for k in (False, True))
     assert (whole[0] == broken[0]).all() and whole[1] == broken[1] == dict(n=42, real=[50, 26, 12])
 
 
 def test_the_cells_of_approved_plans_stay_out_of_the_repository():
-    assert 'data/restricted/' in (R.parent / '.gitignore').read_text(encoding='utf-8') and 'data/restricted' in FS.CELLS.as_posix()
+    assert (
+        "data/restricted/" in (R.parent / ".gitignore").read_text(encoding="utf-8")
+        and "data/restricted" in FS.CELLS.as_posix()
+    )

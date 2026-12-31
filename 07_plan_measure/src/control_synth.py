@@ -13,6 +13,7 @@
   k3_jit3    - אותם שלושה, בסטיית תקן של שלושה מטרים;
   mismatch   - שלושה אלמנטים מתוכנית אחרת.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -42,10 +43,15 @@ def jitter(els, sd, W_m, H_m, rng):
 def score(P, els, W_m, H_m, s, rng, shuffles):
     E = rasterize(els, W_m, H_m, s)
     m = best_overlap(P, E, [0])
-    sh = [best_overlap(P, rasterize(shuffled(els, W_m, H_m, rng), W_m, H_m, s), [0])["precision"] for _ in range(shuffles)]
+    sh = [
+        best_overlap(P, rasterize(shuffled(els, W_m, H_m, rng), W_m, H_m, s), [0])["precision"] for _ in range(shuffles)
+    ]
     sh = [v for v in sh if v is not None]
-    return {"precision": m["precision"], "shuffle_mean": float(np.mean(sh)),
-            "rank": float(np.mean([m["precision"] > v for v in sh]))}
+    return {
+        "precision": m["precision"],
+        "shuffle_mean": float(np.mean(sh)),
+        "rank": float(np.mean([m["precision"] > v for v in sh])),
+    }
 
 
 def run(n: int, shuffles: int = 20, seed0: int = 5000) -> dict:
@@ -72,7 +78,9 @@ def run(n: int, shuffles: int = 20, seed0: int = 5000) -> dict:
         other = [y["els"][j] for j in rng.choice(len(y["els"]), 3, replace=False)]
         res["all"].append(score(P, x["els"], W, H, s, rng, shuffles))
         if len(x["els"]) >= 6:
-            res["k6"].append(score(P, [x["els"][j] for j in rng.choice(len(x["els"]), 6, replace=False)], W, H, s, rng, shuffles))
+            res["k6"].append(
+                score(P, [x["els"][j] for j in rng.choice(len(x["els"]), 6, replace=False)], W, H, s, rng, shuffles)
+            )
         res["k3"].append(score(P, pick, W, H, s, rng, shuffles))
         res["k3_jit1"].append(score(P, jitter(pick, 1.0, W, H, rng), W, H, s, rng, shuffles))
         res["k3_jit3"].append(score(P, jitter(pick, 3.0, W, H, rng), W, H, s, rng, shuffles))
@@ -81,10 +89,13 @@ def run(n: int, shuffles: int = 20, seed0: int = 5000) -> dict:
     for c, rows in res.items():
         if not rows:
             continue
-        out[c] = {"n": len(rows), "precision": round(float(np.mean([r["precision"] for r in rows])), 3),
-                  "shuffle_mean": round(float(np.mean([r["shuffle_mean"] for r in rows])), 3),
-                  "rank": round(float(np.mean([r["rank"] for r in rows])), 3),
-                  "beats_95pct": round(float(np.mean([r["rank"] >= 0.95 for r in rows])), 3)}
+        out[c] = {
+            "n": len(rows),
+            "precision": round(float(np.mean([r["precision"] for r in rows])), 3),
+            "shuffle_mean": round(float(np.mean([r["shuffle_mean"] for r in rows])), 3),
+            "rank": round(float(np.mean([r["rank"] for r in rows])), 3),
+            "beats_95pct": round(float(np.mean([r["rank"] >= 0.95 for r in rows])), 3),
+        }
     return out
 
 
@@ -100,4 +111,7 @@ if __name__ == "__main__":
         print(k, v)
     print(f"{time.time() - t:.0f} ש'")
     if a.out:
-        Path(a.out).write_text(json.dumps({"what": "ביקורת חיובית סינתטית להשוואה הגאומטרית", **r}, ensure_ascii=False, indent=1), encoding="utf-8")
+        Path(a.out).write_text(
+            json.dumps({"what": "ביקורת חיובית סינתטית להשוואה הגאומטרית", **r}, ensure_ascii=False, indent=1),
+            encoding="utf-8",
+        )

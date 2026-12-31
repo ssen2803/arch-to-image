@@ -11,6 +11,7 @@
 | [`compound.py`](compound.py) | מתחם: תוכנית חפירה שיש בה כמה מבנים. כל מבנה מושלם לבד, וכולם נכנסים לאותה סצנה. |
 | [`describe.py`](describe.py) | מה משפט אחד מדו"ח אומר על חדר: תארים, מקום בבניין, מספר החדר, והיחס שלו לחדרים אחרים. בלי מודל שפה, רק לפי המילים. |
 | [`detail.py`](detail.py) | חידוד אחרי הציור: דמויות, עדרים וגת מצוירים שוב, כל אחד בחלון קטן ומוגדל. |
+| [`drawings.py`](drawings.py) | כמה ציורים בתמונה אחת. ליד התוכנית מצויר לפעמים חתך, חזית או פרט, והקווים שלהם נראים לאלגוריתם כמו קירות. |
 | [`features.py`](features.py) | ממצאים שהדו"ח מזכיר -> עצמים בסצנה. המידות, הכיוון והמרחק נקראים מהציטוט עצמו; מה שלא נאמר נשאר ברירת מחדל ונרשם. |
 | [`fidelity.py`](fidelity.py) | האם הציור שומר על קווי המבנה ועל הפתחים? קריטריונים: [fidelity/criteria.md](../results/fidelity/criteria.md), [openings/criteria.md](../results/openings/criteria.md). נקטע וממשיך. |
 | [`figures.py`](figures.py) | אנשים ובעלי חיים חלקים, במקום הגושים שבסצנה. |
@@ -18,6 +19,7 @@
 | [`from_report.py`](from_report.py) | השרשרת המלאה: דו"חות -> עובדות -> כמה תוכניות אפשריות -> סצנה עם מקורות -> ציור. |
 | [`gate.py`](gate.py) | שער של עיר, קשת מונומנטלית ורחוב עמודים: מבנים ציבוריים שהכללים של בית לא מתאימים להם. |
 | [`hebrew.py`](hebrew.py) | דו"ח בעברית -> אנגלית, משפט אחר משפט, במודל המקומי. כל שאר השלבים קוראים את התרגום. |
+| [`loci.py`](loci.py) | המספרים שמחברים את הדו"ח לתוכנית. |
 | [`match.py`](match.py) | איזה חדר בתוכנית הוא איזה חדר בטקסט: קשר ישיר בין צורה למילים. |
 | [`mesh.py`](mesh.py) | סצנה -> מלבנים שהדפדפן מסובב בזמן אמת (app/viewer.js), בלי כרטיס מסך ובלי ספריות. |
 | [`mosaic.py`](mosaic.py) | מבנה גדול מ-32 מטר, שהוא גודל הרשת שהמודל למד. בכל צעד של הדיפוזיה המודל רץ על ריבועים חופפים של 32 מ', והניבויים מתמצעים לרשת אחת. |
@@ -57,6 +59,8 @@
 | [`compound_test.py`](compound_test.py) | בדיקת אתרים עם כמה מבנים, על מבני הפיתוח האמיתיים. הקריטריונים: [compound/criteria.md](../results/compound/criteria.md). |
 | [`diagnose_text.py`](diagnose_text.py) | אילו עובדות המודל מפספס, על 12 בתי הכיול בלבד (לא על הבתים השמורים). |
 | [`draw_plan.py`](draw_plan.py) | ציור מלאכותי של תוכנית חפירה מתוך בית שהאמת שלו ידועה: אבן אחר אבן, סרגל, חץ צפון, תוויות, גבהים וגבול חפירה. |
+| [`drawings_fit.py`](drawings_fit.py) | מאמן את השכבה של הדעה השנייה (drawings.judge): האם ציור אחד הוא תוכנית. CLIP עצמו לא משתנה. |
+| [`drawings_test.py`](drawings_test.py) | האם המערכת מפרידה בין התוכנית לבין חתכים, חזיתות ופרטים שמצוירים לידה. הקריטריונים: [drawings/criteria.md](../results/drawings/criteria.md), ולסיבוב השני criteria_2.md. |
 | [`eval_text_model.py`](eval_text_model.py) | המודל שאומן לטקסט מול facts_v2, 16 בתי שבטה. קריטריונים: [06_layout_prior/results/text_v1/criteria.md](../../06_layout_prior/results/text_v1/criteria.md). |
 | [`fidelity2.py`](fidelity2.py) | נאמנות הציור באריחים. קריטריונים: [fidelity/criteria_2.md](../results/fidelity/criteria_2.md). |
 | [`field_sure.py`](field_sure.py) | שני ניסיונות לתקן את האחוז שליד קיר מוצע בתוכניות של חפירות אמיתיות, שבהן הוא גבוה מדי. |
@@ -65,6 +69,7 @@
 | [`hebrew_test.py`](hebrew_test.py) | האם התרגום מעברית שומר על העובדות: אותה פסקה בעברית ובאנגלית, ואותן עובדות צריכות לצאת משתיהן. קריטריונים: [hebrew/criteria.md](../results/hebrew/criteria.md) |
 | [`info_curve.py`](info_curve.py) | קרבה לבית האמיתי לפי כמות המידע בטקסט. קריטריונים: [info_curve/criteria.md](../results/info_curve/criteria.md). נקטע וממשיך. |
 | [`join_test.py`](join_test.py) | סגירת פתחים בקירות מוצעים (straight.joined): כמה חדרים נכונים היא מוסיפה, ומה קורה למקום הקירות. קריטריונים: [straight/criteria.md](../results/straight/criteria.md). |
+| [`loci_test.py`](loci_test.py) | כמה מהחיבורים בין מספר בדו"ח למספר על התוכנית נכונים. הקריטריונים: [loci/criteria.md](../results/loci/criteria.md). |
 | [`long_test.py`](long_test.py) | האם עובדות בדו"ח ארוך נמצאות גם כשהן באמצע ובסוף. הקריטריונים: [long/criteria.md](../results/long/criteria.md). |
 | [`offset_test.py`](offset_test.py) | כמה מההשלמה נשענת על כך שהבית תמיד במרכז הרשת? הסבר: [position/notes.md](../results/position/notes.md). |
 | [`openings_test.py`](openings_test.py) | האם הפתחים נשארים בציור, והאם התיקון לא מכער אותו. קריטריונים: [openings/criteria.md](../results/openings/criteria.md). כל שלב נקטע וממשיך. |
@@ -77,6 +82,7 @@
 | [`plan_pick.py`](plan_pick.py) | איזו הצעה להציג? כללי בחירה בין 32 דגימות, על 20 בתי שבטה של הפיתוח (לא בתי המבחן), שתי חפירות לכל בית. נקטע וממשיך. |
 | [`read_scans.py`](read_scans.py) | קריאת קירות מ-20 תוכניות סרוקות של Butler (1913), מול ההמרה שנבדקה ביד בשלב 06. קריטריונים: [read_scans/criteria.md](../results/read_scans/criteria.md) |
 | [`real_text.py`](real_text.py) | תיאור אמיתי -> תוכנית -> השוואה לשרטוט של אותו ארכאולוג. קריטריונים: [real_text/criteria.md](../results/real_text/criteria.md). |
+| [`reviews.py`](reviews.py) | מה ענו מי שבדקו שחזורים ביישום: כמה אתרים נבדקו, ומה התשובות לכל שאלה. |
 | [`ring_test.py`](ring_test.py) | בית שידוע רק קו המתאר שלו: איזו רשת מציעה חדרים כמו בבתים אמיתיים? ברובע (quarter.py) יש שישה מבנים כאלה. כאן אותה פעולה על מבני הפיתוח, שהתוכנית שלהם ידועה. זו בחירה, לא מבחן. |
 | [`sheet_sources.py`](sheet_sources.py) | כל הטענות של גיליונות התקופה והמקור של כל אחת, בקובץ אחד שקוראים אנשים. נבנה מהגיליונות עצמם -> periods/README.md |
 | [`text_to_plan.py`](text_to_plan.py) | האם הבית שנבנה מהטקסט מתאים לטקסט. קריטריונים: [text_to_plan/criteria.md](../results/text_to_plan/criteria.md). |

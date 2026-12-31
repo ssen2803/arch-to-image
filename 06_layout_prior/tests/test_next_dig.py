@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 import next_dig as X
 import squares
 
@@ -42,7 +42,8 @@ def test_only_new_ground_inside_the_building_may_be_proposed():
         s = X.square((y, x), N)
         assert (s & ~c[1]).sum() >= squares.NEW * s.sum() and (s & ~c[1] & t[1]).sum() >= 0.5 * (s & ~c[1]).sum()
     assert not ok[1, 1]  # כולו כבר נחפר
-    assert squares.advise(t[0] * 0.5, X.inside(np.stack([t] * 4)), np.ones((N, N), bool)) is None  # הכול נחפר, אין מה להציע
+    # הכול נחפר, אין מה להציע
+    assert squares.advise(t[0] * 0.5, X.inside(np.stack([t] * 4)), np.ones((N, N), bool)) is None
 
 
 def test_the_chosen_square_is_where_the_network_is_least_sure():
@@ -77,28 +78,35 @@ def test_every_group_of_buildings_weighs_the_same():
     g = np.repeat([1, 1, 1, 1, 1, 2], 2)
     d = np.where(g == 2, 1.0, 0.0)
     q = X.spread(d, b, g)
-    assert q['diff'] == 0.5 and q['n'] == 6
+    assert q["diff"] == 0.5 and q["n"] == 6
     d[0] = np.nan  # חפירה בלי ציון לא מפילה את המבנה
-    assert X.spread(d, b, g)['diff'] == 0.5
+    assert X.spread(d, b, g)["diff"] == 0.5
 
 
 def test_the_test_runs_once_with_the_development_threshold(monkeypatch, tmp_path):
     t, c = house()
     n = 8
     b = np.arange(n) // 2
-    monkeypatch.setattr(X, 'OUT', tmp_path)
-    monkeypatch.setattr(X, 'RUNS', tmp_path)
-    monkeypatch.setattr(X, 'cases', lambda w, s, e: (b, np.stack([c] * n), np.stack([t] * n), np.zeros((n, 22, 8)), 1 + b // 2))
-    monkeypatch.setattr(X.H, 'load', lambda *a: None)
+    monkeypatch.setattr(X, "OUT", tmp_path)
+    monkeypatch.setattr(X, "RUNS", tmp_path)
+    monkeypatch.setattr(
+        X, "cases", lambda w, s, e: (b, np.stack([c] * n), np.stack([t] * n), np.zeros((n, 22, 8)), 1 + b // 2)
+    )
+    monkeypatch.setattr(X.H, "load", lambda *a: None)
+
     def prob(m, C, F):  # יודעת רק את מה שנחפר, ובמקומות של קירות היא פחות בטוחה
         return np.stack([[np.where(k, w * 0.98, 0.1 * t[0] + 0.05)] for w, k in C])
 
-    monkeypatch.setattr(X.H, 'prob', prob)
-    monkeypatch.setattr(X, 'threshold', lambda *a: pytest.fail('הסף חייב לבוא ממבני הפיתוח'))
-    np.savez(tmp_path / f'test_{N}.npz', P=np.packbits(np.stack([[t] * 4] * n), axis=-1), every=1, name='a+b@700')
-    (tmp_path / f'dev_{N}.json').write_text(json.dumps(dict(tau=2, threshold=0.2)))
-    X.score('test', str(N))
-    r = json.loads((tmp_path / f'test_{N}.json').read_text())
-    assert set(r['pass']) == {'G-1', 'G-2', 'G-3'} and r['threshold'] == 0.2 and r['whole']['against none'][X.CHOSEN]['diff'] > 0
-    with pytest.raises(AssertionError, match='tested already'):
-        X.score('test', str(N))
+    monkeypatch.setattr(X.H, "prob", prob)
+    monkeypatch.setattr(X, "threshold", lambda *a: pytest.fail("הסף חייב לבוא ממבני הפיתוח"))
+    np.savez(tmp_path / f"test_{N}.npz", P=np.packbits(np.stack([[t] * 4] * n), axis=-1), every=1, name="a+b@700")
+    (tmp_path / f"dev_{N}.json").write_text(json.dumps(dict(tau=2, threshold=0.2)))
+    X.score("test", str(N))
+    r = json.loads((tmp_path / f"test_{N}.json").read_text())
+    assert (
+        set(r["pass"]) == {"G-1", "G-2", "G-3"}
+        and r["threshold"] == 0.2
+        and r["whole"]["against none"][X.CHOSEN]["diff"] > 0
+    )
+    with pytest.raises(AssertionError, match="tested already"):
+        X.score("test", str(N))

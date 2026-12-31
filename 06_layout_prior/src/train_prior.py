@@ -37,15 +37,19 @@ from prior_model import PriorNet, n_params  # noqa: E402
 
 KINDS = ("random", "courtyard")
 MODES = ("window", "dropout")
-SEL = ("wall", "floor")          # המחלקות שלפיהן בוחרים נקודת שמירה
+SEL = ("wall", "floor")  # המחלקות שלפיהן בוחרים נקודת שמירה
 
 
 # ---------------------------------------------------------------- נתונים
 
+
 def fixed_samples(layouts: list[dict], base: int) -> list:
     """מסכות קבועות להערכה: כל פריסה בשני המצבים, rng לפי אינדקס (זהה בין הרצות)."""
-    return [make_sample(lay, mode, np.random.default_rng(base + 2 * i + j))
-            for i, lay in enumerate(layouts) for j, mode in enumerate(MODES)]
+    return [
+        make_sample(lay, mode, np.random.default_rng(base + 2 * i + j))
+        for i, lay in enumerate(layouts)
+        for j, mode in enumerate(MODES)
+    ]
 
 
 def epoch_arrays(layouts: list[dict], rng: np.random.Generator):
@@ -63,22 +67,29 @@ def epoch_arrays(layouts: list[dict], rng: np.random.Generator):
 def load_kind(kind: str, n: int) -> dict:
     n_tr, n_va = int(n * 0.8), int(n * 0.1)
     lays = [generate(kind, s) for s in range(n)]
-    train, val, test = lays[:n_tr], lays[n_tr:n_tr + n_va], lays[n_tr + n_va:]
+    train, val, test = lays[:n_tr], lays[n_tr : n_tr + n_va], lays[n_tr + n_va :]
     full = np.stack([rasterize(l["elements"]) & area_mask(l) for l in train])
     area = np.stack([area_mask(l) for l in train])
-    occ = full.sum((0, 2, 3)) / max(1, area.sum())                     # שכיחות כל מחלקה בתוך השטח
+    occ = full.sum((0, 2, 3)) / max(1, area.sum())  # שכיחות כל מחלקה בתוך השטח
     pw = np.clip(np.sqrt((1 - occ) / np.maximum(occ, 1e-4)), 1.0, 10.0)
-    return {"train": train, "val": fixed_samples(val, 1_000_000), "test": fixed_samples(test, 2_000_000),
-            "train_full": full, "train_area": area, "occupancy": occ, "pos_weight": pw}
+    return {
+        "train": train,
+        "val": fixed_samples(val, 1_000_000),
+        "test": fixed_samples(test, 2_000_000),
+        "train_full": full,
+        "train_area": area,
+        "occupancy": occ,
+        "pos_weight": pw,
+    }
 
 
 # ---------------------------------------------------------------- אימון
 
+
 def loss_fn(logits, target, area, pos_weight):
     """BCE (עם משקל לחיוביים) + Dice רך, שניהם רק על פיקסלים שבתוך השטח."""
     m = area[:, None]
-    bce = F.binary_cross_entropy_with_logits(logits, target, pos_weight=pos_weight.view(1, -1, 1, 1),
-                                             reduction="none")
+    bce = F.binary_cross_entropy_with_logits(logits, target, pos_weight=pos_weight.view(1, -1, 1, 1), reduction="none")
     bce = (bce * m).sum() / (m.sum() * logits.shape[1] + 1e-6)
     p = torch.sigmoid(logits) * m
     inter = (p * target).sum((0, 2, 3))
@@ -90,7 +101,7 @@ def loss_fn(logits, target, area, pos_weight):
 def predict(model, samples, device, bs: int = 256) -> np.ndarray:
     model.eval()
     X = np.stack([s.x for s in samples])
-    out = [(model(torch.from_numpy(X[i:i + bs]).to(device)) > 0).cpu().numpy() for i in range(0, len(X), bs)]
+    out = [(model(torch.from_numpy(X[i : i + bs]).to(device)) > 0).cpu().numpy() for i in range(0, len(X), bs)]
     return np.concatenate(out)
 
 
@@ -124,7 +135,7 @@ def train_one(kind, seed, data, device, epochs, bs, lr, log):
         X, T = epoch_arrays(data["train"], rng)
         perm, tot = rng.permutation(n), 0.0
         for i in range(0, n, bs):
-            idx = perm[i:i + bs]
+            idx = perm[i : i + bs]
             x, t = torch.from_numpy(X[idx]).to(device), torch.from_numpy(T[idx]).to(device)
             loss = loss_fn(model(x), t, x[:, 5], pw)
             opt.zero_grad(set_to_none=True)
@@ -137,13 +148,16 @@ def train_one(kind, seed, data, device, epochs, bs, lr, log):
             curve.append({"epoch": ep, "loss": tot / n, "val_iou_wall_floor": m})
             if m > best[0]:
                 best = (m, {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}, ep)
-            log(f"  [{kind} s{seed}] ep {ep:3d} loss {tot / n:.4f} val IoU(קיר,רצפה) {m:.3f} "
-                f"({time.time() - t0:.0f} ש')")
+            log(
+                f"  [{kind} s{seed}] ep {ep:3d} loss {tot / n:.4f} val IoU(קיר,רצפה) {m:.3f} "
+                f"({time.time() - t0:.0f} ש')"
+            )
     model.load_state_dict(best[1])
     return model, {"best_epoch": best[2], "best_val": best[0], "curve": curve, "seconds": time.time() - t0}
 
 
 # ---------------------------------------------------------------- סיכום
+
 
 def mean_sd(tables: list[dict]) -> dict:
     """ממוצע וסטיית תקן בין זרעים, לכל מצב/מחלקה/מדד."""
@@ -160,8 +174,10 @@ def mean_sd(tables: list[dict]) -> dict:
 
 
 def as_single(table: dict) -> dict:
-    return {m: {c: {k: ([v, 0.0] if isinstance(v, float) else v) for k, v in d.items()}
-                for c, d in table[m].items()} for m in table}
+    return {
+        m: {c: {k: ([v, 0.0] if isinstance(v, float) else v) for k, v in d.items()} for c, d in table[m].items()}
+        for m in table
+    }
 
 
 def headline(res: dict) -> list[str]:
@@ -181,13 +197,17 @@ def headline(res: dict) -> list[str]:
 
 # ---------------------------------------------------------------- איור
 
+
 def figure(path: Path, samples, cols: dict, n_rows: int = 4):
     import matplotlib
+
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+
     pal = np.array([[0.70, 0.15, 0.15], [0.85, 0.78, 0.55], [0.15, 0.45, 0.85], [0.15, 0.60, 0.25]])
-    pick = [i for i, s in enumerate(samples) if s.mode == "window"][:n_rows // 2] + \
-           [i for i, s in enumerate(samples) if s.mode == "dropout"][:n_rows - n_rows // 2]
+    pick = [i for i, s in enumerate(samples) if s.mode == "window"][: n_rows // 2] + [
+        i for i, s in enumerate(samples) if s.mode == "dropout"
+    ][: n_rows - n_rows // 2]
 
     def img(ch, s, show_known):
         area, known = s.x[5].astype(bool), s.x[4].astype(bool)
@@ -218,6 +238,7 @@ def figure(path: Path, samples, cols: dict, n_rows: int = 4):
 
 # ---------------------------------------------------------------- main
 
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=3000, help="פריסות לכל סוג (80/10/10)")
@@ -243,9 +264,11 @@ def main():
     t0 = time.time()
     data = {k: load_kind(k, args.n) for k in KINDS}
     for k in KINDS:
-        log(f"{k}: train {len(data[k]['train'])} val {len(data[k]['val'])} test {len(data[k]['test'])} "
+        log(
+            f"{k}: train {len(data[k]['train'])} val {len(data[k]['val'])} test {len(data[k]['test'])} "
             f"occupancy {dict(zip(CHANNELS, data[k]['occupancy'].round(3)))} "
-            f"pos_weight {data[k]['pos_weight'].round(2).tolist()}")
+            f"pos_weight {data[k]['pos_weight'].round(2).tolist()}"
+        )
     log(f"יצירת נתונים: {time.time() - t0:.0f} ש'")
 
     res = {tr: {te: {} for te in KINDS} for tr in KINDS}
@@ -289,16 +312,24 @@ def main():
     meta = {
         "what": 'פיילוט סינתטי: השלמת פריסה חלקית. אין בו שום חומר מהדו"חות האמיתיים.',
         "grid": {"cells": G, "m_per_cell": 0.25, "channels": CHANNELS},
-        "split": {k: {"train": len(data[k]["train"]), "val_samples": len(data[k]["val"]),
-                      "test_samples": len(data[k]["test"])} for k in KINDS},
-        "args": vars(args), "device": device, "torch": torch.__version__, "params": n_params(PriorNet()),
+        "split": {
+            k: {
+                "train": len(data[k]["train"]),
+                "val_samples": len(data[k]["val"]),
+                "test_samples": len(data[k]["test"]),
+            }
+            for k in KINDS
+        },
+        "args": vars(args),
+        "device": device,
+        "torch": torch.__version__,
+        "params": n_params(PriorNet()),
         "metrics_note": "micro על פיקסלי שכבת ההשלמה (שטח, לא ידוע, לא גלוי). [ממוצע, סטיית תקן] בין זרעים; "
-                        "none ו-nearest דטרמיניסטיים ולכן סטיית התקן 0.",
+        "none ו-nearest דטרמיניסטיים ולכן סטיית התקן 0.",
         "seconds_total": time.time() - t0,
     }
     with open(out / "layout_prior.json", "w", encoding="utf-8") as f:
-        json.dump({"meta": meta, "results": res, "runs": runs_info, "headline": lines}, f,
-                  ensure_ascii=False, indent=1)
+        json.dump({"meta": meta, "results": res, "runs": runs_info, "headline": lines}, f, ensure_ascii=False, indent=1)
     figure(out / "examples.png", fig_test, fig_cols)
     log(f"נשמר: {out / 'layout_prior.json'}, {out / 'examples.png'} ({time.time() - t0:.0f} ש')")
 

@@ -15,8 +15,12 @@ from common import NUM_CLASSES  # noqa: F401  (מוודא שנתיבי שלבי�
 from layout_core import Box, errors_only, validate
 
 PERIODS = ["Iron Age II", "Bronze Age", "Hellenistic", "Roman", "Byzantine", "Early Islamic", "Chalcolithic"]
-FLOORS = [("beaten-earth floor", "beaten earth floor"), ("white plaster floor", "white plaster floor"),
-          ("flagstone pavement", "flagstone pavement"), ("coarse mosaic floor", "coarse white mosaic floor")]
+FLOORS = [
+    ("beaten-earth floor", "beaten earth floor"),
+    ("white plaster floor", "white plaster floor"),
+    ("flagstone pavement", "flagstone pavement"),
+    ("coarse mosaic floor", "coarse white mosaic floor"),
+]
 ROUND_INST = [("tabun", "clay tabun oven"), ("hearth", "stone-lined hearth"), ("round basin", "round stone basin")]
 PITS = [("pit", "round pit"), ("refuse pit", "refuse pit"), ("silo", "round storage silo pit")]
 
@@ -27,8 +31,18 @@ class _Builder:
         self.elements: list[dict] = []
         self.count = {"wall": 0, "floor": 0, "installation": 0, "pit": 0}
 
-    def add(self, cls: str, x0: float, y0: float, x1: float, y1: float, shape: str = "rect",
-            subtype: str = "", phrase: str = "", min_size: float = 0.3) -> dict | None:
+    def add(
+        self,
+        cls: str,
+        x0: float,
+        y0: float,
+        x1: float,
+        y1: float,
+        shape: str = "rect",
+        subtype: str = "",
+        phrase: str = "",
+        min_size: float = 0.3,
+    ) -> dict | None:
         """מוסיף אלמנט אחרי חיתוך לגבולות השטח. צלע שנחתכה מסומנת כ-truncated."""
         S = self.S
         trunc = [s for s, cut in (("W", x0 < 0), ("S", y0 < 0), ("E", x1 > S), ("N", y1 > S)) if cut]
@@ -37,18 +51,26 @@ class _Builder:
             return None
         self.count[cls] += 1
         prefix = {"wall": "W", "floor": "F", "installation": "I", "pit": "P"}[cls]
-        el = {"id": f"{prefix}{self.count[cls]}", "class": cls, "subtype": subtype or cls, "phrase": phrase or cls,
-              "locus": None, "evidence": "attested",
-              "bbox": {"x": round(x0, 3), "y": round(y0, 3), "w": round(x1 - x0, 3), "h": round(y1 - y0, 3)},
-              "shape": shape, "dims_source": "stated", "position": "stated", "truncated": trunc,
-              "source_span": "synthetic"}
+        el = {
+            "id": f"{prefix}{self.count[cls]}",
+            "class": cls,
+            "subtype": subtype or cls,
+            "phrase": phrase or cls,
+            "locus": None,
+            "evidence": "attested",
+            "bbox": {"x": round(x0, 3), "y": round(y0, 3), "w": round(x1 - x0, 3), "h": round(y1 - y0, 3)},
+            "shape": shape,
+            "dims_source": "stated",
+            "position": "stated",
+            "truncated": trunc,
+            "source_span": "synthetic",
+        }
         self.elements.append(el)
         return el
 
     def overlaps(self, x0, y0, x1, y1, classes=("wall", "installation")) -> bool:
         b = Box(x0, y0, x1, y1)
-        return any(e["class"] in classes and b.intersection_area(Box.from_bbox(e["bbox"])) > 0
-                   for e in self.elements)
+        return any(e["class"] in classes and b.intersection_area(Box.from_bbox(e["bbox"])) > 0 for e in self.elements)
 
 
 def _wall_with_door(b: _Builder, horizontal: bool, fixed: float, a0: float, a1: float, t: float, door_p: float):
@@ -74,8 +96,12 @@ def _rooms(b: _Builder):
     y0 = rng.uniform(-2.0, S * 0.25)
     x1 = rng.uniform(S * 0.65, S + 2.0)
     y1 = rng.uniform(S * 0.65, S + 2.0)
-    for horizontal, fixed, a0, a1 in ((True, y0, x0, x1), (True, y1 - t, x0, x1),
-                                      (False, x0, y0 + t, y1 - t), (False, x1 - t, y0 + t, y1 - t)):
+    for horizontal, fixed, a0, a1 in (
+        (True, y0, x0, x1),
+        (True, y1 - t, x0, x1),
+        (False, x0, y0 + t, y1 - t),
+        (False, x1 - t, y0 + t, y1 - t),
+    ):
         if -t < fixed < S:  # צלע שנמצאת בתוך השטח (אחרת היא מחוץ לחפירה)
             _wall_with_door(b, horizontal, fixed, a0, a1, t, door_p=0.35)
     rooms = [(x0 + t, y0 + t, x1 - t, y1 - t)]
@@ -93,8 +119,15 @@ def _rooms(b: _Builder):
         if rng.random() < 0.85:
             sub, phr = rng.choice(FLOORS)
             b.add("floor", rx0, ry0, rx1, ry1, subtype=sub, phrase=phr)
-        _furnish(b, max(rx0, 0), max(ry0, 0), min(rx1, S), min(ry1, S), n_inst=rng.randint(0, 2),
-                 n_pit=rng.choice([0, 0, 1, 2]))
+        _furnish(
+            b,
+            max(rx0, 0),
+            max(ry0, 0),
+            min(rx1, S),
+            min(ry1, S),
+            n_inst=rng.randint(0, 2),
+            n_pit=rng.choice([0, 0, 1, 2]),
+        )
     # בורות מחוץ למבנה
     _pits(b, 0, 0, S, S, rng.choice([0, 1, 2]), avoid_floors=True)
 
@@ -110,12 +143,26 @@ def _open(b: _Builder):
         t = rng.uniform(0.5, 0.9)
         if rng.random() < 0.5:
             y = rng.uniform(0.5, S - 1.5)
-            b.add("wall", rng.uniform(-2, S * 0.3), y, rng.uniform(S * 0.6, S + 2), y + t,
-                  subtype="stone wall", phrase="stone wall")
+            b.add(
+                "wall",
+                rng.uniform(-2, S * 0.3),
+                y,
+                rng.uniform(S * 0.6, S + 2),
+                y + t,
+                subtype="stone wall",
+                phrase="stone wall",
+            )
         else:
             x = rng.uniform(0.5, S - 1.5)
-            b.add("wall", x, rng.uniform(-2, S * 0.3), x + t, rng.uniform(S * 0.6, S + 2),
-                  subtype="stone wall", phrase="stone wall")
+            b.add(
+                "wall",
+                x,
+                rng.uniform(-2, S * 0.3),
+                x + t,
+                rng.uniform(S * 0.6, S + 2),
+                subtype="stone wall",
+                phrase="stone wall",
+            )
     _furnish(b, 0, 0, S, S, n_inst=rng.randint(0, 2), n_pit=0)
     _pits(b, 0, 0, S, S, rng.randint(1, 5), avoid_floors=False)
 
@@ -173,8 +220,12 @@ def generate_layout(seed: int, max_tries: int = 50) -> dict:
             continue
         layout = {
             "schema_version": "1.1",
-            "source": {"id": f"synth_{seed:05d}", "language": "en", "period": rng.choice(PERIODS),
-                       "context": "domestic building" if template == "rooms" else "open-air activity area"},
+            "source": {
+                "id": f"synth_{seed:05d}",
+                "language": "en",
+                "period": rng.choice(PERIODS),
+                "context": "domestic building" if template == "rooms" else "open-air activity area",
+            },
             "area": {"label": "synthetic", "width_m": S, "height_m": S, "dims_source": "stated"},
             "elements": b.elements,
             "relations": [],

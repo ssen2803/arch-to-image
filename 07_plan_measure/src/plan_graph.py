@@ -21,6 +21,7 @@
 את שני המסווגים מאמנים על תוכניות סינתטיות, והתוויות נלקחות מהאמת של המחולל, בלי תיוג אנושי
 (src/train_graph.py). העיבוד המקדים והסופי זהים לגרסה 4 (plan_cv.prepare, plan_cv.finish_graph).
 """
+
 from __future__ import annotations
 
 import pickle
@@ -35,47 +36,85 @@ from scipy.spatial import ConvexHull, Delaunay, cKDTree
 from plan_cv import _glyphs
 
 STYLE_LIST = ["stone_by_stone_outline", "stone_by_stone_filled", "solid_fill", "two_parallel_lines"]
-GMAX_M = 1.0          # קשתות רק בין רכיבים שהשפות שלהם קרובות מזה
-K_NEIGH = 8           # לכל צומת לכל היותר כמה קשתות (לשכנים הקרובים ביותר)
-MIN_DIAG_M = 0.05     # רכיב קטן מזה (נקודה, רעש) לא נכנס לגרף
-STONE_MAX_M2 = 1.5    # רכיב ממולא קטן מזה נחשב לאבן: ממלאים אותו, ואם הוא פתוח גם את המעטפת שלו
-BAND_TOL_M = 0.10     # בגישור: נקודות השפה שקרובות לצד השני עד המרחק בין הרכיבים ועוד זה
-SPLIT_M = 2.0        # רכיב שהאלכסון שלו ארוך מזה (רשת של קווים, קירות של שני קווים שמחוברים לגבול החפירה)
-TILE_M = 1.0         # נחתך לאריחים בגודל הזה, וכל חתיכה היא צומת נפרד
-W_KEEP = 0.2         # ברירת המחדל של read_loci (חלק תוויות ה-W שנשארות). ניסוי הרגישות של גרסה 6 קובע 1.0
-ANCHOR_M = 0.5       # גרסה 6ב: עוגן W הוא הצומת שהשפה שלו הכי קרובה למרכז התווית, אם המרחק עד זה
-HOP_CAP = 10         # גרסה 6ב: תקרה למרחק בצעדים מעוגן
+GMAX_M = 1.0  # קשתות רק בין רכיבים שהשפות שלהם קרובות מזה
+K_NEIGH = 8  # לכל צומת לכל היותר כמה קשתות (לשכנים הקרובים ביותר)
+MIN_DIAG_M = 0.05  # רכיב קטן מזה (נקודה, רעש) לא נכנס לגרף
+STONE_MAX_M2 = 1.5  # רכיב ממולא קטן מזה נחשב לאבן: ממלאים אותו, ואם הוא פתוח גם את המעטפת שלו
+BAND_TOL_M = 0.10  # בגישור: נקודות השפה שקרובות לצד השני עד המרחק בין הרכיבים ועוד זה
+SPLIT_M = 2.0  # רכיב שהאלכסון שלו ארוך מזה (רשת של קווים, קירות של שני קווים שמחוברים לגבול החפירה)
+TILE_M = 1.0  # נחתך לאריחים בגודל הזה, וכל חתיכה היא צומת נפרד
+W_KEEP = 0.2  # ברירת המחדל של read_loci (חלק תוויות ה-W שנשארות). ניסוי הרגישות של גרסה 6 קובע 1.0
+ANCHOR_M = 0.5  # גרסה 6ב: עוגן W הוא הצומת שהשפה שלו הכי קרובה למרכז התווית, אם המרחק עד זה
+HOP_CAP = 10  # גרסה 6ב: תקרה למרחק בצעדים מעוגן
 CHAIN_NAMES = ["ch_anchor", "ch_hop", "ch_ink_m2", "ch_extent_m", "ch_n_anchor"]
 
-NODE_NAMES = ["log_ink_m2", "log_filled_m2", "ring", "log_hull_m2", "solidity", "major_m", "minor_m", "elong",
-              "h_m", "w_m", "stroke_max_m", "stroke_mean_m", "ends", "ends_per_m", "h_text", "w_text", "glyph",
-              "has_text_h", "gray_mean", "ink_density_1m", "log_s"] + [f"style_{k}" for k in STYLE_LIST] + \
-             ["dist_L_m", "dist_W_m", "L_inside", "has_L"] + \
-             ["nn_gap_m", "n_within_0.3m", "n_within_1m", "nbr_dlogfilled", "nbr_ring_frac", "nbr_align"]
+NODE_NAMES = (
+    [
+        "log_ink_m2",
+        "log_filled_m2",
+        "ring",
+        "log_hull_m2",
+        "solidity",
+        "major_m",
+        "minor_m",
+        "elong",
+        "h_m",
+        "w_m",
+        "stroke_max_m",
+        "stroke_mean_m",
+        "ends",
+        "ends_per_m",
+        "h_text",
+        "w_text",
+        "glyph",
+        "has_text_h",
+        "gray_mean",
+        "ink_density_1m",
+        "log_s",
+    ]
+    + [f"style_{k}" for k in STYLE_LIST]
+    + ["dist_L_m", "dist_W_m", "L_inside", "has_L"]
+    + ["nn_gap_m", "n_within_0.3m", "n_within_1m", "nbr_dlogfilled", "nbr_ring_frac", "nbr_align"]
+)
 _PAIR = ["log_filled_m2", "ring", "stroke_max_m", "elong", "ends", "glyph", "solidity", "ink_density_1m"]
-EDGE_NAMES = ["gap_m", "gap_rel_mean", "gap_rel_min", "size_ratio"] + [f"{k}_{f}" for k in _PAIR for f in ("min", "max")] + \
-             ["seg_ink", "seg_ink0", "seg_gray", "seg_light", "cos_a", "cos_b", "cos_ab", "crowd", "log_s", "seg_L_m", "mid_W_m"] + \
-             [f"style_{k}" for k in STYLE_LIST]
+EDGE_NAMES = (
+    ["gap_m", "gap_rel_mean", "gap_rel_min", "size_ratio"]
+    + [f"{k}_{f}" for k in _PAIR for f in ("min", "max")]
+    + [
+        "seg_ink",
+        "seg_ink0",
+        "seg_gray",
+        "seg_light",
+        "cos_a",
+        "cos_b",
+        "cos_ab",
+        "crowd",
+        "log_s",
+        "seg_L_m",
+        "mid_W_m",
+    ]
+    + [f"style_{k}" for k in STYLE_LIST]
+)
 
 
 @dataclass
 class Graph:
-    lab: np.ndarray       # תוויות הרכיבים (ndi.label על הדיו אחרי העיבוד המקדים)
-    ids: np.ndarray       # מספר הרכיב של כל צומת
-    sl: list              # מלבן חוסם של כל צומת
-    X: np.ndarray         # וקטור התכונות של כל צומת
-    pts: list             # דגימה של נקודות השפה של כל צומת (y, x), בקואורדינטות של התמונה
+    lab: np.ndarray  # תוויות הרכיבים (ndi.label על הדיו אחרי העיבוד המקדים)
+    ids: np.ndarray  # מספר הרכיב של כל צומת
+    sl: list  # מלבן חוסם של כל צומת
+    X: np.ndarray  # וקטור התכונות של כל צומת
+    pts: list  # דגימה של נקודות השפה של כל צומת (y, x), בקואורדינטות של התמונה
     filled_m2: np.ndarray
     ring: np.ndarray
     hull_m2: np.ndarray
-    poly: list            # קודקודי המעטפת הקמורה (x, y) במלבן החוסם, או None
-    E: np.ndarray         # קשתות: זוגות של אינדקסי צמתים (i < j)
-    EP: np.ndarray        # הנקודות הקרובות: ya, xa (על i), yb, xb (על j)
-    F: np.ndarray         # וקטור התכונות של כל קשת
+    poly: list  # קודקודי המעטפת הקמורה (x, y) במלבן החוסם, או None
+    E: np.ndarray  # קשתות: זוגות של אינדקסי צמתים (i < j)
+    EP: np.ndarray  # הנקודות הקרובות: ya, xa (על i), yb, xb (על j)
+    F: np.ndarray  # וקטור התכונות של כל קשת
     s: float
     shape: tuple
-    Lc: np.ndarray        # מרכזי תוויות L (y, x)
-    Wc: np.ndarray | None = None   # מרכזי תוויות W (y, x). גרסה 6ב
+    Lc: np.ndarray  # מרכזי תוויות L (y, x)
+    Wc: np.ndarray | None = None  # מרכזי תוויות W (y, x). גרסה 6ב
 
 
 def _style_vec(style):
@@ -97,7 +136,9 @@ def build(ctx: dict, neighbors: str = "knn") -> Graph:
     cell = max(1, int(round(0.04 * s)))
     th = text_h or 0.0
     loci = ctx.get("loci") or []
-    cen = lambda k: np.asarray([[(b["box"][1] + b["box"][3]) / 2, (b["box"][0] + b["box"][2]) / 2] for b in loci if b.get("kind") == k], float).reshape(-1, 2)
+    cen = lambda k: np.asarray(
+        [[(b["box"][1] + b["box"][3]) / 2, (b["box"][0] + b["box"][2]) / 2] for b in loci if b.get("kind") == k], float
+    ).reshape(-1, 2)
     Lc, Wc = cen("L"), cen("W")
     TL, TW = (cKDTree(Lc) if len(Lc) else None), (cKDTree(Wc) if len(Wc) else None)
     CAP = 3.0
@@ -121,7 +162,7 @@ def build(ctx: dict, neighbors: str = "knn") -> Graph:
             try:
                 H = ConvexHull(np.stack([bx, by], 1).astype(float))
                 hull_area, poly = max(float(H.volume), float(filled)), np.stack([bx, by], 1)[H.vertices]
-            except Exception:       # נקודות על קו אחד
+            except Exception:  # נקודות על קו אחד
                 pass
         ys, xs = np.nonzero(fm)
         if len(ys) >= 3:
@@ -142,19 +183,47 @@ def build(ctx: dict, neighbors: str = "knn") -> Graph:
         dL = min(CAP, TL.query(P_)[0].min() / s) if TL is not None else CAP
         dW = min(CAP, TW.query(P_)[0].min() / s) if TW is not None else CAP
         Lin = 0.0
-        for (ly, lx) in Lc:
+        for ly, lx in Lc:
             yy_, xx_ = int(ly) - sl[0].start, int(lx) - sl[1].start
             if 0 <= yy_ < h and 0 <= xx_ < w and fm[yy_, xx_]:
                 Lin += 1
-        rows.append([np.log(a / s / s + 1e-6), np.log(filled / s / s + 1e-6), ring, np.log(hull_area / s / s + 1e-6),
-                     filled / max(hull_area, 1.0), major / s, minor / s, minor / max(major, 1e-6), h / s, w / s,
-                     2 * maxdt / s, 2 * meandt / s, float(ends[i]), ends[i] / max(length_m, 0.02),
-                     h / th if th else 0.0, w / th if th else 0.0, float(i in glyph), float(th > 0),
-                     float(g[sl][comp].mean()) / 255.0, float(dens[cy, cx]), np.log(s)] + sv + [dL, dW, Lin, float(len(Lc) > 0)])
-        ids.append(i); sls.append(sl); filled_l.append(filled / s / s); ring_l.append(ring)
-        hull_l.append(hull_area / s / s); poly_l.append(poly); ang_l.append(ang); diag_l.append(diag)
+        rows.append(
+            [
+                np.log(a / s / s + 1e-6),
+                np.log(filled / s / s + 1e-6),
+                ring,
+                np.log(hull_area / s / s + 1e-6),
+                filled / max(hull_area, 1.0),
+                major / s,
+                minor / s,
+                minor / max(major, 1e-6),
+                h / s,
+                w / s,
+                2 * maxdt / s,
+                2 * meandt / s,
+                float(ends[i]),
+                ends[i] / max(length_m, 0.02),
+                h / th if th else 0.0,
+                w / th if th else 0.0,
+                float(i in glyph),
+                float(th > 0),
+                float(g[sl][comp].mean()) / 255.0,
+                float(dens[cy, cx]),
+                np.log(s),
+            ]
+            + sv
+            + [dL, dW, Lin, float(len(Lc) > 0)]
+        )
+        ids.append(i)
+        sls.append(sl)
+        filled_l.append(filled / s / s)
+        ring_l.append(ring)
+        hull_l.append(hull_area / s / s)
+        poly_l.append(poly)
+        ang_l.append(ang)
+        diag_l.append(diag)
     N = len(ids)
-    X = np.asarray(rows, float).reshape(N, len(NODE_NAMES) - 6)    # 6 עמודות ההקשר מתווספות בסוף
+    X = np.asarray(rows, float).reshape(N, len(NODE_NAMES) - 6)  # 6 עמודות ההקשר מתווספות בסוף
     ang_a, diag_a = np.asarray(ang_l), np.asarray(diag_l)
     E, EP, F = np.zeros((0, 2), int), np.zeros((0, 4)), np.zeros((0, len(EDGE_NAMES)))
     ctxf = np.zeros((N, 6))
@@ -193,7 +262,7 @@ def build(ctx: dict, neighbors: str = "knn") -> Graph:
                 if key not in best or best[key][0] > ds[t]:
                     a_, b_ = (pa[t], pb[t]) if i < j else (pb[t], pa[t])
                     best[key] = (float(ds[t]), a_, b_)
-        if dl is not None:          # גרסה 6א: הקשתות והשכנים מהטריאנגולציה, לא מ-K הקרובים
+        if dl is not None:  # גרסה 6א: הקשתות והשכנים מהטריאנגולציה, לא מ-K הקרובים
             for (i, j), (d_, a_, b_) in dl.items():
                 best[(i, j)] = (d_, a_, b_)
                 nbrs[i].append((j, b_ - a_))
@@ -227,17 +296,49 @@ def build(ctx: dict, neighbors: str = "knn") -> Graph:
                 for k in _PAIR:
                     a_, b_ = X[i, pi[k]], X[j, pi[k]]
                     pair += [min(a_, b_), max(a_, b_)]
-                rowsE.append([d / s, d / ((diag_a[i] + diag_a[j]) / 2), d / min(diag_a[i], diag_a[j]),
-                              min(fi, fj) / max(fi, fj, 1e-9)] + pair +
-                             [float(ink_f[yy[inner], xx[inner]].mean()), float(ink0_f[yy[inner], xx[inner]].mean()),
-                              float(g[yy, xx].mean()) / 255.0, float(light[yy[inner], xx[inner]].mean()),
-                              abs(np.cos(ang_a[i] - va)), abs(np.cos(ang_a[j] - va)), abs(np.cos(ang_a[i] - ang_a[j])),
-                              float(crowd), np.log(s), _seg_dist(Lc, ya, xa, yb, xb, s, CAP),
-                              min(CAP, float(np.hypot(Wc[:, 0] - mid[0], Wc[:, 1] - mid[1]).min()) / s) if len(Wc) else CAP] + sv)
+                rowsE.append(
+                    [
+                        d / s,
+                        d / ((diag_a[i] + diag_a[j]) / 2),
+                        d / min(diag_a[i], diag_a[j]),
+                        min(fi, fj) / max(fi, fj, 1e-9),
+                    ]
+                    + pair
+                    + [
+                        float(ink_f[yy[inner], xx[inner]].mean()),
+                        float(ink0_f[yy[inner], xx[inner]].mean()),
+                        float(g[yy, xx].mean()) / 255.0,
+                        float(light[yy[inner], xx[inner]].mean()),
+                        abs(np.cos(ang_a[i] - va)),
+                        abs(np.cos(ang_a[j] - va)),
+                        abs(np.cos(ang_a[i] - ang_a[j])),
+                        float(crowd),
+                        np.log(s),
+                        _seg_dist(Lc, ya, xa, yb, xb, s, CAP),
+                        min(CAP, float(np.hypot(Wc[:, 0] - mid[0], Wc[:, 1] - mid[1]).min()) / s) if len(Wc) else CAP,
+                    ]
+                    + sv
+                )
             F = np.asarray(rowsE, float)
     X = np.concatenate([X, ctxf], 1) if N else np.zeros((0, len(NODE_NAMES)))
-    return Graph(lab, np.asarray(ids, int), sls, X, pts, np.asarray(filled_l), np.asarray(ring_l), np.asarray(hull_l),
-                 poly_l, E, EP, F, s, ink.shape, Lc, Wc)
+    return Graph(
+        lab,
+        np.asarray(ids, int),
+        sls,
+        X,
+        pts,
+        np.asarray(filled_l),
+        np.asarray(ring_l),
+        np.asarray(hull_l),
+        poly_l,
+        E,
+        EP,
+        F,
+        s,
+        ink.shape,
+        Lc,
+        Wc,
+    )
 
 
 def _delaunay_pairs(allp: np.ndarray, own: np.ndarray, R: float) -> dict | None:
@@ -248,7 +349,7 @@ def _delaunay_pairs(allp: np.ndarray, own: np.ndarray, R: float) -> dict | None:
         return None
     try:
         tri = Delaunay(allp)
-    except Exception:          # QhullError: כל הנקודות על קו אחד
+    except Exception:  # QhullError: כל הנקודות על קו אחד
         return None
     S = tri.simplices
     e = np.concatenate([S[:, [0, 1]], S[:, [1, 2]], S[:, [0, 2]]])
@@ -264,8 +365,10 @@ def _delaunay_pairs(allp: np.ndarray, own: np.ndarray, R: float) -> dict | None:
     order = np.lexsort((d, oj, oi))
     e, d, oi, oj = e[order], d[order], oi[order], oj[order]
     first = np.r_[True, (oi[1:] != oi[:-1]) | (oj[1:] != oj[:-1])]
-    return {(int(a), int(b)): (float(dd), allp[p].copy(), allp[q].copy())
-            for a, b, dd, (p, q) in zip(oi[first], oj[first], d[first], e[first])}
+    return {
+        (int(a), int(b)): (float(dd), allp[p].copy(), allp[q].copy())
+        for a, b, dd, (p, q) in zip(oi[first], oj[first], d[first], e[first])
+    }
 
 
 def w_anchors(pts: list, Wc: np.ndarray | None, s: float) -> np.ndarray:
@@ -278,14 +381,25 @@ def w_anchors(pts: list, Wc: np.ndarray | None, s: float) -> np.ndarray:
     return np.unique(own[k[d <= ANCHOR_M * s]]).astype(int)
 
 
-def chain_features(N: int, E: np.ndarray, pn: np.ndarray, pe: np.ndarray, t_node: float, t_edge: float,
-                   anchors: np.ndarray, ink_m2: np.ndarray, boxes: np.ndarray, s: float) -> np.ndarray:
+def chain_features(
+    N: int,
+    E: np.ndarray,
+    pn: np.ndarray,
+    pe: np.ndarray,
+    t_node: float,
+    t_edge: float,
+    anchors: np.ndarray,
+    ink_m2: np.ndarray,
+    boxes: np.ndarray,
+    s: float,
+) -> np.ndarray:
     """גרסה 6ב: תכונות יחסיות לכל צומת, על גרף הקיר ששלב 1 חזה (צמתים עם pn >= t_node, וקשתות עם pe >= t_edge
     ששני הקצוות שלהן בגרף). שרשרת = רכיב הקשירות של הצומת בגרף הזה (צומת שלא נחזה כקיר: שרשרת של עצמו).
     העמודות (CHAIN_NAMES): האם יש בשרשרת עוגן W, מרחק בצעדים לעוגן (עד HOP_CAP), שטח הדיו של השרשרת במ"ר,
     האורך שלה במטרים (האלכסון של המלבן החוסם את כל הצמתים שלה), ומספר העוגנים בה. boxes: y0, y1, x0, x1."""
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import connected_components, dijkstra
+
     if N == 0:
         return np.zeros((0, len(CHAIN_NAMES)))
     wall = pn >= t_node
@@ -300,8 +414,10 @@ def chain_features(N: int, E: np.ndarray, pn: np.ndarray, pe: np.ndarray, t_node
     B = np.asarray(boxes, float).reshape(N, 4)
     y0, x0 = np.full(nc, np.inf), np.full(nc, np.inf)
     y1, x1 = np.full(nc, -np.inf), np.full(nc, -np.inf)
-    np.minimum.at(y0, comp, B[:, 0]); np.maximum.at(y1, comp, B[:, 1])
-    np.minimum.at(x0, comp, B[:, 2]); np.maximum.at(x1, comp, B[:, 3])
+    np.minimum.at(y0, comp, B[:, 0])
+    np.maximum.at(y1, comp, B[:, 1])
+    np.minimum.at(x0, comp, B[:, 2])
+    np.maximum.at(x1, comp, B[:, 3])
     ext = np.hypot(y1 - y0, x1 - x0) / s
     hop = np.full(N, float(HOP_CAP))
     if anc.any():
@@ -330,8 +446,10 @@ def edge2_matrix(F: np.ndarray, E: np.ndarray, pn2: np.ndarray, pe1: np.ndarray,
         return np.zeros((0, F.shape[1] + 3 + 2 * len(CHAIN_NAMES)))
     a, b = pn2[E[:, 0]], pn2[E[:, 1]]
     ca, cb = CF[E[:, 0]], CF[E[:, 1]]
-    return np.concatenate([F, np.minimum(a, b)[:, None], np.maximum(a, b)[:, None], pe1[:, None],
-                           np.minimum(ca, cb), np.maximum(ca, cb)], 1)
+    return np.concatenate(
+        [F, np.minimum(a, b)[:, None], np.maximum(a, b)[:, None], pe1[:, None], np.minimum(ca, cb), np.maximum(ca, cb)],
+        1,
+    )
 
 
 def _split_big(lab: np.ndarray, n: int, s: float) -> tuple[np.ndarray, int]:
@@ -367,6 +485,7 @@ def read_loci(meta: dict, boxes_read: list | None, w_keep: float | None = None) 
     בתוכניות האמיתיות W נדירה (0 עד 5 לתוכנית, מול כ-12 L בחציון), ובמחולל יש W ליד כל קיר. לכן נשארת רק
     w_keep מתוויות ה-W, בהגרלה קבועה לכל תוכנית, באימון ובהערכה כאחד."""
     import random
+
     w_keep = W_KEEP if w_keep is None else w_keep
     if not boxes_read:
         return []
@@ -383,7 +502,9 @@ def read_loci(meta: dict, boxes_read: list | None, w_keep: float | None = None) 
     return out
 
 
-def labels(G: Graph, wall: np.ndarray, other: np.ndarray | None, edge_mode: str = "segment") -> tuple[np.ndarray, np.ndarray]:
+def labels(
+    G: Graph, wall: np.ndarray, other: np.ndarray | None, edge_mode: str = "segment"
+) -> tuple[np.ndarray, np.ndarray]:
     """תוויות מהאמת של המחולל. צומת: 1 אם לפחות חצי מהדיו שלו בתוך קיר (בשוליים של 3 ס"מ), -1 (לא נכנס לאימון)
     אם הוא בעיקר מתקן או בור, אחרת 0. קשת: 1 אם שני הצמתים קיר, ולפחות 70% מהרווח ביניהם בתוך קיר.
     edge_mode="drawn" (גרסה 5.3): במקום הקטע הישר, 70% מהפיקסלים שהגישור המצויר מוסיף. כך היעד של המסווג
@@ -447,7 +568,7 @@ def render(G: Graph, pos: np.ndarray, epos: np.ndarray, bridge: str = "hull") ->
             ya, xa, yb, xb = G.EP[k]
             poly, d = _bridge_poly(G, k)
             if len(G.Lc) and _covers(poly, (xa, ya, xb, yb), G.Lc, G.s):
-                continue           # גישור שמכסה מרכז של תווית L: לוקוס הוא שטח פתוח, לא קיר
+                continue  # גישור שמכסה מרכז של תווית L: לוקוס הוא שטח פתוח, לא קיר
             if bridge != "hull":
                 _clipped_bridge(m, G, i, j, poly, (xa, ya, xb, yb), d, tol, bridge)
             elif poly:
@@ -496,14 +617,14 @@ def _drawn_added(G: Graph, k: int, W: np.ndarray) -> float | None:
     return float(W[y0:y1, x0:x1][add].mean()) if add.any() else None
 
 
-COS_BETWEEN = -0.5     # גרסה 5.2: זווית של 120 מעלות לפחות. נקבע מראש ב-results/v5_criteria.md, לא כוונן
+COS_BETWEEN = -0.5  # גרסה 5.2: זווית של 120 מעלות לפחות. נקבע מראש ב-results/v5_criteria.md, לא כוונן
 
 
 def _clipped_bridge(m: np.ndarray, G: Graph, i: int, j: int, poly, seg, d: float, tol: float, mode: str):
     """מצייר את הגישור לתוך m, רק בחלק שעובר את התנאי של mode (ראו render)."""
     xa, ya, xb, yb = seg
     P = np.asarray(poly) if poly else np.asarray([(xa, ya), (xb, yb)])
-    pad = int(np.ceil(d + tol)) + 3       # הנקודה הקרובה בכל רכיב, לכל נקודה בגישור, נמצאת בתוך החלון
+    pad = int(np.ceil(d + tol)) + 3  # הנקודה הקרובה בכל רכיב, לכל נקודה בגישור, נמצאת בתוך החלון
     x0, y0 = max(0, int(P[:, 0].min()) - pad), max(0, int(P[:, 1].min()) - pad)
     x1, y1 = min(G.shape[1], int(P[:, 0].max()) + pad + 1), min(G.shape[0], int(P[:, 1].max()) + pad + 1)
     im = Image.new("1", (x1 - x0, y1 - y0), 0)
@@ -530,7 +651,7 @@ def _covers(poly, seg, Lc: np.ndarray, s: float) -> bool:
     xa, ya, xb, yb = seg
     if not poly:
         return _seg_dist(Lc, ya, xa, yb, xb, s, 1.0) * s <= max(2.0, 0.025 * s)
-    P = np.asarray(poly)          # (x, y)
+    P = np.asarray(poly)  # (x, y)
     x0, y0 = P.min(0)
     x1, y1 = P.max(0)
     inside = [(ly, lx) for ly, lx in Lc if x0 <= lx <= x1 and y0 <= ly <= y1]
@@ -545,11 +666,21 @@ def _covers(poly, seg, Lc: np.ndarray, s: float) -> bool:
 class GraphModel:
     """שני המסווגים והספים. decide(ctx) מחזיר את המסכה לפני העיבוד הסופי, כמו ש-plan_cv.structure_mask מצפה."""
 
-    def __init__(self, node_clf, edge_clf, t_node: float = 0.5, t_edge: float = 0.5, tag: str = "v5", bridge: str = "hull",
-                 use_loci: bool = True, neighbors: str = "knn", stage2: dict | None = None):
+    def __init__(
+        self,
+        node_clf,
+        edge_clf,
+        t_node: float = 0.5,
+        t_edge: float = 0.5,
+        tag: str = "v5",
+        bridge: str = "hull",
+        use_loci: bool = True,
+        neighbors: str = "knn",
+        stage2: dict | None = None,
+    ):
         self.node_clf, self.edge_clf, self.t_node, self.t_edge, self.tag = node_clf, edge_clf, t_node, t_edge, tag
-        self.bridge, self.use_loci = bridge, use_loci     # use_loci=False: ניסוי הביקורת, בלי תוויות W/L
-        self.neighbors = neighbors     # "knn" (גרסה 5) או "delaunay" (גרסה 6)
+        self.bridge, self.use_loci = bridge, use_loci  # use_loci=False: ניסוי הביקורת, בלי תוויות W/L
+        self.neighbors = neighbors  # "knn" (גרסה 5) או "delaunay" (גרסה 6)
         # גרסה 6ב: {"node", "edge": המסווגים של שלב 2, "t1_node", "t1_edge": הספים של שלב 1 לגרף הקיר}.
         # אז t_node ו-t_edge הם הספים על ההסתברויות של שלב 2.
         self.stage2 = stage2
@@ -575,20 +706,51 @@ class GraphModel:
 
     def with_thresholds(self, t_node: float, t_edge: float, bridge: str | None = None) -> "GraphModel":
         b = self.bridge if bridge is None else bridge
-        return GraphModel(self.node_clf, self.edge_clf, t_node, t_edge, f"{self.tag}:{t_node}:{t_edge}" + (f":{b}" if b != "hull" else ""), b, self.use_loci,
-                          self.neighbors, self.stage2)
+        return GraphModel(
+            self.node_clf,
+            self.edge_clf,
+            t_node,
+            t_edge,
+            f"{self.tag}:{t_node}:{t_edge}" + (f":{b}" if b != "hull" else ""),
+            b,
+            self.use_loci,
+            self.neighbors,
+            self.stage2,
+        )
 
     def save(self, path: Path):
-        Path(path).write_bytes(pickle.dumps({"node": self.node_clf, "edge": self.edge_clf, "t_node": self.t_node,
-                                             "t_edge": self.t_edge, "tag": self.tag, "bridge": self.bridge,
-                                             "use_loci": self.use_loci, "neighbors": self.neighbors, "stage2": self.stage2}))
+        Path(path).write_bytes(
+            pickle.dumps(
+                {
+                    "node": self.node_clf,
+                    "edge": self.edge_clf,
+                    "t_node": self.t_node,
+                    "t_edge": self.t_edge,
+                    "tag": self.tag,
+                    "bridge": self.bridge,
+                    "use_loci": self.use_loci,
+                    "neighbors": self.neighbors,
+                    "stage2": self.stage2,
+                }
+            )
+        )
 
     @staticmethod
     def load(path: Path) -> "GraphModel":
-        # pickle מריץ קוד בטעינה. נטען רק קובץ שהפרויקט הזה אימן בעצמו (models/, מ-train_graph.py), אף פעם לא קובץ ממקור אחר.
+        # pickle מריץ קוד בטעינה. נטען רק קובץ שהפרויקט הזה אימן בעצמו (models/, מ-train_graph.py), אף פעם לא
+        # קובץ ממקור אחר.
         d = pickle.loads(Path(path).read_bytes())
-        return GraphModel(d["node"], d["edge"], d["t_node"], d["t_edge"], d["tag"], d.get("bridge", "hull"),
-                          d.get("use_loci", True), d.get("neighbors", "knn"), d.get("stage2"))
+        return GraphModel(
+            d["node"],
+            d["edge"],
+            d["t_node"],
+            d["t_edge"],
+            d["tag"],
+            d.get("bridge", "hull"),
+            d.get("use_loci", True),
+            d.get("neighbors", "knn"),
+            d.get("stage2"),
+        )
 
 
 MODEL_PATH = Path(__file__).resolve().parents[1] / "models" / "plan_graph_v5.pkl"

@@ -1,7 +1,7 @@
 """מה כל קובץ קוד עושה: src/README.md לכל שלב, מהשורה הראשונה של כל קובץ.
 
-  python -X utf8 tools/index_code.py          כותב את הקבצים
-  python -X utf8 tools/index_code.py --check   רק בודק שהם מעודכנים (קוד יציאה 1 אם לא)
+python -X utf8 tools/index_code.py          כותב את הקבצים
+python -X utf8 tools/index_code.py --check   רק בודק שהם מעודכנים (קוד יציאה 1 אם לא)
 """
 
 import ast
@@ -11,7 +11,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 STAGES = ("06_layout_prior", "07_plan_measure", "08_reconstruction")
-START = ("server", "run_folder", "paint_period", "export", "quarter")      # מה שהמשתמש מפעיל. כל מה שהם מייבאים הוא המערכת
+# מה שהמשתמש מפעיל. כל מה שהם מייבאים הוא המערכת
+START = ("server", "run_folder", "paint_period", "export", "quarter")
 
 
 def names(tree):
@@ -51,9 +52,23 @@ def system(files):
     return seen
 
 
+WIDTH = 107  # שורת תיעוד נשברת ב-110 תווים, כולל שלושת הגרשיים שלפניה
+
+
+def first(text):
+    """השורה הראשונה של התיעוד. שורה שנשברה רק כי נגמר בה המקום ממשיכה בשורה הבאה."""
+    lines = text.strip().split("\n")
+    out = last = lines[0]
+    for line in lines[1:]:
+        if not line.strip() or len(last) + 1 + len(line.split()[0]) <= WIDTH:
+            break
+        out, last = f"{out.rstrip()} {line.strip()}", line
+    return out
+
+
 def about(path, tree):
     """השורה הראשונה של התיעוד, עם קישור לכל קובץ שהיא מזכירה."""
-    line = (ast.get_docstring(tree) or "").strip().split("\n")[0]
+    line = first(ast.get_docstring(tree) or "")
     line = re.split(r"\s+python (?:src|app|tools)/", line)[0].strip().replace("|", "\\|")
     stage = path.parents[1]
 
@@ -69,8 +84,16 @@ def about(path, tree):
 
 def page(stage, files, used):
     rows = {k[1]: v for k, v in files.items() if k[0] == stage}
-    groups = (("מה שהיישום טוען", [n for n in rows if (stage, n) in used]), ("אימון, ניסויים ומבחנים", [n for n in rows if (stage, n) not in used]))
-    out = [f"# {stage}: מה כל קובץ עושה", "", "נבנה מהשורה הראשונה של כל קובץ (`python tools/index_code.py`). איך הכול מתחבר: [README של השלב](../README.md).", ""]
+    groups = (
+        ("מה שהיישום טוען", [n for n in rows if (stage, n) in used]),
+        ("אימון, ניסויים ומבחנים", [n for n in rows if (stage, n) not in used]),
+    )
+    out = [
+        f"# {stage}: מה כל קובץ עושה",
+        "",
+        "נבנה מהשורה הראשונה של כל קובץ (`python tools/index_code.py`). איך הכול מתחבר: [README של השלב](../README.md).",
+        "",
+    ]
     for title, group in groups:
         if group:
             out += [f"## {title}", "", "| קובץ | |", "|---|---|"]
@@ -84,7 +107,11 @@ def page(stage, files, used):
 
 def main(check):
     files = modules()
-    used, old, empty = system(files), [], [str(f.relative_to(ROOT)) for f, t in files.values() if not ast.get_docstring(t)]
+    used, old, empty = (
+        system(files),
+        [],
+        [str(f.relative_to(ROOT)) for f, t in files.values() if not ast.get_docstring(t)],
+    )
     for stage in STAGES:
         f, text = ROOT / stage / "src/README.md", page(stage, files, used)
         if not f.exists() or f.read_text(encoding="utf-8") != text:

@@ -51,6 +51,7 @@ T_STEPS = 1000
 
 # ---------------------------------------------------------------- לוח רעש
 
+
 def cosine_alpha_bar(T: int = T_STEPS, s: float = 0.008) -> np.ndarray:
     """ab_t לכל t=0..T-1 (Nichol & Dhariwal 2021)."""
     t = np.arange(T + 1) / T
@@ -61,6 +62,7 @@ def cosine_alpha_bar(T: int = T_STEPS, s: float = 0.008) -> np.ndarray:
 
 
 # ---------------------------------------------------------------- הרשת
+
 
 def _gn(c: int) -> nn.GroupNorm:
     return nn.GroupNorm(min(32, c // 4), c)
@@ -108,7 +110,8 @@ class Attn(nn.Module):
 
 
 class DiffUNet(nn.Module):
-    """U-Net של DDPM (6.7M פרמטרים): ערוצים 32/64/128/128 ברמות 64/32/16/8, שני בלוקים לרמה, קשב ב-16 וב-8, זמן בכל בלוק.
+    """U-Net של DDPM (6.7M פרמטרים): ערוצים 32/64/128/128 ברמות 64/32/16/8, שני בלוקים לרמה, קשב ב-16 וב-8,
+    זמן בכל בלוק.
 
     הקלט: x_t (4 ערוצים) משורשר לתנאי (6 ערוצים). הפלט: הרעש המנובא (4 ערוצים).
     """
@@ -142,14 +145,15 @@ class DiffUNet(nn.Module):
                     blk.append(Attn(c))
                 self.up.append(blk)
             if i > 0:
-                self.up.append(nn.ModuleList([nn.Upsample(scale_factor=2, mode="nearest"),
-                                              nn.Conv2d(c, c, 3, padding=1)]))
+                self.up.append(
+                    nn.ModuleList([nn.Upsample(scale_factor=2, mode="nearest"), nn.Conv2d(c, c, 3, padding=1)])
+                )
                 res *= 2
         self.out = nn.Sequential(_gn(c), nn.SiLU(), nn.Conv2d(c, cout, 3, padding=1))
 
     def forward(self, x, t, cond, te_extra=None):
         te = self.temb(t)
-        if te_extra is not None:                      # גרסה 2: תווית הטיפוס מתווספת לזמן
+        if te_extra is not None:  # גרסה 2: תווית הטיפוס מתווספת לזמן
             te = te + te_extra
         h = self.inc(torch.cat([x, cond], 1))
         hs = [h]
@@ -173,6 +177,7 @@ class DiffUNet(nn.Module):
 
 
 # ---------------------------------------------------------------- נתונים
+
 
 def build_pool(layouts: list[dict], per: int, seed: int):
     """per מסכות לכל פריסת אימון (מצב אקראי). תנאי (6) ומטרה (4), בוליאני."""
@@ -203,6 +208,7 @@ def pins(cond: torch.Tensor):
 
 # ---------------------------------------------------------------- דגימה
 
+
 class Sampler:
     def __init__(self, model: nn.Module, device: str, steps: int = 50):
         self.model, self.device = model, device
@@ -217,7 +223,7 @@ class Sampler:
         for i, t in enumerate(self.ts):
             ab_t = self.ab[t]
             ab_prev = self.ab[self.ts[i + 1]] if i + 1 < len(self.ts) else torch.tensor(1.0, device=self.device)
-            x = torch.where(pin, ab_t.sqrt() * val + (1 - ab_t).sqrt() * xT, x)        # "as is" מוצמד
+            x = torch.where(pin, ab_t.sqrt() * val + (1 - ab_t).sqrt() * xT, x)  # "as is" מוצמד
             tt = torch.full((len(x),), float(t), device=self.device)
             with torch.autocast("cuda", dtype=torch.bfloat16, enabled=self.device == "cuda"):
                 eps = self.model(x, tt, cond).float()
@@ -235,10 +241,11 @@ def draw(sampler: Sampler, samples, k: int, seed: int, bs: int = 384) -> np.ndar
     out = np.empty((len(samples), k, 4, G, G), bool)
     flat = [(i, j) for i in range(len(samples)) for j in range(k)]
     for b in range(0, len(flat), bs):
-        chunk = flat[b:b + bs]
+        chunk = flat[b : b + bs]
         cond = torch.from_numpy(cond_all[[i for i, _ in chunk]]).to(sampler.device)
-        xT = torch.stack([torch.randn(4, G, G, generator=torch.Generator().manual_seed(seed + 1000 * i + j))
-                          for i, j in chunk]).to(sampler.device)
+        xT = torch.stack(
+            [torch.randn(4, G, G, generator=torch.Generator().manual_seed(seed + 1000 * i + j)) for i, j in chunk]
+        ).to(sampler.device)
         x0, _ = sampler(cond, xT)
         for (i, j), v in zip(chunk, x0):
             out[i, j] = v > 0
@@ -246,6 +253,7 @@ def draw(sampler: Sampler, samples, k: int, seed: int, bs: int = 384) -> np.ndar
 
 
 # ---------------------------------------------------------------- מדדים
+
 
 def score_preds(preds, samples) -> dict:
     res = {}
@@ -281,7 +289,7 @@ def diversity_and_calibration(D: np.ndarray, samples) -> dict:
             if s.mode != mode:
                 continue
             r = s.region & ~s.visible[0]
-            w = d[:, 0] & r                                   # (k,G,G)
+            w = d[:, 0] & r  # (k,G,G)
             pair = []
             for a in range(k):
                 for b in range(a + 1, k):
@@ -296,9 +304,15 @@ def diversity_and_calibration(D: np.ndarray, samples) -> dict:
             np.add.at(hits, votes, truth)
         out[mode] = {
             "diversity_wall": float(np.mean(div)) if div else None,
-            "calibration_wall": [{"votes": v, "of": k, "cells": int(cnt[v]),
-                                  "true_wall_rate": float(hits[v] / cnt[v]) if cnt[v] else None}
-                                 for v in range(k + 1)],
+            "calibration_wall": [
+                {
+                    "votes": v,
+                    "of": k,
+                    "cells": int(cnt[v]),
+                    "true_wall_rate": float(hits[v] / cnt[v]) if cnt[v] else None,
+                }
+                for v in range(k + 1)
+            ],
         }
     return out
 
@@ -307,6 +321,7 @@ def diversity_and_calibration(D: np.ndarray, samples) -> dict:
 def novelty(walls: np.ndarray, area: np.ndarray, train_full: np.ndarray, train_area: np.ndarray, device: str):
     """לכל פריסה: IoU הקירות הגבוה ביותר מול פריסת אימון כלשהי (8 סימטריות). קרוב ל-1 = העתקה."""
     from prior_data import dihedral
+
     cw = np.concatenate([dihedral(train_full[:, 0], k) for k in range(8)]).reshape(-1, G * G)
     C = torch.from_numpy(cw.astype(np.float16)).to(device)
     csum = C.float().sum(1)
@@ -322,15 +337,23 @@ def novelty(walls: np.ndarray, area: np.ndarray, train_full: np.ndarray, train_a
 
 # ---------------------------------------------------------------- איורים
 
-PAL = {"bg": (255, 250, 240), "out": (226, 232, 240), "known": (255, 236, 179),
-       "wall": (107, 62, 38), "floor": (242, 217, 166), "installation": (59, 130, 196), "pit": (76, 154, 91),
-       "frame": (230, 120, 30)}
-ORDER = (1, 0, 2, 3)                      # רצפה מתחת, קיר מעליה, אחר כך מתקן ובור
+PAL = {
+    "bg": (255, 250, 240),
+    "out": (226, 232, 240),
+    "known": (255, 236, 179),
+    "wall": (107, 62, 38),
+    "floor": (242, 217, 166),
+    "installation": (59, 130, 196),
+    "pit": (76, 154, 91),
+    "frame": (230, 120, 30),
+}
+ORDER = (1, 0, 2, 3)  # רצפה מתחת, קיר מעליה, אחר כך מתקן ובור
 
 
 def render(ch: np.ndarray, area: np.ndarray, known=None, scale: int = 8, cont: bool = False, frame=None):
     """ch: (4,G,G) בוליאני, או רציף ב-[-1,1] כש-cont. מחזיר תמונת PIL."""
     from PIL import Image, ImageDraw
+
     im = np.empty((G, G, 3), np.float32)
     im[:] = PAL["bg"]
     im[~area] = PAL["out"]
@@ -343,14 +366,18 @@ def render(ch: np.ndarray, area: np.ndarray, known=None, scale: int = 8, cont: b
     img = Image.fromarray(im.clip(0, 255).astype(np.uint8)).resize((G * scale, G * scale), Image.NEAREST)
     if frame is not None and frame.any():
         ys, xs = np.where(frame)
-        ImageDraw.Draw(img).rectangle([xs.min() * scale, ys.min() * scale, (xs.max() + 1) * scale - 1,
-                                       (ys.max() + 1) * scale - 1], outline=PAL["frame"], width=max(2, scale // 2))
+        ImageDraw.Draw(img).rectangle(
+            [xs.min() * scale, ys.min() * scale, (xs.max() + 1) * scale - 1, (ys.max() + 1) * scale - 1],
+            outline=PAL["frame"],
+            width=max(2, scale // 2),
+        )
     return img
 
 
 def render_agree(votes: np.ndarray, k: int, region: np.ndarray, base: np.ndarray, area, known, scale: int = 8):
     """הסכמה על קיר בשטח החבוי: לבן = אף דגימה, חום מלא = כל הדגימות. השאר כמו הקלט."""
     from PIL import Image
+
     img = np.asarray(render(base, area, known, scale=1)).astype(np.float32)
     f = (votes / k)[..., None]
     col = np.array(PAL["wall"], np.float32)
@@ -361,8 +388,10 @@ def render_agree(votes: np.ndarray, k: int, region: np.ndarray, base: np.ndarray
 
 def make_figures(out: Path):
     import matplotlib
+
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+
     z = np.load(out / "examples.npz")
     pdir = out / "panels"
     pdir.mkdir(exist_ok=True)
@@ -375,12 +404,13 @@ def make_figures(out: Path):
     for e in range(len(z["vis"])):
         vis, known, area, tgt = z["vis"][e], z["known"][e], z["area"][e], z["target"][e]
         region = area & ~known
-        panels = {"input": render(vis, area, known, frame=known),
-                  "truth": render(tgt, area, known, frame=known),
-                  "priornet": render(z["priornet"][e], area, known, frame=known),
-                  "nearest": render(z["nearest"][e], area, known, frame=known),
-                  "agree": render_agree((z["draws"][e][:, 0] & region).sum(0), k, region & ~vis[0], vis, area,
-                                        known)}
+        panels = {
+            "input": render(vis, area, known, frame=known),
+            "truth": render(tgt, area, known, frame=known),
+            "priornet": render(z["priornet"][e], area, known, frame=known),
+            "nearest": render(z["nearest"][e], area, known, frame=known),
+            "agree": render_agree((z["draws"][e][:, 0] & region).sum(0), k, region & ~vis[0], vis, area, known),
+        }
         for j in range(k):
             panels[f"draw{j}"] = render(z["draws"][e][j], area, known, frame=known)
         for name, im in panels.items():
@@ -407,6 +437,7 @@ def make_figures(out: Path):
 
 
 # ---------------------------------------------------------------- main
+
 
 def main():
     ap = argparse.ArgumentParser()
@@ -444,7 +475,7 @@ def main():
     rng = np.random.default_rng(args.seed)
     t0 = time.time()
     data = load_kind("courtyard", args.n)
-    test = data["test"][:args.n_test] if args.n_test else data["test"]
+    test = data["test"][: args.n_test] if args.n_test else data["test"]
     log(f"פריסות courtyard: אימון {len(data['train'])}, בדיקה {len(test)} קלטים ({time.time() - t0:.0f} ש')")
     PX, PY = build_pool(data["train"], args.pool, args.seed)
     log(f"מאגר מסכות: {len(PX)} ({time.time() - t0:.0f} ש')")
@@ -505,19 +536,30 @@ def main():
     t1 = time.time()
     D = draw(sampler, test, args.k, seed=10_000)
     log(f"{args.k} דגימות ל-{len(test)} קלטים ({time.time() - t1:.0f} ש')")
-    res = {"setup": {"n_layouts": args.n, "train_layouts": len(data["train"]), "test_inputs": len(test),
-                     "pool_per_layout": args.pool, "steps": step, "train_minutes": round(train_min, 1),
-                     "batch": args.bs, "lr": args.lr, "k": args.k, "ddim_steps": args.eval_steps,
-                     "params_M": round(sum(p.numel() for p in ema.parameters()) / 1e6, 2),
-                     "schedule": "cosine, T=1000, eps-prediction, EMA 0.9995", "loss_curve": curve}}
+    res = {
+        "setup": {
+            "n_layouts": args.n,
+            "train_layouts": len(data["train"]),
+            "test_inputs": len(test),
+            "pool_per_layout": args.pool,
+            "steps": step,
+            "train_minutes": round(train_min, 1),
+            "batch": args.bs,
+            "lr": args.lr,
+            "k": args.k,
+            "ddim_steps": args.eval_steps,
+            "params_M": round(sum(p.numel() for p in ema.parameters()) / 1e6, 2),
+            "schedule": "cosine, T=1000, eps-prediction, EMA 0.9995",
+            "loss_curve": curve,
+        }
+    }
     res["none"] = score_preds([s.visible for s in test], test)
     res["diffusion_single"] = score_draws(D, test)
     res["diffusion_consensus"] = score_preds(list(D.mean(1) > 0.5), test)
     res["diffusion_extra"] = diversity_and_calibration(D, test)
 
     prior = PriorNet().to(device)
-    prior.load_state_dict(torch.load(ROOT / "runs" / "prior_courtyard_s0.pt", map_location=device,
-                                     weights_only=True))
+    prior.load_state_dict(torch.load(ROOT / "runs" / "prior_courtyard_s0.pt", map_location=device, weights_only=True))
     P = predict(prior, test, device)
     res["priornet_s0"] = score_preds(list(P), test)
     nn_ = NearestPlan(data["train_full"], data["train_area"], device=device)
@@ -529,29 +571,37 @@ def main():
     areas = np.stack([s.x[5].astype(bool) for s in test])
     nov_d = novelty(D[:, 0, 0], areas, data["train_full"], data["train_area"], device)
     nov_t = novelty(np.stack([s.target[0] for s in test]), areas, data["train_full"], data["train_area"], device)
-    res["novelty"] = {"what": "max wall IoU of a whole layout against any training layout (8 symmetries)",
-                      "diffusion_draw_median": float(np.median(nov_d)), "truth_median": float(np.median(nov_t)),
-                      "diffusion_share_over_0.9": float((nov_d > 0.9).mean()),
-                      "truth_share_over_0.9": float((nov_t > 0.9).mean())}
+    res["novelty"] = {
+        "what": "max wall IoU of a whole layout against any training layout (8 symmetries)",
+        "diffusion_draw_median": float(np.median(nov_d)),
+        "truth_median": float(np.median(nov_t)),
+        "diffusion_share_over_0.9": float((nov_d > 0.9).mean()),
+        "truth_share_over_0.9": float((nov_t > 0.9).mean()),
+    }
     log(f"חידוש: דגימה {res['novelty']['diffusion_draw_median']:.3f}, אמת {res['novelty']['truth_median']:.3f}")
 
     # ---- כפיית טיפוס: פריסות random
     rnd = load_kind("random", args.n)["test"]
-    rnd = rnd[:args.n_test] if args.n_test else rnd
+    rnd = rnd[: args.n_test] if args.n_test else rnd
     DR = draw(sampler, rnd, args.k_random, seed=20_000)
-    res["random_test"] = {"diffusion_single": score_draws(DR, rnd),
-                          "priornet_s0": score_preds(list(predict(prior, rnd, device)), rnd),
-                          "none": score_preds([s.visible for s in rnd], rnd)}
+    res["random_test"] = {
+        "diffusion_single": score_draws(DR, rnd),
+        "priornet_s0": score_preds(list(predict(prior, rnd, device)), rnd),
+        "none": score_preds([s.visible for s in rnd], rnd),
+    }
 
     for name in ("none", "nearest", "priornet_s0", "diffusion_single", "diffusion_consensus"):
         w = [res[name][m]["wall"] for m in MODES]
-        log(f"  {name:20s} wall IoU window {w[0]['iou'] or 0:.3f} dropout {w[1]['iou'] or 0:.3f} | "
-            f"invented {w[0]['invented'] or 0:.3f} / {w[1]['invented'] or 0:.3f}")
+        log(
+            f"  {name:20s} wall IoU window {w[0]['iou'] or 0:.3f} dropout {w[1]['iou'] or 0:.3f} | "
+            f"invented {w[0]['invented'] or 0:.3f} / {w[1]['invented'] or 0:.3f}"
+        )
     (out / "pilot.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
 
     # ---- דוגמאות לאיורים: 3 חלונות ו-1 dropout
-    pick = [i for i, s in enumerate(test) if s.mode == "window"][:3] + \
-           [i for i, s in enumerate(test) if s.mode == "dropout"][:1]
+    pick = [i for i, s in enumerate(test) if s.mode == "window"][:3] + [
+        i for i, s in enumerate(test) if s.mode == "dropout"
+    ][:1]
     s0 = test[pick[0]]
     keep = tuple(int(v) for v in np.linspace(0, args.eval_steps - 1, 6).round())
     cond0 = torch.from_numpy(s0.x[None]).to(device)
@@ -559,24 +609,33 @@ def main():
     _, traj = sampler(cond0, xa, keep=keep)
     xb = torch.randn(1, 4, G, G, generator=torch.Generator().manual_seed(777)).to(device)
     walk = []
-    for a in np.linspace(0, 1, 7):                          # slerp בין שני רעשים
+    for a in np.linspace(0, 1, 7):  # slerp בין שני רעשים
         om = torch.acos((xa * xb).sum() / (xa.norm() * xb.norm()))
         xs = (torch.sin((1 - a) * om) * xa + torch.sin(a * om) * xb) / torch.sin(om)
         walk.append(sampler(cond0, xs)[0][0] > 0)
     noise_t = np.array([0, 100, 250, 450, 700, 999])
     lay0 = data["train"][0]
     from prior_data import area_mask, rasterize
+
     x00 = (rasterize(lay0["elements"]) & area_mask(lay0)).astype(np.float32) * 2 - 1
     e0 = np.random.default_rng(5).standard_normal(x00.shape).astype(np.float32)
     abn = cosine_alpha_bar()
     noise_x = np.stack([np.sqrt(abn[t]) * x00 + np.sqrt(1 - abn[t]) * e0 for t in noise_t])
     np.savez_compressed(
         out / "examples.npz",
-        vis=np.stack([test[i].visible for i in pick]), known=np.stack([test[i].x[4].astype(bool) for i in pick]),
-        area=np.stack([test[i].x[5].astype(bool) for i in pick]), target=np.stack([test[i].target for i in pick]),
-        draws=D[pick], priornet=P[pick], nearest=np.stack([NP[i] for i in pick]),
-        traj=np.stack([traj[j][0] for j in keep]), walk=np.stack(walk),
-        noise_t=noise_t, noise_x=noise_x, noise_area=area_mask(lay0))
+        vis=np.stack([test[i].visible for i in pick]),
+        known=np.stack([test[i].x[4].astype(bool) for i in pick]),
+        area=np.stack([test[i].x[5].astype(bool) for i in pick]),
+        target=np.stack([test[i].target for i in pick]),
+        draws=D[pick],
+        priornet=P[pick],
+        nearest=np.stack([NP[i] for i in pick]),
+        traj=np.stack([traj[j][0] for j in keep]),
+        walk=np.stack(walk),
+        noise_t=noise_t,
+        noise_x=noise_x,
+        noise_area=area_mask(lay0),
+    )
     make_figures(out)
     log(f"איורים נשמרו ב-{out}. סה\"כ {(time.time() - t0) / 60:.1f} דק'")
 

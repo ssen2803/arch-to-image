@@ -12,8 +12,16 @@ from __future__ import annotations
 
 import random
 
-from prior_data import FLOORS, _Builder, _furnish, _row_of_rooms, _wall_segment_with_door, errors_only, \
-    generate, validate
+from prior_data import (
+    FLOORS,
+    _Builder,
+    _furnish,
+    _row_of_rooms,
+    _wall_segment_with_door,
+    errors_only,
+    generate,
+    validate,
+)
 
 TYPES = ["courtyard", "hall", "cluster"]
 _OFFSET = {"hall": 20_000_000, "cluster": 30_000_000}
@@ -23,21 +31,21 @@ def _hall(b: _Builder):
     rng, S = b.rng, b.S
     t = rng.uniform(0.6, 0.9)
     ti = t * 0.85
-    along_x = rng.random() < 0.5                 # ציר האולם
+    along_x = rng.random() < 0.5  # ציר האולם
     L = rng.uniform(10.0, min(S + 2.0, 15.5))
-    hw = rng.uniform(2.0, 2.8)                   # רוחב המסדרון
+    hw = rng.uniform(2.0, 2.8)  # רוחב המסדרון
     d1, d2 = rng.uniform(2.6, 3.6), rng.uniform(2.6, 3.6)
     Wt = t + d1 + ti + hw + ti + d2 + t
     a0 = rng.uniform(-1.5, S - L + 1.5)
     a1 = a0 + L
     c0 = rng.uniform(-1.0, max(-1.0, S - Wt + 1.0))
-    hs = c0 + t + d1 + ti                        # תחילת המסדרון בציר הרוחב
+    hs = c0 + t + d1 + ti  # תחילת המסדרון בציר הרוחב
     he = hs + hw
 
-    def long_wall(fixed, s0, s1, th, door=False):    # קיר לאורך הציר
+    def long_wall(fixed, s0, s1, th, door=False):  # קיר לאורך הציר
         _wall_segment_with_door(b, along_x, fixed, s0, s1, th, door)
 
-    def short_wall(fixed, s0, s1, th, door=False):   # קיר בניצב לציר
+    def short_wall(fixed, s0, s1, th, door=False):  # קיר בניצב לציר
         _wall_segment_with_door(b, not along_x, fixed, s0, s1, th, door)
 
     long_wall(c0, a0, a1, t)
@@ -76,7 +84,7 @@ def _cluster(b: _Builder):
         w, h = rng.uniform(2.5, 5.0), rng.uniform(2.5, 5.0)
         if side in "EW":
             ny0 = rng.uniform(ry0 - h + 1.5, ry1 - 1.5)
-            nx0 = rx1 - t if side == "E" else rx0 - w + t      # הקיר המשותף חופף
+            nx0 = rx1 - t if side == "E" else rx0 - w + t  # הקיר המשותף חופף
             cand = (nx0, ny0, nx0 + w, ny0 + h)
         else:
             nx0 = rng.uniform(rx0 - w + 1.5, rx1 - 1.5)
@@ -84,9 +92,11 @@ def _cluster(b: _Builder):
             cand = (nx0, ny0, nx0 + w, ny0 + h)
         if cand[0] < -1.5 or cand[1] < -1.5 or cand[2] > S + 1.5 or cand[3] > S + 1.5:
             continue
-        if any(min(cand[2], r[2]) - max(cand[0], r[0]) > t + 0.05 and min(cand[3], r[3]) - max(cand[1], r[1]) > t + 0.05
-               for r in rooms):
-            continue                                          # חפיפה של יותר מקיר משותף
+        if any(
+            min(cand[2], r[2]) - max(cand[0], r[0]) > t + 0.05 and min(cand[3], r[3]) - max(cand[1], r[1]) > t + 0.05
+            for r in rooms
+        ):
+            continue  # חפיפה של יותר מקיר משותף
         rooms.append(cand)
 
     for x0, y0, x1, y1 in rooms:
@@ -114,10 +124,16 @@ def _generate_toy(kind: str, seed: int, max_tries: int = 50) -> dict:
             continue
         layout = {
             "schema_version": "1.1",
-            "source": {"id": f"{kind}_{seed:05d}", "language": "en", "period": "synthetic typology",
-                       "context": f"{kind} building (toy typology)"},
+            "source": {
+                "id": f"{kind}_{seed:05d}",
+                "language": "en",
+                "period": "synthetic typology",
+                "context": f"{kind} building (toy typology)",
+            },
             "area": {"label": "synthetic", "width_m": S, "height_m": S, "dims_source": "stated"},
-            "elements": b.elements, "relations": [], "unmapped_mentions": [],
+            "elements": b.elements,
+            "relations": [],
+            "unmapped_mentions": [],
         }
         if not errors_only(validate(layout)):
             return layout

@@ -1,0 +1,28 @@
+[
+ {
+  "name": "klaudianos",
+  "dig": "window",
+  "score": 0.343,
+  "rule": 0.12,
+  "side_m": 43.75,
+  "long_m": 40.5,
+  "each": [
+   0.343,
+   0.457,
+   0.551
+  ]
+ },
+ {
+  "name": "bshir",
+  "dig": "window",
+  "score": 0.063,
+  "rule": 0.087,
+  "side_m": 61.75,
+  "long_m": 58.75,
+  "each": [
+   0.063,
+   0.081,
+   0.003
+  ]
+ }
+]

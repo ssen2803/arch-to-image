@@ -55,8 +55,9 @@ class NearestPlan:
 
     def __init__(self, train_full: np.ndarray, train_area: np.ndarray, device: str = "cpu"):
         from prior_data import dihedral
-        cands = np.concatenate([dihedral(train_full, k) for k in range(8)])     # (8N,4,G,G)
-        areas = np.concatenate([dihedral(train_area, k) for k in range(8)])     # (8N,G,G)
+
+        cands = np.concatenate([dihedral(train_full, k) for k in range(8)])  # (8N,4,G,G)
+        areas = np.concatenate([dihedral(train_area, k) for k in range(8)])  # (8N,G,G)
         flat, aflat = cands.reshape(len(cands), -1), areas.reshape(len(areas), -1)
         self.full = torch.from_numpy(flat.astype(np.float16)).to(device)
         self.area = torch.from_numpy(aflat.astype(np.float16)).to(device)
@@ -68,11 +69,11 @@ class NearestPlan:
     @torch.no_grad()
     def __call__(self, visible: np.ndarray, known: np.ndarray, area: np.ndarray, mode: str) -> np.ndarray:
         v = torch.from_numpy(visible.reshape(-1).astype(np.float16)).to(self.device)
-        inter = (self.full @ v).float()          # visible כבר אפס מחוץ לחלון
+        inter = (self.full @ v).float()  # visible כבר אפס מחוץ לחלון
         vs = float(v.float().sum())
         if mode == "window":
             kn = torch.from_numpy(np.broadcast_to(known, visible.shape).reshape(-1).astype(np.float16)).to(self.device)
-            csum = (self.full @ kn).float()      # פיקסלי המועמד בתוך החלון
+            csum = (self.full @ kn).float()  # פיקסלי המועמד בתוך החלון
             score = 2 * inter / (csum + vs + 1e-6)
         else:
             score = inter / (inter + 0.3 * (self.full_sum - inter) + 0.7 * (vs - inter) + 1e-6)

@@ -7,6 +7,7 @@
 בגודל אבן שבמסכה, ותוויות L: איזה חלק מהמרכזים שלהן בתוך המסכה (לוקוס הוא שטח פתוח, ולכן פחות זה טוב).
 גרסה 6: "פגיעת W", החלק של תוויות ה-W שיש מסכה במרחק של עד 0.5 מ' ממרכזן (קיר מסומן, ולכן יותר זה טוב).
 """
+
 from __future__ import annotations
 
 import argparse
@@ -50,7 +51,7 @@ def main():
     qa = json.loads((A / a.qa).read_text(encoding="utf-8")) if (A / a.qa).exists() else {}
     rows = []
     for pj in sorted(d1.glob("*.plan.json")):
-        st = pj.name[:-len(".plan.json")]
+        st = pj.name[: -len(".plan.json")]
         rec = json.loads(pj.read_text(encoding="utf-8"))
         if rec.get("status") != "ok" or not (d0 / f"{st}.mask.png").exists():
             continue
@@ -59,9 +60,15 @@ def main():
         m1 = np.asarray(Image.open(d1 / f"{st}.mask.png")) > 127
         g = np.asarray(Image.open(A / "plans" / f"{st}.jpg").convert("L"))
         so = open_strokes(g, s)
-        row = {"stem": st, "px_per_m": s, "area_change": float(m1.sum() / max(1, m0.sum()) - 1),
-               "open_before": float((so & m0).sum() / max(1, so.sum())), "open_after": float((so & m1).sum() / max(1, so.sum())),
-               "clean_r3": qa.get(st, {}).get("clean"), "walls_r3": qa.get(st, {}).get("walls")}
+        row = {
+            "stem": st,
+            "px_per_m": s,
+            "area_change": float(m1.sum() / max(1, m0.sum()) - 1),
+            "open_before": float((so & m0).sum() / max(1, so.sum())),
+            "open_after": float((so & m1).sum() / max(1, so.sum())),
+            "clean_r3": qa.get(st, {}).get("clean"),
+            "walls_r3": qa.get(st, {}).get("walls"),
+        }
         lp = A / "plan_labels" / f"{st}.labels.json"
         lj = json.loads(lp.read_text(encoding="utf-8")) if lp.exists() else {}
         L = [lb for lb in lj.get("labels", []) if lb.get("kind") == "L"]
@@ -80,24 +87,43 @@ def main():
     grp = lambda f: [r["area_change"] for r in fine if f(r)]
     Lr = [r for r in rows if "L_before" in r]
     Wr = [r for r in rows if "W_n" in r]
-    agg = {"what": f"Real plans, {a.before} vs {a.after}, aggregates only (src/real_compare.py).",
-           "plans": len(rows), "fine_plans": len(fine),
-           "median_area_change_fine": _med([r["area_change"] for r in fine]),
-           "area_grew_fine": sum(r["area_change"] > 0.02 for r in fine), "area_shrank_fine": sum(r["area_change"] < -0.02 for r in fine),
-           "median_area_change_clean_no_r3": _med(grp(lambda r: r["clean_r3"] == "no")),
-           "median_area_change_clean_yes_r3": _med(grp(lambda r: r["clean_r3"] == "yes")),
-           "median_area_change_walls_yes_r3": _med(grp(lambda r: r["walls_r3"] == "yes")),
-           "open_in_mask_median": {"before": _med([r["open_before"] for r in rows]), "after": _med([r["open_after"] for r in rows])},
-           "L_label_inside": {"n": len(Lr), "increased": sum(r["L_after"] > r["L_before"] + 1e-9 for r in Lr),
-                              "decreased": sum(r["L_after"] < r["L_before"] - 1e-9 for r in Lr),
-                              "mean_before": round(float(np.mean([r["L_before"] for r in Lr])), 4) if Lr else None,
-                              "mean_after": round(float(np.mean([r["L_after"] for r in Lr])), 4) if Lr else None},
-           "W_hit": {"plans": len(Wr), "labels": sum(r["W_n"] for r in Wr),
-                     "share_before": round(sum(r["W_hit_before"] for r in Wr) / max(1, sum(r["W_n"] for r in Wr)), 4) if Wr else None,
-                     "share_after": round(sum(r["W_hit_after"] for r in Wr) / max(1, sum(r["W_n"] for r in Wr)), 4) if Wr else None,
-                     "plans_increased": sum(r["W_hit_after"] > r["W_hit_before"] for r in Wr),
-                     "plans_decreased": sum(r["W_hit_after"] < r["W_hit_before"] for r in Wr)}}
-    (ROOT / "07_plan_measure" / "results" / f"real_{a.tag}.json").write_text(json.dumps(agg, indent=1), encoding="utf-8")
+    agg = {
+        "what": f"Real plans, {a.before} vs {a.after}, aggregates only (src/real_compare.py).",
+        "plans": len(rows),
+        "fine_plans": len(fine),
+        "median_area_change_fine": _med([r["area_change"] for r in fine]),
+        "area_grew_fine": sum(r["area_change"] > 0.02 for r in fine),
+        "area_shrank_fine": sum(r["area_change"] < -0.02 for r in fine),
+        "median_area_change_clean_no_r3": _med(grp(lambda r: r["clean_r3"] == "no")),
+        "median_area_change_clean_yes_r3": _med(grp(lambda r: r["clean_r3"] == "yes")),
+        "median_area_change_walls_yes_r3": _med(grp(lambda r: r["walls_r3"] == "yes")),
+        "open_in_mask_median": {
+            "before": _med([r["open_before"] for r in rows]),
+            "after": _med([r["open_after"] for r in rows]),
+        },
+        "L_label_inside": {
+            "n": len(Lr),
+            "increased": sum(r["L_after"] > r["L_before"] + 1e-9 for r in Lr),
+            "decreased": sum(r["L_after"] < r["L_before"] - 1e-9 for r in Lr),
+            "mean_before": round(float(np.mean([r["L_before"] for r in Lr])), 4) if Lr else None,
+            "mean_after": round(float(np.mean([r["L_after"] for r in Lr])), 4) if Lr else None,
+        },
+        "W_hit": {
+            "plans": len(Wr),
+            "labels": sum(r["W_n"] for r in Wr),
+            "share_before": round(sum(r["W_hit_before"] for r in Wr) / max(1, sum(r["W_n"] for r in Wr)), 4)
+            if Wr
+            else None,
+            "share_after": round(sum(r["W_hit_after"] for r in Wr) / max(1, sum(r["W_n"] for r in Wr)), 4)
+            if Wr
+            else None,
+            "plans_increased": sum(r["W_hit_after"] > r["W_hit_before"] for r in Wr),
+            "plans_decreased": sum(r["W_hit_after"] < r["W_hit_before"] for r in Wr),
+        },
+    }
+    (ROOT / "07_plan_measure" / "results" / f"real_{a.tag}.json").write_text(
+        json.dumps(agg, indent=1), encoding="utf-8"
+    )
     (A / f"real_{a.tag}.json").write_text(json.dumps(rows, indent=1), encoding="utf-8")
     print(json.dumps({k: v for k, v in agg.items() if k != "what"}, indent=1))
 

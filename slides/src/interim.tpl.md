@@ -101,6 +101,8 @@ Elements are matched by the overlap of their quotes; relation scores merge inver
 ![Generation results](visuals/result_figures/generation.png)
 *Generation. The layout is drawn, and so are walls nobody reported.*
 
+The scores in this table come from a segmentation network (SegFormer), not from people. A check by people of 30 of these images was prepared ([`audit/`](03_controlled_generation/audit/README.md)) and was not done. HOR and HAR therefore compare the rows of this table; they are not the true share of invented things.
+
 GLIGEN runs 50 steps on SD 1.4 (the other conditions: 30 steps on SD 1.5), and one of its 20 seeds was replaced because the safety filter returned a black image.
 
 What recall counts: at this resolution walls and installations are one group, "built", and floors are ground. Elements drawn, of 40 walls, 24 installations and 28 pits: text only {{ RC('photo_textonly') }}; GLIGEN {{ RC('gligen') }}; hand-built layout {{ RC('photo') }}; LLM layout {{ RC('photo_llm') }}.
@@ -124,6 +126,8 @@ Files: [`results/metrics/`](results/metrics), [`results/predictions/`](results/p
 
 ### Errors
 
+The next steps in this table are what this stage proposed. They were not done: the final system draws over a 3D model, so a mask no longer has to hold the walls.
+
 | Category | How often | Candidate cause (not yet isolated) | Next step |
 |---|---|---|---|
 | Invented walls (hand-built layouts, ControlNet) | {{ ERR['generation']['photo']['images_with_invented_wall'] }} of {{ ERR['generation']['photo']['n_images'] }} images; text only {{ ERR['generation']['photo_textonly']['images_with_invented_wall'] }} | every prompt says "exposed stone walls"; ADE20K floors are inside rooms | prompt A/B, conditioning scale |
@@ -141,35 +145,46 @@ Files: [`results/metrics/`](results/metrics), [`results/predictions/`](results/p
 
 ## Reproduce
 
-Commands are for Git Bash on Windows and run from the stage folder, after `PY=../.venv/Scripts/python`. Write `$PY` for `PY`.
+Commands are for Git Bash on Windows, from the root of the repository.
 
 ```bash
+PY=../.venv/Scripts/python
+
 # 02: extraction. Results used Claude Code in headless mode (models reported: claude-opus-5, claude-sonnet-5).
 # The layouts are already in the repository; without --force existing files are kept
-PY src/extract_layout_cli.py  examples/*/report.he.txt --model opus --force
-PY src/extract_layout_cli.py  examples/*/report.he.txt --model sonnet --out-name layout.pred_sonnet.json --force
-PY src/extract_layout.py      examples/*/report.he.txt --force  # alternative, not run for these results: direct API, needs ANTHROPIC_API_KEY
-PY src/compare_layouts.py --all
+cd 02_layout_pipeline
+$PY src/extract_layout_cli.py  examples/*/report.he.txt --model opus --force
+$PY src/extract_layout_cli.py  examples/*/report.he.txt --model sonnet --out-name layout.pred_sonnet.json --force
+# alternative, not run for these results: direct API, needs ANTHROPIC_API_KEY
+$PY src/extract_layout.py      examples/*/report.he.txt --force
+$PY src/compare_layouts.py --all
 
 # 03: generation, one layout as an example. Repeat for ex01..ex05
+cd ../03_controlled_generation
 EX=../02_layout_pipeline/examples/ex01_iron_age_room
-PY src/generate.py --layout $EX/layout.gold.json --style photo --seeds 0 1 2 3                     # hand-built layout
-PY src/generate.py --layout $EX/layout.gold.json --style photo --seeds 0 1 2 3 --cond-scale 0      # text only
-PY src/generate.py --layout $EX/layout.pred.json --style photo --seeds 0 1 2 3 --tag llm \
-   --prompt "<the prompt in outputs/ex01_iron_age_room/photo_meta.json>"                           # LLM layout, same prompt
-PY src/generate_gligen.py --examples ex01_iron_age_room --seeds 0 1 2 3
-PY src/summarize.py && PY src/pilot_miou.py && PY src/pit_probe.py
+# hand-built layout, then text only
+$PY src/generate.py --layout $EX/layout.gold.json --style photo --seeds 0 1 2 3
+$PY src/generate.py --layout $EX/layout.gold.json --style photo --seeds 0 1 2 3 --cond-scale 0
+# LLM layout, same prompt
+$PY src/generate.py --layout $EX/layout.pred.json --style photo --seeds 0 1 2 3 --tag llm \
+   --prompt "<the prompt in outputs/ex01_iron_age_room/photo_meta.json>"
+$PY src/generate_gligen.py --examples ex01_iron_age_room --seeds 0 1 2 3
+$PY src/summarize.py && $PY src/pilot_miou.py && $PY src/pit_probe.py
 
 # 04: data, training, evaluation
-PY src/build_synthetic.py --n-layouts 300 --seeds 0 1                  # 600 images, about 2 hours; or unzip release data-v1
-PY src/prepare_real_walls.py                                          # after downloading the tiles, see data/README.md
-PY src/eda.py
-PY src/train_unet.py --name base_s0 --hold-synthetic-test --seed 0     # also base_s1 --seed 1, base_s2 --seed 2
-PY src/synth_test_eval.py
-PY src/real_walls_eval.py --stage finetune
-PY src/real_walls_eval.py --stage eval
-PY src/domain_gap_probe.py
-PY src/error_analysis.py
+cd ../04_cv_experiment
+# 600 images, about 2 hours; or unzip release data-v1
+$PY src/build_synthetic.py --n-layouts 300 --seeds 0 1
+# after downloading the tiles, see data/README.md
+$PY src/prepare_real_walls.py
+$PY src/eda.py
+# also base_s1 --seed 1, base_s2 --seed 2
+$PY src/train_unet.py --name base_s0 --hold-synthetic-test --seed 0
+$PY src/synth_test_eval.py
+$PY src/real_walls_eval.py --stage finetune
+$PY src/real_walls_eval.py --stage eval
+$PY src/domain_gap_probe.py
+$PY src/error_analysis.py
 ```
 
 ## Credits

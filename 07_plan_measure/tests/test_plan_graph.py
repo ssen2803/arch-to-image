@@ -1,4 +1,5 @@
 """בדיקות לגרסה 5 (גרף הרכיבים). רק נתונים סינתטיים."""
+
 import sys
 from pathlib import Path
 
@@ -46,8 +47,9 @@ def test_oracle_beats_v4_on_open_stones(open_plan):
     yN, yE = pg.labels(G, p.wall_mask, p.meta.get("other_mask"))
     assert (yN == 1).mean() > 0.1 and (yE == 1).any()
     m = plan_cv.finish_graph(pg.render(G, yN == 1, yE == 1), ctx).mask
-    v4 = plan_cv.structure_mask(np.asarray(p.image), p.px_per_m, style=VLM_STYLE["open_stones"],
-                                text_boxes=p.meta["text_boxes_read"]).mask
+    v4 = plan_cv.structure_mask(
+        np.asarray(p.image), p.px_per_m, style=VLM_STYLE["open_stones"], text_boxes=p.meta["text_boxes_read"]
+    ).mask
     assert plan_cv.iou(m, p.wall_mask) > plan_cv.iou(v4, p.wall_mask) + 0.1
 
 
@@ -80,8 +82,8 @@ def _two_stones(loci):
     im = Image.new("L", (400, 300), 255)
     d = ImageDraw.Draw(im)
     d.rectangle((100, 100, 139, 139), fill=0)
-    d.rectangle((160, 100, 199, 139), fill=0)       # רווח של 20 פיקסלים = 0.2 מ'
-    ctx = plan_cv.prepare(np.asarray(im.filter(ImageFilter.GaussianBlur(1))), 100.0)   # גווני ביניים, כמו בסריקה
+    d.rectangle((160, 100, 199, 139), fill=0)  # רווח של 20 פיקסלים = 0.2 מ'
+    ctx = plan_cv.prepare(np.asarray(im.filter(ImageFilter.GaussianBlur(1))), 100.0)  # גווני ביניים, כמו בסריקה
     ctx["style"], ctx["loci"] = "solid_fill", loci
     G = pg.build(ctx)
     return G, pg.render(G, np.ones(len(G.ids), bool), np.ones(len(G.E), bool))
@@ -105,16 +107,30 @@ def test_trained_model_through_structure_mask():
     st = "outline"
     p = make_plan(1000 + 14 + ALL_STYLES2.index(st), style=st, realism=2)
     tb = p.meta["text_boxes_read"]
-    r = plan_cv.structure_mask(np.asarray(p.image), p.px_per_m, style=VLM_STYLE[st], text_boxes=tb,
-                               graph=pg.GraphModel.load(pg.MODEL_PATH), loci=pg.read_loci(p.meta, tb))
+    r = plan_cv.structure_mask(
+        np.asarray(p.image),
+        p.px_per_m,
+        style=VLM_STYLE[st],
+        text_boxes=tb,
+        graph=pg.GraphModel.load(pg.MODEL_PATH),
+        loci=pg.read_loci(p.meta, tb),
+    )
     assert r.params.get("version") == 5
     assert plan_cv.iou(r.mask, p.wall_mask) > 0.6
 
 
 def test_empty_image_gives_empty_mask():
     z = np.zeros((120, 160), bool)
-    ctx = {"g": np.full(z.shape, 255, np.uint8), "ink": z, "ink0": z, "s": 100.0, "text_h": None, "keep_out": z,
-           "style": None, "loci": []}
+    ctx = {
+        "g": np.full(z.shape, 255, np.uint8),
+        "ink": z,
+        "ink0": z,
+        "s": 100.0,
+        "text_h": None,
+        "keep_out": z,
+        "style": None,
+        "loci": [],
+    }
     G = pg.build(ctx)
     assert len(G.ids) == 0 and len(G.E) == 0
     assert not pg.render(G, np.zeros(0, bool), np.zeros(0, bool)).any()
@@ -136,7 +152,7 @@ def _corner():
 def test_bridge_modes_keep_the_straight_joint():
     m = _corner()
     for b in ("hull", "clip", "between"):
-        assert m[b][135, 115], b       # בתוך הפוגה בין שני הפסים
+        assert m[b][135, 115], b  # בתוך הפוגה בין שני הפסים
 
 
 def test_between_cuts_the_inner_corner_wedge():
@@ -150,9 +166,9 @@ def _three_blobs(neighbors):
     """שתי אבנים קטנות, ופס גבוה ביניהן. הרווח בין שתי האבנים 0.61 מ', פחות מ-GMAX_M."""
     im = Image.new("L", (360, 300), 255)
     d = ImageDraw.Draw(im)
-    d.rectangle((100, 140, 129, 159), fill=0)        # A
-    d.rectangle((150, 60, 169, 240), fill=0)         # B, הפס שבאמצע
-    d.rectangle((190, 140, 219, 159), fill=0)        # C
+    d.rectangle((100, 140, 129, 159), fill=0)  # A
+    d.rectangle((150, 60, 169, 240), fill=0)  # B, הפס שבאמצע
+    d.rectangle((190, 140, 219, 159), fill=0)  # C
     ctx = plan_cv.prepare(np.asarray(im.filter(ImageFilter.GaussianBlur(1))), 100.0)
     ctx["style"], ctx["loci"] = "solid_fill", []
     G = pg.build(ctx, neighbors=neighbors)
@@ -182,7 +198,7 @@ def test_w_chain_features_toy():
     """גרסה 6ב: שרשרת 0-1-2 עם עוגן ב-0; צומת 3 מחובר ל-4, אבל 4 לא נחזה כקיר, ולכן 3 שרשרת של עצמו."""
     E = np.array([[0, 1], [1, 2], [3, 4], [2, 3]])
     pn = np.array([0.9, 0.9, 0.9, 0.9, 0.1])
-    pe = np.array([0.9, 0.9, 0.9, 0.2])                # 2-3 מתחת לסף: לא באותה שרשרת
+    pe = np.array([0.9, 0.9, 0.9, 0.2])  # 2-3 מתחת לסף: לא באותה שרשרת
     boxes = np.array([[0, 10, 0, 10], [0, 10, 20, 30], [0, 10, 40, 50], [100, 110, 0, 10], [100, 110, 20, 30]], float)
     ink = np.array([0.01, 0.02, 0.03, 0.04, 0.05])
     CF = pg.chain_features(5, E, pn, pe, 0.5, 0.5, np.array([0]), ink, boxes, 100.0)
@@ -191,14 +207,17 @@ def test_w_chain_features_toy():
     assert list(f["ch_hop"]) == [0, 1, 2, pg.HOP_CAP, pg.HOP_CAP]
     assert list(f["ch_n_anchor"]) == [1, 1, 1, 0, 0]
     assert np.allclose(f["ch_ink_m2"], [0.06, 0.06, 0.06, 0.04, 0.05])
-    assert np.isclose(f["ch_extent_m"][0], np.hypot(10, 50) / 100) and np.isclose(f["ch_extent_m"][3], np.hypot(10, 10) / 100)
+    assert np.isclose(f["ch_extent_m"][0], np.hypot(10, 50) / 100) and np.isclose(
+        f["ch_extent_m"][3], np.hypot(10, 10) / 100
+    )
     X2 = pg.edge2_matrix(np.zeros((4, 3)), E, pn, pe, CF)
     assert X2.shape == (4, 3 + 3 + 2 * len(pg.CHAIN_NAMES))
-    assert X2[2, 3:5].tolist() == [0.1, 0.9]           # הקשת 3-4: מינימום ומקסימום של ההסתברות של הצמתים
+    assert X2[2, 3:5].tolist() == [0.1, 0.9]  # הקשת 3-4: מינימום ומקסימום של ההסתברות של הצמתים
 
 
 def test_w_anchor_is_the_nearest_node_within_half_metre():
     pts = [np.array([[0, 0], [0, 10]]), np.array([[0, 40], [0, 45]]), np.array([[300, 300]])]
-    a = pg.w_anchors(pts, np.array([[0, 30.0], [500, 500]]), 100.0)    # הראשונה: הכי קרובה לצומת 1 (5 פיקס'). השנייה: רחוקה מדי
+    # הראשונה: הכי קרובה לצומת 1 (5 פיקס'). השנייה: רחוקה מדי
+    a = pg.w_anchors(pts, np.array([[0, 30.0], [500, 500]]), 100.0)
     assert a.tolist() == [1]
     assert pg.w_anchors(pts, None, 100.0).size == 0

@@ -31,7 +31,7 @@ import torch
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from prior_data import CHANNELS, G, area_mask, dihedral, make_sample, rasterize  # noqa: E402
+from prior_data import G, area_mask, dihedral, make_sample, rasterize  # noqa: E402
 from prior_eval import CompletionScore  # noqa: E402
 from prior_model import PriorNet, n_params  # noqa: E402
 from prior_types import TYPES, generate_any  # noqa: E402
@@ -51,14 +51,17 @@ def label_planes(lab: int) -> np.ndarray:
 
 # ---------------------------------------------------------------- נתונים
 
+
 def load(n: int) -> dict:
     D = {}
     for ti, k in enumerate(TYPES):
         lays = [generate_any(k, s) for s in range(n)]
         n_tr, n_va = int(n * 0.8), int(n * 0.1)
-        D[k] = {"train": lays[:n_tr],
-                "val": fixed_samples(lays[n_tr:n_tr + n_va], 1_000_000 + 100_000 * ti),
-                "test": fixed_samples(lays[n_tr + n_va:], 2_000_000 + 100_000 * ti)}
+        D[k] = {
+            "train": lays[:n_tr],
+            "val": fixed_samples(lays[n_tr : n_tr + n_va], 1_000_000 + 100_000 * ti),
+            "test": fixed_samples(lays[n_tr + n_va :], 2_000_000 + 100_000 * ti),
+        }
     return D
 
 
@@ -87,7 +90,7 @@ def predict(model, samples, lab, device, bs=256):
     lp = label_planes(lab)
     out = []
     for i in range(0, len(samples), bs):
-        X = np.stack([np.concatenate([s.x, lp]) for s in samples[i:i + bs]])
+        X = np.stack([np.concatenate([s.x, lp]) for s in samples[i : i + bs]])
         out.append((model(torch.from_numpy(X).to(device)) > 0).cpu().numpy())
     return np.concatenate(out)
 
@@ -97,6 +100,7 @@ def mean_iou(table) -> float:
 
 
 # ---------------------------------------------------------------- אימון
+
 
 def train_run(items, val, device, epochs, bs, lr, seed, pw, p_unk, log, tag):
     torch.manual_seed(seed)
@@ -112,7 +116,7 @@ def train_run(items, val, device, epochs, bs, lr, seed, pw, p_unk, log, tag):
         X, T = epoch_arrays(items, rng, p_unk)
         perm, tot = rng.permutation(n), 0.0
         for i in range(0, n, bs):
-            idx = perm[i:i + bs]
+            idx = perm[i : i + bs]
             x, t = torch.from_numpy(X[idx]).to(device), torch.from_numpy(T[idx]).to(device)
             loss = loss_fn(model(x), t, x[:, 5], pwt)
             opt.zero_grad(set_to_none=True)
@@ -123,12 +127,16 @@ def train_run(items, val, device, epochs, bs, lr, seed, pw, p_unk, log, tag):
         if ep % 5 == 0 or ep == epochs:
             v = {k: mean_iou(score(predict(model, val[k], TYPES.index(k), device), val[k])) for k in val}
             curve.append({"epoch": ep, "loss": tot / n, "val_iou_correct_label": v})
-            log(f"  [{tag}] ep {ep:3d} loss {tot / n:.4f} val " +
-                " ".join(f"{k} {x:.3f}" for k, x in v.items()) + f" ({time.time() - t0:.0f} ש')")
+            log(
+                f"  [{tag}] ep {ep:3d} loss {tot / n:.4f} val "
+                + " ".join(f"{k} {x:.3f}" for k, x in v.items())
+                + f" ({time.time() - t0:.0f} ש')"
+            )
     return model, {"curve": curve, "seconds": time.time() - t0}
 
 
 # ---------------------------------------------------------------- הערכה
+
 
 def conditions(ti: int) -> dict:
     out = {"correct": ti, "unknown": UNK}
@@ -142,8 +150,9 @@ def eval_labels(model, D, device) -> dict:
     """לכל טיפוס בדיקה ולכל תנאי תווית: טבלת המדדים לכל מצב ומחלקה."""
     res = {}
     for ti, k in enumerate(TYPES):
-        res[k] = {c: score(predict(model, D[k]["test"], lab, device), D[k]["test"])
-                  for c, lab in conditions(ti).items()}
+        res[k] = {
+            c: score(predict(model, D[k]["test"], lab, device), D[k]["test"]) for c, lab in conditions(ti).items()
+        }
     return res
 
 
@@ -179,7 +188,7 @@ def agg(tables: list):
     v = [t for t in tables if t is not None]
     if not v:
         return None
-    if all(isinstance(t, int) for t in v):          # ספירות (hidden_px, n): זהות בין זרעים
+    if all(isinstance(t, int) for t in v):  # ספירות (hidden_px, n): זהות בין זרעים
         return v[0]
     return [float(np.mean(v)), float(np.std(v))]
 
@@ -190,10 +199,13 @@ def wall_floor(table, mode, key):
 
 # ---------------------------------------------------------------- איור
 
+
 def figure(path, model, D, device):
     import matplotlib
+
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+
     pal = np.array([[0.70, 0.15, 0.15], [0.85, 0.78, 0.55], [0.15, 0.45, 0.85], [0.15, 0.60, 0.25]])
 
     def img(ch, s, show_known=False):
@@ -226,6 +238,7 @@ def figure(path, model, D, device):
 
 
 # ---------------------------------------------------------------- main
+
 
 def main():
     ap = argparse.ArgumentParser()
@@ -266,8 +279,9 @@ def main():
     # --- ניסוי 1: שלושת הטיפוסים במלואם, 3 זרעים
     lab_tabs, ev_tabs = [], []
     for seed in args.seeds:
-        model, info = train_run(all_items, val, device, args.epochs, args.bs, args.lr, seed, pw, args.p_unk, log,
-                                f"main s{seed}")
+        model, info = train_run(
+            all_items, val, device, args.epochs, args.bs, args.lr, seed, pw, args.p_unk, log, f"main s{seed}"
+        )
         torch.save(model.state_dict(), runs / f"periods_main_s{seed}.pt")
         lab_tabs.append(eval_labels(model, D, device))
         ev_tabs.append(evidence_bins(model, D, device, edges))
@@ -281,8 +295,10 @@ def main():
         for mode in MODES:
             row = [f"{k:>9} {mode:<7}"]
             for c in main_res[k]:
-                row.append(f"{c}: {wall_floor(main_res[k][c], mode, 'iou'):.2f}/"
-                           f"{np.mean([(main_res[k][c][mode]['wall']['invented'] or [0])[0]]):.3f}")
+                row.append(
+                    f"{c}: {wall_floor(main_res[k][c], mode, 'iou'):.2f}/"
+                    f"{np.mean([(main_res[k][c][mode]['wall']['invented'] or [0])[0]]):.3f}"
+                )
             log(" | ".join(row))
 
     # --- ניסוי 2: עקומת למידה - courtyard ו-hall בשפע, cluster במחסור
@@ -294,38 +310,57 @@ def main():
             sc_lays = D["cluster"]["train"][:n_c]
             rep = math.ceil(400 / n_c) if n_c else 0
             items = ab + [(l, 2) for l in sc_lays] * rep
-            model, _ = train_run(items, val, device, args.curve_epochs, args.bs, args.lr, seed, pw, args.p_unk, log,
-                                 f"curve n={n_c} s{seed}")
-            r = {"test": {c: score(predict(model, D["cluster"]["test"], lab, device), D["cluster"]["test"])
-                          for c, lab in (("correct", 2), ("unknown", UNK))},
-                 "courtyard_with_cluster_label": score(predict(model, D["courtyard"]["test"], 2, device),
-                                                       D["courtyard"]["test"]),
-                 "courtyard_unknown": score(predict(model, D["courtyard"]["test"], UNK, device),
-                                            D["courtyard"]["test"])}
+            model, _ = train_run(
+                items,
+                val,
+                device,
+                args.curve_epochs,
+                args.bs,
+                args.lr,
+                seed,
+                pw,
+                args.p_unk,
+                log,
+                f"curve n={n_c} s{seed}",
+            )
+            r = {
+                "test": {
+                    c: score(predict(model, D["cluster"]["test"], lab, device), D["cluster"]["test"])
+                    for c, lab in (("correct", 2), ("unknown", UNK))
+                },
+                "courtyard_with_cluster_label": score(
+                    predict(model, D["courtyard"]["test"], 2, device), D["courtyard"]["test"]
+                ),
+                "courtyard_unknown": score(predict(model, D["courtyard"]["test"], UNK, device), D["courtyard"]["test"]),
+            }
             if n_c:
                 tr = fixed_samples(sc_lays, 3_000_000)
                 r["train_seen"] = score(predict(model, tr, 2, device), tr)
             tabs.append(r)
         curve[str(n_c)] = agg(tabs)
         c = curve[str(n_c)]
-        msg = (f"n={n_c:4d}: cluster IoU נכונה {wall_floor(c['test']['correct'], 'dropout', 'iou'):.2f} "
-               f"לא-ידוע {wall_floor(c['test']['unknown'], 'dropout', 'iou'):.2f}")
+        msg = (
+            f"n={n_c:4d}: cluster IoU נכונה {wall_floor(c['test']['correct'], 'dropout', 'iou'):.2f} "
+            f"לא-ידוע {wall_floor(c['test']['unknown'], 'dropout', 'iou'):.2f}"
+        )
         if "train_seen" in c:
             msg += f" | על דוגמאות האימון {wall_floor(c['train_seen'], 'dropout', 'iou'):.2f}"
         log(msg)
 
     meta = {
         "what": 'ניסוי סינתטי: תווית "תקופה" על שלושה טיפוסי צעצוע. אין בו שום חומר מהדו"חות האמיתיים.',
-        "types": TYPES, "args": vars(args), "device": device, "params": n_params(PriorNet(cin=CIN)),
+        "types": TYPES,
+        "args": vars(args),
+        "device": device,
+        "params": n_params(PriorNet(cin=CIN)),
         "visible_share_edges": edges.tolist(),
         "notes": "תאי מדדים הם [ממוצע, סטיית תקן] בין זרעים. בעקומה: אחרי 1200 courtyard ו-1200 hall, "
-                 "ודוגמאות cluster שחוזרות עד כ-400 בכל אפוק. train_seen = אותן דוגמאות cluster שראה באימון, "
-                 "עם מסכות חדשות.",
+        "ודוגמאות cluster שחוזרות עד כ-400 בכל אפוק. train_seen = אותן דוגמאות cluster שראה באימון, "
+        "עם מסכות חדשות.",
         "seconds_total": time.time() - t0,
     }
     with open(out / "period_label.json", "w", encoding="utf-8") as f:
-        json.dump({"meta": meta, "main": main_res, "evidence": ev_res, "curve": curve}, f, ensure_ascii=False,
-                  indent=1)
+        json.dump({"meta": meta, "main": main_res, "evidence": ev_res, "curve": curve}, f, ensure_ascii=False, indent=1)
     log(f"נשמר: {out / 'period_label.json'} ({time.time() - t0:.0f} ש')")
 
 

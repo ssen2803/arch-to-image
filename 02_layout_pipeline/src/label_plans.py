@@ -8,6 +8,7 @@
 
 הפלט כולל רק שמות קבצים, גודל ורזולוציה. תוכן התמונות לא מוצג.
 """
+
 import argparse, csv, re, shutil, sys
 from pathlib import Path
 from PIL import Image
@@ -30,6 +31,7 @@ def main():
     files = [p for p in Path(a.src).iterdir() if p.suffix.lower() in EXT and p.is_file()]
     if a.since:
         import datetime as dt
+
         h, m = map(int, a.since.split(":"))
         t0 = dt.datetime.now().replace(hour=h, minute=m, second=0).timestamp()
         files = [p for p in files if p.stat().st_mtime >= t0]
@@ -44,17 +46,18 @@ def main():
         if m:
             hit = next((r for r in free if m.group(1) in r["permits"].split() and m.group(2) == r["fig"]), None)
         if hit:
-            plan.append((p, hit, "שם")); free.remove(hit)
+            plan.append((p, hit, "שם"))
+            free.remove(hit)
         elif m and any(m.group(1) in r["permits"].split() for r in order):
             print(f"מדלג: {p.name} כבר תויג או שהאיור לא ברשימה")
         elif m:
-            print(f"אזהרה: {p.name} לא שייך לאף דו\"ח מאושר. לא נגעתי בו.")
+            print(f'אזהרה: {p.name} לא שייך לאף דו"ח מאושר. לא נגעתי בו.')
         else:
             rest.append(p)
     # שלב 2: קבצים בלי שם מזהה משויכים לפי סדר ההורדה
     for p, r in zip(rest, free):
         plan.append((p, r, "סדר"))
-    for p in rest[len(free):]:
+    for p in rest[len(free) :]:
         print(f"עודף: {p.name} נשאר בלי שיוך")
 
     for p, r, how in sorted(plan, key=lambda x: int(x[1]["n"])):
@@ -68,7 +71,10 @@ def main():
         if a.apply:
             shutil.move(str(p), target)
     left = [r for r in todo if r not in [x[1] for x in plan]]
-    print(f"שויכו {len(plan)}, חסרים {len(left)}" + (": " + ", ".join(f"{r['id']} איור {r['fig']}" for r in left) if left else ""))
+    print(
+        f"שויכו {len(plan)}, חסרים {len(left)}"
+        + (": " + ", ".join(f"{r['id']} איור {r['fig']}" for r in left) if left else "")
+    )
     if not a.apply and plan:
         print("זו הייתה רק הצגה. כדי להעביר את הקבצים מריצים שוב עם --apply")
 

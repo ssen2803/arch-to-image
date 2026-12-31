@@ -13,13 +13,13 @@ for p in (PROJECT / "02_layout_pipeline" / "src", PROJECT / "03_controlled_gener
 
 from layout_core import CLASSES, PALETTE  # noqa: E402  ["background","floor","wall","installation","pit"]
 
-NUM_CLASSES = len(CLASSES)          # 5
-IGNORE = 255                        # פיקסל שלא נספר (אנשים וציוד בצילום אמיתי, מחוץ לשטח, לא ודאי)
+NUM_CLASSES = len(CLASSES)  # 5
+IGNORE = 255  # פיקסל שלא נספר (אנשים וציוד בצילום אמיתי, מחוץ לשטח, לא ודאי)
 CLASS_COLORS = [PALETTE[c] for c in CLASSES]
 
 # הרזולוציה הגסה (כמו בשלב 3): בנוי / קרקע / בור
 COARSE_NAMES = ["ground", "built", "pit"]
-COARSE_OF = {0: 0, 1: 0, 2: 1, 3: 1, 4: 2}   # background,floor->ground; wall,installation->built; pit->pit
+COARSE_OF = {0: 0, 1: 0, 2: 1, 3: 1, 4: 2}  # background,floor->ground; wall,installation->built; pit->pit
 
 DATA = ROOT / "data"
 SYNTH_DIR = DATA / "synthetic"

@@ -10,6 +10,7 @@
 מסבב 2, עם --before, הדף מציג לפני ואחרי, ואת התשובות מהסבב הקודם מתוך תיקיית ה"לפני" (או מ---prev).
 --v0/--v1 קובעים את מספרי הגרסאות שעל התמונות, כשהן לא הסבב פחות 1 והסבב (סבב 4: גרסה 4 מול גרסה 5).
 """
+
 from __future__ import annotations
 
 import argparse
@@ -127,29 +128,43 @@ def main():
             row["before"] = f"../{before.name}/{stem}.overlay.png"
         if stem in prev:
             q = prev[stem]
-            row["prev"] = (f"התשובות שלך על גרסה {pv}: סרגל {he.get(q.get('bar'), '-')}, קירות {he.get(q.get('walls'), '-')}, "
-                           f"נקי {he.get(q.get('clean'), '-')}"
-                           + (f", רציפות {he.get(q.get('continuous'), '-')}" if q.get("continuous") else "")
-                           + (f" | הערה: {q['note']}" if q.get("note") else ""))
-        meta = [f"קנה מידה: {p['px_per_m']} פיקסלים למטר (סרגל של {p['bar_m']} מ')",
-                f"עובי קיר חציוני: {p['thickness_median_m']} מ' | סביר: {'כן' if p['plausible_thickness'] else 'לא'}"]
+            row["prev"] = (
+                f"התשובות שלך על גרסה {pv}: סרגל {he.get(q.get('bar'), '-')}, קירות {he.get(q.get('walls'), '-')}, "
+                f"נקי {he.get(q.get('clean'), '-')}"
+                + (f", רציפות {he.get(q.get('continuous'), '-')}" if q.get("continuous") else "")
+                + (f" | הערה: {q['note']}" if q.get("note") else "")
+            )
+        meta = [
+            f"קנה מידה: {p['px_per_m']} פיקסלים למטר (סרגל של {p['bar_m']} מ')",
+            f"עובי קיר חציוני: {p['thickness_median_m']} מ' | סביר: {'כן' if p['plausible_thickness'] else 'לא'}",
+        ]
         if a.round == 1:
-            meta.append(f"בקרת המודל המקומי: סרגל={v.get('blue_box_is_scale_bar', '-')}, קירות={v.get('red_covers_walls', '-')}, "
-                        f"אדום מיותר={v.get('red_on_non_walls', '-')}")
+            meta.append(
+                f"בקרת המודל המקומי: סרגל={v.get('blue_box_is_scale_bar', '-')}, קירות={v.get('red_covers_walls', '-')}, "
+                f"אדום מיותר={v.get('red_on_non_walls', '-')}"
+            )
         elif before and (before / pj.name).exists():
             # בסבב 2 לא מוצגת חוות הדעת של השופט המקומי: בסבב 1 הוא הסכים איתך על הקירות רק ב-5 מתוך 14
             old = json.loads((before / pj.name).read_text(encoding="utf-8"))
             if "built_m2" in old and "built_m2" in p:
-                meta.append(f"שטח מסומן: {old['built_m2']:.1f} מ\"ר בגרסה {v0}, {p['built_m2']:.1f} מ\"ר בגרסה {v1}")
+                meta.append(f'שטח מסומן: {old["built_m2"]:.1f} מ"ר בגרסה {v0}, {p["built_m2"]:.1f} מ"ר בגרסה {v1}')
         rows.append({**row, "meta": meta})
     data = json.dumps(rows, ensure_ascii=False).replace("</", "<\\/")
     name = "qa.html" if a.round == 1 else f"qa_round{a.round}.html"
     fname = "qa_human.json" if a.round == 1 else f"qa_human_round{a.round}.json"
     title = "בקרת תוכניות" if a.round == 1 else f"בקרת תוכניות, סבב {a.round}: לפני ואחרי"
     # מסבב 3: שאלה רביעית, בדיוק על ההערה מסבב 2 ("אין התאמה בין רציפות האבנים להגדרת קיר")
-    extra = "[['continuous','4. אבנים שיושבות ברצף אחד מסומנות כרצועה אדומה אחת, בלי קטיעות?']]" if a.round >= 3 else "[]"
-    page = (PAGE.replace("__TITLE__", title).replace("__FILE__", fname).replace("__KEY__", f"plan_qa_round{a.round}" + (f"_v{v1}" if a.v1 is not None else ""))
-            .replace("__EXTRA_QS__", extra).replace("__V0__", str(v0 if before else 1)).replace("__V1__", str(v1 if before else 2)))
+    extra = (
+        "[['continuous','4. אבנים שיושבות ברצף אחד מסומנות כרצועה אדומה אחת, בלי קטיעות?']]" if a.round >= 3 else "[]"
+    )
+    page = (
+        PAGE.replace("__TITLE__", title)
+        .replace("__FILE__", fname)
+        .replace("__KEY__", f"plan_qa_round{a.round}" + (f"_v{v1}" if a.v1 is not None else ""))
+        .replace("__EXTRA_QS__", extra)
+        .replace("__V0__", str(v0 if before else 1))
+        .replace("__V1__", str(v1 if before else 2))
+    )
     (d / name).write_text(page.replace("__DATA__", data), encoding="utf-8")
     print(f"נכתב {d / name} עם {len(rows)} תוכניות")
 

@@ -1,4 +1,5 @@
-"""ריבוע חפירה של 5 על 5 מטר על התוכנית: איפה מותר להציע אותו, ואיפה הוא ילמד הכי הרבה. הבדיקה: next_dig.py, results/next_dig/criteria.md
+"""ריבוע חפירה של 5 על 5 מטר על התוכנית: איפה מותר להציע אותו, ואיפה הוא ילמד הכי הרבה. הבדיקה: next_dig.py,
+results/next_dig/criteria.md
 
 המפות הן ברשת של המודל, 4 תאים במטר. ריבוע מתחיל תמיד במטר שלם, ומתואר לפי הפינה השמאלית העליונה שלו (y, x) במטרים.
 """
@@ -8,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
-TEST = Path(__file__).resolve().parents[1] / 'results/next_dig/test_160.json'
+TEST = Path(__file__).resolve().parents[1] / "results/next_dig/test_160.json"
 SIDE = 5  # צלע הריבוע במטרים, כמו ריבוע חפירה רגיל
 CELLS = 4  # תאים במטר
 NEW = 0.6  # לפחות החלק הזה של הריבוע עוד לא נחפר
@@ -35,7 +36,8 @@ def square(at, n):
 
 
 def allowed(inside, known):
-    """הריבועים שמותר להציע: רובם עוד לא נחפר, ורוב מה שחדש בהם נמצא בתוך המבנה. inside: הסיכוי שתא בתוך המבנה, לפי הרשת. לא נעזרים בתשובה."""
+    """הריבועים שמותר להציע: רובם עוד לא נחפר, ורוב מה שחדש בהם נמצא בתוך המבנה. inside: הסיכוי שתא בתוך
+    המבנה, לפי הרשת. לא נעזרים בתשובה."""
     new = coarse((~known).astype(float))
     n = box(new)
     return (n >= NEW * SIDE**2) & (box(new * (coarse(inside.astype(float)) > 0.5)) >= 0.5 * n)
@@ -57,8 +59,9 @@ def advise(p, inside, known):
 
 
 def tested(net):
-    """פי כמה הריבוע המומלץ שיפר את ההשלמה לעומת ריבוע אקראי, ועל כמה מבנים. None אם המבחן לא עבר, או שהוא נעשה על רשת אחרת. net: השם של הרשת הרגילה."""
-    q = json.loads(TEST.read_text(encoding='utf-8')) if TEST.exists() else None
-    if q is None or q['name'].split('+')[0] != net or not (q['pass']['G-1'] and q['pass']['G-2']):
+    """פי כמה הריבוע המומלץ שיפר את ההשלמה לעומת ריבוע אקראי, ועל כמה מבנים. None אם המבחן לא עבר, או שהוא
+    נעשה על רשת אחרת. net: השם של הרשת הרגילה."""
+    q = json.loads(TEST.read_text(encoding="utf-8")) if TEST.exists() else None
+    if q is None or q["name"].split("+")[0] != net or not (q["pass"]["G-1"] and q["pass"]["G-2"]):
         return None
-    return dict(ratio=q['ratio'], n=q['whole']['against random']['unsure']['n'])
+    return dict(ratio=q["ratio"], n=q["whole"]["against random"]["unsure"]["n"])

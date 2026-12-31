@@ -27,6 +27,7 @@ STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
 
 # ---------------------------------------------------------------- רשימות פריטים
 
+
 def read_manifest(synth_dir: Path) -> list[dict]:
     with open(synth_dir / "manifest.csv", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
@@ -67,8 +68,9 @@ def split_by_layout(rows: list[dict], val_every: int = 10) -> tuple[list[dict], 
     return train, val
 
 
-def split_by_layout3(rows: list[dict], every: int = 10, val_mod: int = 0,
-                     test_mod: int = 5) -> tuple[list[dict], list[dict], list[dict]]:
+def split_by_layout3(
+    rows: list[dict], every: int = 10, val_mod: int = 0, test_mod: int = 5
+) -> tuple[list[dict], list[dict], list[dict]]:
     """פיצול לשלוש קבוצות לפי Layout. הוולידציה זהה ל-split_by_layout (בחירת checkpoint),
     וה-test הסינתטי נפרד ממנה, כדי שהציון המדווח לא יהיה על התמונות שלפיהן נבחר המודל."""
     train, val, test = [], [], []
@@ -105,6 +107,7 @@ def real_items(split_dir: Path) -> list[dict]:
 
 # ---------------------------------------------------------------- עיבוד
 
+
 def boundary_ignore(label: np.ndarray, px: int) -> np.ndarray:
     """פיקסלים במרחק עד px מגבול בין מחלקות מקבלים IGNORE."""
     if px <= 0:
@@ -123,8 +126,15 @@ def to_tensor(img: np.ndarray) -> torch.Tensor:
 
 
 class SegDataset(torch.utils.data.Dataset):
-    def __init__(self, items: list[dict], train: bool, crop: int = 384, geometric_aug: bool = True,
-                 boundary_px: int = 0, seed: int = 0):
+    def __init__(
+        self,
+        items: list[dict],
+        train: bool,
+        crop: int = 384,
+        geometric_aug: bool = True,
+        boundary_px: int = 0,
+        seed: int = 0,
+    ):
         self.items, self.train, self.crop = items, train, crop
         self.geometric_aug, self.boundary_px = geometric_aug, boundary_px
         self.rng = random.Random(seed)
@@ -136,6 +146,7 @@ class SegDataset(torch.utils.data.Dataset):
         """פער הדומיין סינתטי->אמיתי: תאורה, צבע, חדות ודחיסת JPEG משתנים בצילומי שטח."""
         rng = self.rng
         from PIL import ImageEnhance
+
         for enh in (ImageEnhance.Brightness, ImageEnhance.Contrast, ImageEnhance.Color):
             img = enh(img).enhance(rng.uniform(0.7, 1.3))
         if rng.random() < 0.3:
@@ -165,7 +176,7 @@ class SegDataset(torch.utils.data.Dataset):
         lab = np.array(Image.fromarray(lab).resize((w, h), Image.NEAREST))
         x0, y0 = rng.randint(0, w - c), rng.randint(0, h - c)
         img = img.crop((x0, y0, x0 + c, y0 + c))
-        lab = lab[y0:y0 + c, x0:x0 + c]
+        lab = lab[y0 : y0 + c, x0 : x0 + c]
         img = self._photometric(img)
         arr = np.array(img)
         if self.geometric_aug:  # כבוי בניסוי קומפוזיציות כיווניות (compositions.py)

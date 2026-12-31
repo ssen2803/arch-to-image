@@ -12,8 +12,20 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from prior_data import (CHANNELS, G, RES, area_mask, dihedral, element_mask, errors_only,  # noqa: E402
-                        generate, generate_courtyard, make_sample, rasterize, validate)
+from prior_data import (
+    CHANNELS,
+    G,
+    RES,
+    area_mask,
+    dihedral,
+    element_mask,
+    errors_only,  # noqa: E402
+    generate,
+    generate_courtyard,
+    make_sample,
+    rasterize,
+    validate,
+)
 from prior_eval import CompletionScore, NearestPlan  # noqa: E402
 
 
@@ -23,12 +35,13 @@ def _rect(cls, x, y, w, h, shape="rect"):
 
 # ---------------------------------------------------------------- מחולל
 
+
 @pytest.mark.parametrize("seed", range(15))
 def test_courtyard_passes_validator_and_has_structure(seed):
     lay = generate_courtyard(seed)
     assert not errors_only(validate(lay))
     classes = [e["class"] for e in lay["elements"]]
-    assert classes.count("wall") >= 6          # ארבעה קירות חיצוניים לפחות, ועוד קירות של אגף
+    assert classes.count("wall") >= 6  # ארבעה קירות חיצוניים לפחות, ועוד קירות של אגף
     assert lay["area"]["width_m"] in (12, 14, 16)
 
 
@@ -40,12 +53,13 @@ def test_generation_is_deterministic():
 
 # ---------------------------------------------------------------- רסטור
 
+
 def test_rect_pixel_count_and_orientation():
     m = element_mask(_rect("wall", 2.0, 3.0, 1.0, 1.0))
     assert m.sum() == (1.0 / RES) ** 2 == 16
     rows, cols = np.nonzero(m)
-    assert set(cols) == {8, 9, 10, 11}         # x=2..3 מ' -> עמודות 8..11
-    assert set(rows) == {48, 49, 50, 51}       # y=3..4 מ' -> שורות בחצי התחתון (y למעלה)
+    assert set(cols) == {8, 9, 10, 11}  # x=2..3 מ' -> עמודות 8..11
+    assert set(rows) == {48, 49, 50, 51}  # y=3..4 מ' -> שורות בחצי התחתון (y למעלה)
 
 
 def test_ellipse_inside_its_box():
@@ -67,6 +81,7 @@ def test_area_mask_and_channels():
 
 # ---------------------------------------------------------------- הסתרה
 
+
 @pytest.mark.parametrize("kind", ["random", "courtyard"])
 def test_window_mode_invariants(kind):
     rng = np.random.default_rng(0)
@@ -76,7 +91,7 @@ def test_window_mode_invariants(kind):
         known, area = s.x[4].astype(bool), s.x[5].astype(bool)
         assert np.array_equal(area, area_mask(lay))
         assert known.any() and not (known & ~area).any()
-        assert np.array_equal(s.visible, s.target & known)       # בתוך החלון הכול גלוי, מחוצה לו כלום
+        assert np.array_equal(s.visible, s.target & known)  # בתוך החלון הכול גלוי, מחוצה לו כלום
         assert np.array_equal(s.region, area & ~known)
         assert np.array_equal(s.x[:4].astype(bool), s.visible)
         frac = known.sum() / area.sum()
@@ -90,9 +105,9 @@ def test_dropout_mode_invariants(kind):
     for seed in range(10):
         lay = generate(kind, seed)
         s = make_sample(lay, "dropout", rng)
-        assert not s.x[4].any()                                  # שום אזור לא ידוע כשלם
+        assert not s.x[4].any()  # שום אזור לא ידוע כשלם
         assert np.array_equal(s.region, area_mask(lay))
-        assert not (s.visible & ~s.target).any()                 # הגלוי הוא תת-קבוצה של האמת
+        assert not (s.visible & ~s.target).any()  # הגלוי הוא תת-קבוצה של האמת
         hid += int((s.target & ~s.visible).sum())
     assert hid > 0
 
@@ -102,11 +117,12 @@ def test_dihedral_group():
     outs = [dihedral(a, k) for k in range(8)]
     assert np.array_equal(outs[0], a)
     assert len({o.tobytes() for o in outs}) == 8
-    assert np.array_equal(dihedral(dihedral(a, 1), 3), a)       # סיבוב 90 ואז 270
-    assert np.array_equal(dihedral(dihedral(a, 4), 4), a)       # היפוך פעמיים
+    assert np.array_equal(dihedral(dihedral(a, 1), 3), a)  # סיבוב 90 ואז 270
+    assert np.array_equal(dihedral(dihedral(a, 4), 4), a)  # היפוך פעמיים
 
 
 # ---------------------------------------------------------------- מדדים ו-baselines
+
 
 def _one_sample():
     lay = generate("courtyard", 3)
@@ -129,7 +145,7 @@ def test_score_ignores_visible_and_known_pixels():
     _, s = _one_sample()
     sc = CompletionScore()
     outside = ~s.region[None] | s.visible
-    sc.add(np.broadcast_to(outside, s.target.shape), s.target, s.visible, s.region)   # "ממציא" רק במקומות שלא נמדדים
+    sc.add(np.broadcast_to(outside, s.target.shape), s.target, s.visible, s.region)  # "ממציא" רק במקומות שלא נמדדים
     for c in CHANNELS:
         assert sc.table()[c]["invented"] in (0.0, None)
 
@@ -150,9 +166,11 @@ def test_nearest_plan_recovers_a_training_plan_under_symmetry():
 
 # ---------------------------------------------------------------- טיפוסי צעצוע ותווית תקופה
 
+
 @pytest.mark.parametrize("kind", ["hall", "cluster"])
 def test_toy_types_valid_and_deterministic(kind):
     from prior_types import generate_any
+
     for seed in range(10):
         lay = generate_any(kind, seed)
         assert not errors_only(validate(lay))
@@ -163,13 +181,15 @@ def test_toy_types_valid_and_deterministic(kind):
 
 def test_toy_types_differ_from_each_other():
     from prior_types import TYPES, generate_any
+
     walls = {k: np.mean([rasterize(generate_any(k, s)["elements"])[0].mean() for s in range(20)]) for k in TYPES}
-    assert walls["cluster"] < walls["courtyard"] and walls["cluster"] < walls["hall"]   # צבר קטן ודליל יותר
+    assert walls["cluster"] < walls["courtyard"] and walls["cluster"] < walls["hall"]  # צבר קטן ודליל יותר
 
 
 def test_label_planes_and_unknown():
     pytest.importorskip("torch")
     from train_periods import CIN, K, UNK, label_planes
+
     assert CIN == 6 + K
     assert label_planes(UNK).sum() == 0
     p = label_planes(1)
@@ -178,9 +198,11 @@ def test_label_planes_and_unknown():
 
 # ---------------------------------------------------------------- מודל
 
+
 def test_model_shapes_and_size():
     torch = pytest.importorskip("torch")
     from prior_model import PriorNet, n_params
+
     m = PriorNet().eval()
     with torch.no_grad():
         y = m(torch.zeros(2, 6, G, G))

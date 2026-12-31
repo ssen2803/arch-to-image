@@ -41,8 +41,19 @@ from mapping import labels_to_ade_rgb, load_mapping, project_labels_from_rgb  # 
 from render_layout import render_seg  # noqa: E402  (שלב 2)
 
 LIGHTING = ["harsh midday sun", "soft overcast light", "late afternoon light", "even diffuse light"]
-FIELDS = ["image", "label", "layout_id", "seed", "agree_miou", "built_iou", "HOR_area", "object_recall", "HAR",
-          "foreign_components", "prompt"]
+FIELDS = [
+    "image",
+    "label",
+    "layout_id",
+    "seed",
+    "agree_miou",
+    "built_iou",
+    "HOR_area",
+    "object_recall",
+    "HAR",
+    "foreign_components",
+    "prompt",
+]
 MAX_ATTEMPTS = 3
 RETRY_OFFSET = 1000
 
@@ -54,8 +65,11 @@ def remove_blank(out: Path) -> list[str]:
         return []
     with open(manifest, encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
-    blank = [r["image"] for r in rows
-             if (out / r["image"]).exists() and is_blank_image(np.asarray(Image.open(out / r["image"]).convert("L")))]
+    blank = [
+        r["image"]
+        for r in rows
+        if (out / r["image"]).exists() and is_blank_image(np.asarray(Image.open(out / r["image"]).convert("L")))
+    ]
     if blank:
         with open(manifest, "w", newline="", encoding="utf-8") as f:
             writer = csv.DictWriter(f, fieldnames=FIELDS)
@@ -77,6 +91,7 @@ def main() -> int:
     args = ap.parse_args()
 
     import torch
+
     for sub in ("layouts", "labels", "images"):
         (args.out / sub).mkdir(parents=True, exist_ok=True)
     if args.fix_blank:
@@ -107,17 +122,28 @@ def main() -> int:
             Image.fromarray(labels.astype(np.uint8)).save(args.out / "labels" / f"{lid}.png")  # מצב L: אינדקס מחלקה
             control = Image.fromarray(labels_to_ade_rgb(labels, mapping))
             rng = random.Random(i)
-            prompt = (STYLES["photo"].format(context=layout["source"]["context"], period=layout["source"]["period"])
-                      + ", " + rng.choice(LIGHTING))
+            prompt = (
+                STYLES["photo"].format(context=layout["source"]["context"], period=layout["source"]["period"])
+                + ", "
+                + rng.choice(LIGHTING)
+            )
             for seed in args.seeds:
                 name = f"{lid}_s{seed}.png"
                 if f"images/{name}" in done:
                     continue
                 for attempt in range(MAX_ATTEMPTS):
                     used_seed = seed + RETRY_OFFSET * attempt
-                    result = pipe(prompt=prompt, negative_prompt=NEGATIVE, image=control, height=SIZE, width=SIZE,
-                                  num_inference_steps=30, guidance_scale=7.5, controlnet_conditioning_scale=1.0,
-                                  generator=torch.Generator(device="cpu").manual_seed(used_seed))
+                    result = pipe(
+                        prompt=prompt,
+                        negative_prompt=NEGATIVE,
+                        image=control,
+                        height=SIZE,
+                        width=SIZE,
+                        num_inference_steps=30,
+                        guidance_scale=7.5,
+                        controlnet_conditioning_scale=1.0,
+                        generator=torch.Generator(device="cpu").manual_seed(used_seed),
+                    )
                     image = result.images[0]
                     nsfw = getattr(result, "nsfw_content_detected", None)
                     if not ((nsfw and nsfw[0]) or is_blank_image(np.array(image))):
@@ -129,11 +155,20 @@ def main() -> int:
                 image.save(args.out / "images" / name)
                 pred = evaluator(np.array(image))
                 rep = hallucination_report(pred, labels, cfg=cfg)
-                writer.writerow({"image": f"images/{name}", "label": f"labels/{lid}.png", "layout_id": lid,
-                                 "seed": used_seed, **agreement(pred, labels),
-                                 "HOR_area": rep["HOR_area"], "object_recall": rep["object_recall"],
-                                 "HAR": rep["HAR"], "foreign_components": rep["foreign_components"],
-                                 "prompt": prompt})
+                writer.writerow(
+                    {
+                        "image": f"images/{name}",
+                        "label": f"labels/{lid}.png",
+                        "layout_id": lid,
+                        "seed": used_seed,
+                        **agreement(pred, labels),
+                        "HOR_area": rep["HOR_area"],
+                        "object_recall": rep["object_recall"],
+                        "HAR": rep["HAR"],
+                        "foreign_components": rep["foreign_components"],
+                        "prompt": prompt,
+                    }
+                )
                 f.flush()
                 n_new += 1
             if (i - args.first + 1) % 10 == 0:

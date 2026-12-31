@@ -37,13 +37,27 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import IGNORE, NUM_CLASSES, REAL_DIR, RUNS, SYNTH_DIR  # noqa: E402
 from compositions import composition_tags  # noqa: E402
 from datasets import (  # noqa: E402
-    SegDataset, drop_blank_images, filter_rows, read_manifest, real_items, split_by_layout, split_by_layout3,
+    SegDataset,
+    drop_blank_images,
+    filter_rows,
+    read_manifest,
+    real_items,
+    split_by_layout,
+    split_by_layout3,
 )
 from metrics import confusion, iou_from_confusion, miou  # noqa: E402
 from unet import ResNet18UNet, count_parameters  # noqa: E402
 
-DEFAULT_HP = {"epochs": 40, "batch": 8, "crop": 384, "lr": 1e-3, "enc_lr": 1e-4, "boundary_ignore": 3,
-              "geometric_aug": True, "seed": 0}
+DEFAULT_HP = {
+    "epochs": 40,
+    "batch": 8,
+    "crop": 384,
+    "lr": 1e-3,
+    "enc_lr": 1e-4,
+    "boundary_ignore": 3,
+    "geometric_aug": True,
+    "seed": 0,
+}
 
 
 def class_weights(items: list[dict]) -> torch.Tensor:
@@ -94,32 +108,57 @@ def evaluate_loader(model, loader, device) -> dict:
     return {"miou": round(miou(cm), 4), "iou": [round(float(v), 4) for v in iou_from_confusion(cm)]}
 
 
-def fit(train_rows: list[dict], val_rows: list[dict], hp: dict, out: Path | None = None,
-        dev_dl=None, extra_config: dict | None = None):
+def fit(
+    train_rows: list[dict],
+    val_rows: list[dict],
+    hp: dict,
+    out: Path | None = None,
+    dev_dl=None,
+    extra_config: dict | None = None,
+):
     """לולאת האימון המשותפת (train_unet ו-crossfit_filter). מחזיר (מודל, לוג, mIoU הטוב ביותר)."""
     hp = {**DEFAULT_HP, **hp}
     torch.manual_seed(hp["seed"])
     device = "cuda"
-    train_ds = SegDataset(train_rows, train=True, crop=hp["crop"], geometric_aug=hp["geometric_aug"],
-                          boundary_px=hp["boundary_ignore"], seed=hp["seed"])
-    train_dl = torch.utils.data.DataLoader(train_ds, batch_size=hp["batch"], shuffle=True, num_workers=0,
-                                           drop_last=True)
+    train_ds = SegDataset(
+        train_rows,
+        train=True,
+        crop=hp["crop"],
+        geometric_aug=hp["geometric_aug"],
+        boundary_px=hp["boundary_ignore"],
+        seed=hp["seed"],
+    )
+    train_dl = torch.utils.data.DataLoader(
+        train_ds, batch_size=hp["batch"], shuffle=True, num_workers=0, drop_last=True
+    )
     val_dl = torch.utils.data.DataLoader(SegDataset(val_rows, train=False), batch_size=4, num_workers=0)
 
     model = ResNet18UNet(NUM_CLASSES, pretrained=True).to(device)
-    if hp.get("init"):                       # כוונון ממודל קיים, למשל ממודל שאומן על הנתונים הסינתטיים
+    if hp.get("init"):  # כוונון ממודל קיים, למשל ממודל שאומן על הנתונים הסינתטיים
         state = torch.load(hp["init"], map_location=device, weights_only=True)
         model.load_state_dict(state["model"] if "model" in state else state)
     weights = class_weights(train_rows).to(device)
-    opt = torch.optim.AdamW([{"params": model.encoder_parameters(), "lr": hp["enc_lr"]},
-                             {"params": model.decoder_parameters(), "lr": hp["lr"]}], weight_decay=1e-4)
+    opt = torch.optim.AdamW(
+        [
+            {"params": model.encoder_parameters(), "lr": hp["enc_lr"]},
+            {"params": model.decoder_parameters(), "lr": hp["lr"]},
+        ],
+        weight_decay=1e-4,
+    )
     steps, warm = hp["epochs"] * len(train_dl), len(train_dl)
     sched = torch.optim.lr_scheduler.LambdaLR(
-        opt, lambda s: (s + 1) / warm if s < warm else 0.5 * (1 + math.cos(math.pi * (s - warm) / max(1, steps - warm))))
+        opt, lambda s: (s + 1) / warm if s < warm else 0.5 * (1 + math.cos(math.pi * (s - warm) / max(1, steps - warm)))
+    )
     scaler = torch.amp.GradScaler("cuda")
 
-    config = {**hp, **(extra_config or {}), "n_train": len(train_rows), "n_val": len(val_rows),
-              "class_weights": [round(float(w), 3) for w in weights], "params": count_parameters(model)}
+    config = {
+        **hp,
+        **(extra_config or {}),
+        "n_train": len(train_rows),
+        "n_val": len(val_rows),
+        "class_weights": [round(float(w), 3) for w in weights],
+        "params": count_parameters(model),
+    }
     if out:
         out.mkdir(parents=True, exist_ok=True)
         (out / "config.json").write_text(json.dumps(config, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -132,8 +171,9 @@ def fit(train_rows: list[dict], val_rows: list[dict], hp: dict, out: Path | None
             x, y = x.to(device, non_blocking=True), y.to(device, non_blocking=True)
             with torch.autocast("cuda", dtype=torch.float16):
                 logits = model(x)
-                loss = F.cross_entropy(logits.float(), y, weight=weights, ignore_index=IGNORE) \
-                    + 0.5 * soft_dice(logits, y)
+                loss = F.cross_entropy(logits.float(), y, weight=weights, ignore_index=IGNORE) + 0.5 * soft_dice(
+                    logits, y
+                )
             opt.zero_grad(set_to_none=True)
             scaler.scale(loss).backward()
             scaler.step(opt)
@@ -141,9 +181,14 @@ def fit(train_rows: list[dict], val_rows: list[dict], hp: dict, out: Path | None
             sched.step()
             total += loss.item()
         val = evaluate_loader(model, val_dl, device)
-        entry = {"epoch": epoch, "loss": round(total / len(train_dl), 4), "val_miou": val["miou"],
-                 "val_iou": val["iou"], "seconds": round(time.perf_counter() - t0, 1),
-                 "peak_mem_mb": round(torch.cuda.max_memory_allocated() / 2**20)}
+        entry = {
+            "epoch": epoch,
+            "loss": round(total / len(train_dl), 4),
+            "val_miou": val["miou"],
+            "val_iou": val["iou"],
+            "seconds": round(time.perf_counter() - t0, 1),
+            "peak_mem_mb": round(torch.cuda.max_memory_allocated() / 2**20),
+        }
         if dev_dl is not None:
             entry["real_dev_miou"] = evaluate_loader(model, dev_dl, device)["miou"]
         log.append(entry)
@@ -179,12 +224,19 @@ def main() -> int:
     ap.add_argument("--real-dev", type=Path, default=REAL_DIR / "dev")
     ap.add_argument("--max-train", type=int, default=0, help="להרצת עשן בלבד")
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--train-source", choices=["synthetic", "real", "both"], default="synthetic",
-                    help="על מה מאמנים. real/both מבודדים את תרומת הנתונים הסינתטיים (README, סעיף 3)")
+    ap.add_argument(
+        "--train-source",
+        choices=["synthetic", "real", "both"],
+        default="synthetic",
+        help="על מה מאמנים. real/both מבודדים את תרומת הנתונים הסינתטיים (README, סעיף 3)",
+    )
     ap.add_argument("--real-train", type=Path, default=REAL_DIR / "train", help="צילומים אמיתיים מתויגים לאימון")
     ap.add_argument("--real-repeat", type=int, default=5, help="ב-both: כמה פעמים לחזור על כל תמונה אמיתית")
-    ap.add_argument("--hold-synthetic-test", action="store_true",
-                    help="מוציא מהאימון את ה-test הסינתטי (Layouts שמספרם נגמר ב-5), כדי לדווח עליו בנפרד")
+    ap.add_argument(
+        "--hold-synthetic-test",
+        action="store_true",
+        help="מוציא מהאימון את ה-test הסינתטי (Layouts שמספרם נגמר ב-5), כדי לדווח עליו בנפרד",
+    )
     ap.add_argument("--init", type=Path, help="נקודת התחלה לכוונון (best.pt של אימון קודם)")
     args = ap.parse_args()
 
@@ -201,7 +253,7 @@ def main() -> int:
         with open(args.filter_csv, encoding="utf-8") as f:
             score = {r["image"]: float(r["oof_miou"]) for r in csv.DictReader(f)}
         ranked = sorted(train_rows, key=lambda r: score.get(r["image"], 1.0))
-        train_rows = ranked[int(len(ranked) * args.drop_frac):]
+        train_rows = ranked[int(len(ranked) * args.drop_frac) :]
     held_out = []
     if args.exclude_tags:
         keep = []
@@ -210,28 +262,47 @@ def main() -> int:
             (held_out if tags & set(args.exclude_tags) else keep).append(r)
         train_rows = keep
     if args.max_train:
-        train_rows = train_rows[:args.max_train]
+        train_rows = train_rows[: args.max_train]
     if args.train_source != "synthetic":
         real = real_items(args.real_train)
         if not real:
             raise SystemExit(f"אין צילומים אמיתיים מתויגים ב-{args.real_train}")
         train_rows = real if args.train_source == "real" else train_rows + real * args.real_repeat
         if args.real_dev.exists() and any((args.real_dev / "images").glob("*")):
-            val_rows = real_items(args.real_dev)        # בחירת המודל לפי dev אמיתי, לא לפי סינתטי
-    print(f"train: {len(train_rows)} (מתוך {n_before} לפני סינון/הוצאה), val: {len(val_rows)}, "
-          f"הוצאו בגלל קומפוזיציה: {len(held_out)}")
+            val_rows = real_items(args.real_dev)  # בחירת המודל לפי dev אמיתי, לא לפי סינתטי
+    print(
+        f"train: {len(train_rows)} (מתוך {n_before} לפני סינון/הוצאה), val: {len(val_rows)}, "
+        f"הוצאו בגלל קומפוזיציה: {len(held_out)}"
+    )
 
     dev_dl = None
     if args.real_dev.exists() and any((args.real_dev / "images").glob("*")):
         dev_dl = torch.utils.data.DataLoader(SegDataset(real_items(args.real_dev), train=False), batch_size=1)
     out = RUNS / args.name
-    hp = {"epochs": args.epochs, "batch": args.batch, "crop": args.crop, "lr": args.lr, "enc_lr": args.enc_lr,
-          "boundary_ignore": args.boundary_ignore, "geometric_aug": not args.no_geometric_aug, "seed": args.seed,
-          "init": str(args.init) if args.init else None}
-    extra = {"filters": {"min_agree": args.min_agree, "max_har": args.max_har,
-                         "filter_csv": str(args.filter_csv) if args.filter_csv else None, "drop_frac": args.drop_frac},
-             "exclude_tags": args.exclude_tags, "n_held_out": len(held_out),
-             "hold_synthetic_test": args.hold_synthetic_test, "train_source": args.train_source, "real_repeat": args.real_repeat}
+    hp = {
+        "epochs": args.epochs,
+        "batch": args.batch,
+        "crop": args.crop,
+        "lr": args.lr,
+        "enc_lr": args.enc_lr,
+        "boundary_ignore": args.boundary_ignore,
+        "geometric_aug": not args.no_geometric_aug,
+        "seed": args.seed,
+        "init": str(args.init) if args.init else None,
+    }
+    extra = {
+        "filters": {
+            "min_agree": args.min_agree,
+            "max_har": args.max_har,
+            "filter_csv": str(args.filter_csv) if args.filter_csv else None,
+            "drop_frac": args.drop_frac,
+        },
+        "exclude_tags": args.exclude_tags,
+        "n_held_out": len(held_out),
+        "hold_synthetic_test": args.hold_synthetic_test,
+        "train_source": args.train_source,
+        "real_repeat": args.real_repeat,
+    }
     if held_out:
         out.mkdir(parents=True, exist_ok=True)
         (out / "held_out_images.txt").write_text("\n".join(str(r["image_path"]) for r in held_out), encoding="utf-8")

@@ -1,4 +1,5 @@
-"""Text blocks of the progress deck that depend on work still running (papers table, version 6). Read by build_decks.py."""
+"""Text blocks of the progress deck that depend on work still running (papers table, version 6). Read by
+build_decks.py."""
 
 PAPERS = """<table class="pad tight">
 <tr><th style="width:15%">Paper</th><th style="width:13%">Task</th><th style="width:20%">Method and data</th><th style="width:17%">Metric and result</th><th style="width:15%">Limitation</th><th>What we take</th></tr>

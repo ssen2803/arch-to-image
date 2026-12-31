@@ -1,12 +1,14 @@
 """הריבוע שכדאי לחפור בו עוד: איפה הוא, מתי היישום מראה אותו, ומה כתוב עליו."""
+
 import json
 import sys
 from pathlib import Path
 import numpy as np
 import pytest
 import torch
+
 R = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(R / 'src'), str(R / 'app')]
+sys.path[:0] = [str(R / "src"), str(R / "app")]
 import from_plan as fp
 import from_report as fr
 import labels
@@ -17,6 +19,7 @@ F = np.zeros((22, 8), np.float32)
 
 class Net(torch.nn.Module):
     """הרשת הרגילה: בטוחה בכול, חוץ מריבוע אחד שהמקום שלו נתון ביחס לפינה של החפירה."""
+
     t0 = 700
 
     def __init__(self, at, w):
@@ -57,36 +60,45 @@ def test_nothing_is_advised_outside_the_building_or_when_all_was_dug():
     assert y >= -8 and x >= -8
     big = np.zeros((60, 60), bool)
     big[:3] = big[-3:] = big[:, :3] = big[:, -3:] = True
-    P = [(0.0, (big_ := fp.put(big, 20, 20), fp.put(np.ones_like(big), 20, 20), np.zeros_like(big_)), big_, (20, 20))] * 8
+    P = [
+        (0.0, (big_ := fp.put(big, 20, 20), fp.put(np.ones_like(big), 20, 20), np.zeros_like(big_)), big_, (20, 20))
+    ] * 8
     assert fp.dig_next(Net((10, 10), big), big, np.ones_like(big), F, P) is None
 
 
-@pytest.mark.parametrize('outlined, tested, asked', [(True, True, True), (True, False, False), (False, True, False)])
-def test_the_app_advises_only_after_the_user_outlined_the_ground_and_the_test_passed(monkeypatch, outlined, tested, asked):
+@pytest.mark.parametrize("outlined, tested, asked", [(True, True, True), (True, False, False), (False, True, False)])
+def test_the_app_advises_only_after_the_user_outlined_the_ground_and_the_test_passed(
+    monkeypatch, outlined, tested, asked
+):
     w, free, Z = dig()
     q = dict(dug_m2=36.0) if outlined else {}
-    monkeypatch.setattr(fr, 'completer', lambda: Net((32, 28), w))
-    monkeypatch.setattr(fp, 'complete', lambda *a, **k: Z)
-    monkeypatch.setattr(fr, 'next_square', lambda: dict(ratio=1.4, n=50) if tested else None)
+    monkeypatch.setattr(fr, "completer", lambda: Net((32, 28), w))
+    monkeypatch.setattr(fp, "complete", lambda *a, **k: Z)
+    monkeypatch.setattr(fr, "next_square", lambda: dict(ratio=1.4, n=50) if tested else None)
     fr.around((w, free, q), F)
-    assert ('next' in q) == asked
+    assert ("next" in q) == asked
 
 
 def test_the_advice_belongs_to_the_network_that_was_tested(monkeypatch, tmp_path):
-    f = tmp_path / 'test.json'
-    monkeypatch.setattr(squares, 'TEST', f)
-    assert squares.tested('plain_x') is None
-    ok = dict(name='plain_x+draw@700', ratio=1.41, whole={'against random': dict(unsure=dict(n=50))}, **{'pass': {'G-1': True, 'G-2': True, 'G-3': False}})
+    f = tmp_path / "test.json"
+    monkeypatch.setattr(squares, "TEST", f)
+    assert squares.tested("plain_x") is None
+    ok = dict(
+        name="plain_x+draw@700",
+        ratio=1.41,
+        whole={"against random": dict(unsure=dict(n=50))},
+        **{"pass": {"G-1": True, "G-2": True, "G-3": False}},
+    )
     f.write_text(json.dumps(ok))
-    assert squares.tested('plain_x') == dict(ratio=1.41, n=50) and squares.tested('plain_y') is None
-    ok['pass']['G-1'] = False
+    assert squares.tested("plain_x") == dict(ratio=1.41, n=50) and squares.tested("plain_y") is None
+    ok["pass"]["G-1"] = False
     f.write_text(json.dumps(ok))
-    assert squares.tested('plain_x') is None
+    assert squares.tested("plain_x") is None
 
 
 def test_the_caption_says_what_was_measured():
     c = dict(trust=dict(n=42, expect=60), next=dict(ratio=1.41, n=50))
-    for trust in (c['trust'], None):                        # המסגרת מצוירת גם כשאין אחוזים שנמדדו, ולכן גם אז היא מוסברת
-        t = labels.built('sure.png', True, dict(c, trust=trust))
-        assert 'פי 1.4 מריבוע אקראי' in t and 'על 50 מבנים' in t
-        assert 'מסגרת הכהה' not in labels.built('sure.png', True, dict(c, trust=trust, next=None))
+    for trust in (c["trust"], None):  # המסגרת מצוירת גם כשאין אחוזים שנמדדו, ולכן גם אז היא מוסברת
+        t = labels.built("sure.png", True, dict(c, trust=trust))
+        assert "פי 1.4 מריבוע אקראי" in t and "על 50 מבנים" in t
+        assert "מסגרת הכהה" not in labels.built("sure.png", True, dict(c, trust=trust, next=None))

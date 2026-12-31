@@ -36,9 +36,17 @@ import torch.nn as nn
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from diffusion_pilot import (T_STEPS, DiffUNet, cosine_alpha_bar, d4, diversity_and_calibration,  # noqa: E402
-                             novelty, score_draws, score_preds)
-from prior_data import CHANNELS, G, area_mask, generate, make_sample, rasterize  # noqa: E402
+from diffusion_pilot import (
+    T_STEPS,
+    DiffUNet,
+    cosine_alpha_bar,
+    d4,
+    diversity_and_calibration,  # noqa: E402
+    novelty,
+    score_draws,
+    score_preds,
+)
+from prior_data import G, area_mask, generate, make_sample, rasterize  # noqa: E402
 from prior_diverse import generate_diverse  # noqa: E402
 from prior_eval import CompletionScore, NearestPlan  # noqa: E402
 from prior_model import n_params  # noqa: E402
@@ -47,11 +55,12 @@ from train_periods import load as load_types  # noqa: E402
 from train_prior import MODES, fixed_samples, load_kind  # noqa: E402
 
 K = len(TYPES)
-UNK = K                      # אינדקס התווית "לא ידוע"
-NCOND = 7                    # 4 גלויים, ידוע, שטח, דגל "רק קירות"
+UNK = K  # אינדקס התווית "לא ידוע"
+NCOND = 7  # 4 גלויים, ידוע, שטח, דגל "רק קירות"
 
 
 # ---------------------------------------------------------------- הרשת
+
 
 class CondUNet(DiffUNet):
     """ה-U-Net של הפיילוט, עם תנאי של 7 ערוצים ועם הטמעת תווית שמתווספת להטמעת הזמן."""
@@ -66,6 +75,7 @@ class CondUNet(DiffUNet):
 
 
 # ---------------------------------------------------------------- הצמדה ומשקלים
+
 
 def pins_v2(cond: torch.Tensor):
     """מה מוצמד, לכל ערוץ. במצב "רק קירות" הערוצים 1-3 מוצמדים רק מחוץ לשטח."""
@@ -111,6 +121,7 @@ def v2_loss(pred, eps, x0, cond, ab_t, cw: torch.Tensor, gamma: float, sup=None)
 
 # ---------------------------------------------------------------- נתונים
 
+
 def build_pool(D: dict, per: int, seed: int):
     """per מסכות לכל פריסת אימון בכל טיפוס. תנאי (6), מטרה (4), תווית."""
     rng = np.random.default_rng(seed)
@@ -153,18 +164,20 @@ def random_templates(n: int, split: str, count: int) -> list[str]:
     """התבנית (rooms או open) של כל קלט random בסט האימות או הבדיקה. שתי מסכות לכל פריסה, לפי הסדר."""
     n_tr, n_va = int(n * 0.8), int(n * 0.1)
     base = n_tr if split == "val" else n_tr + n_va
-    return ["open" if generate("random", base + i // 2)["source"]["context"].startswith("open") else "rooms"
-            for i in range(count)]
+    return [
+        "open" if generate("random", base + i // 2)["source"]["context"].startswith("open") else "rooms"
+        for i in range(count)
+    ]
 
 
 def occupancy(D: dict) -> np.ndarray:
-    full = np.concatenate([np.stack([rasterize(l["elements"]) & area_mask(l) for l in D[k]["train"]])
-                           for k in TYPES])
+    full = np.concatenate([np.stack([rasterize(l["elements"]) & area_mask(l) for l in D[k]["train"]]) for k in TYPES])
     area = np.concatenate([np.stack([area_mask(l) for l in D[k]["train"]]) for k in TYPES])
     return full.sum((0, 2, 3)) / max(1, area.sum())
 
 
 # ---------------------------------------------------------------- דגימה
+
 
 class SamplerV2:
     def __init__(self, model: nn.Module, device: str, steps: int = 50, guidance: float = 1.0):
@@ -210,17 +223,19 @@ def draw(sampler: SamplerV2, samples, lab: int, k: int, seed: int, wo: bool = Fa
     out = np.empty((len(samples), k, 4, G, G), bool)
     flat = [(i, j) for i in range(len(samples)) for j in range(k)]
     for b in range(0, len(flat), bs):
-        chunk = flat[b:b + bs]
+        chunk = flat[b : b + bs]
         cond = torch.from_numpy(C[[i for i, _ in chunk]]).to(sampler.device)
         labs = torch.full((len(chunk),), lab, dtype=torch.long, device=sampler.device)
-        xT = torch.stack([torch.randn(4, G, G, generator=torch.Generator().manual_seed(seed + 1000 * i + j))
-                          for i, j in chunk]).to(sampler.device)
+        xT = torch.stack(
+            [torch.randn(4, G, G, generator=torch.Generator().manual_seed(seed + 1000 * i + j)) for i, j in chunk]
+        ).to(sampler.device)
         for (i, j), v in zip(chunk, sampler(cond, labs, xT)):
             out[i, j] = v > 0
     return out
 
 
 # ---------------------------------------------------------------- מדדים נוספים
+
 
 def score_best(D: np.ndarray, samples) -> dict:
     """best-of-K: לכל קלט, הדגימה עם IoU הקירות הגבוה ביותר. חסם עליון: האם האמת בין האפשרויות."""
@@ -244,16 +259,22 @@ def wall_iou(table: dict, mode: str, key: str = "iou") -> float:
 
 def block(D, samples) -> dict:
     """כל המדדים לקבוצת דגימות אחת."""
-    return {"single": score_draws(D, samples), "consensus": score_preds(list(D.mean(1) > 0.5), samples),
-            "best_of_k": score_best(D, samples), "extra": diversity_and_calibration(D, samples)}
+    return {
+        "single": score_draws(D, samples),
+        "consensus": score_preds(list(D.mean(1) > 0.5), samples),
+        "best_of_k": score_best(D, samples),
+        "extra": diversity_and_calibration(D, samples),
+    }
 
 
 def headline(tag: str, b: dict) -> str:
     s, c = b["single"], b["consensus"]
-    return (f"{tag:34s} wall IoU w {wall_iou(s, 'window'):.3f} d {wall_iou(s, 'dropout'):.3f} | "
-            f"vote w {wall_iou(c, 'window'):.3f} | best w {wall_iou(b['best_of_k'], 'window'):.3f} | "
-            f"inv w {wall_iou(s, 'window', 'invented'):.3f} | inst {s['window']['installation']['iou'] or 0:.3f} "
-            f"pit {s['window']['pit']['iou'] or 0:.3f}")
+    return (
+        f"{tag:34s} wall IoU w {wall_iou(s, 'window'):.3f} d {wall_iou(s, 'dropout'):.3f} | "
+        f"vote w {wall_iou(c, 'window'):.3f} | best w {wall_iou(b['best_of_k'], 'window'):.3f} | "
+        f"inv w {wall_iou(s, 'window', 'invented'):.3f} | inst {s['window']['installation']['iou'] or 0:.3f} "
+        f"pit {s['window']['pit']['iou'] or 0:.3f}"
+    )
 
 
 def check_criteria(res: dict, pilot: dict | None) -> list[dict]:
@@ -282,6 +303,7 @@ def check_criteria(res: dict, pilot: dict | None) -> list[dict]:
 
 
 # ---------------------------------------------------------------- ריצה ארוכה: אימות לאורך הדרך, שמירת מצב, ערות
+
 
 def val_eval(sampler: SamplerV2, V: dict, k: int, bs: int) -> dict:
     """מדדי אימות קבועים לאורך הריצה: אותם קלטים ואותו רעש בכל נקודה, כדי שההשוואה תהיה מזווגת."""
@@ -318,7 +340,7 @@ def by_template(D: np.ndarray, samples: list, tpl: list | None) -> dict:
     if not tpl:
         return out
     for name in ("rooms", "open"):
-        idx = [i for i, t in enumerate(tpl[:len(samples)]) if t == name]
+        idx = [i for i, t in enumerate(tpl[: len(samples)]) if t == name]
         if not idx:
             continue
         sd = score_draws(D[idx], [samples[i] for i in idx])
@@ -328,11 +350,13 @@ def by_template(D: np.ndarray, samples: list, tpl: list | None) -> dict:
 
 
 def val_line(m: dict) -> str:
-    return (f"אימות @ {m['minutes']:.0f} דק' (צעד {m['step']}): קירות חצר w {m['courtyard_wall_iou_window']:.3f} "
-            f"d {m['courtyard_wall_iou_dropout']:.3f} | אולם w {m['hall_wall_iou_window']:.3f} | "
-            f"אשכול w {m['cluster_wall_iou_window']:.3f} | מתקן {m['courtyard_inst_iou_window']:.3f} "
-            f"בור {m['courtyard_pit_iou_window']:.3f} | המצאה random {m['random_invented_window']:.3f} | "
-            f"כולן מסכימות {m['courtyard_all_agree_true']:.3f} ({m['eval_sec']} ש', שיא זיכרון {m.get('gpu_peak_mb', 0)}MB)")
+    return (
+        f"אימות @ {m['minutes']:.0f} דק' (צעד {m['step']}): קירות חצר w {m['courtyard_wall_iou_window']:.3f} "
+        f"d {m['courtyard_wall_iou_dropout']:.3f} | אולם w {m['hall_wall_iou_window']:.3f} | "
+        f"אשכול w {m['cluster_wall_iou_window']:.3f} | מתקן {m['courtyard_inst_iou_window']:.3f} "
+        f"בור {m['courtyard_pit_iou_window']:.3f} | המצאה random {m['random_invented_window']:.3f} | "
+        f"כולן מסכימות {m['courtyard_all_agree_true']:.3f} ({m['eval_sec']} ש', שיא זיכרון {m.get('gpu_peak_mb', 0)}MB)"
+    )
 
 
 def check_long(vc: list, ref_min: float = 150.0) -> list:
@@ -346,10 +370,18 @@ def check_long(vc: list, ref_min: float = 150.0) -> list:
 
     d = end["courtyard_wall_iou_window"] - ref["courtyard_wall_iou_window"]
     add(f"L1 courtyard wall IoU window, end minus {ref['minutes']:.0f} min (val)", d, ">= +0.01", d >= 0.01)
-    add("L2 installation IoU at end (val, courtyard, window)", end["courtyard_inst_iou_window"], ">= 0.05",
-        end["courtyard_inst_iou_window"] >= 0.05)
-    add("L2 pit IoU at end (val, courtyard, window)", end["courtyard_pit_iou_window"], ">= 0.05",
-        end["courtyard_pit_iou_window"] >= 0.05)
+    add(
+        "L2 installation IoU at end (val, courtyard, window)",
+        end["courtyard_inst_iou_window"],
+        ">= 0.05",
+        end["courtyard_inst_iou_window"] >= 0.05,
+    )
+    add(
+        "L2 pit IoU at end (val, courtyard, window)",
+        end["courtyard_pit_iou_window"],
+        ">= 0.05",
+        end["courtyard_pit_iou_window"] >= 0.05,
+    )
     d = end["random_invented_window"] - ref["random_invented_window"]
     add("L3 random invented walls, end minus ref (val)", d, "<= +0.01", d <= 0.01)
     d = end["courtyard_all_agree_true"] - ref["courtyard_all_agree_true"]
@@ -357,8 +389,14 @@ def check_long(vc: list, ref_min: float = 150.0) -> list:
     l1 = out[0]["pass"]
     l2 = out[1]["pass"] and out[2]["pass"]
     l3 = out[3]["pass"] and out[4]["pass"]
-    out.append({"criterion": "VERDICT more training helps: (L1 or L2) and L3", "value": None,
-                "threshold": None, "pass": bool((l1 or l2) and l3)})
+    out.append(
+        {
+            "criterion": "VERDICT more training helps: (L1 or L2) and L3",
+            "value": None,
+            "threshold": None,
+            "pass": bool((l1 or l2) and l3),
+        }
+    )
     return out
 
 
@@ -383,13 +421,20 @@ def check_unk(end: dict, ref: dict, ctrl: dict | None = None) -> list:
     add("U4 all-agree true-wall rate, end minus ref (val)", d, ">= -0.02", d >= -0.02)
     ok = all(c["pass"] for c in out)
     if ctrl is None:
-        out.append({"criterion": "VERDICT pending: needs the control run (A)", "value": None, "threshold": None,
-                    "pass": False})
+        out.append(
+            {"criterion": "VERDICT pending: needs the control run (A)", "value": None, "threshold": None, "pass": False}
+        )
         return out
     d = ctrl["random_invented_window"] - end["random_invented_window"]
     add("A random invented walls, control end minus run end (val)", d, ">= 0.02", d >= 0.02)
-    out.append({"criterion": "VERDICT diverse 'unknown' training works: U1-U4 and A", "value": None,
-                "threshold": None, "pass": bool(ok and out[-1]["pass"])})
+    out.append(
+        {
+            "criterion": "VERDICT diverse 'unknown' training works: U1-U4 and A",
+            "value": None,
+            "threshold": None,
+            "pass": bool(ok and out[-1]["pass"]),
+        }
+    )
     return out
 
 
@@ -404,11 +449,13 @@ def keep_awake(on: bool):
     if os.name != "nt":
         return
     import ctypes
+
     ES_CONTINUOUS, ES_SYSTEM_REQUIRED = 0x80000000, 0x00000001
     ctypes.windll.kernel32.SetThreadExecutionState(ES_CONTINUOUS | (ES_SYSTEM_REQUIRED if on else 0))
 
 
 # ---------------------------------------------------------------- main
+
 
 def main():
     ap = argparse.ArgumentParser()
@@ -465,21 +512,34 @@ def main():
     cw_np = np.ones(4) if args.no_class_weights else class_weights(occ)
     if args.cw_rare_only:
         cw_np[:2] = 1.0
-    log(f"טיפוסים {TYPES}: אימון {sum(len(D[k]['train']) for k in TYPES)} פריסות; "
-        f"שכיחות {np.round(occ, 4).tolist()}, משקלים {np.round(cw_np, 2).tolist()} ({time.time() - t0:.0f} ש')")
+    log(
+        f"טיפוסים {TYPES}: אימון {sum(len(D[k]['train']) for k in TYPES)} פריסות; "
+        f"שכיחות {np.round(occ, 4).tolist()}, משקלים {np.round(cw_np, 2).tolist()} ({time.time() - t0:.0f} ש')"
+    )
 
     model = CondUNet().to(device).to(memory_format=torch.channels_last)
     ema = CondUNet().to(device).to(memory_format=torch.channels_last)
     ema.load_state_dict(model.state_dict())
     ema.eval().requires_grad_(False)
     log(f"CondUNet: {n_params(model) / 1e6:.2f}M פרמטרים, מכשיר {device}")
-    setup = {"types": TYPES, "n_per_type": args.n, "pool": args.pool, "p_unk": args.p_unk, "p_walls": args.p_walls,
-             "gamma": args.gamma, "cw_rare_only": args.cw_rare_only, "class_weights": cw_np.round(3).tolist(), "occupancy": occ.round(5).tolist(),
-             "batch": args.bs, "lr": args.lr, "params_M": round(n_params(model) / 1e6, 2)}
+    setup = {
+        "types": TYPES,
+        "n_per_type": args.n,
+        "pool": args.pool,
+        "p_unk": args.p_unk,
+        "p_walls": args.p_walls,
+        "gamma": args.gamma,
+        "cw_rare_only": args.cw_rare_only,
+        "class_weights": cw_np.round(3).tolist(),
+        "occupancy": occ.round(5).tolist(),
+        "batch": args.bs,
+        "lr": args.lr,
+        "params_M": round(n_params(model) / 1e6, 2),
+    }
 
     rnd_all = load_kind("random", args.n)
     vn = args.val_n
-    V = {k: D[k]["val"][:vn if k == "courtyard" else vn // 2] for k in TYPES}
+    V = {k: D[k]["val"][: vn if k == "courtyard" else vn // 2] for k in TYPES}
     V["random"] = rnd_all["val"][:vn]
     V["random_tpl"] = random_templates(args.n, "val", len(V["random"]))
     div_train = []
@@ -487,9 +547,11 @@ def main():
         div = [generate_diverse(s) for s in range(args.diverse_n)]
         n_tr, n_va = int(args.diverse_n * 0.8), int(args.diverse_n * 0.1)
         div_train = div[:n_tr]
-        V["diverse"] = fixed_samples(div[n_tr:n_tr + n_va], 3_000_000)[:vn]
-        log(f"פריסות מגוונות: {len(div_train)} לאימון, {len(V['diverse'])} קלטי אימות; "
-            f"חלק באצווה {args.p_diverse} ({time.time() - t0:.0f} ש')")
+        V["diverse"] = fixed_samples(div[n_tr : n_tr + n_va], 3_000_000)[:vn]
+        log(
+            f"פריסות מגוונות: {len(div_train)} לאימון, {len(V['diverse'])} קלטי אימות; "
+            f"חלק באצווה {args.p_diverse} ({time.time() - t0:.0f} ש')"
+        )
     setup.update({"init_state": args.init_state, "diverse_n": args.diverse_n, "p_diverse": args.p_diverse})
     eval_at = sorted(float(x) for x in args.eval_at.split(",") if x.strip())
     val_curve: list = []
@@ -501,8 +563,14 @@ def main():
         torch.cuda.empty_cache() if device == "cuda" else None
         tv = time.time()
         met = val_eval(SamplerV2(ema, device, steps=args.eval_steps), V, args.val_k, args.val_bs)
-        met.update({"minutes": round(minutes, 1), "step": step, "eval_sec": round(time.time() - tv),
-                    "gpu_peak_mb": round(torch.cuda.max_memory_allocated() / 2**20) if device == "cuda" else 0})
+        met.update(
+            {
+                "minutes": round(minutes, 1),
+                "step": step,
+                "eval_sec": round(time.time() - tv),
+                "gpu_peak_mb": round(torch.cuda.max_memory_allocated() / 2**20) if device == "cuda" else 0,
+            }
+        )
         val_curve.append(met)
         (out / "val_curve.json").write_text(json.dumps(val_curve, ensure_ascii=False, indent=1), encoding="utf-8")
         log(val_line(met))
@@ -536,15 +604,25 @@ def main():
             model.load_state_dict(st["model"])
             ema.load_state_dict(st["ema"])
             opt.load_state_dict(st["opt"])
-            step = st["step"]                       # ממשיכים את מונה הצעדים: בלי חימום, ודעיכת EMA כמו קודם
+            step = st["step"]  # ממשיכים את מונה הצעדים: בלי חימום, ודעיכת EMA כמו קודם
             setup["init_step"] = step
             log(f"מתחיל מהמצב של {args.init_state} (צעד {step}); הדקות נספרות מכאן")
 
         def snapshot():
-            save_state(state_path, model=model.state_dict(), ema=ema.state_dict(), opt=opt.state_dict(), step=step,
-                       train_sec=train_sec + time.time() - t_seg, curve=curve, done=done, val_curve=val_curve,
-                       np_rng=rng.bit_generator.state, torch_rng=torch.get_rng_state(),
-                       cuda_rng=torch.cuda.get_rng_state_all() if device == "cuda" else [])
+            save_state(
+                state_path,
+                model=model.state_dict(),
+                ema=ema.state_dict(),
+                opt=opt.state_dict(),
+                step=step,
+                train_sec=train_sec + time.time() - t_seg,
+                curve=curve,
+                done=done,
+                val_curve=val_curve,
+                np_rng=rng.bit_generator.state,
+                torch_rng=torch.get_rng_state(),
+                cuda_rng=torch.cuda.get_rng_state_all() if device == "cuda" else [],
+            )
 
         keep_awake(True)
         t_seg = time.time()
@@ -641,30 +719,38 @@ def main():
     sampler = SamplerV2(ema, device, steps=args.eval_steps, guidance=args.guidance)
     n_big = args.n_test or 600
     n_small = args.n_test or 300
-    tests = {k: D[k]["test"][:n_big if k == "courtyard" else n_small] for k in TYPES}
+    tests = {k: D[k]["test"][: n_big if k == "courtyard" else n_small] for k in TYPES}
     rnd = rnd_all["test"][:n_big]
     res = {"setup": setup}
     t1 = time.time()
     for ti, k in enumerate(TYPES):
-        res[k] = {"label": block(draw(sampler, tests[k], ti, args.k, seed=10_000), tests[k]),
-                  "unknown": block(draw(sampler, tests[k][:n_small], UNK, args.k_small, seed=10_000),
-                                   tests[k][:n_small])}
+        res[k] = {
+            "label": block(draw(sampler, tests[k], ti, args.k, seed=10_000), tests[k]),
+            "unknown": block(draw(sampler, tests[k][:n_small], UNK, args.k_small, seed=10_000), tests[k][:n_small]),
+        }
         log(headline(f"{k} label", res[k]["label"]))
         log(headline(f"{k} unknown", res[k]["unknown"]))
     wrong = TYPES.index("hall")
     cy_small = tests["courtyard"][:n_small]
     res["courtyard"]["wrong_label_hall"] = block(draw(sampler, cy_small, wrong, args.k_small, seed=10_000), cy_small)
-    res["courtyard"]["walls_only_input"] = block(draw(sampler, cy_small, 0, args.k_small, seed=10_000, wo=True),
-                                                 cy_small)
+    res["courtyard"]["walls_only_input"] = block(
+        draw(sampler, cy_small, 0, args.k_small, seed=10_000, wo=True), cy_small
+    )
     log(headline("courtyard wrong label (hall)", res["courtyard"]["wrong_label_hall"]))
     log(headline("courtyard walls-only input", res["courtyard"]["walls_only_input"]))
     Dr = draw(sampler, rnd, UNK, args.k_small, seed=20_000)
     Drc = draw(sampler, rnd, 0, args.k_small, seed=20_000)
     tpl = random_templates(args.n, "test", len(rnd))
-    res["random"] = {"unknown": block(Dr, rnd), "label_courtyard": block(Drc, rnd),
-                     "none": score_preds([s.visible for s in rnd], rnd),
-                     "by_template": {"unknown": by_template(Dr, rnd, tpl), "label_courtyard": by_template(Drc, rnd, tpl),
-                                     "n": {t: tpl.count(t) for t in ("rooms", "open")}}}
+    res["random"] = {
+        "unknown": block(Dr, rnd),
+        "label_courtyard": block(Drc, rnd),
+        "none": score_preds([s.visible for s in rnd], rnd),
+        "by_template": {
+            "unknown": by_template(Dr, rnd, tpl),
+            "label_courtyard": by_template(Drc, rnd, tpl),
+            "n": {t: tpl.count(t) for t in ("rooms", "open")},
+        },
+    }
     del Dr, Drc
     log(headline("random unknown", res["random"]["unknown"]))
     log(headline("random label courtyard", res["random"]["label_courtyard"]))
@@ -676,15 +762,19 @@ def main():
     nn_ = NearestPlan(full, area, device=device)
     for k in TYPES:
         res[k]["none"] = score_preds([s.visible for s in tests[k]], tests[k])
-        res[k]["nearest"] = score_preds([nn_(s.visible, s.x[4].astype(bool), s.x[5].astype(bool), s.mode)
-                                         for s in tests[k]], tests[k])
+        res[k]["nearest"] = score_preds(
+            [nn_(s.visible, s.x[4].astype(bool), s.x[5].astype(bool), s.mode) for s in tests[k]], tests[k]
+        )
     del nn_
     torch.cuda.empty_cache() if device == "cuda" else None
     Dc = draw(sampler, tests["courtyard"][:n_small], 0, 1, seed=30_000)
     areas = np.stack([s.x[5].astype(bool) for s in tests["courtyard"][:n_small]])
     nov = novelty(Dc[:, 0, 0], areas, full, area, device)
-    res["novelty"] = {"what": "max wall IoU against any training layout of the 3 types (8 symmetries)",
-                      "draw_median": float(np.median(nov)), "draw_share_over_0.9": float((nov > 0.9).mean())}
+    res["novelty"] = {
+        "what": "max wall IoU against any training layout of the 3 types (8 symmetries)",
+        "draw_median": float(np.median(nov)),
+        "draw_share_over_0.9": float((nov > 0.9).mean()),
+    }
 
     pilot_path = ROOT / "results" / "diffusion_pilot" / "pilot.json"
     pilot = json.loads(pilot_path.read_text(encoding="utf-8")) if pilot_path.exists() else None

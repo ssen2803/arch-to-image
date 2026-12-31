@@ -1,0 +1,1959 @@
+{
+ "what": "הפרדה בין תוכנית לציורים אחרים",
+ "part": "test2",
+ "figures": 40,
+ "asked": 37,
+ "alone": 25,
+ "got": 0.9156,
+ "good": 21,
+ "extra_before": 2.2736,
+ "extra": 0.0583,
+ "forced": {
+  "got": 0.9041,
+  "good": 31
+ },
+ "criteria": {
+  "W-1": true,
+  "W-2": false,
+  "W-3": true
+ },
+ "cases": [
+  {
+   "name": "vogue2_14",
+   "section": true,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "plan",
+     "box": [
+      426,
+      282,
+      713,
+      462
+     ],
+     "seen": 9.52
+    },
+    {
+     "kind": "elevation",
+     "box": [
+      349,
+      621,
+      734,
+      856
+     ],
+     "seen": -12.48
+    },
+    {
+     "kind": "elevation",
+     "box": [
+      349,
+      1026,
+      734,
+      1231
+     ],
+     "seen": -9.21
+    }
+   ],
+   "walls": 7935,
+   "got": 1.0,
+   "got_before": 1.0,
+   "extra": 0.0,
+   "extra_before": 1.41
+  },
+  {
+   "name": "vogue2_18",
+   "section": true,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "elevation",
+     "box": [
+      151,
+      151,
+      929,
+      817
+     ],
+     "seen": -9.53
+    },
+    {
+     "kind": "plan",
+     "box": [
+      297,
+      1032,
+      773,
+      1308
+     ],
+     "seen": 9.2
+    }
+   ],
+   "walls": 8680,
+   "got": 1.0,
+   "got_before": 1.0,
+   "extra": 0.1256,
+   "extra_before": 2.3348
+  },
+  {
+   "name": "vogue2_22",
+   "section": true,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "plan",
+     "box": [
+      368,
+      162,
+      608,
+      282
+     ],
+     "seen": 3.97
+    },
+    {
+     "kind": "elevation",
+     "box": [
+      389,
+      387,
+      577,
+      661
+     ],
+     "seen": -10.06
+    },
+    {
+     "kind": "detail",
+     "box": [
+      165,
+      385,
+      279,
+      547
+     ],
+     "seen": -2.68
+    },
+    {
+     "kind": "detail",
+     "box": [
+      690,
+      385,
+      777,
+      487
+     ],
+     "seen": -0.77
+    },
+    {
+     "kind": "detail",
+     "box": [
+      74,
+      804,
+      188,
+      964
+     ],
+     "seen": 0.97
+    },
+    {
+     "kind": "detail",
+     "box": [
+      220,
+      814,
+      394,
+      937
+     ],
+     "seen": -7.04
+    },
+    {
+     "kind": "detail",
+     "box": [
+      570,
+      811,
+      910,
+      1039
+     ],
+     "seen": -9.79
+    },
+    {
+     "kind": "detail",
+     "box": [
+      98,
+      1032,
+      195,
+      1336
+     ],
+     "seen": -5.63
+    },
+    {
+     "kind": "detail",
+     "box": [
+      366,
+      1039,
+      474,
+      1197
+     ],
+     "seen": -6.09
+    },
+    {
+     "kind": "detail",
+     "box": [
+      633,
+      1039,
+      719,
+      1219
+     ],
+     "seen": -3.56
+    }
+   ],
+   "walls": 6283,
+   "got": 1.0,
+   "got_before": 1.0,
+   "extra": 0.0,
+   "extra_before": 6.0594
+  },
+  {
+   "name": "vogue2_24",
+   "section": true,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "detail",
+     "box": [
+      82,
+      196,
+      885,
+      394
+     ],
+     "seen": -9.08
+    },
+    {
+     "kind": "plan",
+     "box": [
+      281,
+      595,
+      541,
+      1180
+     ],
+     "seen": 5.59
+    }
+   ],
+   "walls": 27128,
+   "got": 0.5407,
+   "got_before": 0.9456,
+   "extra": 0.0,
+   "extra_before": 0.0546
+  },
+  {
+   "name": "vogue2_30",
+   "section": true,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "elevation",
+     "box": [
+      160,
+      489,
+      805,
+      1009
+     ],
+     "seen": -7.85
+    },
+    {
+     "kind": "plan",
+     "box": [
+      533,
+      1027,
+      781,
+      1312
+     ],
+     "seen": 4.13
+    },
+    {
+     "kind": "plan",
+     "box": [
+      530,
+      211,
+      807,
+      492
+     ],
+     "seen": 5.43
+    },
+    {
+     "kind": "section",
+     "box": [
+      160,
+      280,
+      290,
+      412
+     ],
+     "seen": -9.78
+    },
+    {
+     "kind": "section",
+     "box": [
+      359,
+      292,
+      491,
+      412
+     ],
+     "seen": -9.23
+    },
+    {
+     "kind": "section",
+     "box": [
+      160,
+      1057,
+      290,
+      1147
+     ],
+     "seen": -3.22
+    },
+    {
+     "kind": "section",
+     "box": [
+      359,
+      1177,
+      491,
+      1222
+     ],
+     "seen": -5.59
+    },
+    {
+     "kind": "section",
+     "box": [
+      160,
+      1192,
+      290,
+      1282
+     ],
+     "seen": -3.99
+    }
+   ],
+   "walls": 42060,
+   "got": 1.0,
+   "got_before": 0.3947,
+   "extra": 0.0,
+   "extra_before": 1.229
+  },
+  {
+   "name": "vogue2_32",
+   "section": true,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "plan",
+     "box": [
+      126,
+      244,
+      314,
+      460
+     ],
+     "seen": 2.9
+    },
+    {
+     "kind": "section",
+     "box": [
+      586,
+      234,
+      824,
+      484
+     ],
+     "seen": -5.61
+    },
+    {
+     "kind": "elevation",
+     "box": [
+      322,
+      502,
+      765,
+      985
+     ],
+     "seen": -9.3
+    },
+    {
+     "kind": "section",
+     "box": [
+      514,
+      1050,
+      746,
+      1276
+     ],
+     "seen": 0.07
+    },
+    {
+     "kind": "plan",
+     "box": [
+      126,
+      1047,
+      345,
+      1276
+     ],
+     "seen": 3.4
+    }
+   ],
+   "walls": 32116,
+   "got": 0.7581,
+   "got_before": 1.0,
+   "extra": 0.0,
+   "extra_before": 0.6604
+  },
+  {
+   "name": "vogue2_42",
+   "section": true,
+   "style": "stone_by_stone_filled",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "elevation",
+     "box": [
+      123,
+      217,
+      828,
+      597
+     ],
+     "seen": -9.0
+    },
+    {
+     "kind": "plan",
+     "box": [
+      123,
+      672,
+      383,
+      826
+     ],
+     "seen": 2.67
+    },
+    {
+     "kind": "elevation",
+     "box": [
+      123,
+      877,
+      842,
+      1195
+     ],
+     "seen": -6.68
+    }
+   ],
+   "walls": 7800,
+   "got": 1.0,
+   "got_before": 1.0,
+   "extra": 0.0,
+   "extra_before": 7.4256
+  },
+  {
+   "name": "vogue2_46",
+   "section": true,
+   "style": "other",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "plan",
+     "box": [
+      63,
+      189,
+      335,
+      376
+     ],
+     "seen": 1.18
+    },
+    {
+     "kind": "section",
+     "box": [
+      392,
+      202,
+      665,
+      376
+     ],
+     "seen": -7.11
+    },
+    {
+     "kind": "elevation",
+     "box": [
+      722,
+      215,
+      908,
+      376
+     ],
+     "seen": -7.73
+    },
+    {
+     "kind": "elevation",
+     "box": [
+      229,
+      549,
+      777,
+      835
+     ],
+     "seen": -10.98
+    },
+    {
+     "kind": "elevation",
+     "box": [
+      138,
+      991,
+      856,
+      1242
+     ],
+     "seen": -8.96
+    }
+   ],
+   "walls": 10851,
+   "got": 1.0,
+   "got_before": 1.0,
+   "extra": 0.238,
+   "extra_before": 5.1578
+  },
+  {
+   "name": "vogue2_48",
+   "section": true,
+   "style": "two_parallel_lines",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "elevation",
+     "box": [
+      115,
+      246,
+      876,
+      670
+     ],
+     "seen": -8.19
+    },
+    {
+     "kind": "plan",
+     "box": [
+      263,
+      699,
+      758,
+      1009
+     ],
+     "seen": 7.12
+    },
+    {
+     "kind": "section",
+     "box": [
+      139,
+      1072,
+      872,
+      1261
+     ],
+     "seen": -7.05
+    },
+    {
+     "kind": "elevation",
+     "box": [
+      139,
+      1072,
+      300,
+      1257
+     ],
+     "seen": -9.67
+    }
+   ],
+   "walls": 29685,
+   "got": 0.979,
+   "got_before": 1.0,
+   "extra": 0.0,
+   "extra_before": 2.8624
+  },
+  {
+   "name": "vogue2_50",
+   "section": true,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "plan",
+     "box": [
+      335,
+      144,
+      745,
+      316
+     ],
+     "seen": -1.02
+    },
+    {
+     "kind": "section",
+     "box": [
+      328,
+      415,
+      724,
+      526
+     ],
+     "seen": -7.97
+    },
+    {
+     "kind": "elevation",
+     "box": [
+      119,
+      594,
+      904,
+      874
+     ],
+     "seen": -12.04
+    },
+    {
+     "kind": "elevation",
+     "box": [
+      119,
+      1006,
+      896,
+      1317
+     ],
+     "seen": -7.77
+    }
+   ],
+   "walls": 11395,
+   "got": 1.0,
+   "got_before": 1.0,
+   "extra": 0.0,
+   "extra_before": 4.0243
+  },
+  {
+   "name": "vogue2_56",
+   "section": true,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "section",
+     "box": [
+      342,
+      282,
+      685,
+      462
+     ],
+     "seen": -3.69
+    },
+    {
+     "kind": "plan",
+     "box": [
+      382,
+      576,
+      621,
+      717
+     ],
+     "seen": 5.08
+    },
+    {
+     "kind": "elevation",
+     "box": [
+      359,
+      841,
+      662,
+      1147
+     ],
+     "seen": -9.58
+    }
+   ],
+   "walls": 11577,
+   "got": 1.0,
+   "got_before": 1.0,
+   "extra": 0.1677,
+   "extra_before": 3.0238
+  },
+  {
+   "name": "vogue2_58",
+   "section": true,
+   "style": "other",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "plan",
+     "box": [
+      462,
+      187,
+      586,
+      294
+     ],
+     "seen": -0.49
+    },
+    {
+     "kind": "elevation",
+     "box": [
+      180,
+      391,
+      454,
+      652
+     ],
+     "seen": -8.73
+    },
+    {
+     "kind": "section",
+     "box": [
+      633,
+      391,
+      805,
+      732
+     ],
+     "seen": -4.77
+    },
+    {
+     "kind": "elevation",
+     "box": [
+      400,
+      865,
+      682,
+      1099
+     ],
+     "seen": -10.73
+    }
+   ],
+   "walls": 1,
+   "got": 0.0,
+   "got_before": 0.0,
+   "extra": 2715.0,
+   "extra_before": 8422.0
+  },
+  {
+   "name": "vogue2_64",
+   "section": true,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "elevation",
+     "box": [
+      300,
+      828,
+      611,
+      1056
+     ],
+     "seen": -9.39
+    },
+    {
+     "kind": "plan",
+     "box": [
+      322,
+      510,
+      692,
+      676
+     ],
+     "seen": -3.66
+    },
+    {
+     "kind": "section",
+     "box": [
+      326,
+      267,
+      658,
+      402
+     ],
+     "seen": -6.93
+    }
+   ],
+   "walls": 23265,
+   "got": 0.9937,
+   "got_before": 1.0,
+   "extra": 0.0946,
+   "extra_before": 1.1312
+  },
+  {
+   "name": "vogue2_66",
+   "section": true,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "elevation",
+     "box": [
+      174,
+      276,
+      837,
+      562
+     ],
+     "seen": -9.91
+    },
+    {
+     "kind": "section",
+     "box": [
+      222,
+      715,
+      790,
+      841
+     ],
+     "seen": -7.35
+    },
+    {
+     "kind": "plan",
+     "box": [
+      222,
+      966,
+      802,
+      1216
+     ],
+     "seen": -0.44
+    }
+   ],
+   "walls": 33087,
+   "got": 1.0,
+   "got_before": 1.0,
+   "extra": 0.0121,
+   "extra_before": 0.8757
+  },
+  {
+   "name": "vogue2_70",
+   "section": true,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "plan",
+     "box": [
+      418,
+      154,
+      544,
+      294
+     ],
+     "seen": 1.14
+    },
+    {
+     "kind": "section",
+     "box": [
+      111,
+      385,
+      441,
+      762
+     ],
+     "seen": -7.91
+    },
+    {
+     "kind": "elevation",
+     "box": [
+      605,
+      385,
+      881,
+      747
+     ],
+     "seen": -9.16
+    },
+    {
+     "kind": "elevation",
+     "box": [
+      297,
+      876,
+      611,
+      1162
+     ],
+     "seen": -10.09
+    }
+   ],
+   "walls": 4177,
+   "got": 0.6983,
+   "got_before": 0.6983,
+   "extra": 0.0177,
+   "extra_before": 5.8133
+  },
+  {
+   "name": "vogue2_72",
+   "section": true,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "elevation",
+     "box": [
+      325,
+      204,
+      802,
+      607
+     ],
+     "seen": -5.6
+    },
+    {
+     "kind": "section",
+     "box": [
+      118,
+      646,
+      457,
+      897
+     ],
+     "seen": -3.1
+    },
+    {
+     "kind": "elevation",
+     "box": [
+      541,
+      646,
+      881,
+      897
+     ],
+     "seen": -1.56
+    },
+    {
+     "kind": "photo",
+     "box": [
+      212,
+      969,
+      802,
+      1251
+     ],
+     "seen": -10.08
+    }
+   ],
+   "walls": 26233,
+   "got": 0.0,
+   "got_before": 0.0,
+   "extra": 2.3925,
+   "extra_before": 2.3925
+  },
+  {
+   "name": "vogue2_74",
+   "section": true,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "elevation",
+     "box": [
+      115,
+      234,
+      551,
+      597
+     ],
+     "seen": -12.04
+    },
+    {
+     "kind": "detail",
+     "box": [
+      691,
+      234,
+      908,
+      549
+     ],
+     "seen": -13.39
+    },
+    {
+     "kind": "section",
+     "box": [
+      209,
+      672,
+      816,
+      826
+     ],
+     "seen": -8.65
+    },
+    {
+     "kind": "plan",
+     "box": [
+      201,
+      882,
+      803,
+      1234
+     ],
+     "seen": 0.41
+    }
+   ],
+   "walls": 70128,
+   "got": 1.0,
+   "got_before": 1.0,
+   "extra": 0.0,
+   "extra_before": 0.0807
+  },
+  {
+   "name": "vogue2_80",
+   "section": true,
+   "style": "other",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "elevation",
+     "box": [
+      520,
+      247,
+      851,
+      417
+     ],
+     "seen": -9.16
+    },
+    {
+     "kind": "elevation",
+     "box": [
+      160,
+      250,
+      483,
+      422
+     ],
+     "seen": -9.26
+    },
+    {
+     "kind": "plan",
+     "box": [
+      146,
+      453,
+      463,
+      697
+     ],
+     "seen": -2.58
+    },
+    {
+     "kind": "elevation",
+     "box": [
+      138,
+      848,
+      876,
+      1291
+     ],
+     "seen": -8.98
+    }
+   ],
+   "walls": 21301,
+   "got": 1.0,
+   "got_before": 1.0,
+   "extra": 0.0,
+   "extra_before": 4.0812
+  },
+  {
+   "name": "vogue2_118",
+   "section": false,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [],
+   "walls": 9722,
+   "got": 1.0,
+   "got_before": 1.0,
+   "extra": 6.2478,
+   "extra_before": 6.2478
+  },
+  {
+   "name": "vogue2_122",
+   "section": true,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "detail",
+     "box": [
+      317,
+      199,
+      802,
+      691
+     ],
+     "seen": -11.91
+    },
+    {
+     "kind": "section",
+     "box": [
+      213,
+      726,
+      895,
+      909
+     ],
+     "seen": -6.81
+    },
+    {
+     "kind": "plan",
+     "box": [
+      344,
+      957,
+      781,
+      1197
+     ],
+     "seen": 4.74
+    }
+   ],
+   "walls": 9916,
+   "got": 0.988,
+   "got_before": 1.0,
+   "extra": 0.0,
+   "extra_before": 5.3714
+  },
+  {
+   "name": "vogue2_124",
+   "section": false,
+   "style": "stone_by_stone_outline",
+   "bar_m": null,
+   "drawings": [],
+   "walls": 1,
+   "got": 0.0,
+   "got_before": 0.0,
+   "extra": 140087.0,
+   "extra_before": 140087.0
+  },
+  {
+   "name": "vogue2_126",
+   "section": true,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "detail",
+     "box": [
+      360,
+      139,
+      830,
+      526
+     ],
+     "seen": -13.81
+    },
+    {
+     "kind": "section",
+     "box": [
+      231,
+      496,
+      322,
+      756
+     ],
+     "seen": -9.9
+    },
+    {
+     "kind": "section",
+     "box": [
+      856,
+      451,
+      948,
+      616
+     ],
+     "seen": -9.17
+    },
+    {
+     "kind": "detail",
+     "box": [
+      457,
+      639,
+      731,
+      732
+     ],
+     "seen": -8.6
+    },
+    {
+     "kind": "section",
+     "box": [
+      830,
+      676,
+      948,
+      822
+     ],
+     "seen": -6.82
+    },
+    {
+     "kind": "plan",
+     "box": [
+      397,
+      874,
+      794,
+      1152
+     ],
+     "seen": 8.36
+    }
+   ],
+   "walls": 12035,
+   "got": 1.0,
+   "got_before": 0.9948,
+   "extra": 0.0,
+   "extra_before": 4.5216
+  },
+  {
+   "name": "vogue2_166",
+   "section": false,
+   "style": "two_parallel_lines",
+   "bar_m": null,
+   "drawings": [],
+   "walls": 10642,
+   "got": 1.0,
+   "got_before": 1.0,
+   "extra": 11.0944,
+   "extra_before": 11.0944
+  },
+  {
+   "name": "vogue2_194",
+   "section": true,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "section",
+     "box": [
+      191,
+      211,
+      970,
+      580
+     ],
+     "seen": -8.33
+    },
+    {
+     "kind": "plan",
+     "box": [
+      179,
+      696,
+      842,
+      859
+     ],
+     "seen": -0.16
+    },
+    {
+     "kind": "plan",
+     "box": [
+      457,
+      891,
+      874,
+      1224
+     ],
+     "seen": 8.41
+    }
+   ],
+   "walls": 40021,
+   "got": 1.0,
+   "got_before": 1.0,
+   "extra": 0.0004,
+   "extra_before": 1.3998
+  },
+  {
+   "name": "churches_109",
+   "section": true,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "elevation",
+     "box": [
+      88,
+      199,
+      807,
+      459
+     ],
+     "seen": -9.56
+    },
+    {
+     "kind": "plan",
+     "box": [
+      103,
+      595,
+      804,
+      1399
+     ],
+     "seen": 11.84
+    }
+   ],
+   "walls": 109398,
+   "got": 1.0,
+   "got_before": 0.9679,
+   "extra": 0.0,
+   "extra_before": 0.6528
+  },
+  {
+   "name": "churches_111",
+   "section": true,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "elevation",
+     "box": [
+      40,
+      202,
+      873,
+      442
+     ],
+     "seen": -6.67
+    },
+    {
+     "kind": "plan",
+     "box": [
+      92,
+      520,
+      821,
+      1417
+     ],
+     "seen": 10.57
+    }
+   ],
+   "walls": 102665,
+   "got": 0.9198,
+   "got_before": 0.8916,
+   "extra": 0.0,
+   "extra_before": 1.0074
+  },
+  {
+   "name": "churches_112",
+   "section": true,
+   "style": "two_parallel_lines",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "section",
+     "box": [
+      22,
+      15,
+      1431,
+      637
+     ],
+     "seen": -3.45
+    },
+    {
+     "kind": "plan",
+     "box": [
+      22,
+      717,
+      1247,
+      1411
+     ],
+     "seen": 8.91
+    }
+   ],
+   "walls": 204011,
+   "got": 0.9981,
+   "got_before": 0.999,
+   "extra": 0.0,
+   "extra_before": 0.918
+  },
+  {
+   "name": "churches_113",
+   "section": true,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "elevation",
+     "box": [
+      0,
+      22,
+      1273,
+      487
+     ],
+     "seen": -3.79
+    },
+    {
+     "kind": "section",
+     "box": [
+      0,
+      124,
+      1273,
+      487
+     ],
+     "seen": -7.04
+    },
+    {
+     "kind": "plan",
+     "box": [
+      235,
+      522,
+      1036,
+      1178
+     ],
+     "seen": 9.14
+    },
+    {
+     "kind": "detail",
+     "box": [
+      207,
+      1253,
+      1064,
+      1427
+     ],
+     "seen": -6.43
+    }
+   ],
+   "walls": 84070,
+   "got": 0.9986,
+   "got_before": 1.0,
+   "extra": 0.0,
+   "extra_before": 0.0
+  },
+  {
+   "name": "churches_156",
+   "section": true,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "elevation",
+     "box": [
+      20,
+      51,
+      1084,
+      439
+     ],
+     "seen": -8.36
+    },
+    {
+     "kind": "section",
+     "box": [
+      20,
+      562,
+      1112,
+      807
+     ],
+     "seen": -8.0
+    },
+    {
+     "kind": "plan",
+     "box": [
+      49,
+      906,
+      629,
+      1461
+     ],
+     "seen": 10.78
+    }
+   ],
+   "walls": 22884,
+   "got": 1.0,
+   "got_before": 0.9604,
+   "extra": 0.0,
+   "extra_before": 8.4667
+  },
+  {
+   "name": "churches_160",
+   "section": true,
+   "style": "two_parallel_lines",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "plan",
+     "box": [
+      13,
+      7,
+      312,
+      397
+     ],
+     "seen": 9.54
+    },
+    {
+     "kind": "section",
+     "box": [
+      254,
+      431,
+      896,
+      732
+     ],
+     "seen": -7.74
+    },
+    {
+     "kind": "section",
+     "box": [
+      341,
+      67,
+      909,
+      382
+     ],
+     "seen": -6.33
+    },
+    {
+     "kind": "elevation",
+     "box": [
+      33,
+      787,
+      710,
+      1057
+     ],
+     "seen": -5.94
+    },
+    {
+     "kind": "detail",
+     "box": [
+      799,
+      772,
+      909,
+      922
+     ],
+     "seen": -9.43
+    },
+    {
+     "kind": "detail",
+     "box": [
+      13,
+      1102,
+      980,
+      1402
+     ],
+     "seen": -8.11
+    }
+   ],
+   "walls": 29064,
+   "got": 0.9955,
+   "got_before": 0.9974,
+   "extra": 1.5374,
+   "extra_before": 7.8491
+  },
+  {
+   "name": "churches_161",
+   "section": true,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "plan",
+     "box": [
+      67,
+      64,
+      327,
+      517
+     ],
+     "seen": 12.51
+    },
+    {
+     "kind": "section",
+     "box": [
+      413,
+      57,
+      906,
+      499
+     ],
+     "seen": -5.84
+    },
+    {
+     "kind": "section",
+     "box": [
+      41,
+      576,
+      909,
+      961
+     ],
+     "seen": -5.56
+    },
+    {
+     "kind": "detail",
+     "box": [
+      76,
+      991,
+      409,
+      1497
+     ],
+     "seen": -11.14
+    },
+    {
+     "kind": "detail",
+     "box": [
+      473,
+      1021,
+      902,
+      1161
+     ],
+     "seen": -7.47
+    }
+   ],
+   "walls": 10652,
+   "got": 0.9919,
+   "got_before": 0.9983,
+   "extra": 0.0,
+   "extra_before": 16.2324
+  },
+  {
+   "name": "churches_167",
+   "section": true,
+   "style": "solid_fill",
+   "bar_m": 10,
+   "drawings": [
+    {
+     "kind": "plan",
+     "box": [
+      91,
+      156,
+      525,
+      741
+     ],
+     "seen": 6.02
+    },
+    {
+     "kind": "elevation",
+     "box": [
+      572,
+      156,
+      1291,
+      741
+     ],
+     "seen": -7.43
+    },
+    {
+     "kind": "section",
+     "box": [
+      91,
+      874,
+      1291,
+      1356
+     ],
+     "seen": -5.6
+    }
+   ],
+   "walls": 19572,
+   "got": 0.9692,
+   "got_before": 0.9698,
+   "extra": 0.3838,
+   "extra_before": 9.4006
+  },
+  {
+   "name": "churches_171",
+   "section": true,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "elevation",
+     "box": [
+      129,
+      131,
+      699,
+      649
+     ],
+     "seen": -7.88
+    },
+    {
+     "kind": "section",
+     "box": [
+      800,
+      131,
+      1350,
+      649
+     ],
+     "seen": -5.69
+    },
+    {
+     "kind": "plan",
+     "box": [
+      57,
+      784,
+      489,
+      1049
+     ],
+     "seen": 11.51
+    },
+    {
+     "kind": "section",
+     "box": [
+      669,
+      798,
+      1442,
+      1243
+     ],
+     "seen": -8.44
+    }
+   ],
+   "walls": 18241,
+   "got": 1.0,
+   "got_before": 0.7849,
+   "extra": 0.0,
+   "extra_before": 11.9958
+  },
+  {
+   "name": "churches_182",
+   "section": true,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "section",
+     "box": [
+      17,
+      16,
+      871,
+      594
+     ],
+     "seen": -6.86
+    },
+    {
+     "kind": "plan",
+     "box": [
+      197,
+      727,
+      690,
+      1482
+     ],
+     "seen": 10.51
+    },
+    {
+     "kind": "detail",
+     "box": [
+      702,
+      597,
+      963,
+      751
+     ],
+     "seen": 3.84
+    }
+   ],
+   "walls": 59994,
+   "got": 0.7826,
+   "got_before": 0.9734,
+   "extra": 0.0,
+   "extra_before": 1.6776
+  },
+  {
+   "name": "churches_199",
+   "section": true,
+   "style": "stone_by_stone_outline",
+   "bar_m": 5,
+   "drawings": [
+    {
+     "kind": "elevation",
+     "box": [
+      49,
+      81,
+      577,
+      576
+     ],
+     "seen": -4.5
+    },
+    {
+     "kind": "plan",
+     "box": [
+      687,
+      166,
+      1006,
+      576
+     ],
+     "seen": 6.31
+    },
+    {
+     "kind": "elevation",
+     "box": [
+      49,
+      546,
+      503,
+      955
+     ],
+     "seen": -8.97
+    },
+    {
+     "kind": "section",
+     "box": [
+      566,
+      546,
+      1046,
+      955
+     ],
+     "seen": -5.02
+    },
+    {
+     "kind": "section",
+     "box": [
+      188,
+      1026,
+      936,
+      1357
+     ],
+     "seen": -10.79
+    }
+   ],
+   "walls": 23913,
+   "got": 0.9886,
+   "got_before": 0.9791,
+   "extra": 0.0935,
+   "extra_before": 9.1804
+  },
+  {
+   "name": "churches_200",
+   "section": true,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "elevation",
+     "box": [
+      57,
+      14,
+      1461,
+      773
+     ],
+     "seen": -8.19
+    },
+    {
+     "kind": "plan",
+     "box": [
+      46,
+      835,
+      724,
+      1274
+     ],
+     "seen": 2.16
+    }
+   ],
+   "walls": 63180,
+   "got": 0.9997,
+   "got_before": 0.9986,
+   "extra": 0.0,
+   "extra_before": 3.7161
+  },
+  {
+   "name": "churches_219",
+   "section": true,
+   "style": "two_parallel_lines",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "section",
+     "box": [
+      46,
+      39,
+      956,
+      346
+     ],
+     "seen": -7.09
+    },
+    {
+     "kind": "section",
+     "box": [
+      37,
+      415,
+      965,
+      739
+     ],
+     "seen": -10.88
+    },
+    {
+     "kind": "plan",
+     "box": [
+      37,
+      755,
+      367,
+      1448
+     ],
+     "seen": 2.97
+    },
+    {
+     "kind": "plan",
+     "box": [
+      628,
+      755,
+      965,
+      1448
+     ],
+     "seen": 3.63
+    }
+   ],
+   "walls": 80624,
+   "got": 0.3315,
+   "got_before": 0.9793,
+   "extra": 0.0,
+   "extra_before": 1.5736
+  },
+  {
+   "name": "arabia_66",
+   "section": true,
+   "style": "hatched",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "plan",
+     "box": [
+      195,
+      15,
+      1143,
+      852
+     ],
+     "seen": 8.3
+    },
+    {
+     "kind": "section",
+     "box": [
+      116,
+      1043,
+      841,
+      1460
+     ],
+     "seen": -0.48
+    },
+    {
+     "kind": "section",
+     "box": [
+      1110,
+      1043,
+      1293,
+      1460
+     ],
+     "seen": 1.26
+    }
+   ],
+   "walls": 97898,
+   "got": 0.9138,
+   "got_before": 0.9136,
+   "extra": 0.0,
+   "extra_before": 1.4224
+  },
+  {
+   "name": "arabia_216",
+   "section": true,
+   "style": "two_parallel_lines",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "plan",
+     "box": [
+      247,
+      0,
+      1251,
+      714
+     ],
+     "seen": 7.19
+    },
+    {
+     "kind": "section",
+     "box": [
+      22,
+      802,
+      712,
+      1103
+     ],
+     "seen": -0.92
+    },
+    {
+     "kind": "section",
+     "box": [
+      773,
+      790,
+      1476,
+      1100
+     ],
+     "seen": -9.52
+    }
+   ],
+   "walls": 119127,
+   "got": 0.9813,
+   "got_before": 0.9743,
+   "extra": 0.0082,
+   "extra_before": 0.9708
+  },
+  {
+   "name": "arabia_222",
+   "section": true,
+   "style": "hatched",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "plan",
+     "box": [
+      29,
+      15,
+      1044,
+      771
+     ],
+     "seen": 7.49
+    },
+    {
+     "kind": "plan",
+     "box": [
+      117,
+      834,
+      419,
+      1071
+     ],
+     "seen": 4.86
+    },
+    {
+     "kind": "elevation",
+     "box": [
+      641,
+      845,
+      907,
+      1027
+     ],
+     "seen": -0.57
+    },
+    {
+     "kind": "photo",
+     "box": [
+      14,
+      1176,
+      1046,
+      1491
+     ],
+     "seen": -5.16
+    }
+   ],
+   "walls": 99933,
+   "got": 0.8255,
+   "got_before": 0.7509,
+   "extra": 0.0649,
+   "extra_before": 1.286
+  }
+ ]
+}

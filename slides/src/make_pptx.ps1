@@ -47,6 +47,7 @@ try {
             $r.ParagraphFormat.Alignment = @{ left = 1; center = 2; right = 3 }[$b.align]
             $r.ParagraphFormat.SpaceWithin = [math]::Round([double]$b.lh / ([double]$b.fs * 1.2), 3)
             $pos = 1
+            $links = @()
             foreach ($ln in $b.lines) {
                 $lineText = (($ln | ForEach-Object { $_.t }) -join '').TrimEnd()
                 $left = $lineText.Length
@@ -59,13 +60,16 @@ try {
                     $c.Font.Name = if ($run.b) { 'Bahnschrift SemiBold' } else { 'Bahnschrift' }
                     $c.LanguageID = 1033
                     if ($run.i) { $c.Font.Italic = -1 }
+                    if ($run.h) { $c.ActionSettings(1).Hyperlink.Address = $run.h; $links += , @($pos, $len, (ConvertTo-Rgb $run.c)) }
                     $pos += $len; $left -= $len
                 }
                 $pos += 1
             }
+            # a link repaints its text, so the colour is set again at the end, letter by letter (a whole range changes only its last piece)
+            foreach ($q in $links) { 0..($q[1] - 1) | ForEach-Object { $r.Characters($q[0] + $_, 1).Font.Color.RGB = $q[2] } }
             $t.Left = $x; $t.Top = $y; $t.Width = $w; $t.Height = $h
         }
-        if ($s.notes) { $sl.NotesPage.Shapes.Placeholders(2).TextFrame.TextRange.Text = $s.notes }
+        if ($s.notes) { $sl.NotesPage.Shapes.Placeholders(2).TextFrame.TextRange.Text = $s.notes -replace '\r?\n', "`r" }
     }
     if (Test-Path $out) { Remove-Item $out -Confirm:$false }
     $pres.SaveAs($out, 24)

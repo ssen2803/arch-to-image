@@ -26,11 +26,12 @@ from __future__ import annotations
 import math
 import random
 
-from prior_data import FLOORS, ROUND_INST, _Builder, _furnish, errors_only, validate
+from prior_data import errors_only, validate  # puts the folder of synth_layouts on the path
+from synth_layouts import FLOORS, ROUND_INST, _Builder, _furnish  # noqa: E402
 
 FAMILIES = ["ruin", "round", "magazine", "palimpsest", "open"]
 FAMILY_P = [0.25, 0.15, 0.15, 0.20, 0.25]
-_OFFSET = 40_000_000          # מרחב seeds נפרד מכל המחוללים האחרים
+_OFFSET = 40_000_000  # מרחב seeds נפרד מכל המחוללים האחרים
 PITS = [("pit", "round pit"), ("refuse pit", "refuse pit"), ("silo", "round storage silo pit")]
 
 
@@ -49,11 +50,20 @@ class _AreaBuilder(_Builder):
             return None
         self.count[cls] += 1
         prefix = {"wall": "W", "floor": "F", "installation": "I", "pit": "P"}[cls]
-        el = {"id": f"{prefix}{self.count[cls]}", "class": cls, "subtype": subtype or cls, "phrase": phrase or cls,
-              "locus": None, "evidence": "attested",
-              "bbox": {"x": round(x0, 3), "y": round(y0, 3), "w": round(x1 - x0, 3), "h": round(y1 - y0, 3)},
-              "shape": shape, "dims_source": "stated", "position": "stated", "truncated": trunc,
-              "source_span": "synthetic"}
+        el = {
+            "id": f"{prefix}{self.count[cls]}",
+            "class": cls,
+            "subtype": subtype or cls,
+            "phrase": phrase or cls,
+            "locus": None,
+            "evidence": "attested",
+            "bbox": {"x": round(x0, 3), "y": round(y0, 3), "w": round(x1 - x0, 3), "h": round(y1 - y0, 3)},
+            "shape": shape,
+            "dims_source": "stated",
+            "position": "stated",
+            "truncated": trunc,
+            "source_span": "synthetic",
+        }
         self.elements.append(el)
         return el
 
@@ -82,6 +92,7 @@ def _robbed(b: _AreaBuilder, horizontal: bool, fixed: float, a0: float, a1: floa
 
 # ---------------------------------------------------------------- המשפחות
 
+
 def _ruin(b: _AreaBuilder):
     """קווי קיר שבורים: קו של 1 עד 4 קטעים שפונה ב-90 מעלות, עם פערים, ועוד גדמים בודדים."""
     rng, W, H = b.rng, b.W, b.H
@@ -98,14 +109,14 @@ def _ruin(b: _AreaBuilder):
                 _robbed(b, False, x, min(y, y + L), max(y, y + L), t, p_gap=0.4)
                 y += L
             horizontal = not horizontal
-    for _ in range(rng.choice([0, 0, 1, 2, 3])):            # גדמים בודדים
+    for _ in range(rng.choice([0, 0, 1, 2, 3])):  # גדמים בודדים
         t, L = rng.uniform(0.4, 1.0), rng.uniform(0.8, 2.5)
         x, y = rng.uniform(0, W), rng.uniform(0, H)
         if rng.random() < 0.5:
             _wall(b, True, y, x, x + L, t)
         else:
             _wall(b, False, x, y, y + L, t)
-    for _ in range(rng.choice([0, 1, 1, 2])):               # שרידי משטחים
+    for _ in range(rng.choice([0, 1, 1, 2])):  # שרידי משטחים
         w, h = rng.uniform(1.5, min(6.0, W)), rng.uniform(1.5, min(6.0, H))
         x, y = rng.uniform(-0.5, W - w + 0.5), rng.uniform(-0.5, H - h + 0.5)
         sub, phr = rng.choice(FLOORS)
@@ -113,8 +124,16 @@ def _ruin(b: _AreaBuilder):
     _furnish(b, 0, 0, W, H, n_inst=rng.choice([0, 0, 1, 2]), n_pit=rng.choice([0, 1, 2, 3]))
 
 
-def _ring(b: _AreaBuilder, cx: float, cy: float, r: float, t: float, a0: float = 0.0, a1: float = 2 * math.pi,
-          door: bool = True):
+def _ring(
+    b: _AreaBuilder,
+    cx: float,
+    cy: float,
+    r: float,
+    t: float,
+    a0: float = 0.0,
+    a1: float = 2 * math.pi,
+    door: bool = True,
+):
     """טבעת (או קשת a0..a1) של אבנים ריבועיות בצד t, צפופות כך שהרסטור נותן קיר רציף."""
     rng = b.rng
     n = max(6, int(math.ceil(abs(a1 - a0) * r / (0.6 * t))))
@@ -133,14 +152,14 @@ def _ring(b: _AreaBuilder, cx: float, cy: float, r: float, t: float, a0: float =
 def _round(b: _AreaBuilder):
     """1 עד 3 מבנים עגולים, או אולם מלבני שמסתיים באפסיס."""
     rng, W, H = b.rng, b.W, b.H
-    if rng.random() < 0.35:                                 # אולם עם אפסיס
+    if rng.random() < 0.35:  # אולם עם אפסיס
         t = rng.uniform(0.5, 0.9)
         w = rng.uniform(4.0, min(9.0, max(4.5, min(W, H) - 1)))
         L = rng.uniform(4.0, 10.0)
         x0, y0 = rng.uniform(-1, W - w + 1), rng.uniform(-2, H - L)
         _wall(b, False, x0, y0, y0 + L, t)
         _wall(b, False, x0 + w - t, y0, y0 + L, t)
-        _robbed(b, True, y0, x0, x0 + w, t, p_gap=0.5)      # החזית, לעתים שדודה
+        _robbed(b, True, y0, x0, x0 + w, t, p_gap=0.5)  # החזית, לעתים שדודה
         r = (w - t) / 2
         _ring(b, x0 + w / 2, y0 + L, r, t, 0.0, math.pi, door=False)
         if rng.random() < 0.6:
@@ -166,7 +185,7 @@ def _round(b: _AreaBuilder):
 def _magazine(b: _AreaBuilder):
     """שורה של 2 עד 7 חדרי אחסון צרים וארוכים, או שתי שורות גב אל גב. פתח אחד בחזית של כל חדר."""
     rng, W, H = b.rng, b.W, b.H
-    horizontal = rng.random() < 0.5                         # ציר השורה
+    horizontal = rng.random() < 0.5  # ציר השורה
     t = rng.uniform(0.5, 0.9)
     n = rng.randint(2, 7)
     cw, depth = rng.uniform(1.5, 2.5), rng.uniform(3.0, 8.0)
@@ -193,11 +212,11 @@ def _magazine(b: _AreaBuilder):
     fronts = [c0] if rows == 1 else [c0, back + t + depth]
     wall_along(back, a0, a0 + span)
     for front in fronts:
-        lo, hi = min(front, back), max(front, back) + t      # המחיצות, מקיר לקיר
+        lo, hi = min(front, back), max(front, back) + t  # המחיצות, מקיר לקיר
         inner = (front + t, back) if front < back else (back + t, front)
         for k in range(n + 1):
             wall_across(a0 + k * (cw + t), lo, hi)
-        for k in range(n):                                  # החזית, פתח לכל חדר
+        for k in range(n):  # החזית, פתח לכל חדר
             s0 = a0 + k * (cw + t)
             s1 = s0 + cw + 2 * t
             door = s0 + t + rng.uniform(0.1, max(0.1, cw - 1.1)) if rng.random() < 0.85 else None
@@ -226,10 +245,11 @@ def _open(b: _AreaBuilder):
         x, y = rng.uniform(-1, W - w + 1), rng.uniform(-1, H - h + 1)
         sub, phr = rng.choice(FLOORS)
         b.add("floor", x, y, x + w, y + h, "ellipse" if rng.random() < 0.4 else "rect", sub, phr)
-    for _ in range(rng.choice([0, 1, 1, 2, 3])):            # קבוצת מתקנים צמודה
+    for _ in range(rng.choice([0, 1, 1, 2, 3])):  # קבוצת מתקנים צמודה
         cx, cy = rng.uniform(1, W - 1), rng.uniform(1, H - 1)
-        _furnish(b, max(0, cx - 1.5), max(0, cy - 1.5), min(W, cx + 1.5), min(H, cy + 1.5),
-                 n_inst=rng.randint(1, 3), n_pit=0)
+        _furnish(
+            b, max(0, cx - 1.5), max(0, cy - 1.5), min(W, cx + 1.5), min(H, cy + 1.5), n_inst=rng.randint(1, 3), n_pit=0
+        )
     kind = rng.choice(["row", "cluster", "scatter"])
     n = rng.randint(0, 8)
     x, y = rng.uniform(0.5, W - 1.5), rng.uniform(0.5, H - 1.5)
@@ -242,8 +262,13 @@ def _open(b: _AreaBuilder):
             px, py = x + rng.gauss(0, 1.2), y + rng.gauss(0, 1.2)
         else:
             px, py = rng.uniform(0, W - d), rng.uniform(0, H - d)
-        if 0 <= px and px + d <= W and 0 <= py and py + d <= H and \
-                not b.overlaps(px, py, px + d, py + d, ("installation", "pit")):
+        if (
+            0 <= px
+            and px + d <= W
+            and 0 <= py
+            and py + d <= H
+            and not b.overlaps(px, py, px + d, py + d, ("installation", "pit"))
+        ):
             sub, phr = rng.choice(PITS)
             b.add("pit", px, py, px + d, py + d, "ellipse", sub, phr)
 
@@ -263,10 +288,16 @@ def generate_diverse(seed: int, max_tries: int = 50) -> dict:
             continue
         layout = {
             "schema_version": "1.1",
-            "source": {"id": f"diverse_{seed:05d}", "language": "en", "period": "synthetic, no typology",
-                       "context": f"diverse:{fam}"},
+            "source": {
+                "id": f"diverse_{seed:05d}",
+                "language": "en",
+                "period": "synthetic, no typology",
+                "context": f"diverse:{fam}",
+            },
             "area": {"label": "synthetic", "width_m": W, "height_m": H, "dims_source": "stated"},
-            "elements": b.elements, "relations": [], "unmapped_mentions": [],
+            "elements": b.elements,
+            "relations": [],
+            "unmapped_mentions": [],
         }
         if not errors_only(validate(layout)):
             return layout

@@ -37,7 +37,7 @@ OUT = REAL_DIR / "walls"
 MANIFEST = ROOT / "annotation" / "real_walls_manifest.csv"
 WALL = 2
 DEV_SHARE = 0.25
-OVERLAP_THR = 0.028      # בין הזוג החופף החלש ביותר (0.030) לזוג הלא-חופף החזק ביותר (0.027). אומת בנפרד ב-NCC מלא
+OVERLAP_THR = 0.028  # בין הזוג החופף החלש ביותר (0.030) לזוג הלא-חופף החזק ביותר (0.027). אומת בנפרד ב-NCC מלא
 DUPLICATE_THR = 0.95
 
 
@@ -86,7 +86,7 @@ def group_overlaps(gray: dict[str, np.ndarray], thr: float) -> tuple[dict[str, i
 
     pairs = []
     for i, a in enumerate(names):
-        for b in names[i + 1:]:
+        for b in names[i + 1 :]:
             s, shift = overlap_score(gray[a], gray[b])
             if s >= thr:
                 pairs.append((a, b, round(s, 3), shift))
@@ -109,12 +109,16 @@ def main() -> int:
         lab = np.zeros(wall.shape, np.uint8)
         lab[wall] = WALL
         lab[nod] = IGNORE
-        data[f.stem] = {"img": img, "lab": lab, "n_polygons": len(j["shapes"]),
-                        "labels": sorted({s["label"] for s in j["shapes"]}),
-                        "nodata": float(nod.mean())}
+        data[f.stem] = {
+            "img": img,
+            "lab": lab,
+            "n_polygons": len(j["shapes"]),
+            "labels": sorted({s["label"] for s in j["shapes"]}),
+            "nodata": float(nod.mean()),
+        }
         gray[f.stem] = np.array(img.convert("L").resize((200, 200), Image.BILINEAR))
     groups, pairs = group_overlaps(gray, thr=OVERLAP_THR)
-    duplicates = {b: a for a, b, sc, _ in pairs if sc >= DUPLICATE_THR}      # b זהה ל-a, תויג פעם שנייה
+    duplicates = {b: a for a, b, sc, _ in pairs if sc >= DUPLICATE_THR}  # b זהה ל-a, תויג פעם שנייה
     print(f"{len(files)} אריחים, {len(set(groups.values()))} קבוצות אחרי איחוד אריחים חופפים")
     for p in pairs:
         print("  חופפים:", p)
@@ -127,7 +131,7 @@ def main() -> int:
     gids = sorted(members)
     rng.shuffle(gids)
     total, dev_groups, n_dev = sum(map(len, members.values())), set(), 0
-    for g in gids:                               # ממלאים את dev בקבוצות שלמות, עד כרבע מהאריחים
+    for g in gids:  # ממלאים את dev בקבוצות שלמות, עד כרבע מהאריחים
         if n_dev + len(members[g]) <= round(total * DEV_SHARE):
             dev_groups.add(g)
             n_dev += len(members[g])
@@ -146,23 +150,38 @@ def main() -> int:
         d["img"].save(OUT / split / "images" / f"{name}.png")
         Image.fromarray(d["lab"]).save(OUT / split / "masks" / f"{name}.png")
         valid = d["lab"] != IGNORE
-        rows.append({"tile": name, "split": split, "group": groups[name], "n_polygons": d["n_polygons"],
-                     "wall_frac": round(float((d["lab"][valid] == WALL).mean()), 4),
-                     "nodata_frac": round(d["nodata"], 4), "source_labels": "|".join(d["labels"])})
+        rows.append(
+            {
+                "tile": name,
+                "split": split,
+                "group": groups[name],
+                "n_polygons": d["n_polygons"],
+                "wall_frac": round(float((d["lab"][valid] == WALL).mean()), 4),
+                "nodata_frac": round(d["nodata"], 4),
+                "source_labels": "|".join(d["labels"]),
+            }
+        )
     MANIFEST.parent.mkdir(exist_ok=True)
     with open(MANIFEST, "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)
     (MANIFEST.parent / "real_walls_overlaps.json").write_text(
-        json.dumps({"annotation_agreement_on_identical_tiles": agreement,
-                    "overlaps": [{"a": a, "b": b, "score": s, "shift_px_of_200": list(sh)} for a, b, s, sh in pairs]},
-                   indent=1),
-        encoding="utf-8")
+        json.dumps(
+            {
+                "annotation_agreement_on_identical_tiles": agreement,
+                "overlaps": [{"a": a, "b": b, "score": s, "shift_px_of_200": list(sh)} for a, b, s, sh in pairs],
+            },
+            indent=1,
+        ),
+        encoding="utf-8",
+    )
     for sp in ("dev", "test"):
         r = [x for x in rows if x["split"] == sp]
-        print(f"{sp}: {len(r)} אריחים, {len({x['group'] for x in r})} קבוצות, "
-              f"שיעור קיר ממוצע {np.mean([x['wall_frac'] for x in r]):.3f}")
+        print(
+            f"{sp}: {len(r)} אריחים, {len({x['group'] for x in r})} קבוצות, "
+            f"שיעור קיר ממוצע {np.mean([x['wall_frac'] for x in r]):.3f}"
+        )
     return 0
 
 

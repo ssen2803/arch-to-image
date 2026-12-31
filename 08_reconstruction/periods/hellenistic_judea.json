@@ -1,0 +1,186 @@
+{
+ "period": "hellenistic",
+ "names": [
+  "hellenistic",
+  "hasmonean",
+  "ptolemaic",
+  "seleucid"
+ ],
+ "region": "judean_foothills",
+ "place": "the Judean foothills",
+ "years": [
+  -332,
+  -63
+ ],
+ "note": "documented = תועד במרשה ההלניסטית (סוף המאה ה-4 עד סוף המאה ה-2 לפנה\"ס); regional = תועד במקום אחר או בתקופה סמוכה; assumed = השערה בלי מקור שבדקנו.",
+ "stone": [
+  218,
+  204,
+  174
+ ],
+ "stone_word": "limestone",
+ "roof": "earth",
+ "places": [
+  "maresha",
+  "mareshah",
+  "marisa",
+  "beth guvrin",
+  "bet guvrin",
+  "judean foothills",
+  "shephelah",
+  "lachish",
+  "idumea",
+  "idumaea"
+ ],
+ "buildings": [
+  {
+   "what": "קירות מאבן גיר קירטונית מקומית, על יסודות מנארי (מרשה, שטח 600)",
+   "prompt": "chalky limestone block walls",
+   "grade": "documented",
+   "source": "Amos Kloner, 'Mareshah (Marisa)', NEAEHL, https://library.biblicalarchaeology.org/book/the-new-encyclopedia-of-archaeological-excavations-in-the-holy-land/mareshah-marisa/",
+   "unknown": "עובי הקירות לא כתוב"
+  },
+  {
+   "what": "גג שטוח שעולים אליו במדרגות. החומרים: קורות עץ, קנים וטיח",
+   "prompt": "flat mud plastered roofs",
+   "grade": "regional",
+   "source": "המדרגות אל הגג או אל קומה שנייה: Amos Kloner, 'Mareshah (Marisa)', NEAEHL, https://library.biblicalarchaeology.org/book/the-new-encyclopedia-of-archaeological-excavations-in-the-holy-land/mareshah-marisa/; החומרים: Bakhos, 'Architecture of Ancient Jewish Houses and Palaces', Posen Library, https://www.posenlibrary.com/node/11894",
+   "unknown": "ממה בנו את הגג במרשה לא כתוב"
+  },
+  {
+   "what": "חדרים סביב חצר מרכזית: 18 חדרים במבנה B, ו-16 במתחם A (מרשה, שטחים 61 ו-930)",
+   "prompt": "",
+   "grade": "documented",
+   "source": "Amos Kloner, 'Mareshah (Marisa)', NEAEHL, https://library.biblicalarchaeology.org/book/the-new-encyclopedia-of-archaeological-excavations-in-the-holy-land/mareshah-marisa/"
+  },
+  {
+   "what": "מדרגות אל קומה שנייה (מרשה, שטח 61)",
+   "prompt": "",
+   "grade": "documented",
+   "source": "Amos Kloner, 'Mareshah (Marisa)', NEAEHL, https://library.biblicalarchaeology.org/book/the-new-encyclopedia-of-archaeological-excavations-in-the-holy-land/mareshah-marisa/"
+  },
+  {
+   "what": "בחצר אדמה כבושה. בחדרים טיח, אדמה מהודקת או גיר כתוש (מרשה, שטחים 61 ו-930)",
+   "prompt": "",
+   "grade": "documented",
+   "source": "Amos Kloner, 'Mareshah (Marisa)', NEAEHL, https://library.biblicalarchaeology.org/book/the-new-encyclopedia-of-archaeological-excavations-in-the-holy-land/mareshah-marisa/"
+  },
+  {
+   "what": "רחובות ישרים ברוחב 2 עד 6 מטר, מצופים גיר כתוש וחרסים",
+   "prompt": "",
+   "grade": "documented",
+   "source": "Amos Kloner, 'Mareshah (Marisa)', NEAEHL, https://library.biblicalarchaeology.org/book/the-new-encyclopedia-of-archaeological-excavations-in-the-holy-land/mareshah-marisa/"
+  }
+ ],
+ "people": [
+  {
+   "what": "טוניקה קצרה עם חגורה, גלימה לבנה וסנדלים (ציור הציד בקבר I במרשה, סוף המאה ה-3 לפנה\"ס)",
+   "prompt": "villagers in short belted tunics and white cloaks",
+   "grade": "documented",
+   "source": "Peters & Thiersch 1905, Painted Tombs in the Necropolis of Marissa, https://archive.org/details/paintedtombsinne00pete, עמ' 23-24",
+   "unknown": "הציור מראה רוכב וצייד, לא כפריים. צבע הטוניקה לא כתוב שם. הגוונים, חוץ מהלבן ומהאדום, הם השערה",
+   "dress": {
+    "colors": [
+     [
+      226,
+      218,
+      200
+     ],
+     [
+      204,
+      186,
+      154
+     ],
+     [
+      134,
+      58,
+      48
+     ],
+     [
+      150,
+      124,
+      92
+     ]
+    ],
+    "head": "hair"
+   }
+  },
+  {
+   "what": "נגנים: גבר בטוניקה קצרה עם פסים לאורך וחגורה אדומה, ואישה בשמלה ארוכה וצבעונית עם חגורה ומעיל (קבר II במרשה)",
+   "prompt": "",
+   "grade": "documented",
+   "source": "Peters & Thiersch 1905, Painted Tombs in the Necropolis of Marissa, https://archive.org/details/paintedtombsinne00pete, עמ' 33",
+   "unknown": "אלה בגדי חג. צבעי הפסים לא כתובים"
+  }
+ ],
+ "plants": [
+  {
+   "what": "זיתים: בתי בד חצובים מתחת לבתים, ושכבת אפר עם גלעיני זיתים שרופים (מרשה)",
+   "prompt": "olive groves",
+   "grade": "documented",
+   "source": "Amos Kloner, 'Mareshah (Marisa)', NEAEHL, https://library.biblicalarchaeology.org/book/the-new-encyclopedia-of-archaeological-excavations-in-the-holy-land/mareshah-marisa/"
+  },
+  {
+   "what": "גפנים",
+   "prompt": "vineyards",
+   "grade": "assumed",
+   "source": null
+  },
+  {
+   "what": "שדות תבואה",
+   "prompt": "wheat fields",
+   "grade": "assumed",
+   "source": null
+  }
+ ],
+ "animals": [
+  {
+   "what": "כבשים ועזים: כ-60% מחיות המשק. בקר 18%, תרנגולות 13%, חזירים 9% (מרשה)",
+   "prompt": "sheep and goats",
+   "grade": "documented",
+   "source": "Perry-Gal, Bar-Oz & Erlich, Livestock animal trends in Idumaean Maresha, https://cris.iucc.ac.il/en/publications/livestock-animal-trends-in-idumaean-maresha-preliminary-analysis-/",
+   "unknown": "קראנו רק את התקציר"
+  },
+  {
+   "what": "יונים: שובכים חצובים, באחד מהם כ-2,600 כוכים (מרשה)",
+   "prompt": "",
+   "grade": "documented",
+   "source": "Amos Kloner, 'Mareshah (Marisa)', NEAEHL, https://library.biblicalarchaeology.org/book/the-new-encyclopedia-of-archaeological-excavations-in-the-holy-land/mareshah-marisa/",
+   "unknown": "אין במערכת דמות של יונה, ולכן הן לא מצוירות"
+  }
+ ],
+ "avoid": [
+  "modern building",
+  "car",
+  "road",
+  "asphalt",
+  "glass window",
+  "minaret",
+  "dome",
+  "crusader castle",
+  "electricity pole"
+ ],
+ "ground_word": "light brown earth, dry grass",
+ "land": {
+  "fields": {
+   "orchard": 0.45,
+   "vine": 0.25,
+   "grain": 0.3
+  },
+  "wild": [
+   150,
+   0.3
+  ],
+  "herd": {
+   "sheep": 12,
+   "cattle": 2
+  },
+  "grass": 0.35,
+  "ground": [
+   178,
+   152,
+   114
+  ],
+  "note": "קרקע וצמחיית בר: היכרות כללית, בלי מקור. כמה מכל גידול: הערכה, לא מדידה"
+ }
+}

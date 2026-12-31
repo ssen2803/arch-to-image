@@ -29,7 +29,7 @@ def test_diverse_is_deterministic_and_valid():
 def test_diverse_areas_are_rectangles_6_to_16():
     dims = [(lay["area"]["width_m"], lay["area"]["height_m"]) for lay in LAYS]
     assert all(6 <= w <= 16 and 6 <= h <= 16 for w, h in dims)
-    assert sum(w != h for w, h in dims) > len(dims) // 2        # רוב השטחים לא ריבועיים (ב-random כולם ריבועיים)
+    assert sum(w != h for w, h in dims) > len(dims) // 2  # רוב השטחים לא ריבועיים (ב-random כולם ריבועיים)
 
 
 def test_all_families_appear_and_open_has_no_walls():
@@ -43,7 +43,7 @@ def test_all_families_appear_and_open_has_no_walls():
 def test_diverse_elements_inside_area_after_raster():
     for lay in LAYS[:30]:
         full = rasterize(lay["elements"])
-        assert not (full & ~area_mask(lay)).any()             # ה-Builder חותך כל אלמנט לשטח המלבני
+        assert not (full & ~area_mask(lay)).any()  # ה-Builder חותך כל אלמנט לשטח המלבני
         s = make_sample(lay, "window", np.random.default_rng(0))
         assert s.target.shape == (4, 64, 64)
 
@@ -79,16 +79,17 @@ def test_build_pool_list_shapes():
 def test_random_templates_match_generator():
     tpl = random_templates(3000, "val", 10)
     assert len(tpl) == 10 and set(tpl) <= {"rooms", "open"}
-    assert tpl[0] == tpl[1]                                    # שתי מסכות לאותה פריסה
+    assert tpl[0] == tpl[1]  # שתי מסכות לאותה פריסה
     ctx = generate("random", 2400)["source"]["context"]
     assert tpl[0] == ("open" if ctx.startswith("open") else "rooms")
 
 
 def test_by_template_splits_and_skips_without_tpl():
     from train_prior import fixed_samples
+
     lays = [generate("random", s) for s in range(2400, 2406)]
     S = fixed_samples(lays, 1_000_000)
-    D = np.stack([np.stack([s.target] * 2) for s in S])         # דגימות מושלמות: אין קירות מומצאים
+    D = np.stack([np.stack([s.target] * 2) for s in S])  # דגימות מושלמות: אין קירות מומצאים
     tpl = random_templates(3000, "val", len(S))
     out = by_template(D, S, tpl)
     for name in set(tpl):
@@ -96,8 +97,13 @@ def test_by_template_splits_and_skips_without_tpl():
     assert by_template(D, S, None) == {}
 
 
-REF = {"random_invented_window": 0.198, "courtyard_wall_iou_window": 0.383, "courtyard_wall_iou_dropout": 0.728,
-       "random_wall_iou_window": 0.188, "courtyard_all_agree_true": 0.862}
+REF = {
+    "random_invented_window": 0.198,
+    "courtyard_wall_iou_window": 0.383,
+    "courtyard_wall_iou_dropout": 0.728,
+    "random_wall_iou_window": 0.188,
+    "courtyard_all_agree_true": 0.862,
+}
 
 
 def _end(**kw):
@@ -113,14 +119,14 @@ def test_check_unk_pending_without_control():
 
 
 def test_check_unk_needs_real_drop_and_no_harm():
-    assert not check_unk(_end(random_invented_window=0.18), REF)[0]["pass"]          # ירידה של 0.018 בלבד
+    assert not check_unk(_end(random_invented_window=0.18), REF)[0]["pass"]  # ירידה של 0.018 בלבד
     out = check_unk(_end(random_invented_window=0.15, random_wall_iou_window=0.15), REF)
-    assert not next(c for c in out if c["criterion"].startswith("U3"))["pass"]     # "פשוט לא לצייר" נכשל
+    assert not next(c for c in out if c["criterion"].startswith("U3"))["pass"]  # "פשוט לא לצייר" נכשל
 
 
 def test_check_unk_attribution_against_control():
     end = _end(random_invented_window=0.15)
     good = check_unk(end, REF, ctrl=_end(random_invented_window=0.195))
     assert good[-1]["pass"]
-    bad = check_unk(end, REF, ctrl=_end(random_invented_window=0.16))               # גם הביקורת ירדה
+    bad = check_unk(end, REF, ctrl=_end(random_invented_window=0.16))  # גם הביקורת ירדה
     assert not bad[-1]["pass"]

@@ -2,9 +2,9 @@
 
 Course project in **Deep Generative Models**, Holon Institute of Technology (HIT), Fall 2026. Lecturer: Dr. Alexander (Sasha) Apartsin.
 
-An excavation uncovers part of a building. This project takes the excavation report and the excavation plan, completes the building with two networks that I trained (one says where walls are likely, and a diffusion model draws a building from that), raises it in 3D by rules with sources, and paints it for a period that the user chooses. Every part of the result carries its source: found, written, proposed by the model, or a rule.
+An excavation uncovers part of a building. This project takes the excavation report and the excavation plan, completes the building with two networks that I trained (one says where walls are likely, and a diffusion model draws a building from that), raises it in 3D by rules that name their source or say that they are an assumption, and paints it for a period that the user chooses. Every part of the result carries its source: found, written, proposed by the model, or a rule.
 
-**Slides:** final talk ([browser](https://ssen2803.github.io/arch-to-image/final.html), [pdf](slides/final.pdf), [pptx](slides/final.pptx)) · [midterm](slides/progress.pdf) · [interim](slides/midterm.pdf) · [proposal](slides/proposal.pdf) — **Earlier results:** [interim experiments](results/interim.md) — **Data:** [data/README.md](data/README.md) — [Hebrew README](README.he.md)
+**Slides:** final talk ([browser](https://ssen2803.github.io/arch-to-image/final.html), [pdf](slides/final.pdf), [pptx](slides/final.pptx)) · [midterm, 16 December](slides/progress.pdf) · [interim, 1 December](slides/midterm.pdf) · [proposal](slides/proposal.pdf) — **Results:** [tables of the final system](results/final.md), [interim experiments](results/interim.md) — **Data:** [data/README.md](data/README.md) — [Hebrew README](README.he.md)
 
 ![Visual abstract](visuals/final/fig_flow.jpg)
 *Visual abstract. Five stations: read the report, measure the plan, complete the building, raise it in 3D, paint it. New walls come only from station 3, the two networks trained in this project. The report and the plan in this picture were written for the project. All paintings are hypothetical reconstructions.*
@@ -17,8 +17,15 @@ Excavation destroys what it uncovers, and most excavations open only part of a b
 
 - **Input:** one or more excavation reports (text, Hebrew or English), the excavation plan (image), and a period chosen by the user. A period is never assumed: if the report does not state one, the system asks.
 - **Output:** several complete plans of the building, a map of how sure each wall is, a 3D model with a source for every part that can be turned and cut open in the browser, and paintings from a few directions.
-- **Constraints:** the networks cannot move a wall that was found; everything runs on one laptop with a 6 GB GPU, because real reports may not leave the computer; one building at a time, up to 30 × 30 m. A plan with several buildings is split and each is completed on its own.
+- **Constraints:** the networks cannot move a wall that was found; everything runs on one laptop with a 6 GB GPU, because real reports may not leave the computer; one building at a time, up to 60 m. The networks learned buildings of up to 30 m, so a larger one is completed in overlapping parts, without the facts of the report and without percentages. A plan with several buildings is split and each is completed on its own.
 - **Research question:** can a diffusion model that learned building plans complete a partly excavated building, so that the completion is **right**, says **how sure** it is, and **never changes what was found**?
+
+**The answer in short:**
+
+- **Is it right?** On 150 test excavations of 50 published buildings, both networks together score 0.60 on the hidden walls (F1, where 1 is perfect). A rule that only extends the found walls scores 0.37. The networks were also told facts that I computed from the complete building; without any facts they score 0.51. **On plans of real excavations no network beat the rule:** on eight plans both networks together score 0.36, the plain network alone 0.40, and the rule 0.44.
+- **Does it say how sure it is?** The app writes a percentage beside every proposed wall. On published buildings it is off by 4 points over all the walls together, and by 14 points inside one building. On real excavations it is too high: it said 50% on average, and 26% of the walls were there.
+- **Does it leave the evidence alone?** Yes. The networks cannot move a wall that was found: it is written back after every step.
+- **Is diffusion needed?** Not for one accurate answer: a plain network of the same size scores 0.59, and without facts it is a little better than both networks together (0.54 against 0.51). Diffusion adds several complete buildings for the same excavation.
 
 ### Input and output example
 
@@ -30,15 +37,17 @@ What the text reader returned (a local language model; a program then checks tha
 [{"kind": "rooms", "v": [14.0], "quote": "It had fourteen rooms"},
  {"kind": "court", "quote": "It occupies the east side of a small court"},
  {"kind": "room", "quote": "a large arched room, facing west", "n": 1, "word": "large"},
- {"kind": "room", "quote": "three small rooms in a row on the north of it", "loc": "N", "n": 3, "word": "small"},
+ {"kind": "room", "quote": "three small rooms in a row on the north of it", "loc": "N", "n": 3,
+   "word": "small"},
  {"kind": "room", "quote": "a long narrow room on the south", "loc": "S", "n": 1, "word": "narrow"},
  …]
 ```
 
 ![House XIX](visuals/final/fig_house.jpg)
-*House XIX. Left: what Butler wrote and drew, with the rooms that the system found for his words. Middle: the house that the system built, cut open. Right: the section he published, which the system did not see, at the same scale. This is an example and not a test, because the house was used while the text reader and the section drawing were developed.*
+*House XIX. Left: what Butler wrote and drew, with the rooms that the system found for his words. Middle: the house that the system built, cut open. Right: the section he published, which the system did not see, at the same scale. Four things were given by hand: the scale, the north, that the plan shows the whole house, and the walls at the southern end, which Butler himself drew only as probable. So the networks add no wall here. The height of his section (12.1 m) was measured on the scan, with the scale of two rooms whose width he wrote. This is an example and not a test, because the house was used while the text reader and the section drawing were developed.*
 
 ![The layers of one reconstruction](visuals/final/turn.gif)
+
 *The layers of one reconstruction, in the order of their evidence: found, written, proposed by the networks, added by rules, invented scenery. The excavation in this example was invented for the project, and only the northern side of the house was "dug".*
 
 ## Related work
@@ -58,15 +67,18 @@ I did not find a work that joins the text of an excavation report, a partial pla
 | Set | Size | Source and licence | Use |
 |---|---|---|---|
 | Building plans drawn by rules | 32,000: 8,000 each of Roman house, Byzantine house, church, early Islamic house; 32 × 32 m in cells of 25 cm | generator in this repository; room and house sizes measured on published plans | training |
-| Real buildings, digitised for this project | 50: Shivta 16, Umm idj-Djimal 19, Pompeii 11, Jordan 4 | Umm idj-Djimal: Butler 1913, public domain. Pompeii: OpenStreetMap contributors, ODbL. Shivta (Röhl 2010) and Jordan: used for measuring only, not distributed | **test**, never trained on |
-| Real buildings for development | 42: Shivta 20, Pompeii 16, Fustat 6 | same sources, other buildings | choosing settings and the checkpoint |
-| Real excavation reports with plans | 14 plans of 11 reports (12 plans of 9 reports are large enough for the test); text of 44 reports | Israel Antiquities Authority, under written approval. Never in this repository; only averages are published | second test; how much real reports say |
+| Real buildings, digitised for this project | 50: Shivta 16, Umm idj-Djimal 19, Pompeii 11, Jordan 4 | Umm idj-Djimal: Butler 1913, public domain. Pompeii: OpenStreetMap contributors, ODbL. Shivta (Röhl 2010) and Jordan ([Ahn 2010](https://fount.aucegypt.edu/retro_etds/2528)): used for measuring only, not distributed | **test**, never trained on |
+| Real buildings for development | 42: Shivta 20, Pompeii 16, Fustat 6 | same sources, other buildings; Fustat: Gabriel 1921, measured only | choosing settings and the checkpoint |
+| Larger real buildings, 30 to 60 m long | 17 for the test: Umm idj-Djimal 12, Jordan 5; 27 for development: Syria 19, Pompeii 8 | Butler 1903 and 1913, Brünnow and Domaszewski 1905, Mau 1899: all public domain | test of buildings larger than the networks learned; the 17 were never trained on, and some of them are also in the main test, there cut to 32 m |
+| Real excavation reports with plans | 14 plans of 11 reports (12 plans of 9 reports are large enough for the test); text of 44 reports | Israel Antiquities Authority, under written approval. Never in this repository; only averages and counts are published | second test; how much real reports say; one run of the whole app (16 plans of 12 reports) |
 | Descriptions with plans | 14 houses in northern Syria and Umm idj-Djimal: 3 development, 11 test | Butler 1903, 1913, 1920, public domain | test of "a house from words alone" |
 | Drawings of plans with known walls | 320 for training, others for tests | generator in [`07_plan_measure`](07_plan_measure) | training the plan reader |
 
 **Split.** The networks of the main test were trained only on drawn plans. One later experiment also learns from pieces of real excavation plans, and it is always tested on plans of other reports. Shivta gives the sizes for the generator from other city blocks than the test houses. **Two honest remarks:** the first training round, which the model continues from, also used 38 other buildings of Pompeii and the 6 houses of Fustat, so 22 of the 42 development buildings are not new to the model (the 50 test buildings are); and I had seen the test plans before the generator was finished, so the test is separate but not blind.
 
 **How a test is made.** Each of the 50 buildings is "excavated" three ways (a trench, a missing part, and 5 m squares) that show 30% to 65% of its walls: 150 tests. Half of them also get the errors of a plan reader: rough edges, missing stones, stains.
+
+**What the methods are told.** The walls that were found, the ground that was excavated, and facts in the form of a report: the outer size, the number of rooms, the court, apses and columns, and the three largest rooms, each with its size and its side of the building. Most of these buildings have no excavation report, so **I computed the facts from the complete building.** They also describe rooms that are still hidden, and a real report says less. So the scores with facts are an upper limit for a real report, and [the scores without any facts](#how-much-do-the-facts-help) stand beside them. The rule that extends walls uses no facts. In the test on real excavation plans nobody gets facts.
 
 **Test buildings you can use.** 30 of the 50 have a licence that allows sharing. They are in this repository with their 90 excavations: [`data/samples/real_plans/`](data/samples/real_plans).
 
@@ -80,7 +92,7 @@ I did not find a work that joins the text of an excavation report, a partial pla
 | 1. Read the report → facts with quotes | Gemma 4 26B, local (Ollama), closed answer format. A Hebrew report is first translated by the same model, and rules check that every number, direction, unit and negation survived; a sentence that fails twice is left out and shown to the user | no, instructions only |
 | 2. Measure the plan → walls in metres | gradient-boosted trees on a graph of ink components, and image rules; a local vision model reads the scale | **yes**, on drawn plans |
 | 3. Complete the building → 8 plans | a plain U-Net gives every place the chance of a wall; a diffusion model (DDPM) with the same U-Net starts from this guess and draws complete plans. 8.5 million parameters each; the facts enter through attention, and each fact learns to point at its place | **yes** |
-| 4. Raise it in 3D | rules; eleven sheets (one for each period and region), in which every line names its source or says "assumption" ([119 statements, 101 with a source](08_reconstruction/periods/README.md)). The kind of building and its roof are read from the report; the hall of a church or a synagogue, its apse and its columns are found in the plan and get a roof of their own. A gate, an arch and a street with columns are built as such. Domes, lead roofs, pools and paved squares are built only when the report names them; stone vaults also in a Crusader church, by its sheet. A site inside a town gets invented houses around it, marked as mood | no |
+| 4. Raise it in 3D | rules; thirteen sheets (one for each period and region), in which every line names its source or says "assumption" ([147 statements, 127 with a source](08_reconstruction/periods/README.md)). The kind of building and its roof are read from the report; the hall of a church or a synagogue, its apse and its columns are found in the plan and get a roof of their own. A gate, an arch and a street with columns are built as such. Domes, lead roofs, pools and paved squares are built only when the report names them; stone vaults also in a Crusader church, by its sheet. A site inside a town gets invented houses around it, marked as mood | no |
 | 5. Paint it | Stable Diffusion 1.5 + ControlNet depth, in tiles; people and animals are drawn as smooth bodies first and painted again in enlarged windows. It erases small windows, so the doors and windows of the 3D model are written back. Now and then it writes letters on a dark wall, so a detector looks at every tile, and a tile with writing is painted again | the painter: no, pretrained. The detector: **yes**, one linear layer over CLIP features |
 
 **Why the networks cannot move what was found.** The found walls and the excavated empty area are written back after every denoising step. Only the 3D step touches them: it gives each wall one straight edge. The edge usually shifts by one cell (25 cm) and never by more than half a metre, and the plan with the walls as they were measured is shown beside the model.
@@ -91,12 +103,14 @@ I did not find a work that joins the text of an excavation report, a partial pla
 
 **From a sentence to a room.** “Three small rooms in a row on the north of it” are three particular rooms of the plan. A program reads from every sentence what it says about a room: its size, shape, number and side of the building, and its relations to other rooms. Then it looks for one assignment that fits all the sentences together, and gives no answer when two fit almost equally well. The app shows the numbered plan, with the name that the report gives to a room, such as L244, and builds the storeys and arches of the report above the rooms that it found.
 
+**The same number in both.** Real reports mostly name a place by its number: L244 is a place (a locus) and W12 is a wall, and the same numbers are written on the plan. The local language model reads the numbers from the plan, and a program joins each one to the sentences of the report that mention it. In the app a click on a number shows these sentences and marks the place on the 3D model. The numbers also float above the model itself, and so do the stairs, cisterns and winepresses that the report mentions. A click there shows the sentence, and what the report does not say and the program assumed, such as the place. When the program did not build something that the report mentions, the table of facts says why.
+
 ## Training
 
 | | Diffusion, round 2 | Plain network (baseline) |
 |---|---|---|
 | Network, start weights, data, masks | the same | the same |
-| What is learned | to remove noise (50 steps when it is used) | all walls in one pass |
+| What is learned | to remove noise (when it is used: 50 steps from noise, 40 from a guess) | all walls in one pass |
 | Loss | mean squared error of the noise with Min-SNR weights, only on cells that are not given, plus the pointing loss of the facts | binary cross-entropy on the same cells, plus the pointing loss |
 | Optimiser | AdamW, learning rate 1e-4, falls to 1e-5 in the last quarter; batch 32; bfloat16; moving average of the weights | the same |
 | Augmentation | rotation and mirror; facts dropped at random; excavation-shaped gaps, half of them with reading errors | the same |
@@ -104,40 +118,63 @@ I did not find a work that joins the text of an excavation report, a partial pla
 | Checkpoint | the best of the hourly copies on the 42 development buildings, fixed before the test | last |
 
 ```bash
-cd 06_layout_prior                                      # PY = ../.venv/Scripts/python
-PY src/train_multi.py  --train --seed 2 --minutes 360   # start: plans of several periods
-PY src/train_groups.py --minutes 300                    # four building types, drawn plans only
-PY src/train_facts2.py --minutes 300                    # round 1: the facts of the report, each points at its place
-PY src/train_facts3.py --minutes 240                    # round 2: excavation-shaped gaps
-PY src/train_facts3.py --minutes 240 --regress          # the plain network
+cd 06_layout_prior && PY=../.venv/Scripts/python         # Git Bash, from the root of the repository
+$PY src/train_multi.py  --train --seed 2 --minutes 360   # start: plans of several periods
+$PY src/train_groups.py --minutes 300                    # four building types, drawn plans only
+$PY src/train_facts2.py --minutes 300                    # round 1: facts, each points at its place
+$PY src/train_facts3.py --minutes 240                    # round 2: excavation-shaped gaps
+$PY src/train_facts3.py --minutes 240 --regress          # the plain network
 ```
 
-These two networks were compared in the main test. Then both were trained further for the app, which knows less about the excavation and gets walls that are bent and broken:
+These two networks were compared in the main test. The app knows less about the excavation, and its walls are bent and broken. So the plain network was trained for four more hours, and this one is in the app:
 
 ```bash
-PY src/train_facts4.py --regress --minutes 120 --keep 30                                              # the plain network: only the walls that were found, on a grid of 40 m
-PY src/train_facts4.py --regress --minutes 120 --keep 30 --view worn --base plain_v4_s0               # the plain network: the walls are bent and broken
-PY src/train_facts4.py --minutes 180 --keep 60 --view worn --base facts_v3_s0 --guess plain_v5_s0_h4  # the diffusion model: the same view, and the guess of the plain network
+# only the walls that were found, on a grid of 40 m
+$PY src/train_facts4.py --regress --minutes 120 --keep 30
+# the walls are bent and broken
+$PY src/train_facts4.py --regress --minutes 120 --keep 30 --view worn --base plain_v4_s0
 ```
 
-The detector of invented writing learns in three minutes from our own paintings, with and without a pasted faint word (`cd 08_reconstruction`, `PY src/writing_fit.py PAINTINGS`). The layer itself is [in the repository](08_reconstruction/results/painters/writing.json).
+The diffusion model of the app is the one of round 2. I also trained it for three more hours on the same view, together with the guess of the plain network. It did not clearly help, so that network is **not used** ([result](06_layout_prior/results/app_v4/criteria_2.md)):
+
+```bash
+# tried and dropped
+$PY src/train_facts4.py --minutes 180 --keep 60 --view worn --base facts_v3_s0 --guess plain_v5_s0_h4
+```
+
+The detector of invented writing learns in three minutes from my own paintings, with and without a pasted faint word (`cd 08_reconstruction`, `$PY src/writing_fit.py PAINTINGS`). The layer itself is [in the repository](08_reconstruction/results/painters/writing.json).
 
 ## Evaluation
 
 - **Wall-line F1.** Walls are thinned to lines. Precision and recall count line cells within 0.5 m, only where nothing was excavated. Why lines: with the usual cell score, a picture that says "everything is wall" gets 0.62; with lines it gets 0.01.
 - **Closed rooms.** One minus the relative error in the number of closed rooms.
 - **Hidden rooms found.** The share of rooms outside the excavation that a proposed room overlaps by at least 50%.
-- **Is the certainty true?** The app writes one percentage on every proposed wall: how often there is a real wall within 0.5 m. It comes from the plain network, is calibrated on 42 development buildings and checked on 46 of the 50 test buildings ([criteria](08_reconstruction/results/place/criteria_sure.md)). It was off by 4 points over all the walls together, and by 14 points inside one building: in some buildings the network is right more often than in others.
+- **Is the certainty true?** The app writes one percentage on every proposed wall: how often there is a real wall within 0.5 m. It comes from the plain network, is calibrated on 42 development buildings and checked on 46 of the 50 test buildings ([criteria](08_reconstruction/results/place/criteria_sure.md)). It was off by 4 points over all the walls together, and by 14 points inside one building: in some buildings the network is right more often than in others. In this test too the networks got facts that were computed from the complete building. How far it is off without facts has not been measured yet.
 - **Intervals.** Each of the four building groups has the same weight; 90% intervals by bootstrap over buildings.
-- **Pass marks first.** Every test has a `criteria.md` that was written before the run. Failed criteria are reported as failed.
+- **Pass marks first.** Every test has a `criteria.md` that was written before the run. Failed criteria are reported as failed. Git can prove this order for one test only, the [larger buildings](08_reconstruction/results/big/criteria.md): its criteria were saved in the evening and its results came the next day. The criteria of [how much the text must say](08_reconstruction/results/info_curve/criteria.md) were saved when a part of its runs was already done, and those of the other tests together with their results. There the reader has only my word and the dates inside the files.
 
 ```bash
-PY src/dev_dig.py facts_v3_s0 facts_v3_s0_h1 facts_v3_s0_h2 facts_v3_s0_h3 && PY src/dev_dig.py choose     # checkpoint, on development buildings
-PY src/eval_dig.py extend nearest regress before diffusion && PY src/eval_dig.py llm && PY src/eval_dig.py joint && PY src/eval_dig.py score && PY src/describe_dig.py
-PY src/real_dig.py run extend nearest regress before diffusion joint && PY src/real_dig.py score            # real excavation plans (not in the repository): averages only
-PY src/why_real.py                                                                                           # error analysis of that result
-PY src/app_test.py extend before single app && PY src/app_test.py score                                      # the same 50 buildings, with only what the app knows
+cd 06_layout_prior && PY=../.venv/Scripts/python
+
+# which checkpoint, on the development buildings
+$PY src/dev_dig.py facts_v3_s0 facts_v3_s0_h1 facts_v3_s0_h2 facts_v3_s0_h3 && $PY src/dev_dig.py choose
+
+# the main test on 50 buildings
+$PY src/eval_dig.py extend nearest regress before diffusion && $PY src/eval_dig.py llm
+$PY src/eval_dig.py joint && $PY src/eval_dig.py score && $PY src/describe_dig.py
+
+# real excavation plans (not in the repository): averages only, and why the result is different there
+$PY src/real_dig.py run extend nearest regress before diffusion joint && $PY src/real_dig.py score
+$PY src/why_real.py
+
+# the same 50 buildings, when the excavated ground is not known
+$PY src/app_test.py extend before single app && $PY src/app_test.py score
+
+# both tests again, without any facts
+$PY src/no_facts.py run && $PY src/no_facts.py score
 ```
+
+These commands need the trained weights and the measured buildings, and not all of those may be shared, so they stop in a fresh clone. The quick check under [Reproduce](#reproduce) works without them.
 
 ## Results
 
@@ -148,17 +185,17 @@ PY src/app_test.py extend before single app && PY src/app_test.py score         
 | Rule | extend every broken wall in a straight line (written rule) | 0.37 [0.35, 0.39] | – | 2% | 0.9× | 0.44 |
 | Look-up | copy the most similar of 32,000 training plans (retrieval) | 0.27 [0.25, 0.29] | – | 14% | 1.8× | 0.30 |
 | Language model | Gemma 4 26B draws the rooms after two examples (few-shot) | 0.19 [0.16, 0.21] | – | 6% | 1.3× | not run |
-| Plain network | gives every place the chance of a wall (trained by me) | 0.59 [0.57, 0.62] | – | 40% | 1.9× | 0.40 |
+| Plain network | gives every place the chance of a wall (trained by me) | 0.59 [0.57, 0.62] | 0.64 | 40% | 1.9× | 0.40 |
 | Diffusion, round 1 | trained on random gaps in the walls, not on excavation-shaped ones (trained by me) | 0.46 [0.44, 0.49] | 0.55 | 37% | 1.4× | 0.36 |
 | Diffusion | draws a building, starting from noise (trained by me) | 0.50 [0.47, 0.52] | 0.57 | 36% | 1.2× | 0.35 |
 | **Both networks** | the plain network guesses, diffusion draws from its guess (trained by me) | 0.60 [0.57, 0.63] | 0.64 | 48% | 1.1× | 0.36 |
 
-150 excavations of 50 real buildings; the language model has one excavation per building and is compared on the same ones. The last column: 8 plans from approved reports that passed all checks of the plan reader, where found walls are hidden again and no facts are given.
+150 excavations of 50 real buildings; the language model has one excavation per building and is compared on the same ones. Every method except the rule also gets the facts that were computed from the complete building. The best of eight answers of the plain network are eight thresholds of its map, and they are as good as eight drawings, so this column shows no advantage of diffusion. The last column: 8 plans from approved reports that passed all checks of the plan reader, where found walls are hidden again and no facts are given.
 
 ![Six methods](visuals/final/fig_methods.jpg)
-*Six methods on the same excavation (the median case) and their scores.*
+*Six methods on the same excavation and their scores. The excavation is the median one among the 90 of buildings whose plans may be shown.*
 
-**What happened.** I had predicted that diffusion would not lose to a plain network trained on the same data (V-5). It lost. On the development buildings I found why: its first steps, where the general layout is decided, are its weak part. So the plain network now makes the first guess, and the diffusion model draws a building from it, starting at step 800 of 1000 ([`mean_start.py`](06_layout_prior/src/mean_start.py)). The idea is known from image restoration ([DifFace](https://arxiv.org/abs/2212.06512), Yue and Loy 2022). No network was trained again.
+**What happened.** I had expected diffusion to come close to a plain network trained on the same data (V-5). It lost clearly. On the development buildings I found why: its first steps, where the general layout is decided, are its weak part. So the plain network now makes the first guess, and the diffusion model draws a building from it, starting at step 800 of 1000 ([`mean_start.py`](06_layout_prior/src/mean_start.py)). The idea is known from image restoration ([DifFace](https://arxiv.org/abs/2212.06512), Yue and Loy 2022). No network was trained again.
 
 | The diffusion model starts from | F1, 126 development excavations | Hidden rooms found (raw answers) |
 |---|---|---|
@@ -171,7 +208,7 @@ PY src/app_test.py extend before single app && PY src/app_test.py score         
 
 The gap that remains between the last two rows fits a known trade-off. The best single guess averages over all the buildings that fit, so it scores well but does not look like a building. A drawing that looks like a building pays for it in the score. Blau and Michaeli proved this for image restoration: an answer drawn at random from the true possibilities has twice the squared error of the best single guess ([CVPR 2018](https://arxiv.org/abs/1711.06077), Theorem 3). My score is not squared error, so this explains the direction of the gap and not its size.
 
-This combination was designed after I had seen the result on the 50 test buildings. Its settings were chosen on 42 other buildings, its pass marks (J-1 to J-5) were written before the run, and it was tested once.
+This combination was designed after I had seen the result on the 50 test buildings. Its settings were chosen on 42 other buildings, its pass marks (J-1 to J-5) were written before the run, and it was tested once. The same holds for the tests W, C, O, K, G and S below: each was planned after earlier results on these 50 buildings were known.
 
 **The same cleaning for every method.** On the raw answers both networks found more hidden rooms than the plain network alone (J-3). That was not a fair comparison. Where the plain network cannot decide, it leaves a solid blot that fills the room, and the app never shows a raw answer: walls are drawn again as thin straight lines and small gaps are closed. So I measured every method again after this cleaning. For the plain network it has one more step, which turns a blot into its centre line ([`straight.py`](08_reconstruction/src/straight.py), [criteria](08_reconstruction/results/straight/criteria_2.md)).
 
@@ -186,17 +223,19 @@ This combination was designed after I had seen the result on the 50 test buildin
 
 Both networks minus the plain network: F1 +0.012 [+0.002, +0.024], hidden rooms +0.042 [−0.007, +0.095]. This table describes the main test, it has no pass mark.
 
-The registered test of this question used what the app sees, the walls only. There the plain network scores 0.530 and both networks 0.526; they find 40% and 38% of the hidden rooms. Neither difference is clear (C-3: −0.022 [−0.059, +0.015], C-4: +0.004 [−0.007, +0.014]). The best of eight drawings is not closer to the truth than the best of eight thresholds of the plain network (−0.015 [−0.025, −0.005], C-5). So for one answer a plain network with a simple cleaning rule is about as good.
+The registered test of this question used the view of the app: the found walls and the facts, but not which ground was excavated. There the plain network scores 0.530 and both networks 0.526; they find 40% and 38% of the hidden rooms. Neither difference is clear (C-3: −0.022 [−0.059, +0.015], C-4: +0.004 [−0.007, +0.014]). The best of eight drawings is farther from the truth than the best of eight thresholds of the plain network (−0.015 [−0.025, −0.005], C-5). So for one answer a plain network with a simple cleaning rule is about as good.
 
 ![Certainty](visuals/final/fig_sure.jpg)
 *Left: how likely each proposed wall is. Right: what the app said, and how often a wall was really there.*
 
-**On real excavations.** On 12 plans of real excavations it was too high: it said 50% on average, and the wall was there in **26%** of the places. The app says so next to the number. When the user outlines the excavated ground, it said 52% and the wall was there in 33%. Only averages are published, because these plans are not in the repository.
+**On real excavations.** On 12 plans of real excavations it was too high: it said 50% on average, and the wall was there in **26%** of the places. The app says so next to the number. I tried two ways to correct it, and each of them missed one of its pass marks ([first](08_reconstruction/results/place/criteria_field.md), [second](08_reconstruction/results/place/criteria_field_2.md)), so neither is in the app. On the eight plans that passed the check of the plan reader both are still off by 11 points, and my mark was 10. When the user outlines the excavated ground, it said 52% and the wall was there in 33%. Only averages are published, because these plans are not in the repository.
 
-**53 pass marks were written before the runs: 29 were met and 24 were not.** The ones that were not met are part of the result: they say what the networks do not add.
+**The main tests of the completion had 53 pass marks, written before the runs: 29 were met and 24 were not.** The ones that were not met are part of the result: they say what the networks do not add. Three later tests have their own pass marks in their own sections: larger buildings, what each input gives, and how much the text must say. The tests of the other stations are in [the table of experiments](#experiments-that-led-here-including-those-that-failed).
+
+How to read them: "at least 0.05" is met when the difference reaches that number and the lower end of its 90% interval is above 0. "Not worse by more than 0.02" is met when the lower end is above −0.02. "Above 0" is met when the lower end is above 0, and "below 0" when the upper end is below 0. So a small gain can still fail.
 
 <details>
-<summary><b>Every pass mark, its result and its 90% interval</b> (click to open)</summary>
+<summary><b>Every pass mark of the completion tests, its result and its 90% interval</b> (click to open)</summary>
 
 | | Criterion, written before the run | Result | |
 |---|---|---|---|
@@ -247,33 +286,48 @@ The registered test of this question used what the app sees, the walls only. The
 | G-3 | what that square improves, divided by what a random square improves: at least 1.2 | 1.56 | passed |
 | S-1 | the app's percentage is off by at most 10 points on average, in five equal groups of walls | 4 points | passed |
 | S-2 | that percentage tells right from wrong walls better than counting answers: AUC +0.02 | +0.043 [+0.027, +0.059] | passed |
-| U-1 | 12 real plans: that percentage, calibrated again with how broken the found walls are, is off by at most 10 points; each report is tested with a calibration that did not see it | 8 points, before 24 points | passed |
-| U-2 | the same calibration on published buildings, development and test: off by at most 10 points | 6, 2 points | passed |
+| U-1 | 12 real plans: that percentage, calibrated again with how broken the found walls are, is off by at most 10 points; each report is tested with a calibration that did not see it | 7.9 points, before 23.5 points | passed |
+| U-2 | the same calibration on published buildings, development and test: off by at most 10 points | 6.2, 2.5 points | passed |
 | U-3 | 12 real plans: it tells right from wrong walls no worse than before: AUC falls by at most 0.02 | 0.697 → 0.663 | **failed** |
 | E-1 | 12 real plans: that percentage, lowered by the same step for every wall, is off by at most 10 points; the step comes from the other reports only | 6 points, before 24 | passed |
 | E-2 | the same, when the user outlined the excavated ground | 6 points, before 19 | passed |
-| E-3 | inside one plan the step brings the percentage closer to the truth, with the outline and without it: both above 0 | 6.2 [0.0, 11.1] points; without the outline 10.8 [0.0, 19.2] | **failed** |
+| E-3 | inside one plan the step brings the percentage closer to the truth, with the outline and without it: both above 0 | 6.2 [just below 0, 11.1] points; without the outline 10.8 [just above 0, 19.2] | **failed** |
 
 </details>
 
 Criteria and all numbers: [`criteria.md`](06_layout_prior/results/dig_v3/criteria.md), [`criteria_joint.md`](06_layout_prior/results/dig_v3/criteria_joint.md), [`results.json`](06_layout_prior/results/dig_v3).
 
-### The same test with what the app really knows
+### The same test when the excavated ground is not known
 
-In the test above the networks are also told which ground was excavated and found empty. A published plan does not say that. So the app gives them less: the found walls, and the rooms that these walls close on all sides. The plain network was trained for two more hours on exactly this view, on a grid of 40 m. The pass marks (W-1 to W-5) were written before the run ([criteria](06_layout_prior/results/app_v4/criteria_2.md)).
+In the test above the networks are also told which ground was excavated and found empty. A published plan does not say that. So the app tells them less about the ground: only the found walls, and the rooms that these walls close on all sides. The facts are still given, and they are still computed from the complete building. The plain network was trained for four more hours on this view, on a grid of 40 m, the last two of them with walls that are bent and broken. The pass marks (W-1 to W-5) were written before the run ([criteria](06_layout_prior/results/app_v4/criteria_2.md)).
 
 | Method | Wall-line F1 | Best of 8 answers | Hidden rooms found (raw answers) | F1 on 12 real excavation plans |
 |---|---|---|---|---|
 | Rule | 0.33 | – | 2% | 0.34 |
 | Diffusion, round 2, from noise | 0.43 | 0.52 | 29% | 0.27 |
-| Plain network, trained on this view | 0.54 | – | 36% | 0.29 |
+| Plain network, trained on this view | 0.54 | 0.59 | 36% | 0.29 |
 | **Both networks** | 0.53 | 0.57 | 36% | 0.29 |
 
 Two more ideas did not clearly help on the development buildings and are not used: a diffusion model that also sees the guess of the plain network, as in [Whang et al. 2022](https://arxiv.org/abs/2112.02475) (+0.002 [−0.002, +0.006]), and a guess that is averaged over eight directions of the same excavation (+0.001 [−0.004, +0.006]).
 
+### How much do the facts help?
+
+The same networks on the same 150 excavations, but nobody tells them anything about the building. I measured this on 31 December 2026, after the tests, so it is a description without a pass mark ([`no_facts.py`](06_layout_prior/src/no_facts.py)).
+
+| Test | Method | With the facts | Without facts | The facts give | Without facts, minus the rule |
+|---|---|---|---|---|---|
+| excavated ground known | Look-up | 0.27 | 0.29 | −0.01 [−0.04, +0.01] | −0.08 [−0.11, −0.05] |
+| excavated ground known | Plain network | 0.59 | 0.54 | +0.06 [+0.04, +0.07] | +0.17 [+0.14, +0.20] |
+| excavated ground known | Diffusion, round 2 | 0.50 | 0.46 | +0.04 [+0.02, +0.06] | +0.09 [+0.06, +0.12] |
+| excavated ground known | **Both networks** | 0.60 | 0.51 | +0.09 [+0.07, +0.11] | +0.14 [+0.11, +0.17] |
+| only the walls known | Plain network, trained on the view of the app | 0.54 | 0.48 | +0.06 [+0.04, +0.07] | +0.15 [+0.14, +0.17] |
+| only the walls known | **Both networks, as in the app** | 0.53 | 0.45 | +0.07 [+0.06, +0.09] | +0.13 [+0.11, +0.15] |
+
+The rule scores 0.37 in the first test and 0.33 in the second. So on published buildings the networks beat the rule even when nobody tells them anything about the building. **But without facts the plain network alone is better than both networks together:** both minus the plain network is −0.029 [−0.039, −0.020] in the first test and −0.027 [−0.037, −0.017] in the second. With the facts there is no clear difference in the first test (J-2), and a small one in the second (W-4). After the cleaning that the app gives to every answer, both minus the plain network is −0.019 [−0.028, −0.011] and −0.019 [−0.031, −0.008]. Hidden rooms found, as in the app: both networks 27%, the plain network 29% (−0.017 [−0.052, +0.018]). The plans of the app still come from both networks, because the walls of the plain network close less well: 11 loose wall ends per 100 m against 5, and closed rooms +0.035 [+0.008, +0.061] in favour of both networks.
+
 ### Do the eight plans show what is not known?
 
-A trench leaves more than one possible building, so the app shows eight plans. At first they were the eight that were most alike, and they were almost the same plan. Now they differ. The measure is the Generalized Energy Distance ([Kohl et al. 2018](https://arxiv.org/abs/1806.05034)), with 1 − IoU of the walls as the distance. It is low when the eight plans are close to the real building and different from each other. Two more conditions: the first plan must not get worse, and the plans must still look like buildings. The way was chosen on the development buildings and tested once ([how it was chosen](06_layout_prior/results/options/notes.md), [criteria](06_layout_prior/results/options/criteria.md)).
+A trench leaves more than one possible building, so the app shows eight plans. At first they were the eight that were most alike, and they were almost the same plan. Now they differ. The measure is the Generalized Energy Distance ([Kohl et al. 2018](https://arxiv.org/abs/1806.05034)), with 1 − IoU of the walls as the distance. It is low when the eight plans are close to the real building and different from each other. Two more conditions: the first plan must not get worse, and the plans must still look like buildings. The networks got the facts here too. The way was chosen on the development buildings and tested once ([how it was chosen](06_layout_prior/results/options/notes.md), [criteria](06_layout_prior/results/options/criteria.md)).
 
 | Which eight plans | Distance of the set from the real building | F1 of the first plan | Hidden rooms in at least one of them | Plans with a block of wall over 1.5 m thick | Loose wall ends per 100 m |
 |---|---|---|---|---|---|
@@ -290,7 +344,7 @@ Against the old way the distance changed by −0.097 [−0.115, −0.078], the f
 
 ### Where to dig next?
 
-If the system knows where it is not sure, it can say where another square would help most. Zhang et al. (2022) also suggest where to uncover next, for the outer contour of a ruin. To test this on rooms, a new square of 5 × 5 m is opened in the real building, its walls are added to what is known, and the plain network completes the plan again ([criteria](06_layout_prior/results/next_dig/criteria.md), [`next_dig.py`](06_layout_prior/src/next_dig.py)).
+If the system knows where it is not sure, it can say where another square would help most. Zhang et al. (2022) also suggest where to uncover next, for the outer contour of a ruin. To test this on rooms, a new square of 5 × 5 m is opened in the real building, its walls are added to what is known, and the plain network completes the plan again, with the same facts as in the main test ([criteria](06_layout_prior/results/next_dig/criteria.md), [`next_dig.py`](06_layout_prior/src/next_dig.py)).
 
 ![Where to dig next](visuals/final/fig_next.jpg)
 
@@ -306,25 +360,47 @@ If the system knows where it is not sure, it can say where another square would 
 
 My first idea lost to the simplest map, so the simplest map was tested. On the 150 test excavations the advised square improved the score by 0.086 and a random one by 0.055, 1.56 times as much (+0.031 [+0.022, +0.041]; G-2). On ground that neither square opened the difference is +0.019 [+0.010, +0.029] (G-1). The app marks this square on the certainty map, when the user has outlined the excavated ground. It speaks only about wall lines, not about what an archaeologist is looking for.
 
+### Buildings larger than the networks learned
+
+The networks learned buildings of up to 30 m. A longer one is completed in overlapping windows whose answers are averaged at every step (the idea of [MultiDiffusion](https://arxiv.org/abs/2302.08113), Bar-Tal et al. 2023), with no new training. On 17 real buildings of 30 to 60 m, three excavations each, given only the found walls:
+
+| | Score on the hidden wall lines |
+|---|---|
+| The rule: extend the walls | 0.18 |
+| **The two networks, in overlapping windows** | **0.36** |
+| The two networks, on the whole plan at once | 0.35 |
+
+The difference from the rule is +0.18 [+0.14, +0.22], so the app now completes buildings of up to 60 m. **Two of the four pass marks failed.** The windows themselves add almost nothing: the same networks on the whole plan at once are nearly as good. And agreement means little here: where at least 7 of 8 proposals drew a wall, it was really there in 58% of the places, and I had asked for 70%. So for such a building the app gives no percentages. ([criteria](08_reconstruction/results/big/criteria.md), [results](08_reconstruction/results/big/notes.md))
+
+![Two larger buildings](visuals/final/fig_large.jpg)
+*Top: the case with the median score (0.34, the rule 0.12), the Church of Klaudianos and its courtyard at Umm idj-Djimal, 40 m long. The courtyard is closed, the church on the left is missed. Bottom: the building with the lowest scores (0.00 to 0.08), the Roman fort Qasr Bshir. The networks never learned a fort with corner towers. Plans: H. C. Butler 1913, R. E. Brünnow and A. von Domaszewski 1905, public domain.*
+
 ### What each input gives
 
-The same 50 buildings, each with a new excavation that is drawn as a plan and read by the plan reader. First column: how close the whole building is to the real one (F1 of walls within 0.5 m, after the best alignment). Second: wall lines in the part that was not excavated.
+The same 50 buildings, each with a new excavation that is drawn as a plan and read by the plan reader. First column: how close the whole building is to the real one (F1 of walls within 0.5 m, after the best alignment). Second: wall lines in the part that was not excavated. The facts here are as few as in real reports: the number of rooms, whether there is a court, an estimate of the outer size that is wrong by up to 20%, and one room with its size and its side of the building. They too were computed from the building, and not read from a text. The first row is the score to compare with: the same network with no plan and no facts, measured on 31 December 2026, after the test. It is the mean of four drawings, because without facts there is nothing to choose by. In the second row the drawing that fits the facts best is chosen from 32, so a part of the difference may come from the choice.
 
 | Input | Whole building | Not excavated |
 |---|---|---|
-| report text only | 0.53 | – |
+| nothing at all | 0.49 | – |
+| facts only, no plan | 0.53 | – |
 | plan only | 0.75 | 0.41 |
-| **plan and text** | 0.78 | 0.47 |
+| **plan and facts** | 0.78 | 0.47 |
 
-The text also helps where nothing was excavated: +0.06 [0.03, 0.09], most at Pompeii and in Jordan, and not at all for the Byzantine houses. **One of five pass marks failed:** of the walls that appear in at least 90% of the proposals, 80% are really there, and I had asked for 85%. So the app does not present this count as a probability. The percentages that it shows were calibrated on other buildings. [Criteria and results](08_reconstruction/results/plan_input/criteria_2.md).
+The facts also help where nothing was excavated: +0.06 [0.03, 0.09], most at Pompeii and in Jordan, and not at all for the Byzantine houses. **One of five pass marks failed:** of the walls that appear in at least 90% of the proposals, 80% are really there, and I had asked for 85%. So the app does not present this count as a probability. The percentages that it shows were calibrated on other buildings. [Criteria and results](08_reconstruction/results/plan_input/criteria_2.md).
+
+**How much must the text say?** Without a plan the network has only the facts. It got seven amounts of facts about 39 real houses of five sites. The outer size and the number of rooms bring the plan from 0.52 to 0.56, and with three spaces (the court or rooms), each with its size and its side of the house, it reaches 0.68. More spaces do not help. With three the plan is closer to the described house than, on average, to three other houses of the same site in 85% of the cases, and without facts in 49%. All three pass marks were met. **These facts were computed from the real houses, and real reports rarely give them:** of 44 approved reports only 2 give a room with both its size and its place. ([criteria](08_reconstruction/results/info_curve/criteria.md), [results](08_reconstruction/results/info_curve/notes.md))
+
+![Closeness by the number of facts](visuals/final/fig_curve.jpg)
+*Closeness of the walls to the real house (F1 within 0.5 m, after the best alignment), by what the network was told. Orange: the house that the facts describe, with a 90% interval. Grey: three other houses of the same site. The first space is the court, if there is one.*
 
 ### The other stations: text, plan reader and painting
 
-- **Which room does a sentence describe?** On 44 real buildings **89%** of the rooms that the program named were the right ones, and it found **71%** of all the rooms. With dimensions in the text 96% of the answers were right. Taking only the written side of the building gives 67%, and the local language model, which got the same table of rooms, 59%. All 4 pass marks were met. **The sentences were written by a language model that saw the sizes and places of the rooms, not by archaeologists.** ([criteria and results](08_reconstruction/results/match/criteria.md))
-- **Does the painter keep the building?** The painting keeps **98%** of the building's edges that the 3D view has.
+- **Which room does a sentence describe?** On 44 real buildings **89%** of the rooms that the program named were the right ones, and it found **71%** of all the rooms. With dimensions in the text 96% of the answers were right. Taking only the written side of the building gives 67%, and the local language model, which got the same table of rooms, 59%. All 4 pass marks were met. **The sentences were written by a language model that saw the sizes and places of the rooms, not by archaeologists.** In the approved reports this way hardly works: of 81 rooms that they describe, 1 was found by its description and 1 by its number. The descriptions say little: only 4 rooms come with a size. When repeated descriptions are merged 71 rooms remain, and 35 of them have no word about size, shape, side or neighbour. ([criteria and results](08_reconstruction/results/match/criteria.md))
+- **Are the numbers on the plan joined to the right sentences?** On 24 synthetic plans **96%** of 273 joins were right, and **81%** of the 320 possible places were found. Both pass marks were met. On the approved plans 78 places got their sentences, and 69 of them stand on the 3D models. Nobody has checked those joins. ([criteria](08_reconstruction/results/loci/criteria.md), [results](08_reconstruction/results/loci/notes.md))
+- **Does the painter keep the building?** The lines of the building in the painting were compared with the lines of the 3D view, on one scene (the quarter by the east gate of Umm idj-Djimal) from 4 directions. The painting scores **98%** of what the 3D view itself scores (91% to 104%). This number says nothing about small windows. So the doors and windows were counted separately, in 22 paintings: the painter alone keeps 38% of 220, and **96%** stay when they are written back. The painter was changed after that test, so I painted the same views again on 31 December: 54% of 220 stay with the painter alone, and **98%** when they are written back ([criteria](08_reconstruction/results/openings/criteria_2.md)). Before the run I asked for at least 90% in all and 75% in every painting. The first was met and the second was not: one painting kept only 4 of its 6. Then I checked what had been counted. 20 of the 220 dark spots are shadows on a wall and not openings, and so is 1 of the 2 that this painting lost. Of the 200 real openings 199 stay, against 105 with the painter alone. This check came after the result, so the pass mark stays missed.
 - **People and animals.** In the first round an independent detector recognised people in 88% of the close-ups, and sheep in only 25% (failed, pass mark 70%): the painter got animals that were built of 12.5 cm steps, and gave them spiky coats. Now it gets smooth figures with their shadows ([`figures.py`](08_reconstruction/src/figures.py)), and repaints them in enlarged windows. In new paintings of the same two invented sites it recognises people in **80%** and sheep or goats in **35%** (people passed, animals failed again).
 - **Reading scanned plans with solid black walls** (20 plans of 1913, scale given): median F1 of the wall lines **0.96**.
-- **Reading the plans of modern reports**, where walls are mostly drawn stone by stone, checked by a person with yes/no questions: walls right 8, nothing extra 12, walls continuous 10, all of them 8, of 14. The user can therefore correct the walls in the app with a brush.
+- **Reading the plans of modern reports**, where walls are mostly drawn stone by stone. I checked the result by eye, with four yes/no questions for each plan: walls right 8, nothing extra 12, walls continuous 10, all of them 8, of 14. The user can therefore correct the walls in the app with a brush.
 
 ![Four periods](visuals/final/fig_periods.jpg)
 *One plan, four periods. The walls stay; stone, roof, plants, animals and dress change. An invented report.*
@@ -341,22 +417,26 @@ The text also helps where nothing was excavated: +0.06 [0.03, 0.09], most at Pom
 |---|---|---|---|---|
 | [Sizes of Byzantine houses in the generator](06_layout_prior/results/period_v1/criteria.md) | 16 houses of Shivta, against a generator without sizes | +0.067 [+0.057, +0.077] | passed | sizes from publications stay in the generator |
 | [One model with a period label](06_layout_prior/results/multi_v1/criteria.md) | same houses, against the Byzantine model | −0.082 [−0.090, −0.074] | **failed** | trained longer; the label itself changed almost nothing |
-| [Four building groups with a label](06_layout_prior/results/groups_v1/criteria.md) | 50 real buildings, right label against no label | −0.005 [−0.010, −0.001] | **failed** | no period name goes into the network; the period only sets the look |
+| [Four building groups with a label](06_layout_prior/results/groups_v1/criteria.md) | 50 real buildings, right label against no label (and against wrong labels) | −0.011 [−0.014, −0.007] (and −0.005 [−0.010, −0.001]) | **failed** | no period name goes into the network; the period only sets the look |
 | [Facts of the report as a condition](06_layout_prior/results/facts_v1/criteria.md) | 16 houses, with facts against without | +0.021 [+0.015, +0.027] | **failed**, 0.03 was needed | each fact has to point at its place |
 | [Every fact points at its place](06_layout_prior/results/facts_v2/criteria.md) | 50 buildings, with facts against without | +0.039 [+0.032, +0.047] | passed | **round 1** of the final model |
-| [Facts as sparse as in real reports](06_layout_prior/results/facts_sparse/criteria.md) | same buildings, facts thinned like 44 approved reports | +0.010 [+0.006, +0.013] | **failed**, 0.010 was needed | the app asks for the outer dimensions |
+| [Facts as sparse as in real reports](06_layout_prior/results/facts_sparse/criteria.md) | same buildings, facts thinned like 44 approved reports | +0.0096 [+0.0065, +0.0128] | **failed**, 0.01 was needed | the app asks for the outer dimensions |
 | [A house from words alone](08_reconstruction/results/real_text/criteria.md) | 11 houses that Butler described and drew; chance is 0.50 | rank 0.43 | **failed**, 0.70 was needed | text without dimensions is labelled “illustration only” |
+| [How much must the text say?](08_reconstruction/results/info_curve/notes.md) | 39 real houses without a plan, seven amounts of facts computed from the house | closeness 0.56 with the outer size, 0.68 with three spaces, 0.67 with all | passed | the first three spaces help and more do not; real reports rarely give such facts, so the app asks for a plan |
 | [Rooms with dimensions are placed first](08_reconstruction/results/text_to_plan/criteria_5.md) | facts in the generated reports of 16 real houses | 63 of 93 drawn, 44 before | passed; wall area **failed** (1.26 of the real one, 1.20 allowed) | used when the report gives dimensions |
-| [Does the painter keep the building?](08_reconstruction/results/fidelity/criteria_2.md) | edges of the 3D view found in the painting | 98% kept | passed | painted in tiles, guided by depth |
+| [Does the painter keep the building?](08_reconstruction/results/fidelity/criteria_2.md) | one scene, the quarter by the east gate of Umm idj-Djimal, from four directions: how clear the lines of the building are, against the 3D view itself | 98% of the score of the 3D view | round 1 **failed** one of two, round 2 passed | painted in tiles, guided by depth. Small windows need a test of their own, below |
 | [People and animals](08_reconstruction/results/figures/criteria.md) | recognised by an independent detector | people 88%, sheep 25% | people passed, sheep **failed** | the painter now gets smooth bodies with a shadow, and every person has a window of their own |
 | [People and animals, round 2](08_reconstruction/results/figures/criteria_2.md) | new paintings of the same two invented sites | people 80%, sheep or goats 35%, empty ground 0% | **failed** D2; passed D1, D3 | no third round |
-| [Walls from scanned plans](08_reconstruction/results/read_scans/criteria.md) | 20 plans of 1913 with solid black walls, against geometry that I checked by eye | median F1 0.96; 18 of 20 above 0.75 | passed | pieces of a section drawn beside the plan were read as walls in 8 plans; they are now filtered out |
+| [Walls from scanned plans](08_reconstruction/results/read_scans/criteria.md) | 20 plans of 1913 with solid black walls, against the digitised plans, which an AI assistant compared with the scans by eye | median F1 0.96; 18 of 20 above 0.75 | passed | pieces of a section drawn beside the plan were read as walls in 8 plans; they are now filtered out |
 | [What the model is told about empty ground](08_reconstruction/results/place/notes.md) | 42 development buildings, whole chain of the app: “everything between the walls was excavated” against “only what the plan shows” | 0.37 → 0.49 | a choice on development data, no pass mark | an empty area on a plan counts as unknown |
+| [A plan with sections and elevations beside it](08_reconstruction/results/drawings/notes.md) | figures of old books: 13, then 40 others with CLIP as a second opinion | walls of the plan that stay: 94.98%, then 56%; 95% was needed | **failed** twice | the user chooses whether only the plan is measured. Round 2 found that plans on grey paper were read wrongly; repaired. On the same figures 92% stay now, still under 95%, and this is not a test |
 | [Several buildings on one plan](08_reconstruction/results/compound/criteria.md) | 20 invented sites: is each wall given to the right building? | 89% of the walls | **failed**, 90% was needed | the user can correct the split |
 | [Reports in Hebrew](08_reconstruction/results/hebrew/criteria.md) | 12 paragraphs in both languages, translated on this computer | 100% of the facts survive the translation | passed | one date turned from CE into BCE; dates and period names are now checked by rules, like numbers and directions |
 | [Long reports: in parts or at once](08_reconstruction/results/long/criteria.md) | 4 short reports hidden in 20,000 characters of other text | 28 of 28 facts at once, 27 in parts | **failed**: parts are not better | a report is split only when it does not fit the window of the language model |
 | [Which room does a sentence describe?](08_reconstruction/results/match/criteria.md) | 44 real buildings, sentences written by a language model, without dimensions | 89% of the answers right, 71% of the rooms found; by the written side alone 67% and 53% | passed | the app numbers the rooms that the report describes |
+| [Buildings of 30 to 60 m, larger than the networks learned](08_reconstruction/results/big/notes.md) | 17 real buildings, 51 excavations, against extending the walls by a rule | 0.36 against 0.18, difference +0.178 [+0.136, +0.220] | **failed** B-2, B-4; passed B-1, B-3 | completed in overlapping parts, without percentages: where 7 of 8 proposals agreed, only 58% of the wall was there |
 | [Doors and windows in the painting](08_reconstruction/results/openings/criteria.md) | 220 openings in 22 paintings of the app; the judges are a language model that sees images | 38% kept by the painter, 96% after they are written back | passed | they are written back after the painting |
+| [Doors and windows, with the painter of today](08_reconstruction/results/openings/criteria_2.md) | the same views painted again on 31 December: 220 openings in 22 paintings | 54% kept by the painter, 98% after they are written back | **failed** O2-1; passed O2-2 | the numbers of the talk come from this test |
 | [A larger painting model, SDXL](08_reconstruction/results/painters/criteria.md) | six views, three judges each; the judges are a language model that sees images | Stable Diffusion 1.5 was nicer in 18 of 18 answers | **failed** P-3; passed P-1, P-2, P-4 | Stable Diffusion 1.5 stays |
 
 The numbers of the older experiments use the older, softer score (cells within 0.5 m), so they cannot be compared with the table above. The interim stage (a top-down image from the text, hallucination scores, wall segmentation on drone photos) is in [`results/interim.md`](results/interim.md).
@@ -372,7 +452,8 @@ On the 50 published buildings the networks are far better than the simple rule t
 | The networks propose too many walls | no | precision 0.44, the rule 0.44; what is missing is recall: 0.43 against 0.52 |
 | Real excavations are small | no | on parts of 9 m of the development buildings the plain network still wins, 0.79 against 0.69 |
 | Real buildings stand at an angle | no | the training plans have every angle |
-| The measured walls are thick and broken | partly | such walls lower the plain network from 0.71 to 0.60 on the development buildings |
+| The networks got no facts about these buildings | not alone | without facts, on parts that were hidden in the same way in the development buildings, the plain network still wins, 0.73 against 0.59 |
+| The measured walls are thick and broken | partly | such walls lower the plain network from 0.715 to 0.602 on the development buildings |
 | Real plans look different | yes | 0.8 wall ends per metre against 0.1; 74% of the wall line is straight against 99% |
 
 A published plan shows one clean building. The plan of an excavation shows what was left of several: robbed walls, walls of other periods, single stones. The networks had never seen that. I tried four things. All were measured on the same 12 plans from 9 reports, so these are not independent tests.
@@ -384,12 +465,35 @@ A published plan shows one clean building. The plan of an excavation shows what 
 | **Adapt more gently** ([criteria](06_layout_prior/results/app_v4/criteria_6.md)). Only 60% of the change in the weights ([Wortsman et al. 2022](https://arxiv.org/abs/2109.01903)), with the line of the next row | +0.021 [−0.011, +0.060] | failed (A-1) | not used |
 | **Say which ground was excavated** ([criteria](06_layout_prior/results/app_v4/criteria_5.md)). An empty place on a plan can also mean that nobody dug there, so the user draws a line around the excavation | +0.043 [−0.017, +0.097] | failed (O-2). On the 150 test excavations +0.022 [+0.007, +0.037], passed (O-1) | the app recommends it |
 
-As the app works, both networks together get 0.29 on these plans, and the simple rule 0.34 (R-2 failed). The best that I saw is the adapted plain network when the excavated ground is outlined: 0.43. The rule gets 0.31 with the outline (F-4 passed) and 0.35 without it. So on real excavations I do not claim that the networks beat the simple rule. The app warns that its percentages are too high there, and next to the eight proposals of the networks it offers one that uses only the rule. The Antiquities Authority approved training a local model on the geometry of these plans, for this project only. Such weights are not published.
+The rule itself has a different score in every one of these tests, because it is told different things:
+
+| Test | What the rule is told | A wall is extended by up to | 8 plans that passed the check | All 12 plans |
+|---|---|---|---|---|
+| D | the found walls and the excavated ground | 12 m | 0.44 | 0.40 |
+| R | the found walls, as in the app | 12 m | 0.35 | 0.34 |
+| F, A | the found walls | a length chosen on the other reports | 0.35 | 0.35 |
+| F | the found walls and the line that the user draws | a length chosen on the other reports | 0.35 | 0.31 |
+| [the ninth proposal in the app](06_layout_prior/results/app_v4/notes.md) | the found walls | 4.5 m | 0.33 | 0.33 |
+
+On all 12 plans of the first test, with the four plans in which the check found reading errors, the plain network scores 0.42 and the rule 0.40. That is a little above the rule, but the test was registered on the eight checked plans, and there the rule is better.
+
+As the app works, both networks together get 0.29 on these plans, and the simple rule 0.34 (R-2 failed). The best that I saw is the adapted plain network when the excavated ground is outlined: 0.43. The rule gets 0.31 with the outline (F-4 passed) and 0.35 without it. On the eight plans that passed the check of the plan reader this gain is not certain: +0.078 [−0.064, +0.209] over the rule with the outline, and +0.083 [−0.009, +0.164] over the rule without it. So on real excavations I do not claim that the networks beat the simple rule. The app warns that its percentages are too high there, and next to the eight proposals of the networks it offers one that uses only the rule. The Antiquities Authority approved training a local model on the geometry of these plans, for this project only. Such weights are not published.
+
+**The whole app on approved reports.** I ran the app on 16 plans from 12 reports, with nothing corrected by hand. The first run built 11 of them. It showed what was missing: a “plan” is sometimes the map of a whole site, and real reports name a place by its number and not by a description. After these repairs the app builds 14. In one plan it finds no walls, and one drawing is too small. **This is a count and not a test of quality: nobody has checked these reconstructions yet.** The app now has a short form for this: an archaeologist says how well each part fits the site, and the answers are printed in the report. ([counts](08_reconstruction/results/approved/notes.md))
+
+### Limits of the tests
+
+- **Facts.** They were computed from the complete building, so the scores with facts are an upper limit for a real report.
+- **Not blind.** I had seen the test buildings before the generator was finished, and seven groups of pass marks (J, W, C, O, K, G and S) were planned after earlier results on the same 50 buildings were known.
+- **One training of each network.** The seed is 0, so I do not know how much the scores would change with another one.
+- **Few buildings in Jordan.** The four groups count the same, so the four houses there are a quarter of the score.
+- **Apses.** In ten test churches the place of the apse was read from the published plan by an AI assistant, because the automatic detection failed. It is one of the facts.
+- **Nobody has checked the reconstructions of the approved reports.** Their numbers here are counts.
 
 ### Where the system goes wrong
 
 ![Failures](visuals/final/fig_fail.jpg)
-*What failed and what changed because of it. Right: a weak case; nine of ten cases score higher.*
+*What failed and what changed because of it. Right: a weak case; nine of ten score higher, among the 90 excavations whose plans may be shown.*
 
 | Error | When it happens | What the system does about it |
 |---|---|---|
@@ -399,25 +503,25 @@ As the app works, both networks together get 0.29 on these plans, and the simple
 | Wrong walls from a published plan | drawings of single stones, several periods in one drawing | the user removes or adds walls before the completion |
 | Unclear animals, odd small shapes | small objects in the painting | people and animals are drawn smooth and painted again in enlarged windows. The user can also ask for another version of the painting |
 | Things that are not in the model: a hut on a field fence, tiny people | the painter turns an unclear shape into something that it knows; the hut was a bush that stood on the fence | the 3D scene has fewer unclear shapes: no bush on a fence, straight edges and shadows. The empty scene is painted first and the figures are added last. Open ground, flat roofs and walls start later in the painting, so the painter has less freedom there; before that it drew faint arches on plain walls. [What was tried](08_reconstruction/results/painters/notes.md) |
-| Faint marks that belong to no building: a pale stock-photo watermark, a violet stain beside a window | habits of the pretrained painter; with one particular noise seed the watermark came in every tile | another seed, and a look after the painting: a small layer on top of the vision model of the safety filter, trained on words that we pasted on our own paintings, checks every tile, and a tile with writing is painted again (`writing.py`). If writing may be left, the app says so, and the user can pick one of five versions. Moving the tiles at every step, as in [SpotDiffusion](https://arxiv.org/abs/2407.15507), was tried on one picture: the watermark stayed. After the painting the brightness and the hue of the walls are held close to the 3D picture |
+| Faint marks that belong to no building: a pale stock-photo watermark, a violet stain beside a window | habits of the pretrained painter; with one particular noise seed the watermark came in every tile | another seed, and a look after the painting: a small layer on top of the vision model of the safety filter, trained on words that I pasted on my own paintings, checks every tile, and a tile with writing is painted again (`writing.py`). If writing may be left, the app says so, and the user can pick one of five versions. Moving the tiles at every step, as in [SpotDiffusion](https://arxiv.org/abs/2407.15507), was tried on one picture: the watermark stayed. After the painting the brightness and the hue of the walls are held close to the 3D picture |
 
 ## The app
 
 ```bash
-start_app.bat            # Windows; opens http://127.0.0.1:8808 (nothing leaves the computer)
-start_demo.bat           # the same app for a talk: it lists only the demonstration sites
+./start_app.bat          # Windows; opens http://127.0.0.1:8808 (nothing leaves the computer)
+./start_demo.bat         # the same app for a talk: it lists only the demonstration sites
 ```
 
-[A recorded demonstration](slides/demo.mp4): a minute and a half, with English captions.
+[A recorded demonstration](slides/demo.mp4): 100 seconds, with English captions. [A 3D model to turn](https://ssen2803.github.io/arch-to-image/model_dig.html): the excavation of that demonstration, in one file that opens in any browser.
 
 A report goes in as a PDF, a Word file or text. The plan is a picture, or a part of a page that the user marks. The period is chosen, and the reconstruction comes out. When the report gives a map reference, the hills around the building are the real ones, from a public height map of today's surface. Four examples are included: an invented excavation, the same excavation with a Hebrew report, and a house and a church published in 1913. The 3D model turns in the browser: it can be cut at any height to see the rooms, coloured by source, and stripped down to what was found, and a click on any part says what it rests on. In the view by source, a proposed wall is a darker orange when it is more likely. A click says how often a wall like this one was really there, measured on 42 development buildings. The result can be saved as one HTML file with the paintings, the source of every part, the quotes and the limits ([an example](slides/report_demo.html), in Hebrew), and the 3D model as another.
 
 ![The app](visuals/final/fig_app.jpg)
-*The app (in Hebrew).*
+*Six moments of the recorded demonstration. The page of the app is in Hebrew. The excavation and its report are invented.*
 
 ## Reproduce
 
-Tested on Windows 11, Python 3.12, RTX 3050 Laptop 6 GB and 32 GB of memory, about 15 GB of it for the language model. Training takes 23 hours for the diffusion model and 8 for the plain network. The whole chain was not repeated from zero after the last change.
+Tested on Windows 11, Python 3.12, RTX 3050 Laptop 6 GB and 32 GB of memory, about 15 GB of it for the language model. Training takes 20 hours for the diffusion model. The plain network shares the first 16 of them and needs 8 more. The whole chain was not repeated from zero after the last change.
 
 ```bash
 py -3.12 -m venv .venv
@@ -426,23 +530,30 @@ py -3.12 -m venv .venv
 ollama pull gemma4:26b                                   # station 1 and the language-model baseline
 ```
 
+If a newer package breaks something, [`requirements-exact.txt`](requirements-exact.txt) has the exact version of every package that I used.
+
 **A quick check without a GPU and without weights:** `cd 06_layout_prior && ../.venv/Scripts/python src/samples.py score` scores the simple rule on the 30 real buildings that are in the repository.
 
-Tests: 471 (02: 71, 03: 56, 04: 29, 06: 145, 07: 45, 08: 125). None needs a GPU.
+Tests: 1199 (02: 71, 03: 56, 04: 29, 06: 219, 07: 47, 08: 777). None needs a GPU. In a fresh clone, the tests that need the trained weights or the scanned books are skipped.
 
 ```bash
-for d in 02_layout_pipeline 03_controlled_generation 04_cv_experiment 06_layout_prior 07_plan_measure 08_reconstruction; do (cd $d && ../.venv/Scripts/python -m pytest tests -q); done
+for d in 02_layout_pipeline 03_controlled_generation 04_cv_experiment \
+         06_layout_prior 07_plan_measure 08_reconstruction; do
+  (cd $d && ../.venv/Scripts/python -m pytest tests -q)
+done
 ```
 
 One building without the app:
 
 ```bash
-cd 08_reconstruction
-PY src/from_report.py my_house examples/dig/report_1.txt --plan examples/dig/plan_image.png    # facts, completion, 3D model
-PY src/paint_period.py my_house --period byzantine_negev --view house                          # painting; results in out/reports/my_house
+cd 08_reconstruction && PY=../.venv/Scripts/python
+# facts, completion, 3D model
+$PY src/from_report.py my_house examples/dig/report_1.txt --plan examples/dig/plan_image.png
+# painting; the results are in out/reports/my_house
+$PY src/paint_period.py my_house --period byzantine_negev --view house
 ```
 
-Slides and this file are built from the result files: `cd slides/src && python build_decks.py final readme`, then `node export.mjs final` and `pwsh make_pptx.ps1 -Name final`.
+Slides and this file are built from the result files: `cd slides/src && ../../.venv/Scripts/python build_decks.py final readme`, then `node export.mjs final` (with Chrome) and `pwsh make_pptx.ps1 -Name final` (with PowerPoint).
 
 **What is not in the repository:** the trained weights (on request, but never weights that learned from the approved plans), the scanned books, and everything that comes from the Israel Antiquities Authority.
 
@@ -456,15 +567,15 @@ Slides and this file are built from the result files: `cd slides/src && python b
 | [`02_layout_pipeline/`](02_layout_pipeline), [`03_controlled_generation/`](03_controlled_generation), [`04_cv_experiment/`](04_cv_experiment) | the interim stage: text → layout → top-down image → measurement |
 | [`01_literature_review/`](01_literature_review) | review of 35 works |
 | [`05_presentation/`](05_presentation) | goal and plans (Hebrew) |
-| [`data/`](data), [`results/`](results), [`notebooks/`](notebooks), [`visuals/`](visuals) | documentation of the data with samples, interim results, exploration, figures |
+| [`data/`](data), [`results/`](results), [`notebooks/`](notebooks), [`visuals/`](visuals) | documentation of the data with samples, final and interim results, exploration, figures |
 | [`slides/`](slides) | proposal, interim, midterm and final slides; sources in `src/` |
 
 What each source file does is listed in `src/README.md` of the last three stages: [06](06_layout_prior/src/README.md), [07](07_plan_measure/src/README.md), [08](08_reconstruction/src/README.md). [`tools/`](tools) builds these lists and checks that nothing restricted is about to be published. Documentation inside the stage folders is in Hebrew.
 
 ## Team
 
-**Sean Geller Yanovich** (one-person team): problem definition, literature review, data, implementation, training, evaluation, documentation. AI coding assistants were used for implementation and drafting; the results were produced by the code in this repository.
+**Sean Geller Yanovich** (one-person team): problem definition, literature review, data, implementation, training, evaluation, documentation. AI coding assistants wrote most of the code, drafted the texts, and did parts of the data work: they read the frames, the reference points and the printed sizes off the scanned plans, compared the digitised plans with the scans, and read the position of the apse in ten test churches. The scores come from the code in this repository, with one exception: which of two paintings looks better, or changes the building more, was answered by a language model that sees images (Claude Opus 5.6, three separate calls for each pair), and the code only counts its answers. The four yes/no questions about each of the 14 modern plans were answered by me.
 
 ## Licence, citation and credits
 
-Code and generated data: [MIT](LICENSE). **Buildings:** H. C. Butler, *Syria* (Leiden 1913, 1920) and *Architecture and other arts* (New York 1903), public domain; Pompeii © OpenStreetMap contributors, [ODbL](https://opendatacommons.org/licenses/odbl/); C. Röhl, *Shivta* (Cologne 2010), measured only. **Ground heights:** produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30. **Pretrained models:** [Stable Diffusion 1.5](https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5) and [ControlNet depth](https://huggingface.co/lllyasviel/control_v11f1p_sd15_depth) (CreativeML OpenRAIL-M), Gemma 4 26B (Apache 2.0). Only for tests: [Grounding DINO](https://huggingface.co/IDEA-Research/grounding-dino-tiny) (Apache 2.0), which looks for the painted figures, and a larger painter, [SDXL](https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0) (CreativeML Open RAIL++-M) with [ControlNet depth](https://huggingface.co/xinsir/controlnet-depth-sdxl-1.0) (Apache 2.0) and [a corrected VAE](https://huggingface.co/madebyollin/sdxl-vae-fp16-fix) (MIT). **Period sheets:** sources are named in every line of [`08_reconstruction/periods/`](08_reconstruction/periods). No text, plan or photo of the Israel Antiquities Authority is included.
+Code and generated data: [MIT](LICENSE). **Buildings:** H. C. Butler, *Syria* (Leiden 1913, 1920) and *Architecture and other arts* (New York 1903), public domain; R. E. Brünnow and A. von Domaszewski, *Die Provincia Arabia* II (Strasbourg 1905), public domain; Pompeii © OpenStreetMap contributors, [ODbL](https://opendatacommons.org/licenses/odbl/); A. Mau, *Pompeii: Its Life and Art* (New York 1899), public domain; measured only, not distributed: C. Röhl, *Shivta* (Cologne 2010), A. Gabriel, *Les fouilles d'al Foustat* (Paris 1921), and S. Ahn, *The Domestic Architecture of Jordan-Palestine in the Early Islamic Period* (thesis, the American University in Cairo, 2010). **Nine places in Jerusalem** (a backup slide): I drew all nine plans from published measurements, and no drawing is copied. Measurements: L.-H. Vincent and F.-M. Abel, *Jérusalem nouvelle* (Paris 1914–1926); G. Jeffery, *A Brief Description of the Holy Sepulchre* (Cambridge 1919); the churches database of the Hebrew University ([2561](https://dig.corps-cmhl.huji.ac.il/rep_church_full/2561), [2562](https://dig.corps-cmhl.huji.ac.il/rep_church_full/2562), [2564](https://dig.corps-cmhl.huji.ac.il/rep_church_full/2564), [Holy Sion](https://dig.corps-cmhl.huji.ac.il/churches/jerusalem-mt-sion-holy-sion)); the [Sheep Pools](https://ferrelljenkins.blog/2020/07/09/the-pool-of-bethesda/) after S. Gibson; the [Damascus Gate](https://en.wikipedia.org/wiki/Damascus_Gate) and its [Roman gate](https://cmc-terrasanta.org/en/media/terra-santa-news/37198/the-roman-gate-beneath-damascus-gate:-a-turning-point-in-the-sacred-history-of-jerusalem); the Cardo ([1](https://en.wikipedia.org/wiki/The_Cardo_(Jerusalem)), [2](https://www.bibleplaces.com/cardo/)). **Ground heights:** produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30. **Pretrained models:** [Stable Diffusion 1.5](https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5) and [ControlNet depth](https://huggingface.co/lllyasviel/control_v11f1p_sd15_depth) (CreativeML OpenRAIL-M), Gemma 4 26B (Apache 2.0). Only for tests: [Grounding DINO](https://huggingface.co/IDEA-Research/grounding-dino-tiny) (Apache 2.0), which looks for the painted figures, and a larger painter, [SDXL](https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0) (CreativeML Open RAIL++-M) with [ControlNet depth](https://huggingface.co/xinsir/controlnet-depth-sdxl-1.0) (Apache 2.0) and [a corrected VAE](https://huggingface.co/madebyollin/sdxl-vae-fp16-fix) (MIT). **Period sheets:** sources are named in every line of [`08_reconstruction/periods/`](08_reconstruction/periods). No text, plan or photo of the Israel Antiquities Authority is included.

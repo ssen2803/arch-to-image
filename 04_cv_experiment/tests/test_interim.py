@@ -25,7 +25,7 @@ def test_three_way_split_is_by_layout_and_keeps_the_old_validation_set():
 def test_overlap_is_found_for_shifted_crops_and_not_for_unrelated_images():
     rng = np.random.default_rng(0)
     big = rng.normal(size=(400, 400))
-    a, b = big[:200, :200], big[150:350, :200]            # חפיפה של 25%
+    a, b = big[:200, :200], big[150:350, :200]  # חפיפה של 25%
     c = rng.normal(size=(200, 200))
     assert overlap_score(a, b)[0] > 0.1
     assert overlap_score(a, c)[0] < 0.1
@@ -47,7 +47,10 @@ def test_nodata_needs_a_large_black_area():
 
 
 def test_every_polygon_is_a_wall_whatever_its_label():
-    shapes = [{"label": l, "points": [[x, 0], [x + 9, 0], [x + 9, 9], [x, 9]]} for l, x in (("..", 0), ("stone", 20), ("\\\\\\", 40))]
+    shapes = [
+        {"label": l, "points": [[x, 0], [x + 9, 0], [x + 9, 9], [x, 9]]}
+        for l, x in (("..", 0), ("stone", 20), ("\\\\\\", 40))
+    ]
     assert wall_mask(shapes, (60, 20)).sum() == 3 * 100
 
 
@@ -64,7 +67,7 @@ def test_cluster_bootstrap_resamples_groups_and_is_reproducible():
     g = np.array([0, 0, 1])
     b = cluster_bootstrap(cs, g, n=500)
     assert np.array_equal(b, cluster_bootstrap(cs, g, n=500))
-    assert set(np.round(b, 6)) <= {0.0, round(20 / 30, 6), 1.0}       # רק צירופים של קבוצות שלמות
+    assert set(np.round(b, 6)) <= {0.0, round(20 / 30, 6), 1.0}  # רק צירופים של קבוצות שלמות
 
 
 def test_inverse_relations_are_the_same_claim():

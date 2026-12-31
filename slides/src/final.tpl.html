@@ -15,12 +15,12 @@
 <p class="t-s" style="letter-spacing:.06em;color:var(--night-ink-2)">ARCHAEOLAYOUT</p>
 <p style="font-size:62px;line-height:1.1;font-weight:600;margin-top:22px">From an excavation to a reconstruction that shows its evidence</p>
 </div>
-<div class="abs" style="left:80px;top:610px;width:540px">{{ KEY([(FOUNDC, 'found in the excavation'), (TEXTC, 'written in the report'), (MODELC, 'proposed by my model'), (RULEC, 'a rule with a source'), (MOODC, 'scenery')], 25) }}</div>
+<div class="abs" style="left:80px;top:610px;width:540px">{{ KEY([(FOUNDC, 'found in the excavation'), (TEXTC, 'written in the report'), (MODELC, 'proposed by my model'), (RULEC, 'a building rule'), (MOODC, 'scenery')], 25) }}</div>
 <div class="abs" style="left:80px;top:880px;width:540px">
 <p class="t-s">Sean Geller Yanovich</p>
 <p class="t-xs mut">Deep Generative Models, HIT<br>Lecturer: Dr. Alexander (Sasha) Apartsin</p>
 </div>
-<aside>This is a building that nobody has seen. The right half is a painting of it. The left half is the same view, but every part is coloured by who says so: blue was found in the excavation, green is written in the report, orange was proposed by my model, and the sand colour is a rule with a published source. In the next twelve minutes I will show how the system gets from an excavation to this picture, and in which step new information is created.</aside>
+<aside>This is a building that nobody has seen. The right half is a painting of it. The left half is the same view, but every part is coloured by who says so: blue was found in the excavation, green is written in the report, orange was proposed by my model, and the sand colour is a building rule. Most of the rules name a published source, and the others say that they are an assumption. In the next twelve minutes I will show how the system gets from an excavation to this picture, and in which step new information is created.</aside>
 </section>
 
 <section class="slide" data-id="task">
@@ -47,23 +47,23 @@
 <h2>Five stations. New walls come from only one of them.</h2>
 <div class="abs" style="left:110px;top:204px;width:1700px;display:grid;grid-template-columns:290px 34px 290px 34px 404px 34px 290px 34px 290px;align-items:start">
 <div><p class="t-xs mut">1</p><h3>Read the report</h3><p class="t-xs mut" style="min-height:58px">Gemma 4 26B, runs locally</p>
-<div class="sheet" style="height:290px;padding:16px 18px;overflow:hidden"><p class="t-xs">“…Only the northern side of the building was excavated… <mark class="q">Five rooms</mark> were identified… The northeastern room (L244; <mark class="q">4.0 × 5.0 m</mark>)… <mark class="q">A staircase</mark> built against the wall of the courtyard led to the roof.”</p></div></div>
+<div class="sheet" style="height:290px;padding:16px 18px;overflow:hidden"><p class="t-xs">“…Only the northern side of the building was excavated… <mark class="q">Five rooms</mark> were identified… The northeastern room (<b class="lnum">L244</b>; <mark class="q">4.0 × 5.0 m</mark>)… <mark class="q">A staircase</mark> built against the wall of the courtyard led to the roof.”</p></div></div>
 <div class="arw" style="padding-top:240px;text-align:center;font-size:30px;color:var(--ink-3)">→</div>
 <div><p class="t-xs mut">2</p><h3>Measure the plan</h3><p class="t-xs mut" style="min-height:58px">classifiers I trained</p>{{ FIG('flow_plan.png', 290, 290, 'Excavation plan with the walls that were measured, in blue') }}</div>
 <div class="arw" style="padding-top:240px;text-align:center;font-size:30px;color:var(--ink-3)">→</div>
 <div style="background:#fff;border:4px solid {{ MODELC }};padding:14px 18px 18px;margin-top:-18px"><p class="t-xs mut">3</p><h3>Complete the building</h3><p class="t-xs mut" style="min-height:44px">two networks I trained</p>{{ FIG('flow_votes.png', 360, 290, 'Completed plan, darker orange where a wall is more likely') }}</div>
 <div class="arw" style="padding-top:240px;text-align:center;font-size:30px;color:var(--ink-3)">→</div>
-<div><p class="t-xs mut">4</p><h3>Raise it in 3D</h3><p class="t-xs mut" style="min-height:58px">rules from cited sources</p>{{ FIG('flow_src.jpg', 290, 290, '3D model coloured by source') }}</div>
+<div><p class="t-xs mut">4</p><h3>Raise it in 3D</h3><p class="t-xs mut" style="min-height:58px">rules, cited or assumed</p>{{ FIG('flow_src.jpg', 290, 290, '3D model coloured by source') }}</div>
 <div class="arw" style="padding-top:240px;text-align:center;font-size:30px;color:var(--ink-3)">→</div>
 <div><p class="t-xs mut">5</p><h3>Paint it</h3><p class="t-xs mut" style="min-height:58px">Stable Diffusion + ControlNet</p>{{ FIG('flow_paint.jpg', 290, 290, 'Painting of the 3D model') }}</div>
 </div>
 <div class="abs" style="left:110px;top:726px;width:1700px;display:grid;grid-template-columns:614px 34px 404px 34px 614px">
-<div style="border-top:10px solid {{ FOUNDC }};padding-top:16px"><h3>Copies and measures</h3><p class="t-s mut">Nothing here is new. The text gives the inventory of the building, the plan gives its arrangement.</p></div><i></i>
+<div style="border-top:10px solid {{ FOUNDC }};padding-top:16px"><h3>Copies and measures</h3><p class="t-s mut">Nothing here is new. The text says what was there, the plan says where. A number that is written in both, such as <b class="lnum">L244</b>, joins a sentence to its room in the 3D model.</p></div><i></i>
 <div style="border-top:10px solid {{ MODELC }};padding-top:16px"><h3>Creates walls</h3><p class="t-s mut">The only station that adds structure. It answers eight times.</p></div><i></i>
 <div style="border-top:10px solid {{ RULEC }};padding-top:16px"><h3>Applies rules, then adds looks</h3><p class="t-s mut">Heights, roofs and stairs follow a sheet for the chosen period. The painter changes light and texture, not walls.</p></div>
 </div>
 <p class="src">The report and the plan in this example were written for the project. Its true plan is known, so the completion can be checked.</p>
-<aside>This is the whole system in one picture, and it answers a question I could not answer at the midterm: where is information created? Station one is a language model on my own computer. It copies facts out of the report, each with its quote. Station two measures the walls on the plan. The text tells me what was in the building, and the plan tells me where. Nothing new so far. Station three is where my models work. One network says where walls are likely, and a diffusion model draws a building from that. It adds walls that nobody excavated, and it gives eight different answers. Station four raises the plan with rules, for example how a roof was built in this period, and every rule has a source. Station five paints. It may change light and texture, but not walls. So new structure is created in one place only, station three, and that is where most of my work went.</aside>
+<aside>This is the whole system in one picture, and it answers a question I could not answer at the midterm: where is information created? Station one is a language model on my own computer. It copies facts out of the report, each with its quote. Station two measures the walls on the plan. The text tells me what was in the building, and the plan tells me where. Excavators number every room, and the number is written in both, so a sentence is joined to its own room. Nothing new so far. Station three is where my models work. One network says where walls are likely, and a diffusion model draws a building from that. It adds walls that nobody excavated, and it gives eight different answers. Station four raises the plan with rules, for example how a roof was built in this period. Every rule names its source, or says that it is an assumption. Station five paints. It may change light and texture, but not walls. So new structure is created in one place only, station three, and that is where most of my work went.</aside>
 </section>
 
 <section class="slide" data-id="data">
@@ -94,7 +94,7 @@
 <ul class="tick" style="margin-top:18px">
 <li><b class="blue">The walls that were found.</b> They are written back after every step, so the model cannot move them.</li>
 <li><b>Where the excavation was</b>, so that “no wall here” is also evidence.</li>
-<li><b style="color:{{ TEXTC }}">The facts of the report</b>, each pointing at its place: <span class="mut">“{{ FACTS() }}”</span></li>
+<li><b style="color:{{ TEXTC }}">The facts of the report</b>, each pointing at its place: <span class="mut">“{{ FACTS() }}”</span> In the tests I computed them from the whole building.</li>
 </ul>
 </div>
 <div class="abs" style="left:1010px;top:590px;width:800px">
@@ -102,14 +102,14 @@
 <div style="display:flex;gap:16px;margin-top:18px">{{ ''.join(f'<div style="border:2px solid #B5C4BF">{FIG("sample_" + str(i) + ".png", 184, 184)}</div>' for i in range(4)) }}</div>
 <p class="t-s mut" style="margin-top:20px">Each network: U-Net, 8.5 million parameters, 32 × 32 m in cells of 25 cm, trained on a laptop GPU with 6 GB.</p>
 </div>
-<aside>This is station three from the inside. The first network looks at what was found, and gives every place the chance of a wall. Near the evidence it is sharp. Far from it, it is a blur, because many buildings are possible there, and a blur is not a building. So I add noise to this guess, and the second network, a diffusion model, removes the noise in forty steps, until a plan is left. The blue walls were found in the excavation. They are written back after every step, so no network can move them. Both networks are told three things: which walls were found, which area was excavated, and what the report says. Each sentence of the report, for example a room of five by four metres in the north-east, learns to point at its place on the plan. Other noise gives another answer. In the test I take eight. The app draws thirty-two, and shows eight that differ from each other.</aside>
+<aside>This is station three from the inside. The first network looks at what was found, and gives every place the chance of a wall. Near the evidence it is sharp. Far from it, it is a blur, because many buildings are possible there, and a blur is not a building. So I add noise to this guess, and the second network, a diffusion model, removes the noise in forty steps, until a plan is left. The blue walls were found in the excavation. They are written back after every step, so no network can move them. Both networks are told three things: which walls were found, which area was excavated, and what the report says. Each sentence of the report, for example a room of five by four metres in the north-east, learns to point at its place on the plan. Most of the test buildings have no report, so in the tests I computed these facts from the complete building. They say more than a real report. Other noise gives another answer. In the test I take eight. The app draws thirty-two, and shows eight that differ from each other.</aside>
 </section>
 
 <section class="slide" data-id="methods">
 <h2>{{ TITLE6() }}</h2>
 <div class="abs" style="left:110px;top:172px;width:1700px">{{ SIX() }}</div>
 <div class="abs note" style="left:110px;top:868px;width:1700px"><p class="t-s">{{ VERDICT6() }}</p></div>
-<p class="src">Top: {{ CASE('name') }}, the median case; outline: the real hidden walls. Bars: F1 of hidden wall lines within 0.5 m, 90% interval. 150 excavations of 50 real buildings. Plans of real excavations: slide {{ NO('fail') }}.</p>
+<p class="src">Top: {{ CASE('name') }}, the median of {{ CASE('n') }} digs that may be shown; outline: the real hidden walls. Bars: F1 of hidden wall lines within 0.5 m, 90% interval, 150 digs of 50 real buildings. All but the rule were told facts computed from the whole building. Without facts: both networks {{ BARE('main/joint/f1') }}, the plain network alone {{ BARE('main/regress/f1') }}.</p>
 <aside>{{ NOTES6() }}</aside>
 </section>
 
@@ -117,7 +117,7 @@
 <h2>{{ TITLE7() }}</h2>
 <div class="abs" style="left:110px;top:186px;width:700px">
 <figure style="border:2px solid var(--line);width:680px">{{ FIG('median_sure.png', 676, 676, 'How likely each proposed wall is, on the example excavation') }}</figure>
-<div style="margin-top:16px;display:flex;align-items:flex-start">{{ SUREKEY(430) }}{{ SQUAREKEY() }}</div>
+<div style="margin-top:16px;display:flex;align-items:flex-start">{{ SUREKEY(300) }}{{ SQUAREKEY() }}</div>
 </div>
 <div class="abs" style="left:900px;top:186px;width:910px">
 <h3>What the app says about a proposed wall, and what was there</h3>
@@ -128,7 +128,7 @@
 {{ NEXTDIG() }}
 </div>
 <p class="src">{{ SURESRC() }}</p>
-<aside>A proposal is useful only if we know how far to trust it. On the left is the example, with every proposed wall coloured by the percentage that the app gives it. Dark orange is likely, pale orange is a guess.{{ ' The dark frame is the place where the network is least sure, so it is where I would dig next.' if SQUAREKEY() else '' }} On the right I checked this on new buildings{{ SUREDIGS() }}. {{ NOTES7() }} The percentage comes from the first network, the one that says where walls are likely. I had planned something else: to count how many of the eight answers agree. That failed. All eight start from the same guess, so they agree too easily. So each network has its own job. The plain network says how sure we can be, and the diffusion model draws several complete buildings to choose from. {{ NOTESNEXT() }}</aside>
+<aside>A proposal is useful only if we know how far to trust it. On the left is the example, with every proposed wall coloured by the percentage that the app gives it. Dark orange is likely, pale orange is a guess.{{ ' The dark frame is the place where the network is least sure, so it is where I would dig next.' if SQUAREKEY() else '' }} On the right I checked this on new buildings{{ SUREDIGS() }}. {{ NOTES7() }} {{ NOTESNEXT() }}So each network has its own job. The plain network says how sure we can be, and the diffusion model draws several complete buildings to choose from.{{ NOTES7(more=True) }}</aside>
 </section>
 
 <section class="slide" data-id="periods">
@@ -138,11 +138,11 @@
 </div>
 <div class="abs" style="left:1350px;top:176px;width:460px">
 <h3>Fixed</h3><p class="t-s" style="margin-top:6px">every wall, room and opening of the plan</p>
-<h3 style="margin-top:30px">Chosen by the user: the period</h3><p class="t-s" style="margin-top:6px">building stone, plaster, roof, crops, animals, trees, dress; from eleven sheets: {{ SHEETS()[1] }} of their {{ SHEETS()[0] }} lines name a source, the others say “assumption”</p>
-<h3 style="margin-top:30px">Checked</h3><p class="t-s" style="margin-top:6px">The painting keeps <b>{{ R08('fidelity/results_2.json', 'keep', '{:.0f}%', 100) }}</b> of the building’s edges that the 3D view has. {{ FIGSLIDE() }}</p>
+<h3 style="margin-top:30px">Chosen by the user: the period</h3><p class="t-s" style="margin-top:6px">building stone, plaster, roof, crops, animals, trees, dress; from thirteen sheets: {{ SHEETS()[1] }} of their {{ SHEETS()[0] }} lines name a source, the others say “assumption”</p>
+<h3 style="margin-top:30px">Checked</h3><p class="t-s" style="margin-top:6px">On one scene, seen from four directions, the painting scores <b>{{ R08('fidelity/results_2.json', 'keep', '{:.0f}%', 100) }}</b> of what the 3D view scores on the building’s lines. Doors and windows: slide {{ NO('fail') }}. {{ FIGSLIDE() }}</p>
 </div>
 <p class="src">An invented report. If the report does not name a period, the system does not assume one: the user must choose.</p>
-<aside>The user chooses the period, and the system does not guess it. Here is one building in four periods. The walls, rooms and openings are the same in all four pictures. What changes is the building stone, the plaster, the roof, the crops, the animals and the clothes. These come from a sheet for each period, and every line in it names its source, or says that it is an assumption. I checked the painter in two ways. It keeps almost all the edges of the building that the three-dimensional view has. {{ NOTESFIG() }}</aside>
+<aside>The user chooses the period, and the system does not guess it. Here is one building in four periods. The walls, rooms and openings are the same in all four pictures. What changes is the building stone, the plaster, the roof, the crops, the animals and the clothes. These come from a sheet for each period, and every line in it names its source, or says that it is an assumption. I checked the painter in two ways. On one scene, from four directions, I looked for the lines of the building in the painting, and they are almost as clear there as in the three-dimensional view. This says nothing about small windows, and I come back to them. {{ NOTESFIG() }}</aside>
 </section>
 
 <section class="slide" data-id="xix">
@@ -155,12 +155,12 @@
 </div>
 <div class="abs" style="left:664px;top:176px;width:556px"><h3>The house that the system built, cut open</h3>
 <div style="margin-top:14px;background:#fff;border:2px solid var(--line);">{{ FIG('xix_ours.png', 552, 577, 'Section through the reconstructed house') }}</div>
-<figcaption>Blue: measured on the plan. Green: floors that the text asks for. Sand: building rules. It has 14 rooms, as many as Butler counted.</figcaption></div>
+<figcaption>Blue: measured on the plan. Green: floors that the text asks for. Sand: building rules, also the height: 4 floors of 3.1 m. It has 14 rooms, as many as Butler counted.</figcaption></div>
 <div class="abs" style="left:1254px;top:176px;width:556px"><h3>Butler’s own section, 1913</h3>
 <div style="margin-top:14px;background:#fff;border:2px solid var(--line);">{{ FIG('xix_section.png', 552, 577, 'Section through House XIX, published in 1913') }}</div>
 <figcaption>The system did not see it. The cut and the scale are the same.</figcaption></div>
-<p class="src">House XIX, Umm idj-Djimal. H. C. Butler, Syria, Division II, Section A, Part 3 (Leiden 1913), public domain. An example, not a test: I used this house while I built the text reader and the section drawing.{{ WORDSNOTE() }}</p>
-<aside>One real example, from beginning to end. In 1913 Butler published a house at Umm idj-Djimal. He described it in words, he drew the plan, and he also drew a section, which the system never saw. On the left, the system finds the rooms that his words describe: the large arched room, the three small ones, the long narrow one. In the middle is the house that it built, cut open. From his words it concluded that there are two high storeys, and that the small rooms split each storey into two low ones. That makes fourteen rooms, and he also counted fourteen. On the right is his own section, cut along the same line. By our reading the house is twelve point four metres high, and in his section it is twelve point one. This is an example and not a test, because I used this house while I built the text reader. But it shows that the chain works on real material. {{ NOTESWORDS() }}</aside>
+<p class="src">House XIX. H. C. Butler, Syria II.A.3 (Leiden 1913), public domain. An example, not a test: used while I built the text reader and the section. Given by hand: scale, north, the southern walls that Butler drew as probable, and that the plan is complete, so the networks add nothing.{{ WORDSNOTE() }}</p>
+<aside>One real example, from beginning to end. In 1913 Butler published a house at Umm idj-Djimal. He described it in words, he drew the plan, and he also drew a section, which the system never saw. On the left, the system finds the rooms that his words describe: the large arched room, the three small ones, the long narrow one. In the middle is the house that it built, cut open. From his words it concluded that there are two high storeys, and that the small rooms split each storey into two low ones. That makes fourteen rooms, and he also counted fourteen. On the right is his own section, cut along the same line. In my reconstruction the house is twelve point four metres high, and in his section it is twelve point one. My height is four floors, which come from his words, times three point one metres, which is a rule. I also gave the system four things by hand: the scale, the north, that the plan shows the whole house, and the walls at the southern end, which Butler himself drew only as probable. So the networks add no walls here. This is an example and not a test, because I used this house while I built the text reader. What it shows is that the reading, the measuring and the 3D rules work on real material. {{ NOTESWORDS() }}</aside>
 </section>
 
 <section class="slide photo" data-id="front">
@@ -179,7 +179,7 @@
 <tr><th style="width:37%">What I tried</th><th style="width:33%">What happened</th><th>What changed</th></tr>
 {{ REALROW() }}
 <tr><td><b>Rebuild a house from the text alone</b></td><td>no better than chance on 11 real houses</td><td>the app asks for a plan or dimensions</td></tr>
-<tr><td><b>Read real published plans</b></td><td>walls right in 8 of 14, checked by a person</td><td>the user can correct the walls in the app</td></tr>
+<tr><td><b>Read real published plans</b></td><td>walls right in 8 of 14, by my own check</td><td>the user can correct the walls in the app</td></tr>
 <tr><td><b>Tell the model that all the ground between the found walls was dug</b></td><td>score {{ R08('place/pick_facts_v2_s0.json', 'hull/first/all') }} on 42 development buildings, {{ R08('place/pick_facts_v2_s0.json', 'both/first/all') }} without it</td><td>an empty area is “unknown”, unless the user outlines it as excavated</td></tr>
 {{ PAINTROW() }}
 </table>
@@ -187,9 +187,9 @@
 <div class="abs" style="left:1310px;top:176px;width:500px">
 <h3>A weak case: {{ CASE('name', 'low') }}</h3>
 <div style="border:2px solid var(--line);margin-top:14px">{{ FIG('low_joint.png', 496, 496, 'A completion that is mostly wrong') }}</div>
-<figcaption>Outline: the real walls. Orange: the proposal. Nine of ten cases score higher than this one.</figcaption>
+<figcaption>Outline: the real walls. Orange: the proposal. Nine of ten score higher, among the {{ CASE('n', 'low') }} digs that may be shown.</figcaption>
 </div>
-<aside>These are the experiments that failed, because they shaped the system more than the ones that worked. {{ NOTESREAL() }}Text alone does not rebuild a house. Reading real published plans is hard. A person found the walls right in eight of fourteen plans, so the app lets the user correct them. The last row was the most expensive mistake. The app told the model that everything between the found walls had been dug, so the model drew nothing there. The network was fine: one wrong assumption around it cost about a quarter of the score. {{ NOTESPAINT() }}And on the right is a weak case. When little of the building was found and the shape is unusual, the model draws a typical building, and it is wrong.</aside>
+<aside>These are the experiments that failed, because they shaped the system more than the ones that worked. {{ NOTESREAL() }}Text alone does not rebuild a house. Reading real published plans is hard. When I checked fourteen plans, the walls were right in eight, so the app lets the user correct them. The last row was the most expensive mistake. The app told the model that everything between the found walls had been dug, so the model drew nothing there. The network was fine: one wrong assumption around it cost about a quarter of the score. {{ NOTESPAINT() }}And on the right is a weak case. When little of the building was found and the shape is unusual, the model draws a typical building, and it is wrong.{{ NOTESREAL(more=True) }}</aside>
 </section>
 
 <section class="slide" data-id="end">
@@ -198,17 +198,18 @@
 <div style="border-top:10px solid {{ FOUNDC }};padding-top:20px"><h3>I claim</h3><ul class="tick" style="margin-top:20px">{{ CLAIMS() }}</ul></div>
 <div style="border-top:10px solid {{ MODELC }};padding-top:20px"><h3>I do not claim</h3><ul class="tick" style="margin-top:20px">
 <li>that the painting shows the site as it was</li>
-<li>that it works for a fortress: it completes one building at a time, up to 30 × 30 m</li>
-<li>that the test was blind: I knew the test plans while I built the generator</li>{{ NOTREAL() }}</ul></div>
+<li>that it can do a fortress: it completes one building at a time, up to 60 m long</li>
+<li>that the test was blind: I knew the test plans while I built the generator</li>{{ NOTREAL() }}{{ NOTSURE() }}</ul></div>
 <div style="border-top:10px solid {{ RULEC }};padding-top:20px"><h3>Next</h3><ul class="tick" style="margin-top:20px">
-<li>run the 14 approved reports that have plans, and show the results to archaeologists</li>
+<li>show archaeologists the 14 sites the app already built from 16 approved plans</li>
 <li>read real plans more reliably</li>
 <li>larger sites, building by building</li></ul></div>
 </div>
 <div class="abs sheet" style="left:110px;top:800px;width:1700px;padding:26px 34px;display:flex;justify-content:space-between;align-items:center">
 <p class="t-l"><b>Live:</b> the app runs on this laptop. Report and plan in, period chosen, reconstruction with its sources out.</p>
-<p class="t-s mut" style="white-space:nowrap;text-align:right">github.com/ssen2803/arch-to-image<br><a href="demo.mp4" style="color:inherit">recorded demonstration</a> · <a href="model_house.html" style="color:inherit">3D model to turn</a></p></div>
-<aside>To conclude. I claim {{ NCLAIMS() }} things, and each has a test behind it. I do not claim that the painting shows the site as it was. It completes one building at a time, and a plan with several buildings is first split. It is not made for a fortress, and I knew the test plans while I built the generator. Next, I want to run the approved reports that have plans, and show the results to archaeologists. And now I would like to show you the app.</aside>
+<p class="t-s mut" style="white-space:nowrap;text-align:right">github.com/ssen2803/arch-to-image<br><a href="demo.mp4" style="color:inherit">recorded demonstration</a> · <a href="model_dig.html" style="color:inherit">3D model to turn</a></p></div>
+<p class="src">Hills around the real sites: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</p>
+<aside>To conclude. I claim {{ NCLAIMS() }} things, and each has a test behind it. I do not claim that the painting shows the site as it was. It completes one building at a time, and a plan with several buildings is first split. It is not made for a fortress, and I knew the test plans while I built the generator. On real digs it did not beat a simple rule, and its percentages were too high. I also ran the app on 16 approved plans from 12 reports, without correcting anything by hand. The first run built 11 of them. It showed me what was missing, and now the app builds 14. Nobody has checked these yet, so the next step is to show them to archaeologists. And now I would like to show you the app.</aside>
 </section>
 
 <section class="slide extra" data-id="inputs">
@@ -225,7 +226,7 @@
 {{ ''.join(f'<p class="t-xs mut">{t}</p><div style="border:1.5px solid #B5C4BF">{FIG("words_" + str(i) + "_text.png", 334, 203)}</div><div style="border:1.5px solid #B5C4BF">{FIG("words_" + str(i) + "_real.png", 334, 203)}</div>' for i, t in enumerate(('best', 'median', 'worst'))) }}
 </div>
 <p class="src">Houses at Serjilla, Dalloza and Ruweha. H. C. Butler, Syria, Division II, Section B (Leiden 1920) and Architecture and other arts (New York 1903), public domain.</p>
-<aside>If I am asked what each input gives. With the report text alone the building has the right rooms, but not in the right places. With the plan it gets much closer, and with both it is best. The text helps even in the part that was not excavated: from {{ R08('plan_input/results_2.json', 'summary/hidden/plan') }} to {{ R08('plan_input/results_2.json', 'summary/hidden/both') }}. I also tested this on real descriptions, by Howard Crosby Butler, who described houses in words and also drew them. There the text alone failed: the plan built from his words was no closer to the right house than to any other house. Reports say what was found, and rarely say where. This failure changed the product. The app now asks for the plan or for the dimensions, and if it gets neither, it labels the result as an illustration.</aside>
+<aside>If I am asked what each input gives. The facts here are as few as in a real report, but I computed them from the building. With these facts alone the building has the right rooms, but not in the right places. With the plan it gets much closer, and with both it is best. The facts help even in the part that was not excavated: from {{ R08('plan_input/results_2.json', 'summary/hidden/plan') }} to {{ R08('plan_input/results_2.json', 'summary/hidden/both') }}. I also tested this on real descriptions, by Howard Crosby Butler, who described houses in words and also drew them. There the text alone failed: the plan built from his words was no closer to the right house than to any other house. Reports say what was found, and rarely say where. This failure changed the product. The app now asks for the plan or for the dimensions, and if it gets neither, it labels the result as an illustration.</aside>
 </section>
 
 <section class="slide extra" data-id="quarter">
@@ -255,6 +256,15 @@
 <aside>If I am asked whether it only knows houses. This is a church from the same book. On the left is what the system received: the plan, and one paragraph of text. In the middle is the front as the archaeologist restored it in 1913. On the right is what the system built, from the same side. The text says that it was a church, and that it had a double-pitched timber roof. The walls, the apse and the porch come from the plan. The height and the slope are rules, and I measured them on sections in the same book. The windows are a rule too, about one every three and a half metres, so it is chance that both fronts have two. This is an example and not a test.</aside>
 </section>
 
+<section class="slide extra" data-id="nine">
+<h2>Nine places in Jerusalem, through the same system</h2>
+<div class="abs" style="left:110px;top:152px;width:1700px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px 25px">
+{{ ''.join(f'<div>{FIG(f"nine_{n}.jpg", 550, 235, t)}<p class="t-xs" style="margin-top:4px"><b>{t}</b>, {w}</p></div>' for n, t, w in ((1, 'Damascus Gate', '2nd century'), (2, 'Ecce Homo arch, Sisters of Zion', '2nd century'), (3, 'Church at the Sheep Pools', '5th century'), (4, 'Entrance under Alexander Nevsky', '4th century'), (5, 'Holy Sepulchre', '4th to 7th century'), (6, 'The Cardo', '6th century'), (7, 'Nea church', 'dedicated in 543'), (8, 'Holy Zion', 'late 4th century'), (9, 'St Peter in Gallicantu', 'late 5th century'))) }}
+</div>
+<p class="src">Examples, not a test. Plans from published measurements (sources in the README); heights, roofs and city are rules or invented. Few finds: Nevsky, Holy Zion, St Peter.</p>
+<aside>If I am asked about places that everybody knows. These are nine places in Jerusalem, made by the same app. Each place has a short text, and a plan that was drawn from measurements that archaeologists published. So this shows what the app can do with a plan and a text, and it is not a test. The walls stand where the plan puts them. The heights, the roofs and the city around are rules or invented. Three of the places rest on few finds, and I say it on the slide.</aside>
+</section>
+
 <section class="slide extra" data-id="why">
 <h2>Why did diffusion lose? Its first steps were the weak part.</h2>
 <div class="abs" style="left:110px;top:190px;width:1040px"><h3>The same diffusion model, with different starts</h3>
@@ -268,13 +278,13 @@
 </ul>
 <p class="t-s mut" style="margin-top:40px">Starting in the middle from another network’s output is a known idea in image restoration: DifFace, Yue and Loy 2022.</p>
 <p class="t-s mut" style="margin-top:16px">The gap that remains (0.66 against 0.69) fits a known trade-off: the best guess averages over all the options and does not look real, and a drawing that looks real scores lower. Blau and Michaeli 2018.</p></div>
-<p class="src">F1 of hidden wall lines on 42 development buildings, 126 excavations, none of them in the test. No network was trained again.</p>
+<p class="src">F1 of hidden wall lines on 42 development buildings, 126 excavations, none of them in the test, with facts from the whole building. No network was trained again.</p>
 <aside>If I am asked why diffusion lost. I kept the diffusion model as it is, and changed only what it starts from. From noise it gets about fifty-six. From an empty guess it falls, so skipping steps is not what helps. From the guess for another building it also falls. From the plain network's guess for this building it rises to sixty-six. So the weak part was the beginning, where the general layout is decided. This idea is known from image restoration.</aside>
 </section>
 
 <section class="slide extra" data-id="marks">
-<h2>Every pass mark was written before the run</h2>
+<h2>{{ NMARKS() }} pass marks of the main completion tests, written before the runs</h2>
 <div class="abs" style="left:110px;top:160px;width:1700px">{{ PASSMARKS() }}</div>
-<p class="src">J, W, C, O, K, G and S were designed after the first test, and run once on the same 50 buildings. The numbers are differences in the score. Every pass mark, its result and the 90% interval are in the README.</p>
-<aside>If I am asked how I decided what counts as success. For every test I wrote a file before the run, with the number that counts as a pass. What failed stays failed, and it is written here on the right. The test J is about the two networks together. I designed it after I saw that the plain network scores higher than the diffusion model, and I ran it once, on the same buildings. The test W is the same with only what the app really knows, which is the walls.</aside>
+<p class="src">J, W, C, O, K, G and S were designed after the first test, and run once on the same 50 buildings. The numbers are differences in the score. Each of these marks with its 90% interval is in the README, with the later tests (larger buildings, what each input gives) and those of the other stations.</p>
+<aside>If I am asked how I decided what counts as success. For every test I wrote a file before the run, with the number that counts as a pass. What failed stays failed, and it is written here on the right. The test J is about the two networks together. I designed it after I saw that the plain network scores higher than the diffusion model, and I ran it once, on the same buildings. The test W is the same when nobody says which ground was excavated, as in the app. The files carry dates, but git proves the order for one later test only, the one on larger buildings. The others were saved together with their results, or after a part of the runs.</aside>
 </section>

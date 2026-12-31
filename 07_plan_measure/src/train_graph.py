@@ -19,6 +19,7 @@
 --w-chains: שלב 2 עם תכונות השרשרת (plan_graph.chain_features), על גרף הקיר של שלב 1 בספים שניתנו (מהכוונון
 של 6א). באימון, ההסתברויות של שלב 1 הן out-of-fold, וכך גם ההסתברויות של הצמתים בשלב 2 שעוברות לקשתות.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -40,7 +41,7 @@ TRAIN = [(2, 300000, 25, "ALL_STYLES2"), (1, 310000, 12, "ALL_STYLES"), (0, 3200
 def _boxes_read(p, realism: int):
     if "text_boxes_read" in p.meta:
         return p.meta["text_boxes_read"]
-    R = random.Random(p.meta["seed"] * 13 + 1)          # כמו eval_synth --read-rate 0.8
+    R = random.Random(p.meta["seed"] * 13 + 1)  # כמו eval_synth --read-rate 0.8
     return [b for b in p.meta["text_boxes"] if R.random() < 0.8]
 
 
@@ -49,6 +50,7 @@ def _extract(job):
     import plan_cv
     import plan_graph as pg
     from synth_plans import VLM_STYLE, make_plan
+
     p = make_plan(seed, style=style, realism=realism)
     g = np.asarray(p.image)
     tb = _boxes_read(p, realism)
@@ -61,15 +63,26 @@ def _extract(job):
     G = pg.build(ctx, neighbors=neighbors)
     yN, yE = pg.labels(G, p.wall_mask, p.meta.get("other_mask"), edge_mode)
     N = len(G.ids)
-    extra = {"anchors": pg.w_anchors(G.pts, G.Wc, G.s), "s": G.s,
-             "boxes": np.asarray([[sl[0].start, sl[0].stop, sl[1].start, sl[1].stop] for sl in G.sl], float).reshape(N, 4)}
+    extra = {
+        "anchors": pg.w_anchors(G.pts, G.Wc, G.s),
+        "s": G.s,
+        "boxes": np.asarray([[sl[0].start, sl[0].stop, sl[1].start, sl[1].stop] for sl in G.sl], float).reshape(N, 4),
+    }
     return G.X.astype(np.float32), yN, G.E, G.F.astype(np.float32), yE, extra
 
 
 def _clf():
     from sklearn.ensemble import HistGradientBoostingClassifier
-    return HistGradientBoostingClassifier(max_iter=400, learning_rate=0.08, max_leaf_nodes=31, min_samples_leaf=40,
-                                          l2_regularization=1.0, early_stopping=False, random_state=0)
+
+    return HistGradientBoostingClassifier(
+        max_iter=400,
+        learning_rate=0.08,
+        max_leaf_nodes=31,
+        min_samples_leaf=40,
+        l2_regularization=1.0,
+        early_stopping=False,
+        random_state=0,
+    )
 
 
 def main():
@@ -78,31 +91,48 @@ def main():
     ap.add_argument("--out", default=str(HERE.parent / "models" / "plan_graph_v5.pkl"))
     ap.add_argument("--report", default=str(HERE.parent / "results" / "v5_training.json"))
     ap.add_argument("--no-loci", action="store_true", help="ניסוי ביקורת: בלי תוויות W/L, באימון ובשימוש")
-    ap.add_argument("--edge-label", default="segment", choices=["segment", "drawn"],
-                    help="segment: הקטע הישר (גרסה 5). drawn: הגישור המצויר (גרסה 5.3)")
+    ap.add_argument(
+        "--edge-label",
+        default="segment",
+        choices=["segment", "drawn"],
+        help="segment: הקטע הישר (גרסה 5). drawn: הגישור המצויר (גרסה 5.3)",
+    )
     ap.add_argument("--tag", default=None)
     ap.add_argument("--neighbors", default="knn", choices=["knn", "delaunay"], help="knn: גרסה 5. delaunay: גרסה 6א")
     ap.add_argument("--bridge", default="hull", choices=["hull", "clip", "between"], help="צורת הגישור שנשמרת במודל")
-    ap.add_argument("--w-chains", default=None, metavar="TN:TE",
-                    help="גרסה 6ב: שלב 2 עם תכונות שרשראות W, על גרף הקיר של שלב 1 בספים האלה")
+    ap.add_argument(
+        "--w-chains",
+        default=None,
+        metavar="TN:TE",
+        help="גרסה 6ב: שלב 2 עם תכונות שרשראות W, על גרף הקיר של שלב 1 בספים האלה",
+    )
     a = ap.parse_args()
     import synth_plans
     import plan_graph as pg
     from sklearn.metrics import roc_auc_score
     from sklearn.model_selection import GroupKFold
+
     t0 = time.time()
     jobs = []
     for realism, seed0, n, styles_name in TRAIN:
         styles = getattr(synth_plans, styles_name)
-        jobs += [(seed0 + i * 7 + synth_plans.ALL_STYLES2.index(st), st, realism, not a.no_loci, a.edge_label, a.neighbors)
-                 for i in range(n) for st in styles]
+        jobs += [
+            (seed0 + i * 7 + synth_plans.ALL_STYLES2.index(st), st, realism, not a.no_loci, a.edge_label, a.neighbors)
+            for i in range(n)
+            for st in styles
+        ]
     with ProcessPoolExecutor(max_workers=a.jobs) as ex:
         res = list(ex.map(_extract, jobs, chunksize=2))
     t1 = time.time()
     Xs, yNs, gN, Fs, yEs, gE, Es = [], [], [], [], [], [], []
     for k, (X, yN, E, F, yE, _) in enumerate(res):
-        Xs.append(X); yNs.append(yN); gN.append(np.full(len(yN), k))
-        Fs.append(F); yEs.append(yE); gE.append(np.full(len(yE), k)); Es.append(E)
+        Xs.append(X)
+        yNs.append(yN)
+        gN.append(np.full(len(yN), k))
+        Fs.append(F)
+        yEs.append(yE)
+        gE.append(np.full(len(yE), k))
+        Es.append(E)
     X, yN, gN = np.concatenate(Xs), np.concatenate(yNs), np.concatenate(gN)
     okN = yN >= 0
     # הסתברות out-of-fold לכל צומת, לפי תוכנית
@@ -124,7 +154,8 @@ def main():
             continue
         pa, pb = pn_oof[off[k] + E[:, 0]], pn_oof[off[k] + E[:, 1]]
         FE.append(np.concatenate([F, np.minimum(pa, pb)[:, None], np.maximum(pa, pb)[:, None]], 1))
-        yE.append(yEs[k]); gEc.append(gE[k])
+        yE.append(yEs[k])
+        gEc.append(gE[k])
     FE, yE, gEc = np.concatenate(FE), np.concatenate(yE), np.concatenate(gEc)
     okE = yE >= 0
     pe_oof = np.zeros(okE.sum())
@@ -136,19 +167,40 @@ def main():
     stage2, rep2 = None, {}
     if a.w_chains:
         stage2, rep2 = _train_stage2(a, res, yNs, Es, Fs, yEs, pn_oof, pe_oof, okE, FE, edge_clf, off)
-    model = pg.GraphModel(node_clf, edge_clf, 0.5, 0.5, a.tag or ("v5_noloci" if a.no_loci else "v5"), bridge=a.bridge,
-                          use_loci=not a.no_loci, neighbors=a.neighbors, stage2=stage2)
+    model = pg.GraphModel(
+        node_clf,
+        edge_clf,
+        0.5,
+        0.5,
+        a.tag or ("v5_noloci" if a.no_loci else "v5"),
+        bridge=a.bridge,
+        use_loci=not a.no_loci,
+        neighbors=a.neighbors,
+        stage2=stage2,
+    )
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     model.save(Path(a.out))
-    rep = {"what": "Training of the v5 graph classifiers on synthetic plans (labels from the generator's truth).",
-           "use_loci": not a.no_loci, "edge_label": a.edge_label, "neighbors": a.neighbors, "bridge": a.bridge,
-           "w_chains": a.w_chains, **rep2, "plans": len(res), "train_sets": [{"realism": r, "seed0": s0, "per_style": n, "styles": sn} for r, s0, n, sn in TRAIN],
-           "nodes": int(okN.sum()), "nodes_wall_share": round(float(yN[okN].mean()), 4), "nodes_ignored": int((~okN).sum()),
-           "edges": int(okE.sum()), "edges_bridge_share": round(float(yE[okE].mean()), 4),
-           "node_auc_out_of_fold": round(float(roc_auc_score(yN[okN], pn_oof[okN])), 4),
-           "edge_auc_out_of_fold": round(float(roc_auc_score(yE[okE], pe_oof)), 4),
-           "seconds": {"extract": round(t1 - t0), "train": round(time.time() - t1)},
-           "node_features": pg.NODE_NAMES, "edge_features": pg.EDGE_NAMES + ["p_node_min", "p_node_max"]}
+    rep = {
+        "what": "Training of the v5 graph classifiers on synthetic plans (labels from the generator's truth).",
+        "use_loci": not a.no_loci,
+        "edge_label": a.edge_label,
+        "neighbors": a.neighbors,
+        "bridge": a.bridge,
+        "w_chains": a.w_chains,
+        **rep2,
+        "plans": len(res),
+        "train_sets": [{"realism": r, "seed0": s0, "per_style": n, "styles": sn} for r, s0, n, sn in TRAIN],
+        "nodes": int(okN.sum()),
+        "nodes_wall_share": round(float(yN[okN].mean()), 4),
+        "nodes_ignored": int((~okN).sum()),
+        "edges": int(okE.sum()),
+        "edges_bridge_share": round(float(yE[okE].mean()), 4),
+        "node_auc_out_of_fold": round(float(roc_auc_score(yN[okN], pn_oof[okN])), 4),
+        "edge_auc_out_of_fold": round(float(roc_auc_score(yE[okE], pe_oof)), 4),
+        "seconds": {"extract": round(t1 - t0), "train": round(time.time() - t1)},
+        "node_features": pg.NODE_NAMES,
+        "edge_features": pg.EDGE_NAMES + ["p_node_min", "p_node_max"],
+    }
     Path(a.report).write_text(json.dumps(rep, indent=1), encoding="utf-8")
     print(json.dumps({k: v for k, v in rep.items() if not k.endswith("features")}, indent=1))
 
@@ -158,6 +210,7 @@ def _train_stage2(a, res, yNs, Es, Fs, yEs, pn_oof, pe_oof, okE, FE, edge_clf, o
     import plan_graph as pg
     from sklearn.metrics import roc_auc_score
     from sklearn.model_selection import GroupKFold
+
     t1n, t1e = map(float, a.w_chains.split(":"))
     pe_all = np.zeros(len(okE))
     pe_all[okE] = pe_oof
@@ -167,7 +220,7 @@ def _train_stage2(a, res, yNs, Es, Fs, yEs, pn_oof, pe_oof, okE, FE, edge_clf, o
     CFs, X2s = [], []
     for k, (X, yN, E, F, yE, ex) in enumerate(res):
         N = len(yN)
-        pn1, pe1 = pn_oof[off[k]:off[k + 1]], pe_all[offE[k]:offE[k + 1]]
+        pn1, pe1 = pn_oof[off[k] : off[k + 1]], pe_all[offE[k] : offE[k + 1]]
         ink = np.exp(X[:, 0].astype(float)) if N else np.zeros(0)
         CF = pg.chain_features(N, E, pn1, pe1, t1n, t1e, ex["anchors"], ink, ex["boxes"], ex["s"])
         CFs.append(CF)
@@ -188,8 +241,11 @@ def _train_stage2(a, res, yNs, Es, Fs, yEs, pn_oof, pe_oof, okE, FE, edge_clf, o
     for k, (X, yN_k, E, F, yE, ex) in enumerate(res):
         if not len(E):
             continue
-        FE2.append(pg.edge2_matrix(F.astype(float), E, pn2_oof[off[k]:off[k + 1]], pe_all[offE[k]:offE[k + 1]], CFs[k]))
-        yE2.append(yE); gE2.append(np.full(len(yE), k))
+        FE2.append(
+            pg.edge2_matrix(F.astype(float), E, pn2_oof[off[k] : off[k + 1]], pe_all[offE[k] : offE[k + 1]], CFs[k])
+        )
+        yE2.append(yE)
+        gE2.append(np.full(len(yE), k))
     FE2, yE2, gE2 = np.concatenate(FE2), np.concatenate(yE2), np.concatenate(gE2)
     ok2 = yE2 >= 0
     idx = np.nonzero(ok2)[0]
@@ -200,15 +256,17 @@ def _train_stage2(a, res, yNs, Es, Fs, yEs, pn_oof, pe_oof, okE, FE, edge_clf, o
     edge2 = _clf().fit(FE2[ok2], yE2[ok2])
     CFa = np.concatenate(CFs)
     anchored = CFa[:, 0] > 0
-    rep = {"stage1_thresholds": [t1n, t1e],
-           "stage2_node_auc_out_of_fold": round(float(roc_auc_score(yN[okN], pn2_oof[okN])), 4),
-           "stage2_edge_auc_out_of_fold": round(float(roc_auc_score(yE2[ok2], pe2_oof)), 4),
-           "anchors_total": int(sum(len(r[5]["anchors"]) for r in res)),
-           "plans_with_anchor": int(sum(len(r[5]["anchors"]) > 0 for r in res)),
-           "nodes_in_anchored_chain": int(anchored.sum()),
-           "wall_share_in_anchored_chain": round(float(yN[okN & anchored].mean()), 4) if (okN & anchored).any() else None,
-           "wall_share_outside": round(float(yN[okN & ~anchored].mean()), 4) if (okN & ~anchored).any() else None,
-           "chain_features": pg.CHAIN_NAMES}
+    rep = {
+        "stage1_thresholds": [t1n, t1e],
+        "stage2_node_auc_out_of_fold": round(float(roc_auc_score(yN[okN], pn2_oof[okN])), 4),
+        "stage2_edge_auc_out_of_fold": round(float(roc_auc_score(yE2[ok2], pe2_oof)), 4),
+        "anchors_total": int(sum(len(r[5]["anchors"]) for r in res)),
+        "plans_with_anchor": int(sum(len(r[5]["anchors"]) > 0 for r in res)),
+        "nodes_in_anchored_chain": int(anchored.sum()),
+        "wall_share_in_anchored_chain": round(float(yN[okN & anchored].mean()), 4) if (okN & anchored).any() else None,
+        "wall_share_outside": round(float(yN[okN & ~anchored].mean()), 4) if (okN & ~anchored).any() else None,
+        "chain_features": pg.CHAIN_NAMES,
+    }
     return {"node": node2, "edge": edge2, "t1_node": t1n, "t1_edge": t1e}, rep
 
 

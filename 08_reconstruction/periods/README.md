@@ -1,7 +1,7 @@
 # Period sheets and their sources
 
 One sheet for each period and region. The painter and the 3D stage take the building material, roof, dress, crops and animals from here. What the report itself says about the walls or the roof comes first.
-119 statements: 51 were documented at a site of the same region and period, 50 at another site of the same period, and 18 are assumptions. The statements are in Hebrew.
+147 statements: 76 were documented at a site of the same region and period, 51 at another site of the same period, and 20 are assumptions. The statements are in Hebrew.
 This file is written by `src/sheet_sources.py` from the JSON files. Edit those, not this file.
 
 
@@ -119,6 +119,24 @@ This file is written by `src/sheet_sources.py` from the JSON files. Edit those, 
 | צומח | שדות תבואה | השערה | – |
 | חי | כבשים ועזים: רוב העצמות | תועד באתר אחר מהתקופה | עצמות מתל חשבון בעבר הירדן, Andrews University Seminary Studies 1976, [andrews.edu](https://www.andrews.edu/library/car/cardigital/Periodicals/AUSS/1976-1/1976-1-24.pdf). לא ידוע: קראנו רק את התקציר, המאמר עצמו לא נפתח לנו. האתר אינו בגליל |
 
+## hellenistic judea (332 BCE to 63 BCE), the Judean foothills
+
+| | הטענה | דרגה | מקור |
+|---|---|---|---|
+| בנייה | קירות מאבן גיר קירטונית מקומית, על יסודות מנארי (מרשה, שטח 600) | תועד באזור ובתקופה | Amos Kloner, 'Mareshah (Marisa)', NEAEHL, [library.biblicalarchaeology.org](https://library.biblicalarchaeology.org/book/the-new-encyclopedia-of-archaeological-excavations-in-the-holy-land/mareshah-marisa/). לא ידוע: עובי הקירות לא כתוב |
+| בנייה | גג שטוח שעולים אליו במדרגות. החומרים: קורות עץ, קנים וטיח | תועד באתר אחר מהתקופה | המדרגות אל הגג או אל קומה שנייה: Amos Kloner, 'Mareshah (Marisa)', NEAEHL, [library.biblicalarchaeology.org](https://library.biblicalarchaeology.org/book/the-new-encyclopedia-of-archaeological-excavations-in-the-holy-land/mareshah-marisa/); החומרים: Bakhos, 'Architecture of Ancient Jewish Houses and Palaces', Posen Library, [posenlibrary.com](https://www.posenlibrary.com/node/11894). לא ידוע: ממה בנו את הגג במרשה לא כתוב |
+| בנייה | חדרים סביב חצר מרכזית: 18 חדרים במבנה B, ו-16 במתחם A (מרשה, שטחים 61 ו-930) | תועד באזור ובתקופה | Amos Kloner, 'Mareshah (Marisa)', NEAEHL, [library.biblicalarchaeology.org](https://library.biblicalarchaeology.org/book/the-new-encyclopedia-of-archaeological-excavations-in-the-holy-land/mareshah-marisa/) |
+| בנייה | מדרגות אל קומה שנייה (מרשה, שטח 61) | תועד באזור ובתקופה | Amos Kloner, 'Mareshah (Marisa)', NEAEHL, [library.biblicalarchaeology.org](https://library.biblicalarchaeology.org/book/the-new-encyclopedia-of-archaeological-excavations-in-the-holy-land/mareshah-marisa/) |
+| בנייה | בחצר אדמה כבושה. בחדרים טיח, אדמה מהודקת או גיר כתוש (מרשה, שטחים 61 ו-930) | תועד באזור ובתקופה | Amos Kloner, 'Mareshah (Marisa)', NEAEHL, [library.biblicalarchaeology.org](https://library.biblicalarchaeology.org/book/the-new-encyclopedia-of-archaeological-excavations-in-the-holy-land/mareshah-marisa/) |
+| בנייה | רחובות ישרים ברוחב 2 עד 6 מטר, מצופים גיר כתוש וחרסים | תועד באזור ובתקופה | Amos Kloner, 'Mareshah (Marisa)', NEAEHL, [library.biblicalarchaeology.org](https://library.biblicalarchaeology.org/book/the-new-encyclopedia-of-archaeological-excavations-in-the-holy-land/mareshah-marisa/) |
+| לבוש | טוניקה קצרה עם חגורה, גלימה לבנה וסנדלים (ציור הציד בקבר I במרשה, סוף המאה ה-3 לפנה"ס) | תועד באזור ובתקופה | Peters & Thiersch 1905, Painted Tombs in the Necropolis of Marissa, [archive.org](https://archive.org/details/paintedtombsinne00pete), עמ' 23-24. לא ידוע: הציור מראה רוכב וצייד, לא כפריים. צבע הטוניקה לא כתוב שם. הגוונים, חוץ מהלבן ומהאדום, הם השערה |
+| לבוש | נגנים: גבר בטוניקה קצרה עם פסים לאורך וחגורה אדומה, ואישה בשמלה ארוכה וצבעונית עם חגורה ומעיל (קבר II במרשה) | תועד באזור ובתקופה | Peters & Thiersch 1905, Painted Tombs in the Necropolis of Marissa, [archive.org](https://archive.org/details/paintedtombsinne00pete), עמ' 33. לא ידוע: אלה בגדי חג. צבעי הפסים לא כתובים |
+| צומח | זיתים: בתי בד חצובים מתחת לבתים, ושכבת אפר עם גלעיני זיתים שרופים (מרשה) | תועד באזור ובתקופה | Amos Kloner, 'Mareshah (Marisa)', NEAEHL, [library.biblicalarchaeology.org](https://library.biblicalarchaeology.org/book/the-new-encyclopedia-of-archaeological-excavations-in-the-holy-land/mareshah-marisa/) |
+| צומח | גפנים | השערה | – |
+| צומח | שדות תבואה | השערה | – |
+| חי | כבשים ועזים: כ-60% מחיות המשק. בקר 18%, תרנגולות 13%, חזירים 9% (מרשה) | תועד באזור ובתקופה | Perry-Gal, Bar-Oz & Erlich, Livestock animal trends in Idumaean Maresha, [cris.iucc.ac.il](https://cris.iucc.ac.il/en/publications/livestock-animal-trends-in-idumaean-maresha-preliminary-analysis-/). לא ידוע: קראנו רק את התקציר |
+| חי | יונים: שובכים חצובים, באחד מהם כ-2,600 כוכים (מרשה) | תועד באזור ובתקופה | Amos Kloner, 'Mareshah (Marisa)', NEAEHL, [library.biblicalarchaeology.org](https://library.biblicalarchaeology.org/book/the-new-encyclopedia-of-archaeological-excavations-in-the-holy-land/mareshah-marisa/). לא ידוע: אין במערכת דמות של יונה, ולכן הן לא מצוירות |
+
 ## iron age judah (1000 BCE to 586 BCE), the hills of Judah
 
 | | הטענה | דרגה | מקור |
@@ -178,3 +196,23 @@ This file is written by `src/sheet_sources.py` from the JSON files. Edit those, 
 | צומח | מטעים: זיתים, פירות ואגוזים | תועד באתר אחר מהתקופה | Bethany Walker על תל חשבון, Jordan Times, [jordantimes.com](https://jordantimes.com/node/373086). לא ידוע: את הכתבה קראנו רק בתקציר |
 | חי | כבשים ועזים: 49.6% מהעצמות שזוהו | תועד באתר אחר מהתקופה | Monchot 2020, Polish Archaeology in the Mediterranean 29/2, [pam-journal.pl](https://pam-journal.pl/en/issues/29-vol-29-issue-2-regular-issue/the-faunal-remains-from-mamluk-khirbat-al-sar-jordan) (ח'רבת א-סאר, ליד עמאן) |
 | חי | בקר: 45.1% מהעצמות שזוהו. שימש בעיקר לחריש | תועד באתר אחר מהתקופה | Monchot 2020, Polish Archaeology in the Mediterranean 29/2, [pam-journal.pl](https://pam-journal.pl/en/issues/29-vol-29-issue-2-regular-issue/the-faunal-remains-from-mamluk-khirbat-al-sar-jordan) (ח'רבת א-סאר, ליד עמאן) |
+
+## ottoman hills (1517 to 1917), the Judean hills
+
+| | הטענה | דרגה | מקור |
+|---|---|---|---|
+| בנייה | קירות אבן וטיט סיד, לרוב בלי טיח | תועד באזור ובתקופה | Elihu Grant 1921, The People of Palestine, עמ' 75, [gutenberg.org](https://www.gutenberg.org/ebooks/61662). לא ידוע: עובי הקירות והחלונות לא כתובים בחלק שקראנו |
+| בנייה | גג של קמרון אבן גבוה שנושא את עצמו | תועד באזור ובתקופה | Elihu Grant 1921, The People of Palestine, עמ' 75, [gutenberg.org](https://www.gutenberg.org/ebooks/61662). לא ידוע: הצורה של הקמרון מבחוץ היא השערה |
+| בנייה | על הגג אדמה עם מוץ, שמהדקים אחרי הגשם הראשון באבן גליל | תועד באזור ובתקופה | Elihu Grant 1921, The People of Palestine, עמ' 27, [gutenberg.org](https://www.gutenberg.org/ebooks/61662) |
+| בנייה | בחדר במה מורמת על קשתות אבן, ובה גרים. החיות מתחתיה | תועד באזור ובתקופה | Elihu Grant 1921, The People of Palestine, עמ' 75, [gutenberg.org](https://www.gutenberg.org/ebooks/61662) |
+| בנייה | חדרים נוספים סביב חצר, ולפעמים קומה שנייה עם מדרגות מבחוץ | תועד באזור ובתקופה | Elihu Grant 1921, The People of Palestine, עמ' 75-76, [gutenberg.org](https://www.gutenberg.org/ebooks/61662) |
+| בנייה | בור מים מתחת לבית, שאוסף את מי הגשם מהגג | תועד באזור ובתקופה | Elihu Grant 1921, The People of Palestine, עמ' 75, [gutenberg.org](https://www.gutenberg.org/ebooks/61662) |
+| בנייה | בשפלה: קירות בוץ וגג מענפים, קש וחומר | תועד באזור ובתקופה | Elihu Grant 1921, The People of Palestine, עמ' 75, [gutenberg.org](https://www.gutenberg.org/ebooks/61662). לא ידוע: המערכת בונה לפי בית האבן של ההר. קירות מלבני בוץ נבנים כשהדו"ח כותב אותם |
+| לבוש | גברים: שמלה ארוכה (קומבאז) וחגורה, מעיל צמר מפוספס (עבאיה), מעיל קצר כחול, וצעיף לבן או צהוב סביב הכובע | תועד באזור ובתקופה | Elihu Grant 1921, The People of Palestine, עמ' 90-91, [gutenberg.org](https://www.gutenberg.org/ebooks/61662) |
+| לבוש | נשים: שמלת פשתן רקומה במשי, וצעיף ארוך מאותו בד | תועד באזור ובתקופה | Elihu Grant 1921, The People of Palestine, עמ' 91, [gutenberg.org](https://www.gutenberg.org/ebooks/61662) |
+| צומח | זיתים ותאנים | תועד באזור ובתקופה | Elihu Grant 1921, The People of Palestine, עמ' 39-40, [gutenberg.org](https://www.gutenberg.org/ebooks/61662) |
+| צומח | כרמים, עם סוכות ומגדלי שמירה מאבן | תועד באזור ובתקופה | Elihu Grant 1921, The People of Palestine, עמ' 36-38, [gutenberg.org](https://www.gutenberg.org/ebooks/61662) |
+| צומח | חיטה ושעורה | תועד באזור ובתקופה | Elihu Grant 1921, The People of Palestine, עמ' 25, 136, [gutenberg.org](https://www.gutenberg.org/ebooks/61662) |
+| חי | כבשים עם זנב שמן, ועזים עם אוזניים ארוכות | תועד באזור ובתקופה | Elihu Grant 1921, The People of Palestine, עמ' 141, [gutenberg.org](https://www.gutenberg.org/ebooks/61662) |
+| חי | שוורים לחריש | תועד באזור ובתקופה | Elihu Grant 1921, The People of Palestine, עמ' 39, 134, [gutenberg.org](https://www.gutenberg.org/ebooks/61662) |
+| חי | חמורים וגמלים נושאים את התבואה אל הגורן | תועד באזור ובתקופה | Elihu Grant 1921, The People of Palestine, עמ' 132, 136, [gutenberg.org](https://www.gutenberg.org/ebooks/61662). לא ידוע: אין במערכת דמויות של חמור ושל גמל, ולכן הם לא מצוירים |

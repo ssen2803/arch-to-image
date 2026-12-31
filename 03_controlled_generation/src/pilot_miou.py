@@ -49,15 +49,27 @@ def main() -> int:
     exs = sorted({e for _, e in cell})
     M = {c: np.array([np.mean(cell[(c, e)]) for e in exs]) for c in CONDS}
     signs = np.array(list(itertools.product([1, -1], repeat=len(exs))))
-    out = {"n_cases": len(exs), "seeds": 4, "granularity": "coarse: ground (floor included), built, pit", "cases": exs, "conditions": {}}
+    out = {
+        "n_cases": len(exs),
+        "seeds": 4,
+        "granularity": "coarse: ground (floor included), built, pit",
+        "cases": exs,
+        "conditions": {},
+    }
     for c in CONDS:
         d = M[c] - M["photo_textonly"]
         out["conditions"][c] = {
-            "miou": round(float(M[c].mean()), 4), "per_case": [round(float(v), 4) for v in M[c]],
-            "minus_text_only": round(float(d.mean()), 4), "diffs": [round(float(v), 4) for v in d],
+            "miou": round(float(M[c].mean()), 4),
+            "per_case": [round(float(v), 4) for v in M[c]],
+            "minus_text_only": round(float(d.mean()), 4),
+            "diffs": [round(float(v), 4) for v in d],
             "n_higher": int((d > 0).sum()),
             "p_flip": round(float((np.abs((signs * d).mean(1)) >= abs(d.mean()) - 1e-12).mean()), 4),
-            "iou_by_class": {n: round(float(np.mean([np.mean(cls[(c, n, e)]) for e in exs if (c, n, e) in cls])), 4) for n in ("ground", "built", "pit")}}
+            "iou_by_class": {
+                n: round(float(np.mean([np.mean(cls[(c, n, e)]) for e in exs if (c, n, e) in cls])), 4)
+                for n in ("ground", "built", "pit")
+            },
+        }
     dst = ROOT.parent / "results" / "metrics" / "pilot_miou.json"
     dst.write_text(json.dumps(out, indent=1), encoding="utf-8")
     print(json.dumps(out, indent=1))

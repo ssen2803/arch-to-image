@@ -11,6 +11,7 @@
 
 python 07_plan_measure/src/round3_metrics.py
 """
+
 from __future__ import annotations
 
 import json
@@ -33,8 +34,12 @@ V3 = {"core_m": 0.4, "open_group_m": 0.06}
 # גרסה 3 הוסיפה שלושה דברים: אבנים פתוחות, מסנן מסרק שמוריד אבנים סגורות עם הרבה קצוות, וגישור ליבה.
 # הבסיס כאן הוא גרסה 3 בלי אבנים פתוחות ובלי גישור, אבל עם מסנן המסרק, כך שכל תוספת נמדדת לבד.
 # (בגרסה הקודמת של הפירוק כיבוי האבנים הפתוחות כיבה גם את המסנן, וזה ניפח את "גישור לבד".)
-CFGS = {"v3": V3, "open_only": {**V3, "core_m": 0.0}, "core_only": {**V3, "open_outlines": False, "comb_filter": True},
-        "neither": {**V3, "open_outlines": False, "comb_filter": True, "core_m": 0.0}}
+CFGS = {
+    "v3": V3,
+    "open_only": {**V3, "core_m": 0.0},
+    "core_only": {**V3, "open_outlines": False, "comb_filter": True},
+    "neither": {**V3, "open_outlines": False, "comb_filter": True, "core_m": 0.0},
+}
 
 
 def _load(p: Path) -> dict:
@@ -64,11 +69,22 @@ def ablation(stem: str) -> dict | None:
         return None
     lab = A / "plan_labels" / f"{stem}.labels.json"
     tb = _load(lab).get("text_boxes", []) if lab.exists() else []
-    area = {k: float(structure_mask(g, s, exclude=[(b.x0, b.x1, b.y0, b.y1)], style=vlm.get("wall_drawing_style"),
-                                    text_boxes=tb, **kw).mask.sum() / s / s) for k, kw in CFGS.items()}
+    area = {
+        k: float(
+            structure_mask(
+                g, s, exclude=[(b.x0, b.x1, b.y0, b.y1)], style=vlm.get("wall_drawing_style"), text_boxes=tb, **kw
+            ).mask.sum()
+            / s
+            / s
+        )
+        for k, kw in CFGS.items()
+    }
     base = area["neither"]
-    return {"px_per_m": round(s, 2), "neither_m2": round(base, 2),
-            **{f"add_{k}": round((area[k] - base) / base, 3) for k in ("open_only", "core_only", "v3")}}
+    return {
+        "px_per_m": round(s, 2),
+        "neither_m2": round(base, 2),
+        **{f"add_{k}": round((area[k] - base) / base, 3) for k in ("open_only", "core_only", "v3")},
+    }
 
 
 def v3_vs_v4(r3: dict) -> tuple[dict, list]:
@@ -88,9 +104,15 @@ def v3_vs_v4(r3: dict) -> tuple[dict, list]:
         so = open_strokes(g, s)
         lp = A / "plan_labels" / f"{st}.labels.json"
         lj = _load(lp) if lp.exists() else {}
-        row = {"stem": st, "px_per_m": s, "area_change": float(m4.sum() / max(1, m3.sum()) - 1),
-               "open_v3": float((so & m3).sum() / max(1, so.sum())), "open_v4": float((so & m4).sum() / max(1, so.sum())),
-               "clean_r3": r3[st].get("clean"), "walls_r3": r3[st].get("walls")}
+        row = {
+            "stem": st,
+            "px_per_m": s,
+            "area_change": float(m4.sum() / max(1, m3.sum()) - 1),
+            "open_v3": float((so & m3).sum() / max(1, so.sum())),
+            "open_v4": float((so & m4).sum() / max(1, so.sum())),
+            "clean_r3": r3[st].get("clean"),
+            "walls_r3": r3[st].get("walls"),
+        }
         L = [lb for lb in lj.get("labels", []) if lb.get("kind") == "L"]
         if L:
             c = [(int((lb["box"][1] + lb["box"][3]) / 2), int((lb["box"][0] + lb["box"][2]) / 2)) for lb in L]
@@ -101,14 +123,19 @@ def v3_vs_v4(r3: dict) -> tuple[dict, list]:
     grp = lambda f: [r["area_change"] for r in fine if f(r)]
     Lr = [r for r in rows if "L_v3" in r]
     agg = {
-        "plans": len(rows), "fine_plans": len(fine),
+        "plans": len(rows),
+        "fine_plans": len(fine),
         "median_area_change_fine": _med([r["area_change"] for r in fine]),
         "median_area_change_clean_no_r3": _med(grp(lambda r: r["clean_r3"] == "no")),
         "median_area_change_clean_yes_r3": _med(grp(lambda r: r["clean_r3"] == "yes")),
         "median_area_change_walls_yes_r3": _med(grp(lambda r: r["walls_r3"] == "yes")),
         "open_in_mask_median": {"v3": _med([r["open_v3"] for r in rows]), "v4": _med([r["open_v4"] for r in rows])},
-        "L_label_inside": {"n": len(Lr), "unchanged": sum(abs(r["L_v4"] - r["L_v3"]) < 1e-9 for r in Lr),
-                           "median_v3": _med([r["L_v3"] for r in Lr]), "median_v4": _med([r["L_v4"] for r in Lr])},
+        "L_label_inside": {
+            "n": len(Lr),
+            "unchanged": sum(abs(r["L_v4"] - r["L_v3"]) < 1e-9 for r in Lr),
+            "median_v3": _med([r["L_v3"] for r in Lr]),
+            "median_v4": _med([r["L_v4"] for r in Lr]),
+        },
     }
     return agg, rows
 
@@ -144,12 +171,15 @@ def main() -> None:
     out = {
         "rounds": {"round1_v1": counts(r1), "round2_v2": counts(r2), "round3_v3": counts(r3)},
         "round2_to_round3_flips": flips,
-        "continuous_given_walls_yes": [sum(p["r3"]["continuous"] == "yes" for p in per if p["r3"]["walls"] == "yes"),
-                                       sum(p["r3"]["walls"] == "yes" for p in per)],
+        "continuous_given_walls_yes": [
+            sum(p["r3"]["continuous"] == "yes" for p in per if p["r3"]["walls"] == "yes"),
+            sum(p["r3"]["walls"] == "yes" for p in per),
+        ],
         "ablation_fine_plans": len(fine),
         "ablation_median_added_area": {
             grp: {"n": len(ps), **{k: _med([p[f"add_{k}"] for p in ps]) for k in ("open_only", "core_only", "v3")}}
-            for grp, ps in (("lost_clean", lost), ("kept_clean", kept))},
+            for grp, ps in (("lost_clean", lost), ("kept_clean", kept))
+        },
         "lost_clean_core_only_ge_0.2": sum(p["add_core_only"] >= 0.2 for p in lost),
         "kept_clean_core_only_ge_0.2": sum(p["add_core_only"] >= 0.2 for p in kept),
         "noise_steady_masks": {"plans": len(steady), "answers": 3 * len(steady), "flipped": steady_flips},
@@ -158,7 +188,9 @@ def main() -> None:
     if (A / "plan_masks_v3").exists():
         out["real_v3_vs_v4"], rows34 = v3_vs_v4(r3)
         (A / "round3_v3_vs_v4.json").write_text(json.dumps(rows34, indent=1, ensure_ascii=False), encoding="utf-8")
-    (ROOT / "07_plan_measure" / "results" / "qa_rounds.json").write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8")
+    (ROOT / "07_plan_measure" / "results" / "qa_rounds.json").write_text(
+        json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8"
+    )
     (A / "round3_metrics.json").write_text(json.dumps(per, indent=1, ensure_ascii=False), encoding="utf-8")
     print(json.dumps(out, indent=1, ensure_ascii=False))
 

@@ -28,45 +28,71 @@
 
 ## אימון
 
-כל אימון ממשיך ממשקלים של אימון קודם. `PY` הוא `../.venv/Scripts/python`.
+כל אימון ממשיך ממשקלים של אימון קודם. כל הפקודות כאן רצות מתוך התיקייה הזאת, ב-Git Bash, אחרי `PY=../.venv/Scripts/python`.
 
 | סבב | פקודה | מה נוסף |
 |---|---|---|
-| התחלה | `PY src/train_multi.py --train --seed 2 --minutes 360` | כמה תקופות יחד |
-| קבוצות | `PY src/train_groups.py --minutes 300` | ארבעה סוגי מבנים, מהמחולל בלבד, ומעט קירות גלויים |
-| 1 | `PY src/train_facts2.py --minutes 300` | עובדות מהדו"ח, שכל אחת מצביעה על מקומה |
-| 2 | `PY src/train_facts3.py --minutes 240` | מה שגלוי נראה כמו חפירה: תעלה, חור באמצע או ריבועים של 5 מטרים, וחצי מהדוגמאות עם שגיאות של קריאת תוכנית ([`dig_masks.py`](src/dig_masks.py)) |
-| הרשת הרגילה | `PY src/train_facts3.py --minutes 240 --regress` | אותה רשת ואותם נתונים כמו בסבב 2, אבל ניחוש אחד במקום ציור מרעש |
-| הרשת הרגילה, 2 | `PY src/train_facts4.py --regress --minutes 120 --keep 30` | מה שהיישום רואה באמת: ידוע רק איפה הקירות שנמצאו, ולא מה נחפר ואיפה המבנה יושב. רשת של 40 מ' ([`app_view.py`](src/app_view.py)) |
-| הרשת הרגילה, 3 | `PY src/train_facts4.py --regress --minutes 120 --keep 30 --view worn --base plain_v4_s0` | הקירות שנמצאו עבים, שבורים ולא ישרים, כמו בחפירות אמיתיות ([`worn_view.py`](src/worn_view.py)) |
-| הדיפוזיה, 3 | `PY src/train_facts4.py --minutes 180 --keep 60 --view worn --base facts_v3_s0 --guess plain_v5_s0_h4` | אותם קירות שבורים, והיא רואה גם את הניחוש של הרשת הרגילה (`facts_v5`) |
+| התחלה | `$PY src/train_multi.py --train --seed 2 --minutes 360` | כמה תקופות יחד |
+| קבוצות | `$PY src/train_groups.py --minutes 300` | ארבעה סוגי מבנים, מהמחולל בלבד, ומעט קירות גלויים |
+| 1 | `$PY src/train_facts2.py --minutes 300` | עובדות מהדו"ח, שכל אחת מצביעה על מקומה |
+| 2 | `$PY src/train_facts3.py --minutes 240` | מה שגלוי נראה כמו חפירה: תעלה, חור באמצע או ריבועים של 5 מטרים, וחצי מהדוגמאות עם שגיאות של קריאת תוכנית ([`dig_masks.py`](src/dig_masks.py)) |
+| הרשת הרגילה | `$PY src/train_facts3.py --minutes 240 --regress` | אותה רשת ואותם נתונים כמו בסבב 2, אבל ניחוש אחד במקום ציור מרעש |
+| הרשת הרגילה, 2 | `$PY src/train_facts4.py --regress --minutes 120 --keep 30` | מה שהיישום רואה באמת: ידוע רק איפה הקירות שנמצאו, ולא מה נחפר ואיפה המבנה יושב. רשת של 40 מ' ([`app_view.py`](src/app_view.py)) |
+| הרשת הרגילה, 3 | `$PY src/train_facts4.py --regress --minutes 120 --keep 30 --view worn --base plain_v4_s0` | הקירות שנמצאו עבים, שבורים ולא ישרים, כמו בחפירות אמיתיות ([`worn_view.py`](src/worn_view.py)) |
+| הדיפוזיה, 3 (**לא בשימוש**) | `$PY src/train_facts4.py --minutes 180 --keep 60 --view worn --base facts_v3_s0 --guess plain_v5_s0_h4` | אותם קירות שבורים, והיא רואה גם את הניחוש של הרשת הרגילה (`facts_v5`). על מבני הפיתוח השיפור לא היה ברור ([התוצאה](results/app_v4/criteria_2.md)), ולכן היישום נשאר עם הדיפוזיה של סבב 2 |
 
 כל אימון נקטע וממשיך מאותו מקום.
 
 ## המבחן
 
-50 המבנים "נחפרים" בשלוש צורות, ויש 150 מקרים. כל השיטות מקבלות אותו קלט: כלל, שליפה, מודל שפה עם שתי דוגמאות, רשת רגילה, שני סבבים של הדיפוזיה, ושתי הרשתות יחד. המדד הוא F1 של **קווי** קיר עד חצי מטר מהקו האמיתי, רק במה שלא נחפר ([`lines.py`](src/lines.py)).
+50 המבנים "נחפרים" בשלוש צורות, ויש 150 מקרים. השיטות: כלל, שליפה, מודל שפה עם שתי דוגמאות, רשת רגילה, שני סבבים של הדיפוזיה, ושתי הרשתות יחד. כולן רואות את הקירות שנמצאו ואת השטח שנחפר. כולן, חוץ מהכלל, מקבלות גם **עובדות שחושבו מהמבנה השלם**: מידות חוץ, מספר חדרים, חצר, אפסיסים, עמודים ושלושת החדרים הגדולים. זה יותר ממה שדו"ח אמיתי אומר, ולכן הציונים האלה הם גבול עליון. [בלי שום עובדה](results/dig_v3/no_facts.json) הרשת הרגילה מקבלת 0.535 במקום 0.591, שתי הרשתות יחד 0.506 במקום 0.596, והכלל 0.366 בכל מקרה. כלומר, בלי עובדות הרשת הרגילה לבדה טובה יותר משתיהן יחד. את מקום האפסיס ב-10 כנסיות של המבחן קרא עוזר AI מהתוכניות שפורסמו, כי הזיהוי האוטומטי נכשל. המדד הוא F1 של **קווי** קיר עד חצי מטר מהקו האמיתי, רק במה שלא נחפר ([`lines.py`](src/lines.py)).
 
 ```bash
-PY src/dev_dig.py facts_v3_s0 facts_v3_s0_h1 facts_v3_s0_h2 facts_v3_s0_h3 && PY src/dev_dig.py choose   # בחירת העותק, על מבני הפיתוח
-PY src/eval_dig.py extend nearest regress before diffusion && PY src/eval_dig.py llm && PY src/eval_dig.py joint && PY src/eval_dig.py score
-PY src/real_dig.py run extend nearest regress before diffusion joint && PY src/real_dig.py score               # תוכניות מדו"חות מאושרים: ממוצעים בלבד
-PY src/why_real.py                                                                       # למה התוצאה שם שונה: ניתוח שגיאות
+PY=../.venv/Scripts/python
+
+# בחירת העותק, על מבני הפיתוח
+$PY src/dev_dig.py facts_v3_s0 facts_v3_s0_h1 facts_v3_s0_h2 facts_v3_s0_h3 && $PY src/dev_dig.py choose
+
+# המבחן הראשי, על 50 מבנים
+$PY src/eval_dig.py extend nearest regress before diffusion && $PY src/eval_dig.py llm
+$PY src/eval_dig.py joint && $PY src/eval_dig.py score && $PY src/describe_dig.py
+
+# תוכניות מדו"חות מאושרים: ממוצעים בלבד. אחר כך ניתוח שגיאות: למה התוצאה שם שונה
+$PY src/real_dig.py run extend nearest regress before diffusion joint && $PY src/real_dig.py score
+$PY src/why_real.py
 ```
 
-אותו מבחן כשידוע רק מה שהיישום רואה, וניסויי ההמשך על חפירות אמיתיות:
+פקודה של מבחן שכבר נעשה עוצרת וכותבת שהוא כבר נעשה, כדי שלא יחזרו עליו בטעות. כדי להריץ אותו מחדש מעבירים קודם את קובץ התוצאה שלו לתיקייה אחרת.
+
+אותו מבחן כשלא ידוע איזה שטח נחפר, כמו ביישום (העובדות נשארות), וניסויי ההמשך על חפירות אמיתיות:
 
 ```bash
-PY src/app_test.py network && PY src/app_test.py choose && PY src/app_test.py painter && PY src/app_test.py views      # הבחירות, על מבני הפיתוח בלבד (אחרי app_test.py dev עם שמות הרשתות)
-PY src/app_test.py extend before single app && PY src/app_test.py score && PY src/app_test.py real      # criteria_2.md, criteria_3.md
-PY src/field_tune.py run                                                                  # התאמה לתוכניות אמיתיות, ובחינה על דו"חות שלא השתתפו: criteria_4.md
-PY src/field_two.py dev                                                                   # סבב שני: כמה מהשינוי לקחת, לפי מבני הפיתוח בלבד: criteria_6.md
-PY src/field_two.py real                                                                  # ומבחן אחד על התוכניות האמיתיות
-PY src/outline_test.py dev && PY src/outline_test.py test && PY src/outline_test.py real      # כמה שווה להקיף את השטח שנחפר: criteria_5.md
-PY src/options_test.py draw pool 700:0:0 800:2:4 900:0:0 && PY src/options_test.py score pool      # אילו שמונה הצעות להראות. הבחירה, על מבני הפיתוח: results/options/notes.md
-PY src/options_test.py draw test 700:0:0 800:2:4 && PY src/options_test.py test && PY src/options_test.py after      # המבחן: results/options/criteria.md
-PY src/next_dig.py draw dev plain_v5_s0_h4+facts_v3_s0@700:160 && PY src/next_dig.py score dev 160      # איפה כדאי לחפור עוד. הבחירה, על מבני הפיתוח
-PY src/next_dig.py draw test plain_v5_s0_h4+facts_v3_s0@700:160 && PY src/next_dig.py score test 160      # המבחן: results/next_dig/criteria.md
+# הבחירות, על מבני הפיתוח בלבד (אחרי app_test.py dev עם שמות הרשתות)
+$PY src/app_test.py network && $PY src/app_test.py choose && $PY src/app_test.py painter && $PY src/app_test.py views
+
+# המבחן: criteria_2.md, criteria_3.md
+$PY src/app_test.py extend before single app && $PY src/app_test.py score && $PY src/app_test.py real
+
+# שני המבחנים שוב, בלי שום עובדה. תיאור, בלי סף: results/dig_v3/no_facts.json
+$PY src/no_facts.py run && $PY src/no_facts.py score
+
+# התאמה לתוכניות אמיתיות, ובחינה על דו"חות שלא השתתפו: criteria_4.md
+$PY src/field_tune.py run
+
+# סבב שני: כמה מהשינוי לקחת, לפי מבני הפיתוח בלבד, ואז מבחן אחד על התוכניות האמיתיות: criteria_6.md
+$PY src/field_two.py dev
+$PY src/field_two.py real
+
+# כמה שווה להקיף את השטח שנחפר: criteria_5.md
+$PY src/outline_test.py dev && $PY src/outline_test.py test && $PY src/outline_test.py real
+
+# אילו שמונה הצעות להראות. הבחירה, על מבני הפיתוח (results/options/notes.md), ואז המבחן (results/options/criteria.md)
+$PY src/options_test.py draw pool 700:0:0 800:2:4 900:0:0 && $PY src/options_test.py score pool
+$PY src/options_test.py draw test 700:0:0 800:2:4 && $PY src/options_test.py test && $PY src/options_test.py after
+
+# איפה כדאי לחפור עוד. הבחירה, על מבני הפיתוח, ואז המבחן (results/next_dig/criteria.md)
+$PY src/next_dig.py draw dev plain_v5_s0_h4+facts_v3_s0@700:160 && $PY src/next_dig.py score dev 160
+$PY src/next_dig.py draw test plain_v5_s0_h4+facts_v3_s0@700:160 && $PY src/next_dig.py score test 160
 ```
 
 הפקודות `real_dig.py`, `field_tune.py`, `field_two.py` ו-`real` צריכות את התוכניות שרשות העתיקות אישרה לפרויקט. הן לא במאגר, ובלעדיהן אי אפשר להריץ אותן.
@@ -91,7 +117,8 @@ PY src/next_dig.py draw test plain_v5_s0_h4+facts_v3_s0@700:160 && PY src/next_d
 | [text_v1](results/text_v1/criteria.md) | אימון נוסף למקרה שיש טקסט בלבד | נכשל, והמודל הישן נשאר |
 | [dig_v3](results/dig_v3/criteria.md) | מה כל שיטה מוסיפה, על 50 מבנים אמיתיים | הדיפוזיה ניצחה את הכלל, את השליפה, את מודל השפה ואת הסבב הקודם. **היא הפסידה לרשת הרגילה.** על תוכניות מדו"חות אמיתיים אף רשת לא ניצחה את הכלל הפשוט |
 | [שתי הרשתות יחד](results/dig_v3/criteria_joint.md) | האם הדיפוזיה טובה יותר כשהיא מתחילה מהניחוש של הרשת הרגילה? | כן, ארבעה מחמישה תנאים עברו. הציון כמו של הרשת הרגילה. בתשובות הגולמיות נמצאו גם יותר חדרים, אבל [אחרי אותו ניקוי לשתיהן](../08_reconstruction/results/straight/criteria_2.md) ההפרש אינו ברור. **נכשל:** ספירת ההסכמה בין ההצעות כבר לא אומרת כמה אפשר לסמוך עליהן, ולכן הסיכוי נלקח מהרשת הרגילה |
-| [המצב של היישום](results/app_v4/criteria_2.md) | אותו מבחן כשידועים רק הקירות שנמצאו, בלי לדעת מה נחפר | שתי הרשתות יחד נכנסו ליישום: 0.525 לעומת 0.431 לרשת הקודמת ו-0.326 לכלל הפשוט. **נכשל:** הן לא מדויקות יותר מהרשת הרגילה לבדה, לא מוצאות יותר חדרים, וקיר שכל שמונה ההצעות מסכימות עליו היה שם רק ב-69% |
+| [המצב של היישום](results/app_v4/criteria_2.md) | אותו מבחן כשידועים הקירות שנמצאו והעובדות, בלי לדעת איזה שטח נחפר | שתי הרשתות יחד נכנסו ליישום: 0.525 לעומת 0.431 לרשת הקודמת ו-0.326 לכלל הפשוט. **נכשל:** הן לא מדויקות יותר מהרשת הרגילה לבדה, לא מוצאות יותר חדרים, וקיר שכל שמונה ההצעות מסכימות עליו היה שם רק ב-69% |
+| [בלי עובדות](src/no_facts.py) | כמה שוות העובדות בשני המבחנים? נמדד אחרי המבחנים, בלי סף | הן מוסיפות לשתי הרשתות יחד 0.090 כשידוע מה נחפר ו-0.071 במצב של היישום. גם בלעדיהן הפער מהכלל הפשוט ברור: 0.140 ו-0.128 |
 | [קירות שבורים](results/app_v4/criteria_3.md) | אימון נוסף על קירות שנראים כמו בחפירות אמיתיות | **נכשל.** על 12 תוכניות אמיתיות זה הוריד את הציון ב-0.049 |
 | [התאמה לתוכניות אמיתיות](results/app_v4/criteria_4.md) | אימון קצר על תוכניות מאושרות, ובחינה על דו"חות שלא השתתפו בו | עזר רק כשידוע מה נחפר: 0.435 לעומת 0.354 לכלל הפשוט. **נכשל:** כשידועים רק הקירות הוא לא עזר, והרשת שכחה חלק ממה שידעה על מבנים שלמים. היא לא נכנסה ליישום |
 | [התאמה לתוכניות אמיתיות, סבב שני](results/app_v4/criteria_6.md) | אותו אימון, ולוקחים רק 60% מהשינוי, כדי שהרשת לא תשכח | השכחה נפתרה: ירידה של 0.010 לכל היותר על מבנים שלמים. **נכשל:** במה שהיישום מראה אין שיפור ברור, 0.331 ל-0.351, והכלל הפשוט מקבל 0.354. היישום נשאר עם הרשת הקודמת |
@@ -104,5 +131,5 @@ PY src/next_dig.py draw test plain_v5_s0_h4+facts_v3_s0@700:160 && PY src/next_d
 ## בדיקות
 
 ```bash
-PY -m pytest tests -q              # בלי כרטיס מסך
+$PY -m pytest tests -q              # בלי כרטיס מסך
 ```

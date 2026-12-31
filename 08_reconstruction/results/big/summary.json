@@ -1,0 +1,43 @@
+{
+ "mosaic:plain_v5_s0_h4+facts_v3_s0@700~2,4,0,16,800": {
+  "buildings": 17,
+  "cases": 51,
+  "table": {
+   "mosaic": {
+    "all": 0.359,
+    "window": 0.293,
+    "hole": 0.342,
+    "squares": 0.442
+   },
+   "whole": {
+    "all": 0.351,
+    "window": 0.291,
+    "hole": 0.34,
+    "squares": 0.423
+   },
+   "extend": {
+    "all": 0.181,
+    "window": 0.131,
+    "hole": 0.127,
+    "squares": 0.284
+   }
+  },
+  "minus_extend": [
+   0.178,
+   0.136,
+   0.22
+  ],
+  "minus_whole": [
+   0.008,
+   0.001,
+   0.014
+  ],
+  "closed": 1.0,
+  "sure_m2": 1512.2,
+  "sure_right": 0.577,
+  "B1": true,
+  "B2": false,
+  "B3": true,
+  "B4": false
+ }
+}
