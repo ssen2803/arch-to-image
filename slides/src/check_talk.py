@@ -223,6 +223,23 @@ def said():
             100 * n["right"]["share"],
             n["right"]["of"],
         )
+    if q := P._load(P._R08 / "loci" / "apart_real.json"):
+        own, far = q["own"], q["other"]
+        here, there = 100 * own["of_report_on_plan"], 100 * own["of_plan_in_report"]
+        yield (
+            'ב-{} תוכניות אמיתיות רק {:.0f}% בממוצע מהמספרים שבדו"ח כתובים גם על התוכנית שלו',
+            own["asked"],
+            here,
+        )
+        yield "רק {:.0f}% בממוצע כתובים גם על התוכנית שלו. לכן המערכת מקבלת היום את שניהם", here
+        yield (
+            '{:.0f}% מהמספרים שבדו"ח כתובים גם על התוכנית שלו, ו-{:.0f}% ממה שעל התוכנית מוזכר בדו"ח. מול דו"ח של חפירה אחרת זה {:.0f}%',
+            here,
+            there,
+            100 * far["of_report_on_plan"],
+        )
+    q = P._load(P._ROOT / "07_plan_measure" / "results" / "compare_summary.json")["summary"]
+    yield "{:.0f}% מהמקומות שהמודל מצא בטקסט כתובים על התוכנית", 100 * q["loci_precision"][0]
     c = P._load(P._R08 / "info_curve" / "results.json")
     yield "בדקתי על {} בתים אמיתיים, בלי תוכנית", c["all"]["n"]
     yield (

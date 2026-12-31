@@ -2,17 +2,21 @@
 
 חלק 1: כמה טעויות בספרה, שנשתלו בדו"חות של תוכניות מלאכותיות, היישום מוצא (loci.apart), וכמה זוגות הוא מראה סתם.
 חלק 2: האם רואים שתוכנית שייכת לחפירה אחרת. הדו"חות המאושרים, ונשמרות רק ספירות.
+ספירה: האם יש בדו"חות מספיק מידות כדי להשוות גם אותן.
     python src/apart_test.py --go      דורש את מודל השפה המקומי
     python src/apart_test.py --real
+    python src/apart_test.py --sizes
 """
 
-import argparse, json, os, random, time
+import argparse, json, os, random, re, time
 from pathlib import Path
 import numpy as np
 import loci, loci_test as lt
 
 R = Path(__file__).resolve().parents[1]
 N, SEED, SLIPS = 24, 9300, 4
+D = r"(\d+(?:\.\d+)?)"
+SIZE = re.compile(rf"{D}\s*(?:m\s*)?[×xX]\s*{D}\s*m\b")
 
 
 def slipped(n, r):
@@ -105,7 +109,37 @@ def crossed(P, T):
     )
 
 
-def real():
+def sized(text):
+    """{מספר של לוקוס: (מידה, מידה)}, כשהדו"ח נותן לו שתי מידות: באותם סוגריים, או כשבמשפט יש רק לוקוס אחד ומידה
+    אחת."""
+    near, loose = {}, {}
+    for s in loci.sentences(text):
+        for o, q in [(near, p) for p in re.findall(r"\([^()]*\)", s)] + [(loose, s)]:
+            N, M = [n for k, n in loci.said(q) if k == "L"], SIZE.findall(q)
+            if len(N) == len(M) == 1:
+                o.setdefault(N[0], tuple(map(float, M[0])))
+    return {**loose, **near}
+
+
+def sizes(texts, P, T, least=1.5):
+    """כמה מקומות מקבלים בדו"ח גם מספר וגם מידות, וכמה מהם כתובים גם על התוכנית. rooms: שתי המידות לפחות least
+    מטרים. texts: כל הדו"חות. P ו-T: כמו ב-crossed."""
+    room = lambda S: {n for n, v in S.items() if min(v) >= least}
+    A, on = [sized(t) for t in texts], [{l["num"] for l in L if l["kind"] in ("L", "")} for _, L in P]
+    B = [sized(T[r]) for r, _ in P]
+    return dict(
+        reports=len(A),
+        places=sum(map(len, A)),
+        rooms=sum(len(room(S)) for S in A),
+        reports_with_rooms=sum(bool(room(S)) for S in A),
+        plans=len(P),
+        on_plan=sum(len(set(S) & o) for S, o in zip(B, on)),
+        rooms_on_plan=sum(len(room(S) & o) for S, o in zip(B, on)),
+    )
+
+
+def approved():
+    """(P, T) של crossed, מהאתרים שהיישום בנה מהדו"חות המאושרים."""
     O = Path(os.environ.get("RECON_SITES") or R.parent / "data/restricted/app_sites")
     load = lambda p: json.loads(p.read_text(encoding="utf-8"))
     P, T = [], {}
@@ -113,13 +147,14 @@ def real():
         r = load(D / "about.json")["title"].split("_fig")[0]
         P.append((r, load(D / "plan.json").get("loci") or [] if (D / "plan.json").exists() else []))
         T[r] = (D / "report_1.txt").read_text(encoding="utf-8")
-    return dict(what='מספרים משותפים לתוכנית ולדו"ח, הדו"חות המאושרים, ספירות בלבד', **crossed(P, T))
+    return P, T
 
 
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("--go", action="store_true")
     a.add_argument("--real", action="store_true")
+    a.add_argument("--sizes", action="store_true")
     a.add_argument("--n", type=int, default=N)
     a.add_argument("--out", default=str(R / "results/loci"))
     a = a.parse_args()
@@ -127,8 +162,16 @@ def main():
     O.mkdir(parents=True, exist_ok=True)
     save = lambda n, s: (O / n).write_text(json.dumps(s, ensure_ascii=False, indent=1), encoding="utf-8")
     if a.real:
-        s = real()
+        s = dict(what='מספרים משותפים לתוכנית ולדו"ח, הדו"חות המאושרים, ספירות בלבד', **crossed(*approved()))
         save("apart_real.json", s)
+        print(json.dumps(s, ensure_ascii=False))
+    if a.sizes:
+        texts = [p.read_text(encoding="utf-8") for p in (R.parent / "data/restricted/approved/texts").glob("*.txt")]
+        s = dict(
+            what='מקומות שהדו"ח נותן להם גם מספר וגם מידות, הדו"חות המאושרים, ספירות בלבד',
+            **sizes(texts, *approved()),
+        )
+        save("sizes.json", s)
         print(json.dumps(s, ensure_ascii=False))
     if a.go:
         C, t = [], time.time()
@@ -145,8 +188,8 @@ def main():
         )
         save("apart.json", s)
         print({k: v for k, v in s.items() if k != "cases"})
-    if not (a.go or a.real):
-        print('--go: חלק 1, דורש את מודל השפה המקומי. --real: חלק 2, הדו"חות המאושרים.')
+    if not (a.go or a.real or a.sizes):
+        print('--go: חלק 1, דורש את מודל השפה המקומי. --real: חלק 2, הדו"חות המאושרים. --sizes: ספירת המידות.')
 
 
 if __name__ == "__main__":

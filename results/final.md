@@ -46,6 +46,19 @@ The rule scores 0.37 in the first test and 0.33 in the second. So on published b
 
 Source: [`dig_v3/no_facts.json`](../06_layout_prior/results/dig_v3/no_facts.json). Measured after the tests, without a pass mark.
 
+## The question of the proposal: do the report and its plan agree?
+
+| Question | Tested on | Result |
+|---|---|---|
+| Does a layout that is read from the text improve the image? | 5 example reports written for the project, 4 images each | In part. More of the reported walls and installations are drawn (recall +0.28), but the image also fills up with walls that nobody reported (overlap, mIoU, −0.12) |
+| Are the places of the report on its plan? | 9 approved reports | **77%** of the places that the language model listed are written on the plan. On plans of other reports 10% |
+| Does the text say where they are? | 7 approved plans | Hardly. A layout from the text was moved as one block to its best place on the plan. Then 51% of its walls lie on something that is built, and 48% when its elements are shuffled first. This test is weak, because half of the layouts had 3 such elements or fewer |
+| How many numbers of places and walls are written in both? | 9 approved plans, with 5 numbers or more in the report and also on the plan | On average **45%** of the numbers in the report are on its plan, and **56%** of those on the plan are in the report. With a report of another excavation 4%. This counts every number in the text, while the second row counts only the places that the language model chose for its layout. The true shares are probably higher: on synthetic plans the reader finds 81% of the numbers |
+
+So the report says what was found, the plan says where, and neither can replace the other. This is why the final system takes both, and why its question became what neither of them shows: the part that was not excavated. ([stage 07](../07_plan_measure/README.md), [interim stage](../results/interim.md), [counts of 31 December](../08_reconstruction/results/loci/notes.md))
+
+**What an editor can do with it.** The app lists the numbers that are written in only one of the two, and pairs that look like one number with a slip of a digit. A difference is not always a mistake: a place may belong to another area or to another plan. I also tried a warning that the plan may be of another excavation. It recognised 68 of 71 wrong pairs of report and plan, but it also warned about 2 of 9 right ones, and I had allowed one in ten. So this warning is not in the app. Sizes are not compared: in 44 approved reports only 22 places have both a number and the size of a room, and one of them was found on a plan. ([criteria](../08_reconstruction/results/loci/criteria_apart.md), [results](../08_reconstruction/results/loci/notes.md))
+
 ## What each input gives
 
 | Input | Whole building | Not excavated |

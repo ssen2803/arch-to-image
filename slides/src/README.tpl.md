@@ -19,6 +19,7 @@ Excavation destroys what it uncovers, and most excavations open only part of a b
 - **Output:** several complete plans of the building, a map of how sure each wall is, a 3D model with a source for every part that can be turned and cut open in the browser, and paintings from a few directions.
 - **Constraints:** the networks cannot move a wall that was found; everything runs on one laptop with a 6 GB GPU, because real reports may not leave the computer; one building at a time, up to 60 m. The networks learned buildings of up to 30 m, so a larger one is completed in overlapping parts, without the facts of the report and without percentages. A plan with several buildings is split and each is completed on its own.
 - **Research question:** can a diffusion model that learned building plans complete a partly excavated building, so that the completion is **right**, says **how sure** it is, and **never changes what was found**?
+- **The question of the proposal** was how close a layout that is read from the text comes to the published plan. [The answer](#the-question-of-the-proposal-do-the-report-and-its-plan-agree) is the reason why the plan is an input here: the report says what was found, and hardly says where.
 
 **The answer in short:**
 
@@ -97,7 +98,7 @@ I did not find a work that joins the text of an excavation report, a partial pla
 
 **From a sentence to a room.** “Three small rooms in a row on the north of it” are three particular rooms of the plan. A program reads from every sentence what it says about a room: its size, shape, number and side of the building, and its relations to other rooms. Then it looks for one assignment that fits all the sentences together, and gives no answer when two fit almost equally well. The app shows the numbered plan, with the name that the report gives to a room, such as L244, and builds the storeys and arches of the report above the rooms that it found.
 
-**The same number in both.** Real reports mostly name a place by its number: L244 is a place (a locus) and W12 is a wall, and the same numbers are written on the plan. The local language model reads the numbers from the plan, and a program joins each one to the sentences of the report that mention it. In the app a click on a number shows these sentences and marks the place on the 3D model. The numbers also float above the model itself, and so do the stairs, cisterns and winepresses that the report mentions. A click there shows the sentence, and what the report does not say and the program assumed, such as the place. When the program did not build something that the report mentions, the table of facts says why.
+**The same number in both.** Real reports mostly name a place by its number: L244 is a place (a locus) and W12 is a wall, and the same numbers are written on the plan. The local language model reads the numbers from the plan, and a program joins each one to the sentences of the report that mention it. In the app a click on a number shows these sentences and marks the place on the 3D model. The numbers also float above the model itself, and so do the stairs, cisterns and winepresses that the report mentions. A click there shows the sentence, and what the report does not say and the program assumed, such as the place. When the program did not build something that the report mentions, the table of facts says why. Below the plan the app also lists [what does not agree](#the-question-of-the-proposal-do-the-report-and-its-plan-agree): numbers that are written in only one of the two, and pairs that differ by one digit and may be the same place.
 
 </details>
 
@@ -262,6 +263,11 @@ If the system knows where it is not sure, it can say where another square would 
 {{ NEXT() }}
 
 {{ LARGE_MD() }}
+### The question of the proposal: do the report and its plan agree?
+
+In the proposal I asked how much a layout that a language model reads from the report improves the generated image, and how close it comes to the published plan.
+
+{{ AGREE_MD(P['object_recall']['llm_minus_text'], PM['conditions']['photo_llm']['minus_text_only']) }}
 ### What each input gives
 
 The same 50 buildings, each with a new excavation that is drawn as a plan and read by the plan reader. First column: how close the whole building is to the real one (F1 of walls within 0.5 m, after the best alignment). Second: wall lines in the part that was not excavated. The facts here are as few as in real reports: the number of rooms, whether there is a court, an estimate of the outer size that is wrong by up to 20%, and one room with its size and its side of the building. They too were computed from the building, and not read from a text. The first row is the score to compare with: the same network with no plan and no facts, measured on 31 December 2026, after the test. It is the mean of four drawings, because without facts there is nothing to choose by. In the second row the drawing that fits the facts best is chosen from 32, so a part of the difference may come from the choice.

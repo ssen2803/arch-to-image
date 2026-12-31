@@ -34,7 +34,7 @@
 <table>
 <tr><td style="width:150px"><b>Goes in</b></td><td>the excavation report (text) and the excavation plan (drawing)</td></tr>
 <tr><td><b>Comes out</b></td><td>several complete plans, how sure each wall is, a 3D model and a painting</td></tr>
-<tr><td><b>For whom</b></td><td>archaeologists who test ideas; museums and sites that show the public what is known and what is not</td></tr>
+<tr><td><b>For whom</b></td><td>archaeologists who test ideas; editors who check a report against its plan; museums that show the public what is known and what is not</td></tr>
 </table>
 <div class="note" style="margin-top:56px"><p class="t-xs mut">Research question</p>
 <p class="t-l" style="margin-top:8px">Can a diffusion model that learned building plans complete a partly excavated building, so that the completion is <b>right</b>, says <b>how sure</b> it is, and <b>never changes what was found</b>?</p></div>
@@ -59,7 +59,7 @@
 <div><p class="t-xs mut">5</p><h3>Paint it</h3><p class="t-xs mut" style="min-height:58px">Stable Diffusion + ControlNet</p>{{ FIG('flow_paint.jpg', 290, 290, 'Painting of the 3D model') }}</div>
 </div>
 <div class="abs" style="left:110px;top:726px;width:1700px;display:grid;grid-template-columns:614px 34px 404px 34px 614px">
-<div style="border-top:10px solid {{ FOUNDC }};padding-top:16px"><h3>Copies and measures</h3><p class="t-s mut">Nothing here is new. The text says what was there, the plan says where. A number that is written in both, such as <b class="lnum">L244</b>, joins a sentence to its room in the 3D model.</p></div><i></i>
+<div style="border-top:10px solid {{ FOUNDC }};padding-top:16px"><h3>Copies and measures</h3><p class="t-s mut">Nothing here is new. The text says what was there, the plan says where. A number that is written in both, such as <b class="lnum">L244</b>, joins a sentence to its room in the 3D model. {{ AGREE(True) }}</p></div><i></i>
 <div style="border-top:10px solid {{ MODELC }};padding-top:16px"><h3>Creates walls</h3><p class="t-s mut">The only station that adds structure. It answers eight times.</p></div><i></i>
 <div style="border-top:10px solid {{ RULEC }};padding-top:16px"><h3>Applies rules, then adds looks</h3><p class="t-s mut">Heights, roofs and stairs follow a sheet for the chosen period. The painter changes light and texture, not walls.</p></div>
 </div>
@@ -221,14 +221,14 @@
 <div style="margin-top:24px">{{ INPUTS(w=830) }}</div>
 <p class="t-xs mut" style="margin-top:12px">{{ INPUTSCAP() }} F1 of wall lines or cells within 0.5 m, after the best alignment.</p>
 <div class="note" style="margin-top:40px"><p class="t-s"><b>On real descriptions, text alone failed.</b> For 11 houses that Butler described in 1920, the plan built from his words was no closer to the right house than to the others: rank {{ R08('real_text/test.json', 'summary/pct') }}, chance 0.50, my pass mark 0.70.</p></div>
-<p class="t-s mut" style="margin-top:28px">So the app asks for the plan, or at least for outer dimensions. Without them it says: illustration only.</p>
+<p class="t-s mut" style="margin-top:28px"><b>In real reports the two overlap only in part.</b> {{ AGREE() }}</p>
 </div>
 <div class="abs" style="left:1020px;top:186px;width:790px;display:grid;grid-template-columns:96px 337px 337px;gap:12px 10px;align-items:center">
 <span></span><h4>built from the words only</h4><h4>drawn by the same archaeologist</h4>
 {{ ''.join(f'<p class="t-xs mut">{t}</p><div style="border:1.5px solid #B5C4BF">{FIG("words_" + str(i) + "_text.png", 334, 203)}</div><div style="border:1.5px solid #B5C4BF">{FIG("words_" + str(i) + "_real.png", 334, 203)}</div>' for i, t in enumerate(('best', 'median', 'worst'))) }}
 </div>
 <p class="src">Houses at Serjilla, Dalloza and Ruweha. H. C. Butler, Syria, Division II, Section B (Leiden 1920) and Architecture and other arts (New York 1903), public domain.</p>
-<aside>If I am asked what each input gives. The facts here are as few as in a real report, but I computed them from the building. With these facts alone the building has the right rooms, but not in the right places. With the plan it gets much closer, and with both it is best. The facts help even in the part that was not excavated: from {{ R08('plan_input/results_2.json', 'summary/hidden/plan') }} to {{ R08('plan_input/results_2.json', 'summary/hidden/both') }}. I also tested this on real descriptions, by Howard Crosby Butler, who described houses in words and also drew them. There the text alone failed: the plan built from his words was no closer to the right house than to any other house. Reports say what was found, and rarely say where. This failure changed the product. The app now asks for the plan or for the dimensions, and if it gets neither, it labels the result as an illustration.</aside>
+<aside>If I am asked what each input gives, or what happened to the question of my proposal. There I asked how close a layout from the text alone comes to the published plan. The answer is that the text names the places and hardly says where they are, and that only about half of the numbers are written in both. This is why the plan became an input. The facts here are as few as in a real report, but I computed them from the building. With these facts alone the building has the right rooms, but not in the right places. With the plan it gets much closer, and with both it is best. The facts help even in the part that was not excavated: from {{ R08('plan_input/results_2.json', 'summary/hidden/plan') }} to {{ R08('plan_input/results_2.json', 'summary/hidden/both') }}. I also tested this on real descriptions, by Howard Crosby Butler, who described houses in words and also drew them. There the text alone failed: the plan built from his words was no closer to the right house than to any other house. Reports say what was found, and rarely say where. This failure changed the product. The app now asks for the plan or for the dimensions, and if it gets neither, it labels the result as an illustration.</aside>
 </section>
 
 <section class="slide extra" data-id="quarter">

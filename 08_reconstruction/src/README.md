@@ -58,6 +58,7 @@
 
 | קובץ | |
 |---|---|
+| [`apart_test.py`](apart_test.py) | מה לא מסכים בין הדו"ח לתוכנית. הקריטריונים: [loci/criteria_apart.md](../results/loci/criteria_apart.md). |
 | [`big_test.py`](big_test.py) | מבנים אמיתיים שגדולים מהרשת של המודל (יותר מ-29.5 מ' ועד 60 מ'). הקריטריונים נרשמו מראש: [big/criteria.md](../results/big/criteria.md) |
 | [`clean_test.py`](clean_test.py) | מה הדיפוזיה מוסיפה אחרי אותו ניקוי שהיישום עושה לכל הצעה (straight.py). קריטריונים: [straight/criteria_2.md](../results/straight/criteria_2.md) |
 | [`closeness.py`](closeness.py) | כמה התוכנית קרובה לבית האמיתי: F1 של קירות (סובלנות 0.5 מ') אחרי יישור זווית והזזה. בסיס: אותו חישוב מול בית אמיתי אחר. |

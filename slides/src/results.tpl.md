@@ -26,6 +26,9 @@ Source: [`app_v4/results_2.json`](06_layout_prior/results/app_v4/results_2.json)
 
 Source: [`dig_v3/no_facts.json`](06_layout_prior/results/dig_v3/no_facts.json). Measured after the tests, without a pass mark.
 
+## The question of the proposal: do the report and its plan agree?
+
+{{ AGREE_MD(P['object_recall']['llm_minus_text'], PM['conditions']['photo_llm']['minus_text_only']) }}
 ## What each input gives
 
 | Input | Whole building | Not excavated |

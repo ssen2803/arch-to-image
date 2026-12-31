@@ -105,6 +105,18 @@ def test_every_plan_is_compared_with_every_report():
     assert s["criteria"] == {"X-3": False, "X-4": True}  # אזהרה אחת על שתי תוכניות היא יותר מעשירית
 
 
+def test_which_places_have_a_number_and_a_size():
+    t = (
+        "A room (L105; 3.2 × 3.5 m) and a pit (L107; 0.6 x 0.8 m) were found near W12 (2 × 3 m). "
+        "L110 was 4 m × 5 m. L111 and L112 measured 2 × 2 m. L113 was 1.2 m deep."
+    )
+    assert at.sized(t) == {"105": (3.2, 3.5), "107": (0.6, 0.8), "110": (4.0, 5.0)}
+    s = at.sizes(
+        [t, "L1 was a pit."], [("a", on("L105", "107", "W110")), ("b", on("L1"))], dict(a=t, b="L1 was a pit.")
+    )
+    assert s == dict(reports=2, places=3, rooms=2, reports_with_rooms=1, plans=2, on_plan=2, rooms_on_plan=1)
+
+
 def test_what_the_app_says_about_the_differences():
     import export, labels
 

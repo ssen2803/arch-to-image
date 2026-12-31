@@ -359,16 +359,12 @@ def _field():
 
 def PROVEN():
     """The later tests for which git proves that the pass marks came before the results."""
-    q = ["the one on larger buildings"]
+    q = ["the one on larger buildings", "the comparison of a report with its plan"]
     if _load(_DIG.with_name("second_seed.json")):
         q.append("the second training")
     if _OWN:
         q.append("the percentages without facts")
-    return (
-        "one later test only, " + q[0]
-        if len(q) == 1
-        else f"{('two', 'three')[len(q) - 2]} later tests only: " + (", ".join(q[:-1]) + " and " + q[-1])
-    )
+    return f"{('two', 'three', 'four')[len(q) - 2]} later tests only: " + ", ".join(q[:-1]) + " and " + q[-1]
 
 
 def own():
@@ -504,6 +500,21 @@ def INPUTS(w=760):
             ("plan and facts", s.get("both"), MODELC),
         ],
         w=w,
+    )
+
+
+def AGREE(short=False):
+    """How much a report and its own plan say the same: counts on the approved plans (loci/apart_real.json)."""
+    q = _load(_R08 / "loci" / "apart_real.json")
+    if not q:
+        MISSING.append("loci/apart_real.json")
+        return ""
+    a, b, p = q["own"], q["other"], lambda v: f"{100 * v:.0f}%"
+    if short:
+        return f"On {a['asked']} real plans, that is {p(a['of_report_on_plan'])} of the report’s numbers."
+    return (
+        f"On {a['asked']} real plans, {p(a['of_report_on_plan'])} of the numbers in the report are also on its plan, and {p(a['of_plan_in_report'])} the other way round. "
+        f"With the report of another excavation it is {p(b['of_report_on_plan'])}. The app lists what is written in only one of the two."
     )
 
 

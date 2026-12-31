@@ -438,7 +438,8 @@ def ORDER():
     """What git can prove about 'written before the run': the tests whose criteria were saved earlier than their
     results, and what is only my word."""
     t = [
-        "the [larger buildings](08_reconstruction/results/big/criteria.md): the criteria were saved in the evening and the results came the next day"
+        "the [larger buildings](08_reconstruction/results/big/criteria.md): the criteria were saved in the evening and the results came the next day",
+        "the [comparison of a report with its plan](08_reconstruction/results/loci/criteria_apart.md): the criteria were saved before the code, and the code before the run",
     ]
     if _load(_SEED2):
         t.append(
@@ -448,7 +449,7 @@ def ORDER():
         t.append(
             "the [percentages without facts](08_reconstruction/results/place/criteria_bare.md): both the criteria and the code were saved before the run"
         )
-    n = {1: "one test", 2: "two tests", 3: "three tests"}[len(t)]
+    n = {2: "two tests", 3: "three tests", 4: "four tests"}[len(t)]
     return (
         f"Git can prove this order for {n} only: {'; '.join(t)}. "
         "The criteria of [how much the text must say](08_reconstruction/results/info_curve/criteria.md) were saved when a part of its runs was already done, and those of the other tests together with their results. There the reader has only my word and the dates inside the files."
@@ -457,8 +458,8 @@ def ORDER():
 
 def ORDER_SHORT():
     """The same for the notes of the release, without the names of the tests."""
-    n = 1 + bool(_load(_SEED2)) + bool(F._OWN)
-    word = {1: "one test", 2: "two tests", 3: "three tests"}[n]
+    n = 2 + bool(_load(_SEED2)) + bool(F._OWN)
+    word = {2: "two tests", 3: "three tests", 4: "four tests"}[n]
     return f"Git can prove for {word} that the pass marks came before the results. For the others there is my word, and the dates inside the files."
 
 
@@ -1250,6 +1251,64 @@ def WORDS_MD():
     )
 
 
+# the question of the proposal: do the report and its plan agree. Stage 07 (14 December), and the test of 31 December
+_S07 = _ROOT / "07_plan_measure" / "results"
+_AGREE, _SLIPS, _SIZES = (_load(F._R08 / "loci" / f"{n}.json") for n in ("apart_real", "apart", "sizes"))
+
+
+def _slips():
+    """What the test with planted slips showed. Empty until it has run."""
+    if not _SLIPS:
+        F.MISSING.append("loci/apart.json")
+        return ""
+    f, e, c = _SLIPS["found"], _SLIPS["extra"], _SLIPS["criteria"]
+    mark = lambda ok: "passed" if ok else "**failed**"  # noqa: E731
+    return (
+        f"In the reports of {_SLIPS['plans']} synthetic plans I planted {f['of']} slips of one digit. The app found **{100 * f['share']:.0f}%** of them (pass mark 65%: {mark(c['X-1'])}), "
+        f"and showed {e['mean']:.1f} wrong pairs per plan (at most 2 allowed: {mark(c['X-2'])}). "
+    )
+
+
+def AGREE_MD(recall, miou):
+    """recall, miou: the layout from the text minus the text alone, in the pilot of the interim stage."""
+    if not _AGREE:
+        F.MISSING.append("loci/apart_real.json")
+        return ""
+    c, a, b = _load(_S07 / "compare_summary.json")["summary"], _AGREE["own"], _AGREE["other"]
+    p = lambda v: f"{100 * v:.0f}%"  # noqa: E731
+    rows = (
+        (
+            "Does a layout that is read from the text improve the image?",
+            "5 example reports written for the project, 4 images each",
+            f"In part. More of the reported walls and installations are drawn (recall {recall:+.2f}), but the image also fills up with walls that nobody reported (overlap, mIoU, {miou:+.2f})".replace(
+                "-", "\u2212"
+            ),
+        ),
+        (
+            "Are the places of the report on its plan?",
+            f"{c['loci_precision'][1]} approved reports",
+            f"**{p(c['loci_precision'][0])}** of the places that the language model listed are written on the plan. On plans of other reports {p(c['loci_precision_other_reports'][0])}",
+        ),
+        (
+            "Does the text say where they are?",
+            f"{c['precision'][1]} approved plans",
+            f"Hardly. A layout from the text was moved as one block to its best place on the plan. Then {p(c['precision'][0])} of its walls lie on something that is built, and {p(c['shuffle_mean'][0])} when its elements are shuffled first. This test is weak, because half of the layouts had {c['n_built_median']:.0f} such elements or fewer",
+        ),
+        (
+            "How many numbers of places and walls are written in both?",
+            f"{a['asked']} approved plans, with 5 numbers or more in the report and also on the plan",
+            f"On average **{p(a['of_report_on_plan'])}** of the numbers in the report are on its plan, and **{p(a['of_plan_in_report'])}** of those on the plan are in the report. With a report of another excavation {p(b['of_report_on_plan'])}. This counts every number in the text, while the second row counts only the places that the language model chose for its layout. The true shares are probably higher: on synthetic plans the reader finds {p(_load(F._R08 / 'loci' / 'test.json')['found']['share'])} of the numbers",
+        ),
+    )
+    return (
+        "| Question | Tested on | Result |\n|---|---|---|\n" + _md(rows) + "\n\n"
+        "So the report says what was found, the plan says where, and neither can replace the other. This is why the final system takes both, and why its question became what neither of them shows: the part that was not excavated. ([stage 07](07_plan_measure/README.md), [interim stage](results/interim.md), [counts of 31 December](08_reconstruction/results/loci/notes.md))\n\n"
+        "**What an editor can do with it.** The app lists the numbers that are written in only one of the two, and pairs that look like one number with a slip of a digit. "
+        + _slips()
+        + f"A difference is not always a mistake: a place may belong to another area or to another plan. I also tried a warning that the plan may be of another excavation. It recognised {b['warned']} of {b['asked']} wrong pairs of report and plan, but it also warned about {a['warned']} of {a['asked']} right ones, and I had allowed one in ten. So this warning is not in the app. Sizes are not compared: in {_SIZES['reports']} approved reports only {_SIZES['rooms']} places have both a number and the size of a room, and {('none', 'one', 'two', 'three')[_SIZES['rooms_on_plan']]} of them was found on a plan. ([criteria](08_reconstruction/results/loci/criteria_apart.md), [results](08_reconstruction/results/loci/notes.md))\n"
+    )
+
+
 def NUMBERS_MD():
     """The same number in the report and on the plan: the registered test, as one item of the list. Empty
     until it has run."""
@@ -1585,6 +1644,29 @@ def HISTORY(part):
                 )
             ]
             if wo
+            else []
+        ),
+        *(
+            [
+                (
+                    r8("loci/criteria_apart.md", "What does not agree between a report and its plan?"),
+                    (
+                        f"slips of one digit planted in the reports of {_SLIPS['plans']} synthetic plans; and "
+                        if _SLIPS
+                        else ""
+                    )
+                    + f"{_AGREE['plans']} approved plans, each with its own report and with those of other excavations, counts only",
+                    (
+                        f"{100 * _SLIPS['found']['share']:.0f}% of the slips found, {_SLIPS['extra']['mean']:.1f} wrong pairs per plan; "
+                        if _SLIPS
+                        else ""
+                    )
+                    + f"“this may be the plan of another excavation” was right for {_AGREE['other']['warned']} of {_AGREE['other']['asked']} wrong pairs and false for {_AGREE['own']['warned']} of {_AGREE['own']['asked']} right ones",
+                    _which({**(_SLIPS or {}).get("criteria", {}), **_AGREE["criteria"]}),
+                    "the app lists the differences, without that warning",
+                )
+            ]
+            if _AGREE
             else []
         ),
         *(
