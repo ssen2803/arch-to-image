@@ -129,9 +129,11 @@ def follows():
     return passed("near.json", "Y-1", "Y-2")
 
 
-def planted():
-    """כמה מהטעויות שנשתלו בדו"חות של תוכניות מלאכותיות slips מוצא (apart_test.py --go2)."""
-    return passed("apart_2.json", "X-6", "X-7")
+def trusted():
+    """כמה אפשר לסמוך על slips (apart_test.py). found: מה היה נמצא במספור של real תוכניות אמיתיות. extra: כמה שורות
+    מיותרות היו לתוכנית במבחן על made תוכניות מלאכותיות. ריק כשאחד מהם לא רץ, או כשהמבחן לא עבר."""
+    a, b = passed("apart_2.json", "X-6", "X-7"), passed("slips_real.json")
+    return dict(found=b["found"], real=b["plans"], extra=a["extra"]["mean"], made=a["plans"]) if a and b else {}
 
 
 def apart(L, texts, most=6):

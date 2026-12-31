@@ -184,12 +184,12 @@ def test_what_was_measured_about_one_sentence_is_the_saved_result():
 def test_how_far_a_hint_can_be_trusted_is_written_beside_it(monkeypatch):
     import export, labels
 
-    saved = loci.planted()
-    assert saved["plans"] == 24 and saved["found"]["share"] >= 0.65 and saved["extra"]["mean"] <= 2
-    monkeypatch.setattr(loci, "planted", lambda: dict(plans=24, found=dict(share=0.81), extra=dict(mean=1.44)))
+    saved = loci.trusted()
+    assert saved["made"] == 24 and saved["extra"] <= 2 and saved["real"] >= 9 and 0.5 < saved["found"] < 1
+    monkeypatch.setattr(loci, "trusted", lambda: dict(found=0.81, real=9, extra=1.4375, made=24))
     a = labels.apart(loci.apart(on("L101", "L102", "W39"), ["L103 was a pit. W7 was thick."]))
     assert a["slips"] == [dict(report="L103", plan=["L101", "L102"])]
-    assert all(t in a["slipsay"] for t in ("24 תוכניות מלאכותיות", "81%", "1.4 שורות מיותרות"))
+    assert all(t in a["slipsay"] for t in ("9 תוכניות אמיתיות", "81%", "24 תוכניות מלאכותיות", "1.44 שורות מיותרות"))
     h = export.apart(a)
     assert '<b>L103</b> בדו"ח, <b>L101</b> או <b>L102</b> על התוכנית' in h and h.count("רק רמז לבדיקה") == 1
     a = labels.apart(loci.apart(on("L101"), ["L777 was a pit."]))  # אין רמז, ולכן גם אין מה להסביר
@@ -218,3 +218,4 @@ def test_what_the_app_says_about_the_differences():
     # אין מספרים על התוכנית: אין מה להשוות. אין מספרים בכלל: לא כתוב כלום
     assert "אי אפשר להשוות" in say([], "L1 was a pit.")["say"] and say([], "A pit was found.")["say"] == ""
     assert "בלי אות" not in say(on("L5"), "L5 was a pit.")["say"]
+    assert 'רק בדו"ח: אף מספר. רק על התוכנית: אף מספר.' in say(on("L5"), "L5 was a pit.")["say"]

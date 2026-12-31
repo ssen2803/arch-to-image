@@ -444,20 +444,20 @@ def apart(q):
     import loci
 
     P = [p for p in q["plan"] if not p["name"].isdigit()]
-    bare, f, s = len(q["plan"]) - len(P), loci.follows(), loci.planted() if q["slips"] else {}
+    bare, f, s = len(q["plan"]) - len(P), loci.follows(), loci.trusted() if q["slips"] else {}
     slipsay = beside = ""
     if s:
         slipsay = (
-            'מספרים קרובים הם לפעמים שני מקומות שונים, ולכן זה רק רמז לבדיקה. במבחן נשתלו טעויות בדו"חות של '
-            f"{s['plans']} תוכניות מלאכותיות: ב-{100 * s['found']['share']:.0f}% מהן המספר הנכון היה בשורה כזאת, ובכל תוכנית "
-            f"היו בממוצע גם {s['extra']['mean']:.1f} שורות מיותרות."
+            "מספרים קרובים הם לפעמים שני מקומות שונים, ולכן זה רק רמז לבדיקה. "
+            f"במספור של {s['real']} תוכניות אמיתיות, שורה כזאת הייתה מראה את המספר הנכון ב-{100 * s['found']:.0f}% מהטעויות האפשריות בספרה אחת. "
+            f"במבחן על {s['made']} תוכניות מלאכותיות היו בממוצע גם {s['extra']:.3g} שורות מיותרות לתוכנית."
         )
     if f and any(r["near"] for r in q["report"]):
         beside = (
             "ליד המספר כתוב מי מוזכר איתו באותו משפט ונמצא על התוכנית. כדאי לחפש אותו לידם: "
             f"ב-{f['plans']} תוכניות אמיתיות, המרחק בין שני מספרים של אותו משפט היה בממוצע {f['ratio']:.2f} מהמרחק בין מספרים אחרים."
         )
-    n = lambda k: "מספר אחד" if k == 1 else f"{k} מספרים"
+    n = lambda k: {0: "אף מספר", 1: "מספר אחד"}.get(k, f"{k} מספרים")
     if not q["both"] + len(q["plan"]):
         say = f'בדו"ח מוזכרים {n(len(q["report"]))}, אבל על התוכנית לא נקרא אף מספר. לכן אי אפשר להשוות ביניהם.'
         return dict(q, say=say if q["report"] else "", plan=P, beside=beside, slipsay=slipsay)
