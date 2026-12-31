@@ -19,7 +19,7 @@
 - **אימון:** 32,000 תוכניות שמחולל מצייר לפי כללים, 8,000 לכל סוג: בית רומי, בית ביזנטי, כנסייה ובית אסלאמי קדום ([`groups_data.py`](src/groups_data.py), [`facts2_data.py`](src/facts2_data.py)). מידות הבתים הביזנטיים נמדדו בשבטה, בלי הגושים ששמורים למבחן ([`byz_house.py`](src/byz_house.py)).
 - **מבחן:** 50 מבנים אמיתיים שהמרנו לגאומטריה: שבטה 16, אום אל-ג'ימאל 19, פומפיי 11, ירדן 4. ההמרה: [`shivta_plan.py`](src/shivta_plan.py), [`butler_plans.py`](src/butler_plans.py), [`pompeii_osm.py`](src/pompeii_osm.py), [`jordan_cairo.py`](src/jordan_cairo.py).
 - **פיתוח:** 42 מבנים אחרים מאותם מקורות.
-- **גילוי נאות:** סבב האימון הראשון השתמש גם ב-38 מבנים אחרים מפומפיי וב-6 בתים מפוסטאט. את תוכניות המבחן ראיתי לפני שהמחולל הושלם, ולכן המבחן נפרד אבל לא עיוור.
+- **גילוי נאות:** הצעד הראשון של האימון השתמש גם ב-44 מבנים אמיתיים: 38 מפומפיי ו-6 בתים מפוסטאט. אף אחד מהם לא נמצא במבחן, אבל 22 מהם נמצאים בין 42 מבני הפיתוח. את תוכניות המבחן ראיתי לפני שהמחולל הושלם, ולכן המבחן נפרד אבל לא עיוור.
 
 הספרים הסרוקים והגאומטריה שהומרה מהם נשארים ב-`data/external`, שלא נכנסת לגיט.
 
@@ -52,7 +52,7 @@
 PY=../.venv/Scripts/python
 
 # בחירת העותק, על מבני הפיתוח
-$PY src/dev_dig.py facts_v3_s0 facts_v3_s0_h1 facts_v3_s0_h2 facts_v3_s0_h3 && $PY src/dev_dig.py choose
+$PY src/dev_dig.py facts_v2_s0 facts_v3_s0 facts_v3_s0_h1 facts_v3_s0_h2 facts_v3_s0_h3 && $PY src/dev_dig.py choose
 
 # המבחן הראשי, על 50 מבנים
 $PY src/eval_dig.py extend nearest regress before diffusion && $PY src/eval_dig.py llm

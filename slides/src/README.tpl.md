@@ -165,7 +165,7 @@ The detector of invented writing learns in three minutes from my own paintings, 
 cd 06_layout_prior && PY=../.venv/Scripts/python
 
 # which checkpoint, on the development buildings
-$PY src/dev_dig.py facts_v3_s0 facts_v3_s0_h1 facts_v3_s0_h2 facts_v3_s0_h3 && $PY src/dev_dig.py choose
+$PY src/dev_dig.py facts_v2_s0 facts_v3_s0 facts_v3_s0_h1 facts_v3_s0_h2 facts_v3_s0_h3 && $PY src/dev_dig.py choose
 
 # the main test on 50 buildings
 $PY src/eval_dig.py extend nearest regress before diffusion && $PY src/eval_dig.py llm
