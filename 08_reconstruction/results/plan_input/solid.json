@@ -1,0 +1,166 @@
+{
+ "ok": false,
+ "within_one_step": true,
+ "rows": [
+  {
+   "name": "b5_90",
+   "dug": 883,
+   "kept2d": true,
+   "marked": 883,
+   "wrong": 138,
+   "beyond": 0,
+   "wall3d": 1771,
+   "plan": 1618
+  },
+  {
+   "name": "b9_76",
+   "dug": 539,
+   "kept2d": true,
+   "marked": 539,
+   "wrong": 82,
+   "beyond": 0,
+   "wall3d": 1589,
+   "plan": 1489
+  },
+  {
+   "name": "b9_107",
+   "dug": 629,
+   "kept2d": true,
+   "marked": 629,
+   "wrong": 92,
+   "beyond": 0,
+   "wall3d": 1758,
+   "plan": 1647
+  },
+  {
+   "name": "b9_110",
+   "dug": 430,
+   "kept2d": true,
+   "marked": 430,
+   "wrong": 82,
+   "beyond": 0,
+   "wall3d": 1082,
+   "plan": 985
+  },
+  {
+   "name": "b9_102",
+   "dug": 701,
+   "kept2d": true,
+   "marked": 701,
+   "wrong": 92,
+   "beyond": 0,
+   "wall3d": 1621,
+   "plan": 1487
+  },
+  {
+   "name": "b10_78",
+   "dug": 473,
+   "kept2d": true,
+   "marked": 473,
+   "wrong": 98,
+   "beyond": 0,
+   "wall3d": 1768,
+   "plan": 1564
+  },
+  {
+   "name": "b10_88",
+   "dug": 693,
+   "kept2d": true,
+   "marked": 693,
+   "wrong": 89,
+   "beyond": 0,
+   "wall3d": 1909,
+   "plan": 1729
+  },
+  {
+   "name": "b10_93",
+   "dug": 515,
+   "kept2d": true,
+   "marked": 515,
+   "wrong": 42,
+   "beyond": 0,
+   "wall3d": 1865,
+   "plan": 1752
+  },
+  {
+   "name": "b10_85",
+   "dug": 544,
+   "kept2d": true,
+   "marked": 544,
+   "wrong": 99,
+   "beyond": 0,
+   "wall3d": 1451,
+   "plan": 1316
+  },
+  {
+   "name": "b10_114",
+   "dug": 480,
+   "kept2d": true,
+   "marked": 480,
+   "wrong": 89,
+   "beyond": 0,
+   "wall3d": 1544,
+   "plan": 1386
+  },
+  {
+   "name": "b18_92",
+   "dug": 690,
+   "kept2d": true,
+   "marked": 690,
+   "wrong": 79,
+   "beyond": 0,
+   "wall3d": 1893,
+   "plan": 1712
+  },
+  {
+   "name": "b25_81",
+   "dug": 711,
+   "kept2d": true,
+   "marked": 711,
+   "wrong": 67,
+   "beyond": 0,
+   "wall3d": 1766,
+   "plan": 1671
+  },
+  {
+   "name": "b27_83",
+   "dug": 577,
+   "kept2d": true,
+   "marked": 577,
+   "wrong": 85,
+   "beyond": 0,
+   "wall3d": 1827,
+   "plan": 1722
+  },
+  {
+   "name": "b27_41",
+   "dug": 937,
+   "kept2d": true,
+   "marked": 937,
+   "wrong": 117,
+   "beyond": 0,
+   "wall3d": 2335,
+   "plan": 2146
+  },
+  {
+   "name": "b27_51",
+   "dug": 835,
+   "kept2d": true,
+   "marked": 835,
+   "wrong": 77,
+   "beyond": 0,
+   "wall3d": 1961,
+   "plan": 1876
+  },
+  {
+   "name": "b27_45",
+   "dug": 811,
+   "kept2d": true,
+   "marked": 811,
+   "wrong": 86,
+   "beyond": 0,
+   "wall3d": 1750,
+   "plan": 1668
+  }
+ ]
+}

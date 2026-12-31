@@ -1,0 +1,30 @@
+09:41:12 start plain_v5_s0 from plain_v4_s0 N=160 bs=32 top=1000
+09:46:13 step 1000 loss 0.0528 place 0.205 (5.0 min)
+09:51:00 step 2000 loss 0.0491 place 0.203 (9.8 min)
+09:55:46 step 3000 loss 0.0487 place 0.204 (14.6 min)
+10:00:32 step 4000 loss 0.0475 place 0.202 (19.3 min)
+10:05:16 step 5000 loss 0.0476 place 0.201 (24.1 min)
+10:10:03 step 6000 loss 0.0475 place 0.200 (28.8 min)
+10:11:12 kept part 1
+10:15:00 step 7000 loss 0.0471 place 0.198 (33.8 min)
+10:19:49 step 8000 loss 0.0468 place 0.200 (38.6 min)
+10:24:43 step 9000 loss 0.0465 place 0.198 (43.5 min)
+10:29:46 step 10000 loss 0.0463 place 0.198 (48.6 min)
+10:34:34 step 11000 loss 0.0467 place 0.200 (53.4 min)
+10:39:19 step 12000 loss 0.0458 place 0.196 (58.1 min)
+10:41:12 kept part 2
+10:44:13 step 13000 loss 0.0461 place 0.198 (63.0 min)
+10:48:55 step 14000 loss 0.0459 place 0.196 (67.7 min)
+10:53:45 step 15000 loss 0.0459 place 0.197 (72.5 min)
+10:58:32 step 16000 loss 0.0454 place 0.198 (77.3 min)
+11:03:19 step 17000 loss 0.0458 place 0.198 (82.1 min)
+11:08:02 step 18000 loss 0.0455 place 0.195 (86.8 min)
+11:11:12 kept part 3
+11:12:46 step 19000 loss 0.0457 place 0.195 (91.6 min)
+11:17:36 step 20000 loss 0.0446 place 0.193 (96.4 min)
+11:22:25 step 21000 loss 0.0445 place 0.191 (101.2 min)
+11:27:16 step 22000 loss 0.0439 place 0.191 (106.1 min)
+11:32:04 step 23000 loss 0.0431 place 0.187 (110.9 min)
+11:37:04 step 24000 loss 0.0427 place 0.184 (115.9 min)
+11:41:13 kept part 4
+11:41:13 done 24880 steps 120.0 min

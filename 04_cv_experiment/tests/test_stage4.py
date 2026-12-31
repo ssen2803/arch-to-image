@@ -14,7 +14,13 @@ from compositions import composition_tags  # noqa: E402
 from convert_annotations import color_table, convert  # noqa: E402
 from datasets import boundary_ignore, drop_blank_images, filter_rows, is_blank_image, split_by_layout  # noqa: E402
 from metrics import (  # noqa: E402
-    agreement, bootstrap_miou, coarsen_labels, confusion, iou_from_confusion, miou, paired_bootstrap_delta,
+    agreement,
+    bootstrap_miou,
+    coarsen_labels,
+    confusion,
+    iou_from_confusion,
+    miou,
+    paired_bootstrap_delta,
 )
 from synth_layouts import generate_layout  # noqa: E402
 
@@ -24,6 +30,7 @@ BG, FLOOR, WALL, INST, PIT = 0, 1, 2, 3, 4
 
 
 # ------------------------------------------------------------ מדדים
+
 
 def test_perfect_prediction_miou_is_one():
     gt = np.random.default_rng(0).integers(0, 5, (32, 32)).astype(np.uint8)
@@ -77,11 +84,12 @@ def test_bootstrap_ci_contains_point_and_paired_delta_sign():
 
 # ------------------------------------------------------------ זליגת תוויות (מקרה קצה 1)
 
+
 def test_boundary_ignore_band():
     lab = np.zeros((20, 20), np.uint8)
     lab[:, 10:] = WALL
     out = boundary_ignore(lab, 2)
-    assert (out[:, 8:12] == IGNORE).all()            # רצועה של 2 פיקסלים לכל צד
+    assert (out[:, 8:12] == IGNORE).all()  # רצועה של 2 פיקסלים לכל צד
     assert (out[:, :7] == BG).all() and (out[:, 13:] == WALL).all()
 
 
@@ -92,16 +100,17 @@ def test_filter_rows_thresholds():
 
 def test_is_blank_image():
     rng = np.random.default_rng(0)
-    assert is_blank_image(np.zeros((64, 64, 3), np.uint8))                    # שחורה (מסנן הבטיחות)
-    assert is_blank_image(np.full((64, 64, 3), 128, np.uint8))                # אחידה
+    assert is_blank_image(np.zeros((64, 64, 3), np.uint8))  # שחורה (מסנן הבטיחות)
+    assert is_blank_image(np.full((64, 64, 3), 128, np.uint8))  # אחידה
     assert not is_blank_image(rng.integers(0, 255, (64, 64, 3)).astype(np.uint8))
-    dark = rng.integers(0, 40, (64, 64)).astype(np.uint8)                     # כהה אבל עם תוכן
+    dark = rng.integers(0, 40, (64, 64)).astype(np.uint8)  # כהה אבל עם תוכן
     assert not is_blank_image(dark)
 
 
 def test_drop_blank_images_and_remove_blank(tmp_path):
     from PIL import Image
     import csv
+
     (tmp_path / "images").mkdir()
     rng = np.random.default_rng(1)
     Image.fromarray(np.zeros((32, 32, 3), np.uint8)).save(tmp_path / "images" / "a_s0.png")
@@ -112,6 +121,7 @@ def test_drop_blank_images_and_remove_blank(tmp_path):
     assert [r["image"] for r in dropped] == ["images/a_s0.png"]
 
     from build_synthetic import FIELDS, remove_blank
+
     with open(tmp_path / "manifest.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=FIELDS)
         w.writeheader()
@@ -132,6 +142,7 @@ def test_split_by_layout_has_no_leakage():
 
 # ------------------------------------------------------------ קומפוזיציות (מקרה קצה 4)
 
+
 def _scene():
     lab = np.zeros((128, 128), np.uint8)
     lab[20:100, 20:100] = FLOOR
@@ -150,13 +161,14 @@ def test_pit_in_floor_vs_open():
 def test_directional_wall_pit_tags():
     lab = np.zeros((128, 128), np.uint8)
     lab[40:52, 40:52] = PIT
-    lab[70:78, 20:100] = WALL           # מתחת לבור בתמונה = מדרום (בתמונה מיושרת לצפון)
+    lab[70:78, 20:100] = WALL  # מתחת לבור בתמונה = מדרום (בתמונה מיושרת לצפון)
     t = composition_tags(lab)
     assert "wall_south_of_pit" in t and "wall_north_of_pit" not in t
     assert "wall_north_of_pit" in composition_tags(np.flipud(lab).copy())  # היפוך אנכי הופך את התגית
 
 
 # ------------------------------------------------------------ נתונים סינתטיים
+
 
 def test_synthetic_layouts_valid_and_deterministic():
     for s in range(40):
@@ -169,20 +181,23 @@ def test_synthetic_pool_contains_each_composition():
     """כדי שאפשר יהיה להוציא כל קומפוזיציה מהאימון ולבחון עליה, היא חייבת להופיע במאגר."""
     from render_layout import render_seg
     from mapping import project_labels_from_rgb
+
     seen = set()
     for s in range(120):
-        seen |= composition_tags(project_labels_from_rgb(np.array(render_seg(generate_layout(s), 256))),
-                                 min_area=16, near_px=32)
+        seen |= composition_tags(
+            project_labels_from_rgb(np.array(render_seg(generate_layout(s), 256))), min_area=16, near_px=32
+        )
     assert {"pit_in_floor", "pit_in_open", "installation_on_floor", "wall_south_of_pit", "wall_north_of_pit"} <= seen
 
 
 # ------------------------------------------------------------ המרת תיוג
 
+
 def test_convert_annotations_round_trip():
     table = color_table()
-    rgb = np.zeros((4, 4, 3), np.uint8)              # שחור = רקע
-    rgb[0, :] = (0xd6, 0xb2, 0x70)                    # floor
-    rgb[1, :] = (0xff, 0x00, 0xff)                    # ignore
+    rgb = np.zeros((4, 4, 3), np.uint8)  # שחור = רקע
+    rgb[0, :] = (0xD6, 0xB2, 0x70)  # floor
+    rgb[1, :] = (0xFF, 0x00, 0xFF)  # ignore
     out, unknown = convert(rgb, table)
     assert not unknown
     assert out[0].tolist() == [FLOOR] * 4 and out[1].tolist() == [IGNORE] * 4 and out[2].tolist() == [BG] * 4
@@ -193,9 +208,11 @@ def test_convert_annotations_round_trip():
 
 # ------------------------------------------------------------ רשת
 
+
 def test_unet_shapes_and_size():
     import torch
     from unet import ResNet18UNet, count_parameters
+
     m = ResNet18UNet(5, pretrained=False).eval()
     with torch.no_grad():
         assert m(torch.zeros(1, 3, 96, 128)).shape == (1, 5, 96, 128)
@@ -204,15 +221,21 @@ def test_unet_shapes_and_size():
 
 def test_evaluate_refuses_non_real_split(tmp_path):
     import subprocess
-    r = subprocess.run([sys.executable, str(ROOT / "src" / "evaluate.py"), "--split", str(tmp_path),
-                        "--out", str(tmp_path / "o")], capture_output=True, text=True, encoding="utf-8")
+
+    r = subprocess.run(
+        [sys.executable, str(ROOT / "src" / "evaluate.py"), "--split", str(tmp_path), "--out", str(tmp_path / "o")],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
     assert r.returncode != 0 and "data/real" in (r.stdout + r.stderr)
 
 
 def test_rating_auc_extremes_and_ties():
     from rating_auc import auc
+
     good = np.array([True, True, False, False])
-    assert auc(np.array([0.9, 0.8, 0.2, 0.1]), good) == 1.0        # הציון מפריד בדיוק
-    assert auc(np.array([0.1, 0.2, 0.8, 0.9]), good) == 0.0        # הפוך
-    assert auc(np.array([0.5, 0.5, 0.5, 0.5]), good) == 0.5        # תיקו מלא = ניחוש
+    assert auc(np.array([0.9, 0.8, 0.2, 0.1]), good) == 1.0  # הציון מפריד בדיוק
+    assert auc(np.array([0.1, 0.2, 0.8, 0.9]), good) == 0.0  # הפוך
+    assert auc(np.array([0.5, 0.5, 0.5, 0.5]), good) == 0.5  # תיקו מלא = ניחוש
     assert np.isnan(auc(np.array([0.5, 0.6]), np.array([True, True])))

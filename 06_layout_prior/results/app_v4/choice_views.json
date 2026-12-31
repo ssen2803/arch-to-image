@@ -1,0 +1,26 @@
+{
+ "gain": 0.0013,
+ "lo": -0.0037,
+ "hi": 0.0062,
+ "ok": false,
+ "shown": {
+  "clean bare": {
+   "plain_v5_s0_h4+facts_v3_s0@700:walls:160": 0.5584,
+   "plain_v5_s0_h4+facts_v3_s0@700x8:walls:160": 0.5614
+  },
+  "clean facts": {
+   "plain_v5_s0_h4+facts_v3_s0@700:walls:160": 0.6317,
+   "plain_v5_s0_h4+facts_v3_s0@700x8:walls:160": 0.6316
+  },
+  "worn bare": {
+   "plain_v5_s0_h4+facts_v3_s0@700:walls:160": 0.6347,
+   "plain_v5_s0_h4+facts_v3_s0@700x8:walls:160": 0.6373
+  },
+  "worn facts": {
+   "plain_v5_s0_h4+facts_v3_s0@700:walls:160": 0.6935,
+   "plain_v5_s0_h4+facts_v3_s0@700x8:walls:160": 0.6931
+  }
+ },
+ "views": 1,
+ "single": {}
+}

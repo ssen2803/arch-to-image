@@ -1,0 +1,36 @@
+{
+ "model": "plain_v5_s0_h4+facts_v3_s0@700~2,4,0,16,800",
+ "stride": 64,
+ "dev": {
+  "extend": {
+   "all": 0.237,
+   "window": 0.159,
+   "hole": 0.148,
+   "squares": 0.404
+  },
+  "None": {
+   "all": 0.377,
+   "window": 0.224,
+   "hole": 0.377,
+   "squares": 0.53
+  },
+  "64": {
+   "all": 0.387,
+   "window": 0.242,
+   "hole": 0.397,
+   "squares": 0.522
+  },
+  "48": {
+   "all": 0.387,
+   "window": 0.237,
+   "hole": 0.399,
+   "squares": 0.525
+  },
+  "32": {
+   "all": 0.388,
+   "window": 0.234,
+   "hole": 0.41,
+   "squares": 0.521
+  }
+ }
+}

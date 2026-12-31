@@ -1,13 +1,12 @@
 # שלב 3: יצירה מבוקרת (Layout ← תמונה), מותאם ל-6GB VRAM
 
+> **זה שלב הביניים (נובמבר 2026).** במערכת הסופית הציור נעשה מעל מודל תלת-ממדי, לפי מפת עומק ולא לפי מסכה: ראו [08_reconstruction](../08_reconstruction/). מכאן היא עדיין משתמשת בטעינה של מודל הציור ([src/generate.py](src/generate.py)). הניסויים שמוצעים בסוף הקובץ, והביקורת האנושית על מדד ההמצאות, לא בוצעו.
+
 השלב הזה מקבל מסכת סגמנטציה, או Layout משלב 2 שממנו המסכה נגזרת, ומייצר תמונה ב-512×512. הייצור מתבצע ב-Stable Diffusion 1.5 יחד עם ControlNet-seg. השלב כולל גם את שיטת המדידה להזיות אובייקטים, ואת הכיול שלה על תמונות אמיתיות.
 
-```
-layout.json ─► מסכת 5 מחלקות ─► מסכה בצבעי ADE20K ─► SD1.5 + ControlNet-seg ─► תמונה 512×512
-  (שלב 2)        (פלטת פרויקט)    (config/class_mapping)   (FP16 · xformers · offload)
-                                                                        │
-מדידה: SegFormer-ADE20K ─► מפת תוויות ─► HOR / HOR_area / Recall / HAR ◄┘   (measurement_HOR.md)
-```
+1. **מסכה.** הקובץ `layout.json` משלב 2 ← מסכת 5 מחלקות, בצבעים של הפרויקט ← מסכה בצבעי ADE20K (`config/class_mapping`).
+2. **תמונה.** המסכה ← SD 1.5 עם ControlNet-seg (FP16, xformers, offload) ← תמונה בגודל 512×512.
+3. **מדידה.** התמונה ← SegFormer-ADE20K ← מפת תוויות ← המדדים HOR, HOR_area, Recall ו-HAR. הסבר: [measurement_HOR.md](measurement_HOR.md).
 
 ## אילוצי החומרה בקוד, ומה נמדד בפועל
 
@@ -39,26 +38,28 @@ layout.json ─► מסכת 5 מחלקות ─► מסכה בצבעי ADE20K ─
 
 ```bash
 py -3.12 -m venv .venv
-.venv\Scripts\python -m pip install xformers==0.0.35 --index-url https://download.pytorch.org/whl/cu128
-.venv\Scripts\python -m pip install -r 03_controlled_generation\requirements.txt
+.venv/Scripts/python -m pip install xformers==0.0.35 --index-url https://download.pytorch.org/whl/cu128
+.venv/Scripts/python -m pip install -r 03_controlled_generation/requirements.txt
 ```
 
-מתוך התיקייה `03_controlled_generation`, כאשר `PY` מפנה ל-`..\.venv\Scripts\python`:
+מתוך התיקייה `03_controlled_generation`, ב-Git Bash:
 
 ```bash
+PY=../.venv/Scripts/python
+
 # ייצור
-PY src/generate.py --layout ../02_layout_pipeline/examples/ex01_iron_age_room/layout.gold.json
-PY src/generate.py --layout ../02_layout_pipeline/examples/*/layout.gold.json --style photo --seeds 0 1 2 3
-PY src/generate.py --mask my_seg.png --prompt "top-down plan of a stone house"
-PY src/generate.py --layout ... --cond-scale 0          # תנאי בסיס text-only (אותו מודל ו-seed, בלי מידע מרחבי)
-PY src/generate.py --layout ... --map pit=sand --tag pitsand   # ניסוי A/B על המיפוי
+$PY src/generate.py --layout ../02_layout_pipeline/examples/ex01_iron_age_room/layout.gold.json
+$PY src/generate.py --layout ../02_layout_pipeline/examples/*/layout.gold.json --style photo --seeds 0 1 2 3
+$PY src/generate.py --mask my_seg.png --prompt "top-down plan of a stone house"
+$PY src/generate.py --layout ... --cond-scale 0          # תנאי בסיס text-only (אותו מודל ו-seed, בלי מידע מרחבי)
+$PY src/generate.py --layout ... --map pit=sand --tag pitsand   # ניסוי A/B על המיפוי
 
 # מדידה
-PY src/evaluate.py --layout <layout.json> --images outputs/<name>/photo_s*.png
-PY src/summarize.py                                     # כל התמונות, כל התנאים -> outputs/summary.md
+$PY src/evaluate.py --layout <layout.json> --images outputs/<name>/photo_s*.png
+$PY src/summarize.py                                     # כל התמונות, כל התנאים -> outputs/summary.md
 
 # בדיקות (לא דורשות GPU)
-PY -m pytest tests -q
+$PY -m pytest tests -q
 ```
 
 ## מה יש ב-outputs
@@ -135,7 +136,7 @@ PY -m pytest tests -q
 
 **מגבלה:** אפשר לבדוק יחס רק כששני האלמנטים שלו נמצאו בתמונה. עם המקטע הנוכחי זה קורה רק בכ-15% מהיחסים, ולכן המדד עדיין לא אמין כמדד ראשי. בתנאי "טקסט בלבד", אלמנטים שנמצאו במקרה מקיימים יחסים כיווניים לעתים קרובות גם במקרה.
 
-**מצב:** הכלי מוכן ונבדק על מקרה סינתטי. אין עדיין מקרים אמיתיים. השימוש בזוגות דו"ח–תוכנית אושר עקרונית ב-1.12.2026, בתנאים (ראו data/README.md), והנתונים עוד לא נאספו.
+**מצב:** הכלי נבדק על מקרה סינתטי בלבד, ולא הופעל על דו"חות אמיתיים. בדו"חות שאושרו (מ-1.12.2026, ראו [data/README.md](../data/README.md)) נמדדה התאמה של פריסה לתוכנית בשלב [07](../07_plan_measure/), ונבנו מבנים בשלב [08](../08_reconstruction/).
 
 ## פיילוט עם פריסות של מודל השפה (24.11.2026)
 
@@ -155,7 +156,7 @@ PY -m pytest tests -q
 - **הגורמים עוד לא בודדו.** שלושה מועמדים: הפרומפט עצמו אומר "exposed stone walls" גם כשאין קירות בדו"ח; צבעי המחלקות (בור ממופה ל-swimming pool ומתקן ל-fireplace); והמעריך, שגם הוא אומן על ADE20K. ניסוי A/B לכל אחד הוא הצעד הראשון בתוכנית.
 - **הביקורת האנושית (#6) קודמת לכל מסקנה,** כי המעריך לא מזהה בורות כמעט בכלל.
 
-## השלבים הבאים, לפי הממצאים
+## מה הוצע אז, לפי הממצאים (לא בוצע)
 
 | ממצא | צעד מוצע |
 |---|---|

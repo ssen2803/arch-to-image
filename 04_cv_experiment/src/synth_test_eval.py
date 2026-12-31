@@ -38,6 +38,7 @@ class SegFormer5:
     def __init__(self):
         from hallucination import SegformerEvaluator
         from mapping import load_mapping
+
         self.ev = SegformerEvaluator(load_mapping())
 
     def __call__(self, im):
@@ -49,9 +50,13 @@ def main() -> int:
     rows, _ = drop_blank_images(read_manifest(SYNTH_DIR))
     _, _, test = split_by_layout3(rows)
     from zeroshot import GroundedSAM
-    models = {"majority_background": [lambda im: np.zeros((im.height, im.width), np.uint8)],
-              "segformer_ade": [SegFormer5()], "grounded_sam": [GroundedSAM()],
-              "unet_synth": [UNetPredictor(RUNS / f"base_s{s}" / "best.pt") for s in (0, 1, 2)]}
+
+    models = {
+        "majority_background": [lambda im: np.zeros((im.height, im.width), np.uint8)],
+        "segformer_ade": [SegFormer5()],
+        "grounded_sam": [GroundedSAM()],
+        "unet_synth": [UNetPredictor(RUNS / f"base_s{s}" / "best.pt") for s in (0, 1, 2)],
+    }
     lids = np.array([r["layout_id"] for r in test])
     uniq = np.unique(lids)
     rng = np.random.default_rng(0)
@@ -87,16 +92,22 @@ def main() -> int:
             "miou_ci95": [round(float(np.percentile(b, 2.5)), 4), round(float(np.percentile(b, 97.5)), 4)],
             "miou_per_seed": [round(float(np.nanmean(i)), 4) for i in ious],
             "iou_per_class": {c: round(float(v), 4) for c, v in zip(CLASSES, np.nanmean(ious, axis=0))},
-            "coarse_miou": round(float(np.mean([miou(c.sum(0)) for c in seeds_cc])), 4)}
+            "coarse_miou": round(float(np.mean([miou(c.sum(0)) for c in seeds_cc])), 4),
+        }
         confs[name] = np.mean([c.sum(0) for c in seeds_cm], axis=0).round().astype(int).tolist()
         print(name, res["models"][name], flush=True)
     d = boots["unet_synth"] - boots["grounded_sam"]
-    res["paired"] = {"unet_synth - grounded_sam": {
-        "delta_miou": round(res["models"]["unet_synth"]["miou"] - res["models"]["grounded_sam"]["miou"], 4),
-        "ci95": [round(float(np.percentile(d, 2.5)), 4), round(float(np.percentile(d, 97.5)), 4)]}}
+    res["paired"] = {
+        "unet_synth - grounded_sam": {
+            "delta_miou": round(res["models"]["unet_synth"]["miou"] - res["models"]["grounded_sam"]["miou"], 4),
+            "ci95": [round(float(np.percentile(d, 2.5)), 4), round(float(np.percentile(d, 97.5)), 4)],
+        }
+    }
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "synth_test.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
-    (OUT / "synth_test_confusion.json").write_text(json.dumps({"rows": CLASSES, "cols": CLASSES + ["none"], **confs}, indent=1))
+    (OUT / "synth_test_confusion.json").write_text(
+        json.dumps({"rows": CLASSES, "cols": CLASSES + ["none"], **confs}, indent=1)
+    )
     print(json.dumps(res["paired"]))
     return 0
 

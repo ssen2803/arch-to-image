@@ -12,6 +12,7 @@
 3. עובי קיר: העובי שחולץ לקיר W12, מול העובי שנמדד במסכה ליד התווית "W12".
    קו בסיס: ניחוש קבוע (החציון של כל הקירות שחולצו).
 """
+
 from __future__ import annotations
 
 import re
@@ -19,6 +20,7 @@ import statistics as st
 
 import numpy as np
 from scipy import ndimage as ndi
+
 
 def _num(locus) -> tuple[str | None, str] | None:
     if not locus:
@@ -54,18 +56,26 @@ def _rigid_rmse(A: np.ndarray, B: np.ndarray) -> float:
     return float(np.sqrt(((a @ R - b) ** 2).sum(1).mean()))
 
 
-def arrangement_test(pairs: list[tuple[dict, dict]], s: float, H_px: int, north: str | None,
-                     n_perm: int = 500, rng=None) -> dict | None:
+def arrangement_test(
+    pairs: list[tuple[dict, dict]], s: float, H_px: int, north: str | None, n_perm: int = 500, rng=None
+) -> dict | None:
     if len(pairs) < 4:
         return None
     rng = rng or np.random.default_rng(0)
     A = np.array([[e["bbox"]["x"] + e["bbox"]["w"] / 2, e["bbox"]["y"] + e["bbox"]["h"] / 2] for e, _ in pairs])
-    B = np.array([[(lb["box"][0] + lb["box"][2]) / 2 / s, (H_px - (lb["box"][1] + lb["box"][3]) / 2) / s] for _, lb in pairs])
+    B = np.array(
+        [[(lb["box"][0] + lb["box"][2]) / 2 / s, (H_px - (lb["box"][1] + lb["box"][3]) / 2) / s] for _, lb in pairs]
+    )
     real = _rigid_rmse(A, B)
     perms = [_rigid_rmse(A[rng.permutation(len(A))], B) for _ in range(n_perm)]
     spread = float(np.sqrt(((B - B.mean(0)) ** 2).sum(1).mean()))
-    return {"n": len(pairs), "rmse_m": real, "perm_rmse_median_m": float(np.median(perms)),
-            "p_value": float((np.sum(np.array(perms) <= real) + 1) / (n_perm + 1)), "label_spread_m": spread}
+    return {
+        "n": len(pairs),
+        "rmse_m": real,
+        "perm_rmse_median_m": float(np.median(perms)),
+        "p_value": float((np.sum(np.array(perms) <= real) + 1) / (n_perm + 1)),
+        "label_spread_m": spread,
+    }
 
 
 def local_thickness(mask: np.ndarray, box: list, s: float, search_m: float = 1.5, nbhd_m: float = 0.75) -> float | None:
@@ -99,13 +109,19 @@ def analyze(layout: dict, labels: list[dict], mask: np.ndarray, s: float, north:
             continue
         th = local_thickness(mask, lb["box"], s)
         if th is not None:
-            walls.append({"pred": min(e["bbox"]["w"], e["bbox"]["h"]), "plan": th, "stated": e.get("dims_source") == "stated"})
+            walls.append(
+                {"pred": min(e["bbox"]["w"], e["bbox"]["h"]), "plan": th, "stated": e.get("dims_source") == "stated"}
+            )
     # הסיבוב חופשי בהתאמה (גם לפריסה וגם לערבובים), ולכן כיוון הצפון לא נדרש כאן
-    return {"n_loci_layout": len(els), "n_labels_plan": len(labels), "n_matched": len(pairs),
-            "matched_classes": [e["class"] for e, _ in pairs],
-            "positions": [e.get("position") for e, _ in pairs],
-            "arrangement": arrangement_test(pairs, s, mask.shape[0], north, rng=rng),
-            "walls": walls}
+    return {
+        "n_loci_layout": len(els),
+        "n_labels_plan": len(labels),
+        "n_matched": len(pairs),
+        "matched_classes": [e["class"] for e, _ in pairs],
+        "positions": [e.get("position") for e, _ in pairs],
+        "arrangement": arrangement_test(pairs, s, mask.shape[0], north, rng=rng),
+        "walls": walls,
+    }
 
 
 def summarize_walls(rows: list[dict]) -> dict:
@@ -118,6 +134,12 @@ def summarize_walls(rows: list[dict]) -> dict:
     stated = [abs(w["pred"] - w["plan"]) for w in W if w["stated"]]
     stated_b = [abs(const - w["plan"]) for w in W if w["stated"]]
     corr = float(np.corrcoef([w["pred"] for w in W], [w["plan"] for w in W])[0, 1]) if len(W) >= 3 else None
-    return {"n_walls": len(W), "mae_m": float(np.mean(err)), "mae_const_m": float(np.mean(base)),
-            "n_stated": len(stated), "mae_stated_m": float(np.mean(stated)) if stated else None,
-            "mae_stated_const_m": float(np.mean(stated_b)) if stated_b else None, "corr": corr}
+    return {
+        "n_walls": len(W),
+        "mae_m": float(np.mean(err)),
+        "mae_const_m": float(np.mean(base)),
+        "n_stated": len(stated),
+        "mae_stated_m": float(np.mean(stated)) if stated else None,
+        "mae_stated_const_m": float(np.mean(stated_b)) if stated_b else None,
+        "corr": corr,
+    }

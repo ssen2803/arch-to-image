@@ -1,0 +1,545 @@
+{
+ "what": "הפרדה בין תוכנית לציורים אחרים",
+ "part": "test",
+ "figures": 13,
+ "asked": 13,
+ "got": 0.9498,
+ "good": 12,
+ "extra_before": 1.2764,
+ "extra": 0.1177,
+ "criteria": {
+  "V-1": false,
+  "V-2": true
+ },
+ "cases": [
+  {
+   "name": "14a",
+   "section": true,
+   "style": "stone_by_stone_outline",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "plan",
+     "box": [
+      28,
+      19,
+      344,
+      112
+     ]
+    },
+    {
+     "kind": "elevation",
+     "box": [
+      41,
+      201,
+      611,
+      500
+     ]
+    },
+    {
+     "kind": "section",
+     "box": [
+      722,
+      201,
+      920,
+      544
+     ]
+    }
+   ],
+   "walls": 7495,
+   "got": 1.0,
+   "got_before": 1.0,
+   "extra": 1.9785,
+   "extra_before": 11.1337
+  },
+  {
+   "name": "20",
+   "section": true,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "plan",
+     "box": [
+      19,
+      14,
+      674,
+      994
+     ]
+    },
+    {
+     "kind": "detail",
+     "box": [
+      733,
+      14,
+      1078,
+      994
+     ]
+    }
+   ],
+   "walls": 62610,
+   "got": 1.0,
+   "got_before": 1.0,
+   "extra": 0.0053,
+   "extra_before": 0.0055
+  },
+  {
+   "name": "27",
+   "section": true,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "section",
+     "box": [
+      38,
+      1294,
+      1057,
+      1582
+     ]
+    },
+    {
+     "kind": "elevation",
+     "box": [
+      38,
+      26,
+      1025,
+      309
+     ]
+    },
+    {
+     "kind": "plan",
+     "box": [
+      38,
+      331,
+      1025,
+      1264
+     ]
+    }
+   ],
+   "walls": 135429,
+   "got": 1.0,
+   "got_before": 1.0,
+   "extra": 0.0,
+   "extra_before": 0.0
+  },
+  {
+   "name": "36",
+   "section": true,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "plan",
+     "box": [
+      38,
+      8,
+      288,
+      595
+     ]
+    },
+    {
+     "kind": "elevation",
+     "box": [
+      288,
+      34,
+      677,
+      311
+     ]
+    },
+    {
+     "kind": "section",
+     "box": [
+      709,
+      27,
+      1098,
+      305
+     ]
+    },
+    {
+     "kind": "detail",
+     "box": [
+      686,
+      367,
+      870,
+      595
+     ]
+    },
+    {
+     "kind": "detail",
+     "box": [
+      895,
+      367,
+      1109,
+      595
+     ]
+    }
+   ],
+   "walls": 29067,
+   "got": 1.0,
+   "got_before": 0.9999,
+   "extra": 0.0052,
+   "extra_before": 2.9855
+  },
+  {
+   "name": "40a",
+   "section": true,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "plan",
+     "box": [
+      29,
+      29,
+      646,
+      503
+     ]
+    },
+    {
+     "kind": "section",
+     "box": [
+      732,
+      29,
+      1118,
+      277
+     ]
+    }
+   ],
+   "walls": 67977,
+   "got": 0.9999,
+   "got_before": 1.0,
+   "extra": 0.0023,
+   "extra_before": 0.1842
+  },
+  {
+   "name": "41",
+   "section": true,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "plan",
+     "box": [
+      27,
+      45,
+      401,
+      286
+     ]
+    },
+    {
+     "kind": "section",
+     "box": [
+      424,
+      45,
+      1138,
+      336
+     ]
+    },
+    {
+     "kind": "detail",
+     "box": [
+      62,
+      471,
+      281,
+      696
+     ]
+    },
+    {
+     "kind": "section",
+     "box": [
+      331,
+      404,
+      1138,
+      752
+     ]
+    }
+   ],
+   "walls": 26777,
+   "got": 0.9438,
+   "got_before": 0.9444,
+   "extra": 0.0018,
+   "extra_before": 3.1684
+  },
+  {
+   "name": "48",
+   "section": true,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "elevation",
+     "box": [
+      17,
+      77,
+      459,
+      392
+     ]
+    },
+    {
+     "kind": "section",
+     "box": [
+      622,
+      77,
+      1174,
+      392
+     ]
+    },
+    {
+     "kind": "plan",
+     "box": [
+      132,
+      448,
+      1048,
+      1256
+     ]
+    },
+    {
+     "kind": "section",
+     "box": [
+      17,
+      1315,
+      1174,
+      1631
+     ]
+    }
+   ],
+   "walls": 88204,
+   "got": 1.0,
+   "got_before": 0.9999,
+   "extra": 0.0004,
+   "extra_before": 2.0337
+  },
+  {
+   "name": "49b",
+   "section": true,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "plan",
+     "box": [
+      42,
+      84,
+      328,
+      457
+     ]
+    },
+    {
+     "kind": "section",
+     "box": [
+      334,
+      51,
+      767,
+      256
+     ]
+    }
+   ],
+   "walls": 21019,
+   "got": 0.9975,
+   "got_before": 0.9996,
+   "extra": 0.003,
+   "extra_before": 1.1472
+  },
+  {
+   "name": "53",
+   "section": true,
+   "style": "two_parallel_lines",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "section",
+     "box": [
+      28,
+      55,
+      1169,
+      327
+     ]
+    },
+    {
+     "kind": "detail",
+     "box": [
+      97,
+      407,
+      299,
+      569
+     ]
+    },
+    {
+     "kind": "plan",
+     "box": [
+      270,
+      407,
+      921,
+      1190
+     ]
+    },
+    {
+     "kind": "section",
+     "box": [
+      0,
+      1175,
+      1049,
+      1483
+     ]
+    }
+   ],
+   "walls": 63306,
+   "got": 0.9998,
+   "got_before": 0.9639,
+   "extra": 0.0036,
+   "extra_before": 2.2167
+  },
+  {
+   "name": "62",
+   "section": true,
+   "style": "stone_by_stone_filled",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "section",
+     "box": [
+      41,
+      43,
+      522,
+      539
+     ]
+    },
+    {
+     "kind": "plan",
+     "box": [
+      567,
+      54,
+      1046,
+      247
+     ]
+    }
+   ],
+   "walls": 17636,
+   "got": 1.0,
+   "got_before": 0.7944,
+   "extra": 0.0175,
+   "extra_before": 3.4146
+  },
+  {
+   "name": "71",
+   "section": true,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "plan",
+     "box": [
+      413,
+      41,
+      1128,
+      794
+     ]
+    },
+    {
+     "kind": "section",
+     "box": [
+      8,
+      59,
+      413,
+      339
+     ]
+    },
+    {
+     "kind": "section",
+     "box": [
+      8,
+      388,
+      512,
+      594
+     ]
+    },
+    {
+     "kind": "elevation",
+     "box": [
+      38,
+      610,
+      530,
+      821
+     ]
+    }
+   ],
+   "walls": 87610,
+   "got": 1.0,
+   "got_before": 1.0,
+   "extra": 0.003,
+   "extra_before": 0.0031
+  },
+  {
+   "name": "77",
+   "section": true,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "plan",
+     "box": [
+      69,
+      44,
+      644,
+      255
+     ]
+    },
+    {
+     "kind": "section",
+     "box": [
+      150,
+      302,
+      563,
+      603
+     ]
+    }
+   ],
+   "walls": 32629,
+   "got": 0.0,
+   "got_before": 0.7453,
+   "extra": 1.9554,
+   "extra_before": 1.9243
+  },
+  {
+   "name": "79",
+   "section": true,
+   "style": "hatched",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "section",
+     "box": [
+      151,
+      50,
+      1043,
+      432
+     ]
+    },
+    {
+     "kind": "plan",
+     "box": [
+      59,
+      468,
+      459,
+      744
+     ]
+    },
+    {
+     "kind": "section",
+     "box": [
+      470,
+      505,
+      1132,
+      884
+     ]
+    }
+   ],
+   "walls": 41631,
+   "got": 1.0,
+   "got_before": 0.7426,
+   "extra": 0.0,
+   "extra_before": 3.2352
+  }
+ ]
+}

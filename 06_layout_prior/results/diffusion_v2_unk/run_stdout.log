@@ -1,0 +1,57 @@
+18:58:41 טיפוסים ['courtyard', 'hall', 'cluster']: אימון 7200 פריסות; שכיחות [0.1838, 0.2564, 0.0094, 0.0024], משקלים [1.0, 1.0, 10.0, 10.0] (85 ש')
+18:58:42 CondUNet: 6.67M פרמטרים, מכשיר cuda
+18:59:20 פריסות מגוונות: 2400 לאימון, 300 קלטי אימות; חלק באצווה 0.25 (123 ש')
+19:01:24 מאגר מסכות: 72000 טיפוסים, 24000 מגוונות (248 ש')
+19:01:30 ממשיך מצעד 85000 (3.5 דק' אימון, 0 נקודות אימות)
+19:07:20   צעד  86000 loss 0.0038 (9.3 דק')
+19:12:30   צעד  87000 loss 0.0037 (14.5 דק')
+19:17:31   צעד  88000 loss 0.0037 (19.5 דק')
+19:22:32   צעד  89000 loss 0.0036 (24.5 דק')
+19:27:33   צעד  90000 loss 0.0036 (29.5 דק')
+19:35:34 אימות @ 30 דק' (צעד 90098): קירות חצר w 0.380 d 0.699 | אולם w 0.472 | אשכול w 0.286 | מתקן 0.038 בור 0.042 | המצאה random 0.070 | כולן מסכימות 0.877 (452 ש', שיא זיכרון 2995MB)
+19:40:15   צעד  91000 loss 0.0036 (34.7 דק')
+19:45:27   צעד  92000 loss 0.0036 (39.9 דק')
+19:50:39   צעד  93000 loss 0.0035 (45.1 דק')
+19:55:51   צעד  94000 loss 0.0035 (50.3 דק')
+20:01:01   צעד  95000 loss 0.0036 (55.4 דק')
+20:12:22 אימות @ 60 דק' (צעד 95879): קירות חצר w 0.378 d 0.693 | אולם w 0.484 | אשכול w 0.276 | מתקן 0.038 בור 0.045 | המצאה random 0.091 | כולן מסכימות 0.876 (407 ש', שיא זיכרון 2995MB)
+20:13:00   צעד  96000 loss 0.0035 (60.6 דק')
+20:18:11   צעד  97000 loss 0.0036 (65.8 דק')
+20:23:21   צעד  98000 loss 0.0035 (71.0 דק')
+20:28:33   צעד  99000 loss 0.0035 (76.2 דק')
+20:33:44   צעד 100000 loss 0.0035 (81.4 דק')
+20:38:55   צעד 101000 loss 0.0035 (86.6 דק')
+20:49:09 אימות @ 90 דק' (צעד 101665): קירות חצר w 0.382 d 0.700 | אולם w 0.496 | אשכול w 0.280 | מתקן 0.039 בור 0.051 | המצאה random 0.088 | כולן מסכימות 0.848 (407 ש', שיא זיכרון 2995MB)
+20:50:54   צעד 102000 loss 0.0035 (91.7 דק')
+20:56:05   צעד 103000 loss 0.0034 (96.9 דק')
+21:01:14   צעד 104000 loss 0.0034 (102.1 דק')
+21:06:25   צעד 105000 loss 0.0035 (107.3 דק')
+21:11:36   צעד 106000 loss 0.0035 (112.5 דק')
+21:16:47   צעד 107000 loss 0.0034 (117.6 דק')
+21:19:10 אימון הסתיים: 107458 צעדים ב-120.0 דק'
+21:25:57 אימות @ 120 דק' (צעד 107458): קירות חצר w 0.380 d 0.713 | אולם w 0.492 | אשכול w 0.285 | מתקן 0.040 בור 0.050 | המצאה random 0.088 | כולן מסכימות 0.863 (407 ש', שיא זיכרון 2995MB)
+21:34:55 courtyard label                    wall IoU w 0.401 d 0.697 | vote w 0.441 | best w 0.610 | inv w 0.112 | inst 0.040 pit 0.041
+21:34:55 courtyard unknown                  wall IoU w 0.385 d 0.708 | vote w 0.385 | best w 0.525 | inv w 0.119 | inst 0.039 pit 0.037
+21:40:06 hall label                         wall IoU w 0.511 d 0.791 | vote w 0.568 | best w 0.719 | inv w 0.086 | inst 0.037 pit 0.000
+21:40:06 hall unknown                       wall IoU w 0.509 d 0.795 | vote w 0.529 | best w 0.651 | inv w 0.084 | inst 0.035 pit 0.000
+21:45:08 cluster label                      wall IoU w 0.279 d 0.437 | vote w 0.325 | best w 0.416 | inv w 0.058 | inst 0.040 pit 0.015
+21:45:08 cluster unknown                    wall IoU w 0.277 d 0.424 | vote w 0.299 | best w 0.377 | inv w 0.057 | inst 0.040 pit 0.011
+21:48:29 courtyard wrong label (hall)       wall IoU w 0.386 d 0.678 | vote w 0.389 | best w 0.529 | inv w 0.124 | inst 0.039 pit 0.068
+21:48:29 courtyard walls-only input         wall IoU w 0.381 d 0.478 | vote w 0.385 | best w 0.532 | inv w 0.126 | inst 0.026 pit 0.016
+21:55:16 random unknown                     wall IoU w 0.271 d 0.202 | vote w 0.326 | best w 0.417 | inv w 0.085 | inst 0.032 pit 0.083
+21:55:16 random label courtyard             wall IoU w 0.275 d 0.229 | vote w 0.340 | best w 0.419 | inv w 0.093 | inst 0.030 pit 0.086
+21:55:16 דגימה הסתיימה (29.3 דק')
+22:04:40   FAIL C1 installation IoU (courtyard, window, single): 0.0403 (>= 0.05)
+22:04:40   FAIL C1 pit IoU (courtyard, window, single): 0.0409 (>= 0.05)
+22:04:40   PASS C2 wall IoU window (courtyard, single): 0.4005 (>= 0.33)
+22:04:40   PASS C2 wall IoU dropout (courtyard, single): 0.6973 (>= 0.45)
+22:04:40   PASS C3 invented walls, random, label unknown (window, single): 0.0854 (<= 0.14)
+22:04:40   PASS C4 walls drawn by all K are real (courtyard, window): 0.9556 (>= 0.90)
+22:04:40   PASS C5 mean wall IoU, correct label minus unknown (window): 0.0066 (>= 0)
+22:04:40   PASS U1 random invented walls, end minus long-run end (val): -0.1103 (<= -0.03)
+22:04:40   PASS U2 courtyard wall IoU window, end minus ref (val): -0.0028 (>= -0.01)
+22:04:40   PASS U2 courtyard wall IoU dropout, end minus ref (val): -0.0148 (>= -0.02)
+22:04:40   PASS U3 random wall IoU window, end minus ref (val): 0.0687 (>= -0.02)
+22:04:40   PASS U4 all-agree true-wall rate, end minus ref (val): 0.0013 (>= -0.02)
+22:04:40   FAIL VERDICT pending: needs the control run (A)
+22:04:40 נשמר 06_layout_prior\results\diffusion_v2_unk\results.json. סה"כ 187.4 דק'

@@ -1,0 +1,200 @@
+{
+ "period": "late roman",
+ "names": [
+  "late roman",
+  "middle roman",
+  "roman"
+ ],
+ "region": "galilee",
+ "place": "the Galilee hills",
+ "years": [
+  132,
+  400
+ ],
+ "note": "documented = תועד באתר מהאזור ומהתקופה של הגיליון; regional = תועד באתר אחר מאותה תקופה; assumed = השערה בלי מקור שבדקנו.",
+ "stone": [
+  196,
+  178,
+  150
+ ],
+ "stone_word": "limestone",
+ "roof": "earth",
+ "places": [
+  "galilee",
+  "golan",
+  "meiron",
+  "khirbet shema",
+  "katzrin",
+  "qasrin",
+  "qazrin",
+  "kanaf",
+  "sepphoris",
+  "zippori",
+  "tiberias",
+  "capernaum",
+  "carmiel",
+  "karmi'el",
+  "nahariya",
+  "nahariyya",
+  "safed",
+  "zefat",
+  "akko",
+  "acre",
+  "nazareth",
+  "afula",
+  "bet she'an",
+  "beth shean"
+ ],
+ "buildings": [
+  {
+   "what": "קירות אבן שדה מגיר או מבזלת, לפעמים מטויחים בלבן. אבני גזית בבתים עשירים",
+   "prompt": "fieldstone walls",
+   "grade": "regional",
+   "source": "Bakhos, 'Architecture of Ancient Jewish Houses and Palaces', Posen Library, https://www.posenlibrary.com/node/11894"
+  },
+  {
+   "what": "גג שטוח מקורות עץ, קנים וטיח",
+   "prompt": "flat mud plastered roofs",
+   "grade": "regional",
+   "source": "Bakhos, 'Architecture of Ancient Jewish Houses and Palaces', Posen Library, https://www.posenlibrary.com/node/11894"
+  },
+  {
+   "what": "בית גדול במירון: שתי קומות, מדרגות בנויות למגורים שלמעלה, ובתי מלאכה למטה",
+   "prompt": "",
+   "grade": "documented",
+   "source": "Posen Library, https://www.posenlibrary.com/node/10803"
+  },
+  {
+   "what": "חצר ומרפסת מרוצפת לידה, מקורה בחלקה בסטיו (מירון)",
+   "prompt": "",
+   "grade": "documented",
+   "source": "Posen Library, https://www.posenlibrary.com/node/10803"
+  }
+ ],
+ "people": [
+  {
+   "what": "טוניקות צמר עם שני פסים אנכיים, ואדרות",
+   "prompt": "villagers in wool tunics with two vertical stripes and mantles",
+   "grade": "regional",
+   "source": "Sukenik, Iluz, Shamir, Varvak & Amar 2013, Archaeological Textiles Review 55, עמ' 49 (פסים אדומים, חומים, סגולים, כחולים וירוקים); Bakhos, 'Early Jewish Dress and Adornment', Posen Library, https://www.posenlibrary.com/node/11902",
+   "unknown": "הממצאים ממדבר יהודה ולא מהגליל",
+   "dress": {
+    "colors": [
+     [
+      212,
+      202,
+      182
+     ],
+     [
+      182,
+      160,
+      128
+     ],
+     [
+      158,
+      130,
+      98
+     ],
+     [
+      128,
+      100,
+      78
+     ]
+    ],
+    "head": "hair",
+    "bands": [
+     [
+      132,
+      56,
+      48
+     ],
+     [
+      96,
+      64,
+      92
+     ],
+     [
+      70,
+      82,
+      112
+     ],
+     [
+      104,
+      72,
+      50
+     ]
+    ]
+   }
+  }
+ ],
+ "plants": [
+  {
+   "what": "זיתים: שיא של אבקת זית בכינרת בתקופות ההלניסטית, הרומית והביזנטית",
+   "prompt": "olive groves",
+   "grade": "regional",
+   "source": "Schiebel & Litt 2018, Vegetation History and Archaeobotany 27, https://doi.org/10.1007/s00334-017-0658-3",
+   "unknown": "קראנו רק את התקציר, המאמר עצמו לא נפתח לנו"
+  },
+  {
+   "what": "גפנים",
+   "prompt": "vineyards",
+   "grade": "assumed",
+   "unknown": "אבקת גפן כמעט לא מגיעה לאגם, ולכן הגלעין לא מעיד עליה",
+   "source": null
+  },
+  {
+   "what": "שדות תבואה",
+   "prompt": "wheat fields",
+   "grade": "assumed",
+   "source": null
+  }
+ ],
+ "animals": [
+  {
+   "what": "כבשים ועזים: רוב העצמות",
+   "prompt": "sheep and goats",
+   "grade": "regional",
+   "source": "עצמות מתל חשבון בעבר הירדן, Andrews University Seminary Studies 1976, https://www.andrews.edu/library/car/cardigital/Periodicals/AUSS/1976-1/1976-1-24.pdf",
+   "unknown": "קראנו רק את התקציר, המאמר עצמו לא נפתח לנו. האתר אינו בגליל"
+  }
+ ],
+ "avoid": [
+  "modern building",
+  "car",
+  "road",
+  "asphalt",
+  "glass window",
+  "minaret",
+  "dome",
+  "crusader castle",
+  "electricity pole"
+ ],
+ "ground_word": "brown earth, dry grass",
+ "land": {
+  "fields": {
+   "orchard": 0.5,
+   "vine": 0.25,
+   "grain": 0.25
+  },
+  "wild": [
+   230,
+   0.4
+  ],
+  "herd": {
+   "sheep": 12
+  },
+  "ground": [
+   164,
+   136,
+   98
+  ],
+  "note": "קרקע חומה וצמחיית בר צפופה מזו של הנגב: היכרות כללית, בלי מקור. כמה מכל גידול: הערכה",
+  "grass": 0.5
+ },
+ "church": {
+  "slabs": false,
+  "what": "גג בית הכנסת: גג עץ דו-שיפועי עם רעפים",
+  "grade": "regional",
+  "source": "בית הכנסת בכפר נחום, גג משוער: https://jewishvirtuallibrary.org/capernaum"
+ }
+}

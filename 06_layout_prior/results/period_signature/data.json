@@ -1,0 +1,179 @@
+{
+ "n": {
+  "pompeii": 43,
+  "shivta": 36,
+  "syria": 15,
+  "jimal": 6,
+  "fustat": 5,
+  "levant": 4
+ },
+ "median": {
+  "pompeii": {
+   "log_area": 5.75,
+   "aspect": 1.58,
+   "rooms": 1.39,
+   "court_frac": 0.6,
+   "sides": 1.0,
+   "room_short": 3.81,
+   "room_long": 5.13,
+   "wall_frac": 0.15
+  },
+  "shivta": {
+   "log_area": 5.69,
+   "aspect": 1.25,
+   "rooms": 2.2,
+   "court_frac": 0.23,
+   "sides": 3.0,
+   "room_short": 4.17,
+   "room_long": 5.57,
+   "wall_frac": 0.25
+  },
+  "syria": {
+   "log_area": 5.9,
+   "aspect": 1.27,
+   "rooms": 1.79,
+   "court_frac": 0.43,
+   "sides": 1.0,
+   "room_short": 3.75,
+   "room_long": 6.0,
+   "wall_frac": 0.24
+  },
+  "jimal": {
+   "log_area": 5.49,
+   "aspect": 1.08,
+   "rooms": 1.79,
+   "court_frac": 0.11,
+   "sides": 0.0,
+   "room_short": 4.2,
+   "room_long": 6.07,
+   "wall_frac": 0.49
+  },
+  "fustat": {
+   "log_area": 4.67,
+   "aspect": 1.71,
+   "rooms": 1.1,
+   "court_frac": 0.72,
+   "sides": 0.0,
+   "room_short": 2.26,
+   "room_long": 3.75,
+   "wall_frac": 0.18
+  },
+  "levant": {
+   "log_area": 6.16,
+   "aspect": 1.36,
+   "rooms": 2.52,
+   "court_frac": 0.21,
+   "sides": 1.5,
+   "room_short": 3.65,
+   "room_long": 5.23,
+   "wall_frac": 0.38
+  }
+ },
+ "pairs": [
+  {
+   "a": "pompeii",
+   "b": "shivta",
+   "same": false,
+   "auc": 0.9967700258397932,
+   "auc_no_wall": 0.9638242894056848
+  },
+  {
+   "a": "pompeii",
+   "b": "syria",
+   "same": false,
+   "auc": 0.9875968992248062,
+   "auc_no_wall": 0.8031007751937984
+  },
+  {
+   "a": "pompeii",
+   "b": "jimal",
+   "same": false,
+   "auc": 1.0,
+   "auc_no_wall": 0.9844961240310077
+  },
+  {
+   "a": "pompeii",
+   "b": "fustat",
+   "same": false,
+   "auc": 0.9209302325581395,
+   "auc_no_wall": 0.9302325581395349
+  },
+  {
+   "a": "pompeii",
+   "b": "levant",
+   "same": false,
+   "auc": 1.0,
+   "auc_no_wall": 0.9767441860465116
+  },
+  {
+   "a": "shivta",
+   "b": "syria",
+   "same": true,
+   "auc": 0.9018518518518519,
+   "auc_no_wall": 0.9018518518518519
+  },
+  {
+   "a": "shivta",
+   "b": "jimal",
+   "same": true,
+   "auc": 1.0,
+   "auc_no_wall": 0.9814814814814815
+  },
+  {
+   "a": "shivta",
+   "b": "fustat",
+   "same": false,
+   "auc": 1.0,
+   "auc_no_wall": 1.0
+  },
+  {
+   "a": "shivta",
+   "b": "levant",
+   "same": false,
+   "auc": 1.0,
+   "auc_no_wall": 0.9236111111111112
+  },
+  {
+   "a": "syria",
+   "b": "jimal",
+   "same": true,
+   "auc": 1.0,
+   "auc_no_wall": 0.9888888888888889
+  },
+  {
+   "a": "syria",
+   "b": "fustat",
+   "same": false,
+   "auc": 1.0,
+   "auc_no_wall": 1.0
+  },
+  {
+   "a": "syria",
+   "b": "levant",
+   "same": false,
+   "auc": 1.0,
+   "auc_no_wall": 0.7666666666666667
+  },
+  {
+   "a": "jimal",
+   "b": "fustat",
+   "same": false,
+   "auc": 1.0,
+   "auc_no_wall": 1.0
+  },
+  {
+   "a": "jimal",
+   "b": "levant",
+   "same": false,
+   "auc": 1.0,
+   "auc_no_wall": 1.0
+  },
+  {
+   "a": "fustat",
+   "b": "levant",
+   "same": true,
+   "auc": 1.0,
+   "auc_no_wall": 1.0
+  }
+ ]
+}

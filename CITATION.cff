@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this project, please cite it as below."
+type: software
+title: "ArchaeoLayout: from an excavation to a reconstruction that shows its evidence"
+abstract: "Completes a partly excavated building from its report and plan with two trained networks, raises it in 3D, and paints it. Every part names its source."
+authors:
+  - family-names: "Geller Yanovich"
+    given-names: "Sean"
+    affiliation: "Holon Institute of Technology (HIT)"
+version: 1.0.0
+license: MIT
+repository-code: "https://github.com/ssen2803/arch-to-image"
+url: "https://ssen2803.github.io/arch-to-image/"
+keywords:
+  - archaeology
+  - diffusion models
+  - reconstruction

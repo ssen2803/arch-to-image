@@ -31,8 +31,17 @@ from PIL import Image, ImageDraw  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from layout_core import (  # noqa: E402
-    CLASSES, PALETTE, Z_ORDER, Box, errors_only, global_caption, image_boxes, image_transform,
-    load_layout, stratigraphic_order, uncertainty_box, validate,
+    PALETTE,
+    Z_ORDER,
+    Box,
+    errors_only,
+    global_caption,
+    image_boxes,
+    image_transform,
+    load_layout,
+    stratigraphic_order,
+    uncertainty_box,
+    validate,
 )
 
 MIN_VISIBLE = 0.05  # אלמנט שפחות מ-5% ממנו נראה במבט-על נחשב מוסתר (נגזם מה-Layout הנראה)
@@ -66,18 +75,22 @@ def render_id_map(layout: dict, size: int = 512) -> tuple[np.ndarray, list[dict]
 def visibility(layout: dict, size: int = 512) -> dict[str, dict]:
     """לכל אלמנט: איזה חלק ממנו נראה במבט-על, ומעמדו: visible / occluded / unspecified."""
     ids, els = render_id_map(layout, size)
-    out = {e["id"]: {"visible_fraction": None, "status": "unspecified"}
-           for e in layout["elements"] if e["position"] == "unspecified"}
+    out = {
+        e["id"]: {"visible_fraction": None, "status": "unspecified"}
+        for e in layout["elements"]
+        if e["position"] == "unspecified"
+    }
     to_px, _ = image_transform(layout, size)
     for k, el in enumerate(els, start=1):
         alone = Image.new("1", (size, size), 0)
         (ImageDraw.Draw(alone).ellipse if el["shape"] == "ellipse" else ImageDraw.Draw(alone).rectangle)(
-            _px_rect(to_px, el), fill=1)
+            _px_rect(to_px, el), fill=1
+        )
         total = int(np.array(alone).sum())
         frac = float((ids == k).sum() / total) if total else 0.0
-        out[el["id"]] = {"visible_fraction": round(frac, 3),
-                         "status": "visible" if frac >= MIN_VISIBLE else "occluded"}
+        out[el["id"]] = {"visible_fraction": round(frac, 3), "status": "visible" if frac >= MIN_VISIBLE else "occluded"}
     return out
+
 
 EVIDENCE_STYLE = {
     "attested": {"fill_alpha": 1.0, "linestyle": "-", "linewidth": 1.4},
@@ -100,8 +113,7 @@ def render_seg(layout: dict, size: int = 512) -> Image.Image:
 CONTEXT_STYLE = {"earlier": ((0, (6, 2, 1, 2)), "earlier"), "undated": ((0, (2, 2)), "undated")}
 
 
-def render_schematic(layout: dict, out_path: Path, context: list[dict] | None = None,
-                     title: str | None = None) -> None:
+def render_schematic(layout: dict, out_path: Path, context: list[dict] | None = None, title: str | None = None) -> None:
     """context: אלמנטים שאינם חלק מהתקופה המוצגת (מוקדמים או לא מתוארכים). הם מצוירים כקו מתאר
     אפור בלבד, עם הכיתוב earlier או undated, כדי לא להציג אותם כחלק מהתקופה וגם לא להעלים אותם."""
     W, H = layout["area"]["width_m"], layout["area"]["height_m"]
@@ -116,10 +128,22 @@ def render_schematic(layout: dict, out_path: Path, context: list[dict] | None = 
         bb = el["bbox"]
         ls, word = CONTEXT_STYLE[el["_context"]]
         shape_cls = Ellipse if el["shape"] == "ellipse" else Rectangle
-        args = ((bb["x"] + bb["w"] / 2, bb["y"] + bb["h"] / 2), bb["w"], bb["h"]) if el["shape"] == "ellipse"             else ((bb["x"], bb["y"]), bb["w"], bb["h"])
+        args = (
+            ((bb["x"] + bb["w"] / 2, bb["y"] + bb["h"] / 2), bb["w"], bb["h"])
+            if el["shape"] == "ellipse"
+            else ((bb["x"], bb["y"]), bb["w"], bb["h"])
+        )
         ax.add_patch(shape_cls(*args, fill=False, edgecolor="#9a9082", linestyle=ls, linewidth=1.0, zorder=0.6))
-        ax.text(bb["x"] + 0.08, bb["y"] + 0.08, f"{el['id']} ({word})", ha="left", va="bottom", fontsize=6.5,
-                color="#7d7466", zorder=0.7)
+        ax.text(
+            bb["x"] + 0.08,
+            bb["y"] + 0.08,
+            f"{el['id']} ({word})",
+            ha="left",
+            va="bottom",
+            fontsize=6.5,
+            color="#7d7466",
+            zorder=0.7,
+        )
 
     vis = visibility(layout)
     # אלמנטים בלי מיקום: אזור אי-ודאות מקווקו (האזור שהיחסים מאפשרים), לא צורה בנקודה מומצאת
@@ -127,27 +151,62 @@ def render_schematic(layout: dict, out_path: Path, context: list[dict] | None = 
         if el["position"] != "unspecified":
             continue
         r = uncertainty_box(layout, el)
-        ax.add_patch(Rectangle((r.x0, r.y0), r.x1 - r.x0, r.y1 - r.y0, fill=False, hatch="///",
-                               edgecolor=(*_rgb(PALETTE[el["class"]]), 0.55), linewidth=0, zorder=0.5))
-        ax.text(r.x0 + 0.1, r.y1 - 0.1, f"{el['id']}? {el['phrase']}: location unspecified",
-                ha="left", va="top", fontsize=7.5, color=_rgb(PALETTE[el["class"]]), zorder=10,
-                bbox=dict(facecolor=_rgb(PALETTE["background"]), edgecolor="none", pad=1.5))
+        ax.add_patch(
+            Rectangle(
+                (r.x0, r.y0),
+                r.x1 - r.x0,
+                r.y1 - r.y0,
+                fill=False,
+                hatch="///",
+                edgecolor=(*_rgb(PALETTE[el["class"]]), 0.55),
+                linewidth=0,
+                zorder=0.5,
+            )
+        )
+        ax.text(
+            r.x0 + 0.1,
+            r.y1 - 0.1,
+            f"{el['id']}? {el['phrase']}: location unspecified",
+            ha="left",
+            va="top",
+            fontsize=7.5,
+            color=_rgb(PALETTE[el["class"]]),
+            zorder=10,
+            bbox=dict(facecolor=_rgb(PALETTE["background"]), edgecolor="none", pad=1.5),
+        )
 
     for z, el in enumerate(drawn_elements(layout), start=1):
         bb, st = el["bbox"], EVIDENCE_STYLE[el["evidence"]]
         if vis[el["id"]]["status"] == "occluded":
             # מוסתר לחלוטין (נמצא מתחת לאלמנט אחר): קו מתאר מנוקד מעל הכול, כ-paradata בלבד
             shape_cls = Ellipse if el["shape"] == "ellipse" else Rectangle
-            args = ((bb["x"] + bb["w"] / 2, bb["y"] + bb["h"] / 2), bb["w"], bb["h"]) if el["shape"] == "ellipse" \
+            args = (
+                ((bb["x"] + bb["w"] / 2, bb["y"] + bb["h"] / 2), bb["w"], bb["h"])
+                if el["shape"] == "ellipse"
                 else ((bb["x"], bb["y"]), bb["w"], bb["h"])
-            ax.add_patch(shape_cls(*args, fill=False, edgecolor="#5c5446", linestyle=(0, (1, 2)),
-                                   linewidth=1.2, zorder=9))
-            ax.text(bb["x"] + bb["w"] / 2, bb["y"] + bb["h"] / 2, f"{el['id']}\n(below)", ha="center",
-                    va="center", fontsize=7, color="#5c5446", zorder=10)
+            )
+            ax.add_patch(
+                shape_cls(*args, fill=False, edgecolor="#5c5446", linestyle=(0, (1, 2)), linewidth=1.2, zorder=9)
+            )
+            ax.text(
+                bb["x"] + bb["w"] / 2,
+                bb["y"] + bb["h"] / 2,
+                f"{el['id']}\n(below)",
+                ha="center",
+                va="center",
+                fontsize=7,
+                color="#5c5446",
+                zorder=10,
+            )
             continue
         color = _rgb(PALETTE[el["class"]])
-        common = dict(facecolor=(*color, st["fill_alpha"]), edgecolor="#2b2118",
-                      linestyle=st["linestyle"], linewidth=st["linewidth"], zorder=1 + z * 0.01)
+        common = dict(
+            facecolor=(*color, st["fill_alpha"]),
+            edgecolor="#2b2118",
+            linestyle=st["linestyle"],
+            linewidth=st["linewidth"],
+            zorder=1 + z * 0.01,
+        )
         if el["shape"] == "ellipse":
             patch = Ellipse((bb["x"] + bb["w"] / 2, bb["y"] + bb["h"] / 2), bb["w"], bb["h"], **common)
         else:
@@ -174,22 +233,38 @@ def render_schematic(layout: dict, out_path: Path, context: list[dict] | None = 
 
     # חץ צפון וקנה מידה
     span = max(W, H)
-    ax.annotate("N", xy=(W + span * 0.07, H), xytext=(W + span * 0.07, H - span * 0.12),
-                ha="center", fontsize=10, fontweight="bold",
-                arrowprops=dict(arrowstyle="-|>", color="#2b2118", lw=1.5))
+    ax.annotate(
+        "N",
+        xy=(W + span * 0.07, H),
+        xytext=(W + span * 0.07, H - span * 0.12),
+        ha="center",
+        fontsize=10,
+        fontweight="bold",
+        arrowprops=dict(arrowstyle="-|>", color="#2b2118", lw=1.5),
+    )
     ax.plot([0, 1], [-span * 0.07] * 2, color="#2b2118", lw=3, solid_capstyle="butt")
     ax.text(0.5, -span * 0.11, "1 m", ha="center", va="top", fontsize=8)
 
-    class_handles = [Patch(facecolor=_rgb(PALETTE[c]), edgecolor="#2b2118", label=c)
-                     for c in ("wall", "floor", "installation", "pit")]
-    ev_handles = [Line2D([0], [0], color="#2b2118", linestyle=EVIDENCE_STYLE[e]["linestyle"], lw=1.6, label=e)
-                  for e in ("attested", "inferred", "hypothetical")]
-    ax.legend(handles=class_handles + ev_handles, loc="upper center", bbox_to_anchor=(0.5, 0.0),
-              ncol=7, fontsize=7.5, frameon=False, handlelength=2.2)
+    class_handles = [
+        Patch(facecolor=_rgb(PALETTE[c]), edgecolor="#2b2118", label=c)
+        for c in ("wall", "floor", "installation", "pit")
+    ]
+    ev_handles = [
+        Line2D([0], [0], color="#2b2118", linestyle=EVIDENCE_STYLE[e]["linestyle"], lw=1.6, label=e)
+        for e in ("attested", "inferred", "hypothetical")
+    ]
+    ax.legend(
+        handles=class_handles + ev_handles,
+        loc="upper center",
+        bbox_to_anchor=(0.5, 0.0),
+        ncol=7,
+        fontsize=7.5,
+        frameon=False,
+        handlelength=2.2,
+    )
 
     src = layout["source"]
-    ax.set_title(title or f"{src['id']}  |  {src['period']}  |  {layout['area']['label']} ({W:g}x{H:g} m)",
-                 fontsize=10)
+    ax.set_title(title or f"{src['id']}  |  {src['period']}  |  {layout['area']['label']} ({W:g}x{H:g} m)", fontsize=10)
     ax.set_xlim(-span * 0.1, W + span * 0.14)
     ax.set_ylim(-span * 0.16, H + span * 0.1)
     ax.set_aspect("equal")
@@ -222,18 +297,31 @@ def main() -> int:
             if el["position"] == "unspecified":
                 r = uncertainty_box(layout, el)
                 (px0, py0), (px1, py1) = to_px(r.x0, r.y1), to_px(r.x1, r.y0)
-                uncertain.append({"id": el["id"], "class": el["class"], "phrase": el["phrase"],
-                                  "region": [round(v / args.size, 4) for v in (px0, py0, px1, py1)]})
-        Path(f"{stem}.boxes.json").write_text(json.dumps({
-            "caption": global_caption(layout),
-            "canvas_px": args.size,
-            "palette": {k: list(v) for k, v in PALETTE.items()},
-            # רק מה שנראה במבט-על ובמקום ידוע מקבל תיבה להתניה
-            "boxes": image_boxes(layout, args.size, {i for i, v in vis.items() if v["status"] == "visible"}),
-            "occluded": [i for i, v in vis.items() if v["status"] == "occluded"],
-            "uncertain": uncertain,
-            "visibility": vis,
-        }, ensure_ascii=False, indent=2), encoding="utf-8")
+                uncertain.append(
+                    {
+                        "id": el["id"],
+                        "class": el["class"],
+                        "phrase": el["phrase"],
+                        "region": [round(v / args.size, 4) for v in (px0, py0, px1, py1)],
+                    }
+                )
+        Path(f"{stem}.boxes.json").write_text(
+            json.dumps(
+                {
+                    "caption": global_caption(layout),
+                    "canvas_px": args.size,
+                    "palette": {k: list(v) for k, v in PALETTE.items()},
+                    # רק מה שנראה במבט-על ובמקום ידוע מקבל תיבה להתניה
+                    "boxes": image_boxes(layout, args.size, {i for i, v in vis.items() if v["status"] == "visible"}),
+                    "occluded": [i for i, v in vis.items() if v["status"] == "occluded"],
+                    "uncertain": uncertain,
+                    "visibility": vis,
+                },
+                ensure_ascii=False,
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
         print(f"{path}: נוצרו schematic.png, seg.png, boxes.json")
     return 0
 

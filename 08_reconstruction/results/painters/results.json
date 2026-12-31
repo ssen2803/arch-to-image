@@ -1,0 +1,237 @@
+{
+ "kept": {
+  "sd15": {
+   "0.5": [
+    1.0,
+    0.908,
+    0.897,
+    0.986
+   ],
+   "0.6": [
+    1.0,
+    0.896,
+    0.757,
+    1.0
+   ],
+   "0.7": [
+    0.999,
+    0.86,
+    0.649,
+    0.913
+   ]
+  },
+  "xl": {
+   "0.5": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "0.6": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "0.7": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ },
+ "votes": 18,
+ "nicer": {
+  "sd15": 18,
+  "xl": 0,
+  "same": 0
+ },
+ "changed_views": {
+  "sd15": 4,
+  "xl": 1
+ },
+ "minutes": {
+  "sd15": [
+   5.0,
+   3.9,
+   4.1,
+   5.6,
+   3.4,
+   3.2
+  ],
+  "xl": [
+   4.2,
+   3.1,
+   3.3,
+   4.0,
+   2.5,
+   2.4
+  ]
+ },
+ "strength": {
+  "sd15": 0.5,
+  "xl": 0.7
+ },
+ "pass": {
+  "P-1": true,
+  "P-2": true,
+  "P-3": false,
+  "P-4": true
+ },
+ "painter": "sd15",
+ "views": [
+  "demo_dig_house",
+  "demo_dig_site",
+  "butler_xix_plan_house",
+  "demo_church_house",
+  "demo_church_front",
+  "butler_xix_plan_front"
+ ],
+ "answers": [
+  {
+   "view": "butler_xix_plan_front",
+   "A": "sd15",
+   "B": "xl",
+   "judge": "1",
+   "nicer": "A",
+   "changed": "A"
+  },
+  {
+   "view": "butler_xix_plan_house",
+   "A": "xl",
+   "B": "sd15",
+   "judge": "1",
+   "nicer": "B",
+   "changed": "B"
+  },
+  {
+   "view": "demo_dig_house",
+   "A": "sd15",
+   "B": "xl",
+   "judge": "1",
+   "nicer": "A",
+   "changed": "A"
+  },
+  {
+   "view": "demo_church_front",
+   "A": "sd15",
+   "B": "xl",
+   "judge": "1",
+   "nicer": "A",
+   "changed": "B"
+  },
+  {
+   "view": "demo_dig_site",
+   "A": "sd15",
+   "B": "xl",
+   "judge": "1",
+   "nicer": "A",
+   "changed": "neither"
+  },
+  {
+   "view": "demo_church_house",
+   "A": "xl",
+   "B": "sd15",
+   "judge": "1",
+   "nicer": "B",
+   "changed": "B"
+  },
+  {
+   "view": "demo_church_house",
+   "A": "sd15",
+   "B": "xl",
+   "judge": "2",
+   "nicer": "A",
+   "changed": "A"
+  },
+  {
+   "view": "butler_xix_plan_house",
+   "A": "xl",
+   "B": "sd15",
+   "judge": "2",
+   "nicer": "B",
+   "changed": "B"
+  },
+  {
+   "view": "butler_xix_plan_front",
+   "A": "xl",
+   "B": "sd15",
+   "judge": "2",
+   "nicer": "B",
+   "changed": "B"
+  },
+  {
+   "view": "demo_church_front",
+   "A": "sd15",
+   "B": "xl",
+   "judge": "2",
+   "nicer": "A",
+   "changed": "B"
+  },
+  {
+   "view": "demo_dig_site",
+   "A": "xl",
+   "B": "sd15",
+   "judge": "2",
+   "nicer": "B",
+   "changed": "neither"
+  },
+  {
+   "view": "demo_dig_house",
+   "A": "sd15",
+   "B": "xl",
+   "judge": "2",
+   "nicer": "A",
+   "changed": "A"
+  },
+  {
+   "view": "butler_xix_plan_house",
+   "A": "sd15",
+   "B": "xl",
+   "judge": "3",
+   "nicer": "A",
+   "changed": "A"
+  },
+  {
+   "view": "demo_church_front",
+   "A": "sd15",
+   "B": "xl",
+   "judge": "3",
+   "nicer": "A",
+   "changed": "B"
+  },
+  {
+   "view": "demo_dig_house",
+   "A": "xl",
+   "B": "sd15",
+   "judge": "3",
+   "nicer": "B",
+   "changed": "B"
+  },
+  {
+   "view": "demo_church_house",
+   "A": "xl",
+   "B": "sd15",
+   "judge": "3",
+   "nicer": "B",
+   "changed": "B"
+  },
+  {
+   "view": "demo_dig_site",
+   "A": "sd15",
+   "B": "xl",
+   "judge": "3",
+   "nicer": "A",
+   "changed": "neither"
+  },
+  {
+   "view": "butler_xix_plan_front",
+   "A": "sd15",
+   "B": "xl",
+   "judge": "3",
+   "nicer": "A",
+   "changed": "A"
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "texts": {
+  "farm": {
+   "short_chars": 791,
+   "long_chars": 20040,
+   "seconds": 75,
+   "parts": {
+    "facts": 7,
+    "found": 7,
+    "extra": 0
+   },
+   "once": {
+    "facts": 7,
+    "found": 7,
+    "extra": 0
+   }
+  },
+  "dig": {
+   "short_chars": 624,
+   "long_chars": 20024,
+   "seconds": 78,
+   "parts": {
+    "facts": 9,
+    "found": 9,
+    "extra": 0
+   },
+   "once": {
+    "facts": 9,
+    "found": 9,
+    "extra": 0
+   }
+  },
+  "house_xix": {
+   "short_chars": 1295,
+   "long_chars": 20072,
+   "seconds": 76,
+   "parts": {
+    "facts": 7,
+    "found": 6,
+    "extra": 0
+   },
+   "once": {
+    "facts": 7,
+    "found": 7,
+    "extra": 0
+   }
+  },
+  "church": {
+   "short_chars": 1118,
+   "long_chars": 20054,
+   "seconds": 68,
+   "parts": {
+    "facts": 5,
+    "found": 5,
+    "extra": 0
+   },
+   "once": {
+    "facts": 5,
+    "found": 5,
+    "extra": 0
+   }
+  }
+ },
+ "parts_found": 0.9642857142857143,
+ "parts_extra": 0.0,
+ "once_found": 1.0,
+ "once_extra": 0.0,
+ "verdicts": {
+  "L-1": true,
+  "L-2": true,
+  "L-3": false
+ }
+}

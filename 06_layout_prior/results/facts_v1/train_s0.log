@@ -1,0 +1,75 @@
+22:34:53 tiles 78s
+22:35:34 facts 119s
+23:16:23 step 1000 loss 0.00294 (3.3 min)
+23:19:22 step 2000 loss 0.00292 (6.3 min)
+23:22:21 step 3000 loss 0.00290 (9.3 min)
+23:25:20 step 4000 loss 0.00288 (12.3 min)
+23:28:20 step 5000 loss 0.00287 (15.3 min)
+23:31:21 step 6000 loss 0.00282 (18.3 min)
+23:34:21 step 7000 loss 0.00280 (21.3 min)
+23:37:22 step 8000 loss 0.00279 (24.3 min)
+23:40:22 step 9000 loss 0.00277 (27.3 min)
+23:43:23 step 10000 loss 0.00276 (30.3 min)
+23:46:23 step 11000 loss 0.00273 (33.3 min)
+23:49:24 step 12000 loss 0.00270 (36.3 min)
+23:52:25 step 13000 loss 0.00269 (39.4 min)
+23:55:26 step 14000 loss 0.00267 (42.4 min)
+23:58:26 step 15000 loss 0.00267 (45.4 min)
+00:01:27 step 16000 loss 0.00264 (48.4 min)
+00:04:28 step 17000 loss 0.00265 (51.4 min)
+00:07:28 step 18000 loss 0.00261 (54.4 min)
+00:10:28 step 19000 loss 0.00261 (57.4 min)
+00:13:30 step 20000 loss 0.00259 (60.4 min)
+00:16:30 step 21000 loss 0.00257 (63.4 min)
+00:19:31 step 22000 loss 0.00256 (66.5 min)
+00:22:31 step 23000 loss 0.00256 (69.5 min)
+00:25:32 step 24000 loss 0.00253 (72.5 min)
+00:28:32 step 25000 loss 0.00252 (75.5 min)
+00:31:33 step 26000 loss 0.00251 (78.5 min)
+00:34:33 step 27000 loss 0.00249 (81.5 min)
+00:37:34 step 28000 loss 0.00249 (84.5 min)
+00:40:35 step 29000 loss 0.00248 (87.5 min)
+00:43:35 step 30000 loss 0.00247 (90.5 min)
+00:46:36 step 31000 loss 0.00245 (93.5 min)
+00:49:37 step 32000 loss 0.00245 (96.5 min)
+00:52:37 step 33000 loss 0.00242 (99.6 min)
+00:55:38 step 34000 loss 0.00241 (102.6 min)
+00:58:38 step 35000 loss 0.00241 (105.6 min)
+01:01:39 step 36000 loss 0.00239 (108.6 min)
+01:04:39 step 37000 loss 0.00239 (111.6 min)
+01:07:40 step 38000 loss 0.00239 (114.6 min)
+01:10:40 step 39000 loss 0.00237 (117.6 min)
+01:13:41 step 40000 loss 0.00235 (120.6 min)
+01:16:41 step 41000 loss 0.00237 (123.6 min)
+01:19:42 step 42000 loss 0.00235 (126.6 min)
+01:22:42 step 43000 loss 0.00234 (129.6 min)
+01:25:43 step 44000 loss 0.00231 (132.7 min)
+01:28:44 step 45000 loss 0.00230 (135.7 min)
+01:31:44 step 46000 loss 0.00230 (138.7 min)
+01:34:45 step 47000 loss 0.00231 (141.7 min)
+01:37:45 step 48000 loss 0.00229 (144.7 min)
+01:40:46 step 49000 loss 0.00226 (147.7 min)
+01:43:04 done 49764 steps 150.0 min, peak 1636 MB
+01:44:11 val_own none F1 0.6825
+01:44:39 val_own basic F1 0.6860
+01:44:39 val_own byz_only F1 0.6340, checker pick 0.7234
+01:44:39 val_own none F1 0.6825, checker pick 0.7435
+01:44:39 val_own basic F1 0.6860, checker pick 0.7504
+01:48:13 shivta_hold none F1 0.6158
+01:50:03 shivta_hold basic F1 0.6369
+01:51:45 shivta_hold shuffled F1 0.6212
+01:53:25 shivta_hold excavated F1 0.6176
+01:53:25 excavated: rooms stated per mask 2.0, no facts in 0.12
+01:55:06 shivta_hold full F1 0.6383
+01:56:47 shivta_hold book F1 0.6309
+01:56:47 shivta_hold byz_only F1 0.5784, checker pick 0.6496
+01:56:47 shivta_hold none F1 0.6158, checker pick 0.6756
+01:56:47 shivta_hold basic F1 0.6369, checker pick 0.6946
+01:58:08 umm_el_jimal none F1 0.5124
+01:58:50 umm_el_jimal basic F1 0.5281
+01:59:28 umm_el_jimal shuffled F1 0.5014
+01:59:28 umm_el_jimal byz_only F1 0.4845, checker pick 0.5239
+01:59:28 umm_el_jimal none F1 0.5124, checker pick 0.5583
+01:59:28 umm_el_jimal basic F1 0.5281, checker pick 0.5356
+01:59:28 verdict {"K1": {"diff": 0.021064469437418937, "lo": 0.015252940631842122, "hi": 0.026908194701219215, "n": 16, "wins": 15, "ok": false}, "K2": {"diff": 0.015629175695465413, "lo": 0.009295109176238416, "hi": 0.02221275273550786, "n": 16, "wins": 13, "ok": true}, "K3": {"diff": 0.03741891740468898, "lo": 0.031483547656233964, "hi": 0.04321068376190328, "n": 16, "wins": 16, "ok": true}, "K4": {"diff": 0.058483386842107916, "lo": 0.0506925058569203, "hi": 0.0667474564790868, "n": 16, "wins": 16, "ok": true}, "VERDICT": false}
+01:59:28 extra {"excavated-none": {"diff": 0.00180886514436299, "lo": -0.0001662798233112719, "hi": 0.0037693857551190113, "n": 16, "wins": 11}, "full-none": {"diff": 0.022507922893771903, "lo": 0.01586877294540683, "hi": 0.029406820175940897, "n": 16, "wins": 15}, "book-none": {"diff": 0.015102339709017025, "lo": 0.008304615289262171, "hi": 0.022390114633949527, "n": 16, "wins": 11}, "checker_byz_only": {"diff": 0.0712135712652931, "lo": 0.05514951348429286, "hi": 0.0870785162463629, "n": 16, "wins": 16}, "checker_basic": {"diff": 0.05777163306702116, "lo": 0.0420845297001473, "hi": 0.0731738182188438, "n": 16, "wins": 15}, "basic_checker-byz_checker": {"diff": 0.04504144864383598, "lo": 0.03145806948766715, "hi": 0.058749830893615976, "n": 16, "wins": 14}, "jimal basic-none": {"diff": 0.01568461950701126, "lo": 0.00416598453745413, "hi": 0.030530134666908976, "n": 6, "wins": 5}, "jimal basic-shuffled": {"diff": 0.026704751152298794, "lo": 0.01054003079540831, "hi": 0.04285008463373021, "n": 6, "wins": 5}}

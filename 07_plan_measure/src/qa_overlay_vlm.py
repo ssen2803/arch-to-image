@@ -7,6 +7,7 @@
 זו בקרה גסה ולא אמת: היא מאפשרת לכוונן את האלגוריתם בלי להסתכל על התוכניות בשיחה.
 את הבקרה הסופית עושה אדם, על אותן שכבות.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -24,8 +25,22 @@ SCHEMA = {
         "blue_box_is_scale_bar": {"type": "string", "enum": ["yes", "partly", "no", "no_blue_box"]},
         "red_covers_walls": {"type": "string", "enum": ["almost_all", "most", "about_half", "few", "none"]},
         "red_on_non_walls": {"type": "string", "enum": ["none", "little", "much"]},
-        "red_on_what": {"type": "array", "items": {"type": "string", "enum": ["text", "grid_lines", "hatching", "section_drawing",
-                                                                             "installations", "pits", "scale_or_north_arrow", "other"]}},
+        "red_on_what": {
+            "type": "array",
+            "items": {
+                "type": "string",
+                "enum": [
+                    "text",
+                    "grid_lines",
+                    "hatching",
+                    "section_drawing",
+                    "installations",
+                    "pits",
+                    "scale_or_north_arrow",
+                    "other",
+                ],
+            },
+        },
     },
     "required": ["blue_box_is_scale_bar", "red_covers_walls", "red_on_non_walls", "red_on_what"],
 }
@@ -40,9 +55,14 @@ Judge the algorithm:
 
 
 def judge(path: Path, model: str = "gemma4:26b") -> dict:
-    body = {"model": model, "stream": False, "think": False, "format": SCHEMA,
-            "options": {"temperature": 0, "num_ctx": 8192, "num_predict": 256},
-            "messages": [{"role": "user", "content": PROMPT, "images": [_b64(path)]}]}
+    body = {
+        "model": model,
+        "stream": False,
+        "think": False,
+        "format": SCHEMA,
+        "options": {"temperature": 0, "num_ctx": 8192, "num_predict": 256, "use_mmap": True},
+        "messages": [{"role": "user", "content": PROMPT, "images": [_b64(path)]}],
+    }
     req = urllib.request.Request(OLLAMA, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=900) as r:
         return json.loads(json.loads(r.read())["message"]["content"])

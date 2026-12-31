@@ -25,11 +25,16 @@ import torch
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import CLASS_COLORS, CLASSES, COARSE_NAMES, NUM_CLASSES, ROOT  # noqa: E402
+from common import CLASS_COLORS, CLASSES, COARSE_NAMES, NUM_CLASSES  # noqa: E402
 from compositions import ALL_TAGS, composition_tags  # noqa: E402
 from datasets import real_items, to_tensor  # noqa: E402
 from metrics import (  # noqa: E402
-    bootstrap_miou, coarsen_labels, confusion, iou_from_confusion, miou, paired_bootstrap_delta,
+    bootstrap_miou,
+    coarsen_labels,
+    confusion,
+    iou_from_confusion,
+    miou,
+    paired_bootstrap_delta,
 )
 
 MAX_SIDE = 1024  # כל המודלים רואים את אותה תמונה מוקטנת; ההשוואה ל-GT ברזולוציה המקורית
@@ -39,6 +44,7 @@ class UNetPredictor:
     def __init__(self, ckpt: Path, short_side: int = 512):
         from train_unet import predict
         from unet import ResNet18UNet
+
         self._predict = predict
         self.model = ResNet18UNet(NUM_CLASSES, pretrained=False).cuda().eval()
         state = torch.load(ckpt, map_location="cuda", weights_only=True)  # משקולות וערכים פשוטים בלבד
@@ -70,14 +76,19 @@ def main() -> int:
     ap.add_argument("--box-threshold", type=float, default=0.3)
     ap.add_argument("--human-b", type=Path, help="תיקיית מסכות של מתייג שני (אותם שמות קבצים)")
     ap.add_argument("--out", type=Path, required=True)
-    ap.add_argument("--allow-synthetic", action="store_true",
-                    help="מאפשר להריץ על תיקייה שאינה data/real (בדיקת צנרת בלבד, לא לדיווח)")
+    ap.add_argument(
+        "--allow-synthetic",
+        action="store_true",
+        help="מאפשר להריץ על תיקייה שאינה data/real (בדיקת צנרת בלבד, לא לדיווח)",
+    )
     args = ap.parse_args()
 
     split = args.split.resolve()
     if "real" not in split.parts and not args.allow_synthetic:
-        raise SystemExit("קבוצת המבחן חייבת להיות תמונות אמיתיות תחת data/real (ראו test_set_protocol.md). "
-                         "להרצת בדיקה על נתונים אחרים: --allow-synthetic")
+        raise SystemExit(
+            "קבוצת המבחן חייבת להיות תמונות אמיתיות תחת data/real (ראו test_set_protocol.md). "
+            "להרצת בדיקה על נתונים אחרים: --allow-synthetic"
+        )
     items = real_items(split)
     args.out.mkdir(parents=True, exist_ok=True)
 
@@ -87,6 +98,7 @@ def main() -> int:
         models[m.name] = m
     if args.zeroshot:
         from zeroshot import load_zeroshot
+
         kw = {"box_threshold": args.box_threshold} if args.zeroshot == "grounded_sam" else {}
         zs = load_zeroshot(args.zeroshot, args.prompts_json, **kw)
         models[f"zeroshot:{zs.name}"] = zs
@@ -131,12 +143,17 @@ def main() -> int:
             idx = [i for i, t in enumerate(tags_per_image) if tag in t]
             if idx:
                 sub = np.stack([cms[name][i] for i in idx]).sum(0)
-                slices[tag] = {"n": len(idx), "miou": round(miou(sub), 4),
-                               "pit_iou": round(float(iou_from_confusion(sub)[4]), 4)}
+                slices[tag] = {
+                    "n": len(idx),
+                    "miou": round(miou(sub), 4),
+                    "pit_iou": round(float(iou_from_confusion(sub)[4]), 4),
+                }
         results["models"][name] = {
-            "miou": round(point, 4), "miou_ci95": [round(lo, 4), round(hi, 4)],
+            "miou": round(point, 4),
+            "miou_ci95": [round(lo, 4), round(hi, 4)],
             "iou_per_class": {c: (None if np.isnan(v) else round(float(v), 4)) for c, v in zip(CLASSES, iou)},
-            "coarse_miou": round(cp, 4), "coarse_miou_ci95": [round(clo, 4), round(chi, 4)],
+            "coarse_miou": round(cp, 4),
+            "coarse_miou_ci95": [round(clo, 4), round(chi, 4)],
             "by_composition": slices,
         }
     unets = [n for n in models if n.startswith("unet:")]
@@ -149,16 +166,24 @@ def main() -> int:
         w.writeheader()
         w.writerows(rows)
 
-    lines = [f"# תוצאות על {split.name} ({len(items)} תמונות)", "",
-             "| מודל | mIoU [95% CI] | " + " | ".join(CLASSES) + f" | mIoU גס ({'/'.join(COARSE_NAMES)}) |",
-             "|---|---|" + "---|" * len(CLASSES) + "---|"]
+    lines = [
+        f"# תוצאות על {split.name} ({len(items)} תמונות)",
+        "",
+        "| מודל | mIoU [95% CI] | " + " | ".join(CLASSES) + f" | mIoU גס ({'/'.join(COARSE_NAMES)}) |",
+        "|---|---|" + "---|" * len(CLASSES) + "---|",
+    ]
     for name, r in results["models"].items():
-        lines.append(f"| {name} | {r['miou']:.3f} [{r['miou_ci95'][0]:.3f}, {r['miou_ci95'][1]:.3f}] | "
-                     + " | ".join("—" if v is None else f"{v:.3f}" for v in r["iou_per_class"].values())
-                     + f" | {r['coarse_miou']:.3f} |")
+        lines.append(
+            f"| {name} | {r['miou']:.3f} [{r['miou_ci95'][0]:.3f}, {r['miou_ci95'][1]:.3f}] | "
+            + " | ".join("—" if v is None else f"{v:.3f}" for v in r["iou_per_class"].values())
+            + f" | {r['coarse_miou']:.3f} |"
+        )
     for k, d in results["paired"].items():
-        lines += ["", f"**{k}:** ΔmIoU = {d['delta']:+.3f}, 95% CI [{d['ci95'][0]:+.3f}, {d['ci95'][1]:+.3f}], "
-                      f"P(Δ≤0) = {d['p_delta_le_0']:.3f}"]
+        lines += [
+            "",
+            f"**{k}:** ΔmIoU = {d['delta']:+.3f}, 95% CI [{d['ci95'][0]:+.3f}, {d['ci95'][1]:+.3f}], "
+            f"P(Δ≤0) = {d['p_delta_le_0']:.3f}",
+        ]
     (args.out / "results.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
     return 0

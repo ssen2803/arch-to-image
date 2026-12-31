@@ -74,10 +74,12 @@ def render_period_map(layout: dict, period: str, start: int, end: int, out: Path
         raise ValueError(f"אין אלמנטים מתוארכים לתקופה {period}")
     title = f"{layout['source']['id']}  |  {period} ({_year(start)} - {_year(end)})  |  {layout['area']['label']}"
     render_schematic(sliced, out, context=context, title=title)
-    return {"current": [e["id"] for e in sliced["elements"]],
-            "earlier": [e["id"] for e in context if e["_context"] == "earlier"],
-            "undated": [e["id"] for e in context if e["_context"] == "undated"],
-            "visibility": visibility(sliced)}
+    return {
+        "current": [e["id"] for e in sliced["elements"]],
+        "earlier": [e["id"] for e in context if e["_context"] == "earlier"],
+        "undated": [e["id"] for e in context if e["_context"] == "undated"],
+        "visibility": visibility(sliced),
+    }
 
 
 def section_elements(layout: dict, axis: str, coord: float) -> tuple[list[dict], list[str]]:
@@ -109,22 +111,32 @@ def render_section(layout: dict, axis: str, coord: float, out: Path) -> dict:
     tops = [e["elevation"]["top_m"] for e in els]
     bottoms = [e["elevation"]["bottom_m"] for e in els if e["elevation"].get("bottom_m") is not None]
     ymin, ymax = min(bottoms + tops) - 0.3, max(tops) + 0.3
-    for z, el in enumerate(els, start=1):          # מלמטה למעלה: אלמנט מאוחר (בור חותך) מצויר מעל
+    for z, el in enumerate(els, start=1):  # מלמטה למעלה: אלמנט מאוחר (בור חותך) מצויר מעל
         b = Box.from_bbox(el["bbox"])
         a0, a1 = (b.y0, b.y1) if axis == "x" else (b.x0, b.x1)
         top, bottom = el["elevation"]["top_m"], el["elevation"].get("bottom_m")
         st = EVIDENCE_STYLE[el["evidence"]]
         color = _rgb(PALETTE[el["class"]])
         h = (top - bottom) if bottom is not None else 0.06
-        ax.add_patch(Rectangle((a0, top - h), a1 - a0, h, facecolor=(*color, st["fill_alpha"]), edgecolor="#2b2118",
-                               linestyle=st["linestyle"], linewidth=st["linewidth"], zorder=1 + z * 0.01))
+        ax.add_patch(
+            Rectangle(
+                (a0, top - h),
+                a1 - a0,
+                h,
+                facecolor=(*color, st["fill_alpha"]),
+                edgecolor="#2b2118",
+                linestyle=st["linestyle"],
+                linewidth=st["linewidth"],
+                zorder=1 + z * 0.01,
+            )
+        )
         if bottom is None:
             ax.plot([a0, a1], [top - 0.25] * 2, color="#7d7466", linestyle=(0, (2, 2)), lw=0.9, zorder=1)
         period = (el.get("dating") or {}).get("period", "undated")
         label = f"{el['id']} {el.get('locus') or ''}\n{period}"
-        if h >= 0.35:      # אלמנט עבה (קיר, בור): תווית בתוכו
+        if h >= 0.35:  # אלמנט עבה (קיר, בור): תווית בתוכו
             ax.text((a0 + a1) / 2, top - h / 2, label, ha="center", va="center", fontsize=7, color="white", zorder=10)
-        else:              # רצועה דקה (רצפה): תווית מעל הקצה השמאלי שלה
+        else:  # רצועה דקה (רצפה): תווית מעל הקצה השמאלי שלה
             ax.text(a0 + 0.05, top + 0.03, label, ha="left", va="bottom", fontsize=7, color="#2b2118", zorder=10)
     ax.set_xlim(-0.3, along_max + 0.3)
     ax.set_ylim(ymin, ymax + 0.35)
@@ -136,9 +148,17 @@ def render_section(layout: dict, axis: str, coord: float, out: Path) -> dict:
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
     from matplotlib.lines import Line2D
-    ax.legend(handles=[Line2D([0], [0], color="#7d7466", linestyle=(0, (2, 2)), lw=0.9,
-                              label="bottom not stated (thickness unknown)")],
-              loc="upper right", fontsize=7, frameon=False)
+
+    ax.legend(
+        handles=[
+            Line2D(
+                [0], [0], color="#7d7466", linestyle=(0, (2, 2)), lw=0.9, label="bottom not stated (thickness unknown)"
+            )
+        ],
+        loc="upper right",
+        fontsize=7,
+        frameon=False,
+    )
     fig.savefig(out, dpi=150, bbox_inches="tight", facecolor=fig.get_facecolor())
     plt.close(fig)
     return {"elements": [e["id"] for e in els], "no_elevation": no_elev}
@@ -152,8 +172,13 @@ def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description="מפת תקופה וחתך אנכי")
     ap.add_argument("path", type=Path)
-    ap.add_argument("--period", nargs=3, action="append", metavar=("NAME", "START", "END"),
-                    help="תקופה וטווח שנים (שלילי = לפנה\"ס). ברירת מחדל: כל התקופות שבתיארוכים")
+    ap.add_argument(
+        "--period",
+        nargs=3,
+        action="append",
+        metavar=("NAME", "START", "END"),
+        help='תקופה וטווח שנים (שלילי = לפנה"ס). ברירת מחדל: כל התקופות שבתיארוכים',
+    )
     ap.add_argument("--section", nargs=2, metavar=("AXIS", "COORD"), help="x או y, וקואורדינטה במטרים")
     args = ap.parse_args()
 
@@ -168,7 +193,9 @@ def main() -> int:
         axis, coord = args.section[0], float(args.section[1])
         out = Path(f"{stem}.section_{axis}{coord:g}.png")
         info = render_section(layout, axis, coord, out)
-        print(f"{out.name}: {info['elements']}" + (f", בלי גובה: {info['no_elevation']}" if info["no_elevation"] else ""))
+        print(
+            f"{out.name}: {info['elements']}" + (f", בלי גובה: {info['no_elevation']}" if info["no_elevation"] else "")
+        )
     return 0
 
 

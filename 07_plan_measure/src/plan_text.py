@@ -7,6 +7,7 @@
     ומחזיר לכל שורה את הטקסט, או מחרוזת ריקה כשאין בה טקסט.
 התוצאה: רשימה של (טקסט, קופסה בפיקסלים). מכאן אפשר להתאים אלמנט בפריסה לתווית שלו בתוכנית.
 """
+
 from __future__ import annotations
 
 import base64
@@ -26,7 +27,9 @@ LOCUS_RE = re.compile(r"^(?:([WLwl])\s*\.?\s*)?(\d{2,5})$")
 
 
 # ---------------------------------------------------------------- מציאת קופסאות
-def find_text_boxes(g: np.ndarray, hmin: int = 5, hmax: int = 45, max_boxes: int = 240) -> list[tuple[int, int, int, int]]:
+def find_text_boxes(
+    g: np.ndarray, hmin: int = 5, hmax: int = 45, max_boxes: int = 240
+) -> list[tuple[int, int, int, int]]:
     """קופסאות (x0, y0, x1, y1) של מילים קצרות: שתי אותיות ומעלה, באותו גובה ובאותה שורה."""
     ink = binarize(g)
     lab, n = ndi.label(ink, structure=np.ones((3, 3)))
@@ -69,8 +72,10 @@ def find_text_boxes(g: np.ndarray, hmin: int = 5, hmax: int = 45, max_boxes: int
         groups.setdefault(find(i), []).append(c)
     boxes = []
     for cs in groups.values():
-        x0 = min(c[0] for c in cs); y0 = min(c[1] for c in cs)
-        x1 = max(c[2] for c in cs); y1 = max(c[3] for c in cs)
+        x0 = min(c[0] for c in cs)
+        y0 = min(c[1] for c in cs)
+        x1 = max(c[2] for c in cs)
+        y1 = max(c[3] for c in cs)
         h, w = y1 - y0, x1 - x0
         if len(cs) >= 2 or w >= 1.5 * h:
             if len(cs) <= 9 and w >= 1.2 * h:
@@ -85,9 +90,9 @@ def find_text_boxes(g: np.ndarray, hmin: int = 5, hmax: int = 45, max_boxes: int
 def _sheet(g: np.ndarray, boxes: list, row_h: int = 44) -> Image.Image:
     font = ImageFont.load_default()
     crops = []
-    for (x0, y0, x1, y1) in boxes:
+    for x0, y0, x1, y1 in boxes:
         pad = max(2, int(0.35 * (y1 - y0)))
-        c = Image.fromarray(g[max(0, y0 - pad):y1 + pad, max(0, x0 - pad):x1 + pad])
+        c = Image.fromarray(g[max(0, y0 - pad) : y1 + pad, max(0, x0 - pad) : x1 + pad])
         k = (row_h - 8) / max(1, c.size[1])
         crops.append(c.resize((max(8, int(c.size[0] * k)), row_h - 8), Image.LANCZOS))
     W = 70 + max(c.size[0] for c in crops) + 10
@@ -102,26 +107,56 @@ def _sheet(g: np.ndarray, boxes: list, row_h: int = 44) -> Image.Image:
     return sheet
 
 
-_SCHEMA = {"type": "object", "properties": {"rows": {"type": "array", "items": {
-    "type": "object", "properties": {"row": {"type": "integer"}, "text": {"type": "string"}}, "required": ["row", "text"]}}},
-    "required": ["rows"]}
-_PROMPT = ("Each row of this image has a white number on a dark box (the row number), then a small crop cut from a drawing. "
-           "Transcribe exactly the characters in each crop, ignoring the row number. Typical crops: L105, W12, 1203, +12.34. "
-           "If a crop has no readable text (stones, lines, hatching), give an empty string. Return one entry per row.")
+_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "rows": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {"row": {"type": "integer"}, "text": {"type": "string"}},
+                "required": ["row", "text"],
+            },
+        }
+    },
+    "required": ["rows"],
+}
+_PROMPT = (
+    "Each row of this image has a white number on a dark box (the row number), then a small crop cut from a drawing. "
+    "Transcribe exactly the characters in each crop, ignoring the row number. Typical crops: L105, W12, 1203, +12.34. "
+    "If a crop has no readable text (stones, lines, hatching), give an empty string. Return one entry per row."
+)
+
+
+def answered(text: str) -> list[dict]:
+    """שורות התשובה של המודל. כשהתשובה נחתכה באמצע, השורות השלמות נשארות."""
+    try:
+        return json.loads(text).get("rows", [])
+    except json.JSONDecodeError:
+        return [
+            json.loads(m) for m in re.findall(r'\{\s*"row"\s*:\s*\d+\s*,\s*"text"\s*:\s*"(?:[^"\\]|\\.)*"\s*\}', text)
+        ]
 
 
 def read_boxes(g: np.ndarray, boxes: list, model: str = "gemma4:26b", per_sheet: int = 12) -> list[str]:
     out = [""] * len(boxes)
     for k in range(0, len(boxes), per_sheet):
-        chunk = boxes[k:k + per_sheet]
+        chunk = boxes[k : k + per_sheet]
         buf = io.BytesIO()
         _sheet(g, chunk).save(buf, "PNG")
-        body = {"model": model, "stream": False, "think": False, "format": _SCHEMA,
-                "options": {"temperature": 0, "num_ctx": 8192, "num_predict": 1024},
-                "messages": [{"role": "user", "content": _PROMPT, "images": [base64.b64encode(buf.getvalue()).decode()]}]}
-        req = urllib.request.Request(OLLAMA, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
+        body = {
+            "model": model,
+            "stream": False,
+            "think": False,
+            "format": _SCHEMA,
+            "options": {"temperature": 0, "num_ctx": 8192, "num_predict": 1024, "use_mmap": True},
+            "messages": [{"role": "user", "content": _PROMPT, "images": [base64.b64encode(buf.getvalue()).decode()]}],
+        }
+        req = urllib.request.Request(
+            OLLAMA, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"}
+        )
         with urllib.request.urlopen(req, timeout=900) as r:
-            rows = json.loads(json.loads(r.read())["message"]["content"]).get("rows", [])
+            rows = answered(json.loads(r.read())["message"]["content"])
         for row in rows:
             i = row.get("row", 0) - 1
             if 0 <= i < len(chunk):
@@ -154,6 +189,7 @@ if __name__ == "__main__":
     import argparse
     import time
     from pathlib import Path
+
     ap = argparse.ArgumentParser()
     ap.add_argument("images", nargs="+")
     ap.add_argument("--out-dir", required=True)
@@ -174,8 +210,15 @@ if __name__ == "__main__":
             q = parse_locus(tx)
             if q:
                 labels.append({"kind": q[0], "num": q[1], "box": list(b)})
-        text_boxes = [list(b) for b, tx in zip(boxes, texts) if tx]   # כל קופסה שנקרא בה טקסט: לא חלק מקיר
-        (out / f"{p.stem}.labels.json").write_text(json.dumps({"n_boxes": len(boxes), "n_text": len(text_boxes),
-                                                               "labels": labels, "text_boxes": text_boxes}, indent=1), encoding="utf-8")
-        print(f"{p.stem}: קופסאות {len(boxes)} | עם טקסט {sum(bool(x) for x in texts)} | לוקוסים {len(labels)} "
-              f"(W {sum(l['kind'] == 'W' for l in labels)}, L {sum(l['kind'] == 'L' for l in labels)}) | {time.time() - t:.0f} ש'", flush=True)
+        text_boxes = [list(b) for b, tx in zip(boxes, texts) if tx]  # כל קופסה שנקרא בה טקסט: לא חלק מקיר
+        (out / f"{p.stem}.labels.json").write_text(
+            json.dumps(
+                {"n_boxes": len(boxes), "n_text": len(text_boxes), "labels": labels, "text_boxes": text_boxes}, indent=1
+            ),
+            encoding="utf-8",
+        )
+        print(
+            f"{p.stem}: קופסאות {len(boxes)} | עם טקסט {sum(bool(x) for x in texts)} | לוקוסים {len(labels)} "
+            f"(W {sum(l['kind'] == 'W' for l in labels)}, L {sum(l['kind'] == 'L' for l in labels)}) | {time.time() - t:.0f} ש'",
+            flush=True,
+        )

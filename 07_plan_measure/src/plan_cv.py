@@ -16,6 +16,7 @@
 כל הספים מוגדרים במטרים ומתורגמים לפיקסלים לפי קנה המידה. בלי קנה מידה אין מדידה,
 וזה מדווח במפורש.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -37,13 +38,14 @@ def otsu(g: np.ndarray) -> int:
 
 
 def binarize(g: np.ndarray, cap: int = 200) -> np.ndarray:
-    return g < min(otsu(g), cap)
+    """מה שכהה מהסף. בתמונה של שחור ולבן בלבד הסף יוצא על השחור עצמו, ואז השחור הוא הדיו."""
+    return g < max(min(otsu(g), cap), int(g.min()) + 1)
 
 
 def _disk(r: float) -> np.ndarray:
     r = max(0.5, float(r))
     R = int(np.ceil(r))
-    y, x = np.mgrid[-R:R + 1, -R:R + 1]
+    y, x = np.mgrid[-R : R + 1, -R : R + 1]
     return x * x + y * y <= r * r
 
 
@@ -54,7 +56,7 @@ class ScaleBar:
     x1: int
     y0: int
     y1: int
-    segments: int       # מספר המעברים בין מלא לריק (0 = סרגל אחיד)
+    segments: int  # מספר המעברים בין מלא לריק (0 = סרגל אחיד)
     score: float
     vertical: bool = False
 
@@ -109,24 +111,24 @@ def _find_bars(ink: np.ndarray, max_candidates: int = 5) -> list[ScaleBar]:
     hl = ndi.binary_opening(ink, structure=np.ones((1, Lmin), bool))
     blob = ndi.binary_closing(hl, structure=np.ones((hmax, 1), bool)) | hl
     boxes = set()
-    for m in (blob, ink):     # גם רכיבים קשירים של הדיו עצמו: סרגל קטן בלי קו מתאר רציף
+    for m in (blob, ink):  # גם רכיבים קשירים של הדיו עצמו: סרגל קטן בלי קו מתאר רציף
         lab, n = ndi.label(m, structure=np.ones((3, 3)))
         for sl in ndi.find_objects(lab):
             if sl is not None:
                 boxes.add((sl[0].start, sl[0].stop, sl[1].start, sl[1].stop))
     out = []
-    for (y0, y1, x0, x1) in boxes:
+    for y0, y1, x0, x1 in boxes:
         h, w = y1 - y0, x1 - x0
         if w < Lmin or h > hmax + 2 or w < 5 * max(h, 1) or w > 0.7 * W:
             continue
         box = ink[y0:y1, x0:x1]
         fill = box.mean()
         rowfill = box.mean(1)
-        inner_rows = np.where(rowfill < 0.85)[0]      # בלי שורות קו המתאר העליון והתחתון
-        solid = h >= 4 and (fill > 0.85 or len(inner_rows) == 0)   # קו של 2-3 פיקסלים הוא קו ציור, לא סרגל
+        inner_rows = np.where(rowfill < 0.85)[0]  # בלי שורות קו המתאר העליון והתחתון
+        solid = h >= 4 and (fill > 0.85 or len(inner_rows) == 0)  # קו של 2-3 פיקסלים הוא קו ציור, לא סרגל
         prof = box[inner_rows].mean(0) if len(inner_rows) else box.mean(0)
         runs = _segments(prof)
-        while runs and runs[0][1] <= 2:               # שאריות של קו המתאר בקצוות
+        while runs and runs[0][1] <= 2:  # שאריות של קו המתאר בקצוות
             runs = runs[1:]
         while runs and runs[-1][1] <= 2:
             runs = runs[:-1]
@@ -134,7 +136,7 @@ def _find_bars(ink: np.ndarray, max_candidates: int = 5) -> list[ScaleBar]:
         if len(runs) >= 2:
             lens = np.array([L for _, L in runs], float)
             cv = lens.std() / max(lens.mean(), 1)
-            regular = max(0.0, 1.0 - cv / 0.35)          # 1 = מקטעים שווים לגמרי
+            regular = max(0.0, 1.0 - cv / 0.35)  # 1 = מקטעים שווים לגמרי
         trans = max(0, len(runs) - 1)
         if trans >= 1 and len(runs) >= 2:
             solid = False
@@ -149,7 +151,7 @@ def _find_bars(ink: np.ndarray, max_candidates: int = 5) -> list[ScaleBar]:
         out.append(ScaleBar(x0, x1 - 1, y0, y1 - 1, trans, score))
     out.sort(key=lambda b: -b.score)
     uniq = []
-    for b in out:       # הסרת כפילויות בין שני מקורות המועמדים
+    for b in out:  # הסרת כפילויות בין שני מקורות המועמדים
         if not any(abs(b.x0 - u.x0) <= 3 and abs(b.x1 - u.x1) <= 3 and abs(b.y0 - u.y0) <= 4 for u in uniq):
             uniq.append(b)
     return uniq[:max_candidates]
@@ -199,7 +201,7 @@ def _unpaired(long_lines: np.ndarray, s: float, axis: int, dmin_m: float = 0.25,
     objs = ndi.find_objects(lab)
     spans = []
     for sl in objs:
-        a, b = (sl[1], sl[0]) if axis == 0 else (sl[0], sl[1])   # a = לאורך הקו, b = רוחבי
+        a, b = (sl[1], sl[0]) if axis == 0 else (sl[0], sl[1])  # a = לאורך הקו, b = רוחבי
         spans.append((a.start, a.stop, (b.start + b.stop) / 2))
     keep = np.zeros(n + 1, bool)
     for i, (a0, a1, c) in enumerate(spans, 1):
@@ -223,8 +225,9 @@ def remove_thin_lines(ink: np.ndarray, s: float, grid_frac: float = 0.6, hatch_m
     """
     thin = ink & ~ndi.binary_opening(ink, structure=np.ones((3, 3), bool))
     H, W = ink.shape
-    lines = _unpaired(ndi.binary_opening(ink, structure=_line_se(grid_frac * W, "h")), s, axis=0) | \
-            _unpaired(ndi.binary_opening(ink, structure=_line_se(grid_frac * H, "v")), s, axis=1)
+    lines = _unpaired(ndi.binary_opening(ink, structure=_line_se(grid_frac * W, "h")), s, axis=0) | _unpaired(
+        ndi.binary_opening(ink, structure=_line_se(grid_frac * H, "v")), s, axis=1
+    )
     lines = ndi.binary_dilation(lines, structure=np.ones((3, 3), bool)) & thin
     # קווקוו אלכסוני: בלי הרחבה, כדי לא לחתוך את קו המתאר של הקיר שהקווקוו נוגע בו
     for a in ("d1", "d2"):
@@ -273,8 +276,8 @@ def erase_text(g: np.ndarray, text_boxes: list[tuple], frac: float = 0.8) -> np.
     לא מוחקים את כל הקופסה: קיר שעובר ליד תווית, או נוגע בה, נשאר שלם."""
     ink = binarize(g)
     tmask = np.zeros(g.shape, bool)
-    for (x0, y0, x1, y1) in text_boxes:
-        tmask[max(0, int(y0) - 2):int(y1) + 3, max(0, int(x0) - 2):int(x1) + 3] = True
+    for x0, y0, x1, y1 in text_boxes:
+        tmask[max(0, int(y0) - 2) : int(y1) + 3, max(0, int(x0) - 2) : int(x1) + 3] = True
     lab, n = ndi.label(ink, structure=np.ones((3, 3)))
     if not n:
         return g
@@ -294,7 +297,9 @@ def _line_fp(L: int, theta: float) -> np.ndarray:
     return fp
 
 
-def long_lines(ink: np.ndarray, s: float, length_m: float = 1.5, n_angles: int = 32, work_ppm: float = 25.0) -> np.ndarray:
+def long_lines(
+    ink: np.ndarray, s: float, length_m: float = 1.5, n_angles: int = 32, work_ppm: float = 25.0
+) -> np.ndarray:
     """פיקסלי דיו שהם חלק מקו ישר ארוך מ-length_m, בכל זווית (רשת, קו חתך, גבול). צלע של אבן קצרה מזה.
     מחושב ברזולוציית עבודה של כ-25 פיקסלים למטר (מקסימום על בלוקים), כדי שיהיה מהיר."""
     H, W = ink.shape
@@ -302,7 +307,7 @@ def long_lines(ink: np.ndarray, s: float, length_m: float = 1.5, n_angles: int =
     Hs, Ws = H // f, W // f
     if Hs < 3 or Ws < 3:
         return np.zeros_like(ink)
-    small = ink[:Hs * f, :Ws * f].reshape(Hs, f, Ws, f).any(axis=(1, 3))
+    small = ink[: Hs * f, : Ws * f].reshape(Hs, f, Ws, f).any(axis=(1, 3))
     # קו של פיקסל אחד בזווית שאינה בדיוק אחת מזוויות הבדיקה לא מכיל אף קטע ישר באורך L, ולכן מעבים בפיקסל
     small = ndi.binary_dilation(small, structure=np.ones((3, 3), bool))
     L = max(5, int(round(length_m * s / f)))
@@ -310,12 +315,13 @@ def long_lines(ink: np.ndarray, s: float, length_m: float = 1.5, n_angles: int =
     for k in range(n_angles):
         lines |= ndi.binary_opening(small, structure=_line_fp(L, np.pi * k / n_angles))
     up = np.zeros_like(ink)
-    up[:Hs * f, :Ws * f] = np.repeat(np.repeat(lines, f, 0), f, 1)
+    up[: Hs * f, : Ws * f] = np.repeat(np.repeat(lines, f, 0), f, 1)
     return up & ink
 
 
-def parallel_fill(ink: np.ndarray, s: float, line_m: float = 0.6, pair_max_m: float = 1.2, n_angles: int = 12,
-                  work_ppm: float = 25.0) -> np.ndarray:
+def parallel_fill(
+    ink: np.ndarray, s: float, line_m: float = 0.6, pair_max_m: float = 1.2, n_angles: int = 12, work_ppm: float = 25.0
+) -> np.ndarray:
     """קיר שמצויר כשני קווים מקבילים, בכל זווית: קטעים ישרים ארוכים מ-line_m, והרווח ביניהם (עד pair_max_m)
     בניצב לכיוון שלהם מתמלא. בגרסה 2 זה נעשה רק לקירות אופקיים ואנכיים, ותוכנית מסובבת או קיר אלכסוני
     נשארו ריקים. מחושב ברזולוציית עבודה של כ-25 פיקסלים למטר."""
@@ -324,8 +330,8 @@ def parallel_fill(ink: np.ndarray, s: float, line_m: float = 0.6, pair_max_m: fl
     Hs, Ws = H // f, W // f
     if Hs < 3 or Ws < 3:
         return np.zeros_like(ink)
-    small = ink[:Hs * f, :Ws * f].reshape(Hs, f, Ws, f).any(axis=(1, 3))
-    small = ndi.binary_dilation(small, structure=np.ones((3, 3), bool))      # קו של פיקסל בזווית לא מדויקת
+    small = ink[: Hs * f, : Ws * f].reshape(Hs, f, Ws, f).any(axis=(1, 3))
+    small = ndi.binary_dilation(small, structure=np.ones((3, 3), bool))  # קו של פיקסל בזווית לא מדויקת
     L = max(5, int(round(line_m * s / f)))
     Lp = max(3, int(round(pair_max_m * s / f)))
     pad = Lp + 1
@@ -341,9 +347,9 @@ def parallel_fill(ink: np.ndarray, s: float, line_m: float = 0.6, pair_max_m: fl
     band, ln = band[pad:-pad, pad:-pad], ln[pad:-pad, pad:-pad]
     # רק הרווח בין הקווים, והדיו של הקווים עצמם (בלי ההעבה של רזולוציית העבודה)
     up = np.zeros_like(ink)
-    up[:Hs * f, :Ws * f] = np.repeat(np.repeat(band, f, 0), f, 1)
+    up[: Hs * f, : Ws * f] = np.repeat(np.repeat(band, f, 0), f, 1)
     lu = np.zeros_like(ink)
-    lu[:Hs * f, :Ws * f] = np.repeat(np.repeat(ln, f, 0), f, 1)
+    lu[: Hs * f, : Ws * f] = np.repeat(np.repeat(ln, f, 0), f, 1)
     return up | (lu & ink)
 
 
@@ -357,7 +363,7 @@ def gap_close(m: np.ndarray, s: float, length_m: float = 0.6, n_angles: int = 12
     L = int(round(length_m * s / f))
     if Hs < 3 or Ws < 3 or L < 3:
         return m
-    small = m[:Hs * f, :Ws * f].reshape(Hs, f, Ws, f).mean(axis=(1, 3)) >= 0.5
+    small = m[: Hs * f, : Ws * f].reshape(Hs, f, Ws, f).mean(axis=(1, 3)) >= 0.5
     pad = L + 1
     sp = np.pad(small, pad)
     add = np.zeros_like(sp)
@@ -365,7 +371,7 @@ def gap_close(m: np.ndarray, s: float, length_m: float = 0.6, n_angles: int = 12
         add |= ndi.binary_closing(sp, structure=_line_fp(L, np.pi * k / n_angles))
     add = add[pad:-pad, pad:-pad] & ~small
     up = np.zeros_like(m)
-    up[:Hs * f, :Ws * f] = np.repeat(np.repeat(add, f, 0), f, 1)
+    up[: Hs * f, : Ws * f] = np.repeat(np.repeat(add, f, 0), f, 1)
     return m | up
 
 
@@ -408,15 +414,25 @@ def _enclosed(closed: np.ndarray, s: float, min_area_m2: float, min_r_m: float) 
     return enc | (closed & ndi.binary_dilation(enc, iterations=2))
 
 
-def open_stones(cand_ink: np.ndarray, s: float, max_m: float = 0.8, min_area_m2: float = 0.012,
-                min_hull_frac: float = 0.12, line_m: float | None = 1.5, max_ends: int = 6,
-                chain_close_m: float | None = 0.1, group_close_m: float | None = None, min_r_m: float = 0.04,
-                chain_frac: float = 1.0, text_h: float | None = None) -> np.ndarray:
+def open_stones(
+    cand_ink: np.ndarray,
+    s: float,
+    max_m: float = 0.8,
+    min_area_m2: float = 0.012,
+    min_hull_frac: float = 0.12,
+    line_m: float | None = 1.5,
+    max_ends: int = 6,
+    chain_close_m: float | None = 0.1,
+    group_close_m: float | None = None,
+    min_r_m: float = 0.04,
+    chain_frac: float = 1.0,
+    text_h: float | None = None,
+) -> np.ndarray:
     """אבנים שקו המתאר שלהן לא נסגר (סבב בקרה 2): רכיב דיו פתוח בגודל אבן הופך לאבן מלאה - המעטפת
     הקמורה שלו. לא נחשבים: קו ישר (המעטפת שלו כמעט ריקה ביחס לאורכו בריבוע), ו"מסרק" כמו קווקוו של סלע,
     שיש לו הרבה קצוות (max_ends). אם line_m ניתן, קווים ישרים ארוכים (רשת וכו') מנותקים קודם, כדי שאבן
-    שנוגעת בהם לא תהיה חלק מרכיב ענק. structure_mask לא עושה זאת כברירת מחדל: זה חתך גם אבנים בשורה. רכיב ארוך מאבן (כמה אבנים פתוחות שנוגעות זו בזו) נסגר ברדיוס קטן,
-    ונשמר רק השטח שהוא סוגר בגודל אבן."""
+    שנוגעת בהם לא תהיה חלק מרכיב ענק. structure_mask לא עושה זאת כברירת מחדל: זה חתך גם אבנים בשורה. רכיב ארוך
+    מאבן (כמה אבנים פתוחות שנוגעות זו בזו) נסגר ברדיוס קטן, ונשמר רק השטח שהוא סוגר בגודל אבן."""
     if line_m:
         cand_ink = cand_ink & ~long_lines(cand_ink, s, line_m)
     lab, n = ndi.label(cand_ink, structure=np.ones((3, 3)))
@@ -424,13 +440,13 @@ def open_stones(cand_ink: np.ndarray, s: float, max_m: float = 0.8, min_area_m2:
     if not n:
         return out
     nb = ndi.convolve(cand_ink.astype(np.uint8), np.ones((3, 3), np.uint8), mode="constant")
-    ends = np.bincount(lab[cand_ink & (nb == 2)], minlength=n + 1)     # פיקסל קצה: שכן אחד בלבד
+    ends = np.bincount(lab[cand_ink & (nb == 2)], minlength=n + 1)  # פיקסל קצה: שכן אחד בלבד
     objs = ndi.find_objects(lab)
     glyph = _glyphs(objs, text_h) if text_h else set()
     if glyph:
         gl = np.zeros(n + 1, bool)
         gl[list(glyph)] = True
-        ends = np.where(gl, 10 ** 6, ends)          # לא משתתפים בשום שלב
+        ends = np.where(gl, 10**6, ends)  # לא משתתפים בשום שלב
     if group_close_m:
         # כל הקווים הפתוחים יחד (לא כל רכיב לבד): סגירה ברדיוס קטן, ושטחים סגורים בגודל אבן הופכים לאבנים.
         # כך גם צלע בודדת של אבן, שלבדה היא "קו ישר", משתתפת כשהשכנות שלה סוגרות איתה שטח.
@@ -454,10 +470,10 @@ def open_stones(cand_ink: np.ndarray, s: float, max_m: float = 0.8, min_area_m2:
             if chain_close_m:
                 pad = int(chain_close_m * s) + 2
                 y0, x0 = max(0, sl[0].start - pad), max(0, sl[1].start - pad)
-                comp = lab[y0:sl[0].stop + pad, x0:sl[1].stop + pad] == i
+                comp = lab[y0 : sl[0].stop + pad, x0 : sl[1].stop + pad] == i
                 enclosed = _enclosed(_close_r(comp, chain_close_m * s), s, min_area_m2, min_r_m)
-                if (enclosed & ~comp).sum() >= chain_frac * comp.sum():   # הרכיב סוגר שטח ממשי, לא רק קווים
-                    out[y0:sl[0].stop + pad, x0:sl[1].stop + pad] |= enclosed
+                if (enclosed & ~comp).sum() >= chain_frac * comp.sum():  # הרכיב סוגר שטח ממשי, לא רק קווים
+                    out[y0 : sl[0].stop + pad, x0 : sl[1].stop + pad] |= enclosed
             continue
         if ends[i] > max_ends:
             continue
@@ -467,34 +483,44 @@ def open_stones(cand_ink: np.ndarray, s: float, max_m: float = 0.8, min_area_m2:
         pts = np.stack([xs, ys], 1).astype(float)
         try:
             hull = ConvexHull(pts)
-        except Exception:      # נקודות על קו אחד
+        except Exception:  # נקודות על קו אחד
             continue
-        area = hull.volume      # בדו-ממד volume הוא השטח
+        area = hull.volume  # בדו-ממד volume הוא השטח
         if area < min_area_m2 * s * s or area < min_hull_frac * diag * diag:
             continue
         im = Image.new("1", (w, h), 0)
         ImageDraw.Draw(im).polygon([tuple(p) for p in pts[hull.vertices]], fill=1, outline=1)
         hm = np.asarray(im, dtype=bool)
-        if ndi.distance_transform_edt(np.pad(hm, 1)).max() < max(1.5, min_r_m * s):   # צר מדי לאבן (קטע של קווקוו)
+        if ndi.distance_transform_edt(np.pad(hm, 1)).max() < max(1.5, min_r_m * s):  # צר מדי לאבן (קטע של קווקוו)
             continue
         out[sl] |= hm
     return out
 
 
-def prepare(g: np.ndarray, px_per_m: float, exclude: list[tuple] | None = None, text_boxes: list[tuple] | None = None,
-            drop_lines: bool = True, text_guard: bool = True) -> dict:
+def prepare(
+    g: np.ndarray,
+    px_per_m: float,
+    exclude: list[tuple] | None = None,
+    text_boxes: list[tuple] | None = None,
+    drop_lines: bool = True,
+    text_guard: bool = True,
+) -> dict:
     """העיבוד המקדים, משותף לכל הגרסאות: מחיקת הטקסט שנקרא, בינאריזציה, הסרת הסרגל, והסרת קווים דקים
     (רשת וקווקוו). ink0 הוא הדיו לפני הסרת הקווים הדקים."""
     s = px_per_m
     # גובה הטקסט שהמודל המקומי קרא: לפיו מזהים מילים שלא נקראו, כדי שאותיות לא ייחשבו לאבנים פתוחות
-    text_h = float(np.median([b[3] - b[1] for b in text_boxes])) if text_boxes and len(text_boxes) >= 3 and text_guard else None
-    thr = min(otsu(g), 200)    # הסף נקבע לפני מחיקת הטקסט: מחיקה של הרבה דיו מזיזה את Otsu ומוסיפה אפור למסכה
+    text_h = (
+        float(np.median([b[3] - b[1] for b in text_boxes]))
+        if text_boxes and len(text_boxes) >= 3 and text_guard
+        else None
+    )
+    thr = min(otsu(g), 200)  # הסף נקבע לפני מחיקת הטקסט: מחיקה של הרבה דיו מזיזה את Otsu ומוסיפה אפור למסכה
     if text_boxes:
         g = erase_text(g, text_boxes)
     ink = g < thr
     keep_out = np.zeros(g.shape, bool)
-    for (x0, x1, y0, y1) in exclude or []:
-        keep_out[max(0, y0 - 3):y1 + 4, max(0, x0 - 3):x1 + 4] = True
+    for x0, x1, y0, y1 in exclude or []:
+        keep_out[max(0, y0 - 3) : y1 + 4, max(0, x0 - 3) : x1 + 4] = True
     ink &= ~keep_out
     ink0 = ink.copy()
     if drop_lines:
@@ -505,25 +531,76 @@ def prepare(g: np.ndarray, px_per_m: float, exclude: list[tuple] | None = None, 
 def finish_graph(m: np.ndarray, ctx: dict, tag: str = "graph") -> "StructureResult":
     """העיבוד הסופי של גרסה 5 עם ברירות המחדל של structure_mask: מילוי אפור, ואחריו _finish."""
     import inspect
-    d = {k: v.default for k, v in inspect.signature(structure_mask).parameters.items() if v.default is not inspect._empty}
+
+    d = {
+        k: v.default for k, v in inspect.signature(structure_mask).parameters.items() if v.default is not inspect._empty
+    }
     g, s, keep_out, style = ctx["g"], ctx["s"], ctx["keep_out"], ctx.get("style")
     m = m.copy()
     if d["fill_gray"] and 0.5 * d["min_wall_m"] * s >= 1.5:
         m |= _open_r((g < d["gray_thr"]) & ~keep_out, 0.5 * d["min_wall_m"] * s)
-    return _finish(m, g, ctx["ink"], s, style, keep_out, d["min_wall_m"], d["max_wall_m"], d["bridge_m"], d["max_band_m"],
-                   d["band_min_area_m2"], d["band_rim_m"], d["gray_thr"], d["min_area_m2"], d["pair_max_m"], d["gap_m"],
-                   d["parallel_any_angle"], d["parallel_line_m"], None, {"version": 5, "style": style, "graph": tag})
+    return _finish(
+        m,
+        g,
+        ctx["ink"],
+        s,
+        style,
+        keep_out,
+        d["min_wall_m"],
+        d["max_wall_m"],
+        d["bridge_m"],
+        d["max_band_m"],
+        d["band_min_area_m2"],
+        d["band_rim_m"],
+        d["gray_thr"],
+        d["min_area_m2"],
+        d["pair_max_m"],
+        d["gap_m"],
+        d["parallel_any_angle"],
+        d["parallel_line_m"],
+        None,
+        {"version": 5, "style": style, "graph": tag},
+    )
 
 
-def structure_mask(g: np.ndarray, px_per_m: float, exclude: list[tuple] | None = None, style: str | None = None,
-                   min_wall_m: float = 0.30, max_wall_m: float = 1.3, bridge_m: float = 0.06,
-                   min_area_m2: float = 0.35, drop_lines: bool = True, fill_gray: bool = True, gray_thr: int = 236,
-                   stone_bridge_m: float = 0.13, max_band_m: float = 1.8, pair_max_m: float = 1.2,
-                   min_cell_m2: float = 0.025, texture_filter: bool = True, band_min_area_m2: float = 6.0,
-                   band_rim_m: float = 0.7, text_boxes: list[tuple] | None = None,
-                   open_outlines: bool = True, core_m: float = 0.3, open_line_m: float | None = None, open_group_m: float | None = None, comb_ends: int = 6, core_filled: bool = False, open_min_m2: float = 0.012, open_chain_frac: float = 1.0, gap_m: float = 0.0, text_guard: bool = True, comb_filter: bool | None = None,
-                   parallel_any_angle: bool = False, parallel_line_m: float = 0.6, core_mode: str = "disk",
-                   graph=None, loci: list[dict] | None = None, _dbg: dict | None = None) -> StructureResult:
+def structure_mask(
+    g: np.ndarray,
+    px_per_m: float,
+    exclude: list[tuple] | None = None,
+    style: str | None = None,
+    min_wall_m: float = 0.30,
+    max_wall_m: float = 1.3,
+    bridge_m: float = 0.06,
+    min_area_m2: float = 0.35,
+    drop_lines: bool = True,
+    fill_gray: bool = True,
+    gray_thr: int = 236,
+    stone_bridge_m: float = 0.13,
+    max_band_m: float = 1.8,
+    pair_max_m: float = 1.2,
+    min_cell_m2: float = 0.025,
+    texture_filter: bool = True,
+    band_min_area_m2: float = 6.0,
+    band_rim_m: float = 0.7,
+    text_boxes: list[tuple] | None = None,
+    open_outlines: bool = True,
+    core_m: float = 0.3,
+    open_line_m: float | None = None,
+    open_group_m: float | None = None,
+    comb_ends: int = 6,
+    core_filled: bool = False,
+    open_min_m2: float = 0.012,
+    open_chain_frac: float = 1.0,
+    gap_m: float = 0.0,
+    text_guard: bool = True,
+    comb_filter: bool | None = None,
+    parallel_any_angle: bool = False,
+    parallel_line_m: float = 0.6,
+    core_mode: str = "disk",
+    graph=None,
+    loci: list[dict] | None = None,
+    _dbg: dict | None = None,
+) -> StructureResult:
     """מסכת הבנוי (קירות ומתקנים) בתוכנית.
 
     גרסה 2, אחרי הבקרה האנושית של 14 תוכניות אמיתיות. ארבעה דפוסי כשל שנמצאו, ותיקון לכל אחד:
@@ -550,7 +627,8 @@ def structure_mask(g: np.ndarray, px_per_m: float, exclude: list[tuple] | None =
                     מסובבות, ירידה בסט של סבב 1.
     גרסה 4, אחרי סבב הבקרה השלישי: "קירות" עלו מ-6 ל-8, אבל "נקי" ירד מ-13 ל-8. בסינתטי נוסף מדד "לכלוך" (מסכה רחוקה
     מכל קיר ומתקן), והוא שחזר את זה: בסגנונות שגרסה 2 כבר הצליחה בהם גרסה 3 מלוכלכת יותר. המקורות: קבוצות של קווים
-    פתוחים (קווקוו של רצפה) שנסגרו יחד לשטח בגודל אבן, וגישור הליבה (core_m=0.4, עד 0.8 מ') בין אבנים שאינן שתי פנים של קיר.
+    פתוחים (קווקוו של רצפה) שנסגרו יחד לשטח בגודל אבן, וגישור הליבה (core_m=0.4, עד 0.8 מ') בין אבנים שאינן
+    שתי פנים של קיר.
       - open_group_m כבוי: אבן פתוחה נבנית רק מרכיב אחד, לא מקבוצת קווים שכנים.
       - core_m=0.3: גישור ליבה עד 0.6 מ' ולא 0.8 מ'.
       - נדחה: core_mode="lines" (גישור רק לאורך קו ישר בין שתי אבנים). הלכלוך שלו גבוה מגישור עגול באותו core_m,
@@ -570,22 +648,50 @@ def structure_mask(g: np.ndarray, px_per_m: float, exclude: list[tuple] | None =
         m = graph.decide(ctx)
         if fill_gray and 0.5 * min_wall_m * s >= 1.5:
             m |= _open_r((g < gray_thr) & ~keep_out, 0.5 * min_wall_m * s)
-        return _finish(m, g, ink, s, style, keep_out, min_wall_m, max_wall_m, bridge_m, max_band_m, band_min_area_m2,
-                       band_rim_m, gray_thr, min_area_m2, pair_max_m, gap_m, parallel_any_angle, parallel_line_m, _dbg,
-                       {"version": 5, "style": style, "graph": getattr(graph, "tag", "graph"), "min_wall_m": min_wall_m,
-                        "max_wall_m": max_wall_m, "bridge_m": bridge_m, "max_band_m": max_band_m,
-                        "min_area_m2": min_area_m2, "fill_gray": fill_gray})
+        return _finish(
+            m,
+            g,
+            ink,
+            s,
+            style,
+            keep_out,
+            min_wall_m,
+            max_wall_m,
+            bridge_m,
+            max_band_m,
+            band_min_area_m2,
+            band_rim_m,
+            gray_thr,
+            min_area_m2,
+            pair_max_m,
+            gap_m,
+            parallel_any_angle,
+            parallel_line_m,
+            _dbg,
+            {
+                "version": 5,
+                "style": style,
+                "graph": getattr(graph, "tag", "graph"),
+                "min_wall_m": min_wall_m,
+                "max_wall_m": max_wall_m,
+                "bridge_m": bridge_m,
+                "max_band_m": max_band_m,
+                "min_area_m2": min_area_m2,
+                "fill_gray": fill_gray,
+            },
+        )
     lab, n = ndi.label(ink, structure=np.ones((3, 3)))
     keep = np.zeros(n + 1, bool)
     stone = np.zeros(n + 1, bool)
-    hollow = np.zeros(n + 1, bool)         # אבן בקו מתאר (לא מילוי): רק כאלה מגשרים על פני ליבה ריקה
-    openc = np.zeros(n + 1, bool)          # רכיב פתוח (בלי תא סגור): מועמד לאבן בקו מתאר שלא נסגר
+    hollow = np.zeros(n + 1, bool)  # אבן בקו מתאר (לא מילוי): רק כאלה מגשרים על פני ליבה ריקה
+    openc = np.zeros(n + 1, bool)  # רכיב פתוח (בלי תא סגור): מועמד לאבן בקו מתאר שלא נסגר
     dt_ink = ndi.distance_transform_edt(ink)
     nb = ndi.convolve(ink.astype(np.uint8), np.ones((3, 3), np.uint8), mode="constant")
-    ends = np.bincount(lab[ink & (nb == 2)], minlength=n + 1)   # קצוות חופשיים: הרבה כאלה = מסרק (קווקוו סלע)
-    thick_px = max(2.0, 0.06 * s)          # קו של יותר מ-12 ס"מ הוא מילוי, לא קו ציור
-    min_cell = min_cell_m2 * s * s         # תא סגור קטן מזה הוא טסרה או אות, לא אבן
-    comb = open_outlines if comb_filter is None else comb_filter   # מסנן המסרק נלווה לאבנים הפתוחות, אלא אם נקבע אחרת (לפירוק)
+    ends = np.bincount(lab[ink & (nb == 2)], minlength=n + 1)  # קצוות חופשיים: הרבה כאלה = מסרק (קווקוו סלע)
+    thick_px = max(2.0, 0.06 * s)  # קו של יותר מ-12 ס"מ הוא מילוי, לא קו ציור
+    min_cell = min_cell_m2 * s * s  # תא סגור קטן מזה הוא טסרה או אות, לא אבן
+    # מסנן המסרק נלווה לאבנים הפתוחות, אלא אם נקבע אחרת (לפירוק)
+    comb = open_outlines if comb_filter is None else comb_filter
     for i, sl in enumerate(ndi.find_objects(lab), 1):
         if sl is None:
             continue
@@ -602,7 +708,7 @@ def structure_mask(g: np.ndarray, px_per_m: float, exclude: list[tuple] | None =
         elif ring < 0.25 and not thick and not texture:
             openc[i] = True
     m = keep[lab]
-    if fill_gray and 0.5 * min_wall_m * s >= 1.5:   # בתוכנית אתר גסה קיר הוא 1-2 פיקסלים, ואפור הוא בעיקר טשטוש וטקסט
+    if fill_gray and 0.5 * min_wall_m * s >= 1.5:  # בתוכנית אתר גסה קיר הוא 1-2 פיקסלים, ואפור הוא בעיקר טשטוש וטקסט
         gray = (g < gray_thr) & ~keep_out
         m |= _open_r(gray, 0.5 * min_wall_m * s)
     stones = ndi.binary_fill_holes(stone[lab]) if stone.any() else np.zeros_like(m)
@@ -610,8 +716,15 @@ def structure_mask(g: np.ndarray, px_per_m: float, exclude: list[tuple] | None =
     solid = style == "solid_fill" and not core_filled
     hollow_st = (ndi.binary_fill_holes(hollow[lab]) if hollow.any() else np.zeros_like(m)) if solid else stones.copy()
     if open_outlines:
-        op = open_stones(openc[lab], s, line_m=open_line_m, group_close_m=open_group_m, min_area_m2=open_min_m2,
-                          chain_frac=open_chain_frac, text_h=text_h)
+        op = open_stones(
+            openc[lab],
+            s,
+            line_m=open_line_m,
+            group_close_m=open_group_m,
+            min_area_m2=open_min_m2,
+            chain_frac=open_chain_frac,
+            text_h=text_h,
+        )
         stones |= op
         hollow_st |= op
     if stones.any():
@@ -625,16 +738,67 @@ def structure_mask(g: np.ndarray, px_per_m: float, exclude: list[tuple] | None =
             # ליבה ריקה בין שתי פנים של קיר (עד פעמיים core_m). בקיר מלא היא הייתה בולעת גם תווית או חדר צר.
             m |= _close_r(hollow_st, core_m * s)
     if _dbg is not None:
-        _dbg["stones"] = stones.copy(); _dbg["bridged"] = m.copy()
-    return _finish(m, g, ink, s, style, keep_out, min_wall_m, max_wall_m, bridge_m, max_band_m, band_min_area_m2,
-                   band_rim_m, gray_thr, min_area_m2, pair_max_m, gap_m, parallel_any_angle, parallel_line_m, _dbg,
-                   {"version": 4, "style": style, "open_outlines": open_outlines, "core_m": core_m, "open_group_m": open_group_m, "min_wall_m": min_wall_m, "max_wall_m": max_wall_m,
-                    "bridge_m": bridge_m, "stone_bridge_m": stone_bridge_m, "max_band_m": max_band_m,
-                    "min_area_m2": min_area_m2, "fill_gray": fill_gray})
+        _dbg["stones"] = stones.copy()
+        _dbg["bridged"] = m.copy()
+    return _finish(
+        m,
+        g,
+        ink,
+        s,
+        style,
+        keep_out,
+        min_wall_m,
+        max_wall_m,
+        bridge_m,
+        max_band_m,
+        band_min_area_m2,
+        band_rim_m,
+        gray_thr,
+        min_area_m2,
+        pair_max_m,
+        gap_m,
+        parallel_any_angle,
+        parallel_line_m,
+        _dbg,
+        {
+            "version": 4,
+            "style": style,
+            "open_outlines": open_outlines,
+            "core_m": core_m,
+            "open_group_m": open_group_m,
+            "min_wall_m": min_wall_m,
+            "max_wall_m": max_wall_m,
+            "bridge_m": bridge_m,
+            "stone_bridge_m": stone_bridge_m,
+            "max_band_m": max_band_m,
+            "min_area_m2": min_area_m2,
+            "fill_gray": fill_gray,
+        },
+    )
 
 
-def _finish(m, g, ink, s, style, keep_out, min_wall_m, max_wall_m, bridge_m, max_band_m, band_min_area_m2, band_rim_m,
-            gray_thr, min_area_m2, pair_max_m, gap_m, parallel_any_angle, parallel_line_m, _dbg, params) -> StructureResult:
+def _finish(
+    m,
+    g,
+    ink,
+    s,
+    style,
+    keep_out,
+    min_wall_m,
+    max_wall_m,
+    bridge_m,
+    max_band_m,
+    band_min_area_m2,
+    band_rim_m,
+    gray_thr,
+    min_area_m2,
+    pair_max_m,
+    gap_m,
+    parallel_any_angle,
+    parallel_line_m,
+    _dbg,
+    params,
+) -> StructureResult:
     """העיבוד הסופי, זהה בגרסאות 4 ו-5: קירות של שני קווים, מילוי חורים, פתיחה, הסרת אזורים רחבים ורכיבים קטנים."""
     if style == "two_parallel_lines" and parallel_any_angle:
         m |= parallel_fill(ink, s, line_m=parallel_line_m, pair_max_m=pair_max_m)
@@ -643,7 +807,9 @@ def _finish(m, g, ink, s, style, keep_out, min_wall_m, max_wall_m, bridge_m, max
         Lp = max(3, int(pair_max_m * s))
         h = ndi.binary_opening(ink, structure=np.ones((1, L), bool))
         v = ndi.binary_opening(ink, structure=np.ones((L, 1), bool))
-        m |= ndi.binary_closing(h, structure=np.ones((Lp, 1), bool)) | ndi.binary_closing(v, structure=np.ones((1, Lp), bool))
+        m |= ndi.binary_closing(h, structure=np.ones((Lp, 1), bool)) | ndi.binary_closing(
+            v, structure=np.ones((1, Lp), bool)
+        )
     m = _fill_small_holes(m, r_max=max_wall_m * s / 2)
     m = _close_r(m, bridge_m * s)
     m = _fill_small_holes(m, r_max=max_wall_m * s / 2)
@@ -690,11 +856,13 @@ def wall_stats(m: np.ndarray, s: float) -> dict:
     ridge = (dt >= ndi.maximum_filter(dt, size=3)) & m & (dt >= 1.5)
     th = 2 * dt[ridge] / s if ridge.any() else np.array([])
     _, n = ndi.label(m)
-    return {"built_m2": float(m.sum() / s / s),
-            "thickness_median_m": float(np.median(th)) if th.size else None,
-            "thickness_p25_m": float(np.percentile(th, 25)) if th.size else None,
-            "thickness_p75_m": float(np.percentile(th, 75)) if th.size else None,
-            "components": int(n)}
+    return {
+        "built_m2": float(m.sum() / s / s),
+        "thickness_median_m": float(np.median(th)) if th.size else None,
+        "thickness_p25_m": float(np.percentile(th, 25)) if th.size else None,
+        "thickness_p75_m": float(np.percentile(th, 75)) if th.size else None,
+        "components": int(n),
+    }
 
 
 def iou(a: np.ndarray, b: np.ndarray) -> float:

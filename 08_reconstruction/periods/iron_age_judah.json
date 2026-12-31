@@ -1,0 +1,165 @@
+{
+ "period": "iron age",
+ "names": [
+  "iron age",
+  "iron i",
+  "iron ii",
+  "israelite",
+  "judahite",
+  "first temple"
+ ],
+ "region": "judah",
+ "place": "the hills of Judah",
+ "years": [
+  -1000,
+  -586
+ ],
+ "note": "documented = תועד באתר מהאזור ומהתקופה של הגיליון; regional = תועד באתר אחר מאותה תקופה; assumed = השערה בלי מקור שבדקנו.",
+ "stone": [
+  188,
+  158,
+  120
+ ],
+ "stone_word": "fieldstone and mudbrick",
+ "rough": 0.7,
+ "roof": "earth",
+ "places": [],
+ "buildings": [
+  {
+   "what": "קירות מאבן ומלבני בוץ",
+   "prompt": "",
+   "grade": "regional",
+   "source": "Faust & Bunimovitz 2014, The House and the World, עמ' 144-145, https://lisa.biu.ac.il/files/lisa/shared/135-_faust-bunimovitz-2014-in_household_religion-four_room_houses.pdf"
+  },
+  {
+   "what": "גג שטוח מקורות ובוץ",
+   "prompt": "flat mud plastered roofs",
+   "grade": "assumed",
+   "source": null
+  },
+  {
+   "what": "בית ארבעת המרחבים: שלושה מרחבים לאורך ומרחב רוחב מאחור, ולפעמים שורות עמודים ביניהם",
+   "prompt": "",
+   "grade": "regional",
+   "source": "Faust & Bunimovitz 2014, The House and the World, עמ' 144-145, https://lisa.biu.ac.il/files/lisa/shared/135-_faust-bunimovitz-2014-in_household_religion-four_room_houses.pdf"
+  },
+  {
+   "what": "קומה שנייה למגורים: מדרגות אבן בבתים רבים, וקירות עבים מדי לקומה אחת",
+   "prompt": "",
+   "grade": "regional",
+   "source": "Faust & Bunimovitz 2014, The House and the World, עמ' 144-145, https://lisa.biu.ac.il/files/lisa/shared/135-_faust-bunimovitz-2014-in_household_religion-four_room_houses.pdf",
+   "unknown": "חוקרים חלוקים אם המרחב האמצעי היה חצר פתוחה או מקורה"
+  },
+  {
+   "what": "אבני גזית בכניסה ובפתחי החדרים (תל עיטון, בניין 101)",
+   "prompt": "",
+   "grade": "documented",
+   "source": "Faust & Sapir 2018, Radiocarbon 60(3), https://doi.org/10.1017/RDC.2018.10"
+  }
+ ],
+ "people": [
+  {
+   "what": "נשים: שמלה ארוכה פשוטה, וצעיף ארוך שמכסה את הראש ומגיע עד שולי השמלה. גברים: חולצה פשוטה בלי שרוולים ארוכים, וצעיף עם גדילים כרוך סביב הראש. כולם יחפים",
+   "prompt": "villagers in simple long garments and long head scarves",
+   "grade": "documented",
+   "source": "תבליטי לכיש, 701 לפנה\"ס, לפי הכיתובים של Biblical Archaeology Society: https://library.biblicalarchaeology.org/images/bsba100206100ljpg, https://library.biblicalarchaeology.org/images/bsbr050402600ljpg/",
+   "unknown": "הצבעים הם השערה: התבליט לא צבוע",
+   "dress": {
+    "colors": [
+     [
+      222,
+      212,
+      188
+     ],
+     [
+      190,
+      168,
+      134
+     ],
+     [
+      150,
+      120,
+      90
+     ],
+     [
+      122,
+      94,
+      72
+     ]
+    ],
+    "head": "scarf"
+   }
+  }
+ ],
+ "plants": [
+  {
+   "what": "זיתים: מצוירים בנוף של תבליטי לכיש",
+   "prompt": "olive groves",
+   "grade": "documented",
+   "source": "תבליטי לכיש, 701 לפנה\"ס, לפי הכיתובים של Biblical Archaeology Society: https://library.biblicalarchaeology.org/images/bsba100206100ljpg, https://library.biblicalarchaeology.org/images/bsbr050402600ljpg/"
+  },
+  {
+   "what": "שעורה, חיטה, עדשים ופשתה (תל בורנה, ברזל 2)",
+   "prompt": "wheat and barley fields",
+   "grade": "documented",
+   "source": "'The Agricultural Landscape of Tel Burna', Journal of Landscape Ecology 2017, https://doaj.org/article/1f87c646712441fea0979fbb24a594f2",
+   "unknown": "קראנו רק את התקציר, המאמר עצמו לא נפתח לנו"
+  },
+  {
+   "what": "גפנים: גתות בתל בורנה",
+   "prompt": "vineyards",
+   "grade": "documented",
+   "source": "'The Agricultural Landscape of Tel Burna', Journal of Landscape Ecology 2017, https://doaj.org/article/1f87c646712441fea0979fbb24a594f2",
+   "unknown": "קראנו רק את התקציר, המאמר עצמו לא נפתח לנו"
+  }
+ ],
+ "animals": [
+  {
+   "what": "כבשים ועזים: רוב העצמות בלכיש בכל התקופות",
+   "prompt": "sheep and goats",
+   "grade": "documented",
+   "source": "Archaeological and Anthropological Sciences 2021, https://doi.org/10.1007/s12520-021-01289-1",
+   "unknown": "קראנו רק את התקציר, המאמר עצמו לא נפתח לנו"
+  },
+  {
+   "what": "שוורים רתומים לעגלה",
+   "prompt": "oxen",
+   "grade": "documented",
+   "source": "תבליטי לכיש, 701 לפנה\"ס, לפי הכיתובים של Biblical Archaeology Society: https://library.biblicalarchaeology.org/images/bsba100206100ljpg, https://library.biblicalarchaeology.org/images/bsbr050402600ljpg/"
+  }
+ ],
+ "avoid": [
+  "modern building",
+  "car",
+  "road",
+  "asphalt",
+  "glass window",
+  "minaret",
+  "dome",
+  "crusader castle",
+  "electricity pole"
+ ],
+ "ground_word": "light brown earth, dry grass",
+ "land": {
+  "fields": {
+   "grain": 0.45,
+   "orchard": 0.35,
+   "vine": 0.2
+  },
+  "wild": [
+   150,
+   0.3
+  ],
+  "herd": {
+   "sheep": 10,
+   "cattle": 2
+  },
+  "grass": 0.3,
+  "ground": [
+   176,
+   148,
+   110
+  ],
+  "note": "קרקע וצמחיית בר: היכרות כללית, בלי מקור. כמה מכל גידול: הערכה, לא מדידה"
+ }
+}

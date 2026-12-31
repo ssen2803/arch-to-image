@@ -1,0 +1,175 @@
+{
+ "base": "plain_v5_s0_h4",
+ "steps": 1000,
+ "groups": [
+  3,
+  2,
+  2,
+  2,
+  2,
+  1
+ ],
+ "forgetting": {
+  "0.2": {
+   "walls bare": 0.0004,
+   "walls facts": -0.0013,
+   "outline bare": 0.002,
+   "outline facts": 0.0004
+  },
+  "0.4": {
+   "walls bare": -0.0007,
+   "walls facts": -0.005,
+   "outline bare": 0.0039,
+   "outline facts": 0.0017
+  },
+  "0.6": {
+   "walls bare": -0.0099,
+   "walls facts": -0.01,
+   "outline bare": 0.0044,
+   "outline facts": 0.0002
+  },
+  "0.8": {
+   "walls bare": -0.023,
+   "walls facts": -0.0178,
+   "outline bare": -0.0029,
+   "outline facts": -0.0033
+  },
+  "1.0": {
+   "walls bare": -0.0414,
+   "walls facts": -0.0255,
+   "outline bare": -0.0163,
+   "outline facts": -0.0082
+  }
+ },
+ "alpha": 0.6,
+ "all": {
+  "plans": 12,
+  "f1": {
+   "rule walls": 0.354,
+   "base walls": 0.333,
+   "base pair walls": 0.295,
+   "tuned walls": 0.313,
+   "tuned pair walls": 0.3,
+   "rule outline": 0.314,
+   "base outline": 0.383,
+   "base pair outline": 0.331,
+   "tuned outline": 0.419,
+   "tuned pair outline": 0.351
+  },
+  "A-1": {
+   "diff": 0.021,
+   "lo": -0.011,
+   "hi": 0.06,
+   "wins": 7,
+   "plans": 12,
+   "reports": 9
+  },
+  "A-2": {
+   "diff": -0.003,
+   "lo": -0.052,
+   "hi": 0.033,
+   "wins": 5,
+   "plans": 12,
+   "reports": 9
+  },
+  "plain gain": {
+   "diff": 0.036,
+   "lo": 0.007,
+   "hi": 0.062,
+   "wins": 8,
+   "plans": 12,
+   "reports": 9
+  },
+  "plain-rule": {
+   "diff": 0.065,
+   "lo": -0.003,
+   "hi": 0.127,
+   "wins": 8,
+   "plans": 12,
+   "reports": 9
+  },
+  "pair walls": {
+   "diff": 0.005,
+   "lo": -0.018,
+   "hi": 0.031,
+   "wins": 3,
+   "plans": 12,
+   "reports": 9
+  },
+  "pair walls-rule": {
+   "diff": -0.053,
+   "lo": -0.112,
+   "hi": -0.011,
+   "wins": 4,
+   "plans": 12,
+   "reports": 9
+  }
+ },
+ "passed QA": {
+  "plans": 8,
+  "f1": {
+   "rule walls": 0.349,
+   "base walls": 0.326,
+   "base pair walls": 0.285,
+   "tuned walls": 0.31,
+   "tuned pair walls": 0.303,
+   "rule outline": 0.354,
+   "base outline": 0.368,
+   "base pair outline": 0.356,
+   "tuned outline": 0.421,
+   "tuned pair outline": 0.359
+  },
+  "A-1": {
+   "diff": 0.004,
+   "lo": -0.034,
+   "hi": 0.043,
+   "wins": 4,
+   "plans": 8,
+   "reports": 7
+  },
+  "A-2": {
+   "diff": 0.01,
+   "lo": -0.042,
+   "hi": 0.051,
+   "wins": 4,
+   "plans": 8,
+   "reports": 7
+  },
+  "plain gain": {
+   "diff": 0.053,
+   "lo": 0.022,
+   "hi": 0.078,
+   "wins": 6,
+   "plans": 8,
+   "reports": 7
+  },
+  "plain-rule": {
+   "diff": 0.072,
+   "lo": -0.026,
+   "hi": 0.157,
+   "wins": 5,
+   "plans": 8,
+   "reports": 7
+  },
+  "pair walls": {
+   "diff": 0.018,
+   "lo": -0.014,
+   "hi": 0.044,
+   "wins": 3,
+   "plans": 8,
+   "reports": 7
+  },
+  "pair walls-rule": {
+   "diff": -0.046,
+   "lo": -0.111,
+   "hi": 0.008,
+   "wins": 3,
+   "plans": 8,
+   "reports": 7
+  }
+ },
+ "pass": {
+  "A-1": false,
+  "A-2": false
+ }
+}

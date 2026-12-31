@@ -56,8 +56,10 @@ def agreement(pred: np.ndarray, label: np.ndarray) -> dict:
     """הסכמה בין מסכת התיוג לבין מה שמעריך רואה בתמונה (לסינון נתונים סינתטיים)."""
     cm = confusion(coarsen_labels(pred), coarsen_labels(label), n=3)
     ious = iou_from_confusion(cm)
-    return {"agree_miou": round(float(np.nanmean(ious)), 4),
-            "built_iou": round(float(ious[1]), 4) if not np.isnan(ious[1]) else None}
+    return {
+        "agree_miou": round(float(np.nanmean(ious)), 4),
+        "built_iou": round(float(ious[1]), 4) if not np.isnan(ious[1]) else None,
+    }
 
 
 def bootstrap_miou(cms: list[np.ndarray], n_boot: int = 2000, seed: int = 0) -> tuple[float, float, float]:
@@ -69,8 +71,7 @@ def bootstrap_miou(cms: list[np.ndarray], n_boot: int = 2000, seed: int = 0) -> 
     return point, float(np.percentile(boots, 2.5)), float(np.percentile(boots, 97.5))
 
 
-def paired_bootstrap_delta(cms_a: list[np.ndarray], cms_b: list[np.ndarray], n_boot: int = 2000,
-                           seed: int = 0) -> dict:
+def paired_bootstrap_delta(cms_a: list[np.ndarray], cms_b: list[np.ndarray], n_boot: int = 2000, seed: int = 0) -> dict:
     """הפרש mIoU (A פחות B) על אותן תמונות, עם אותם אינדקסים של bootstrap לשני המודלים."""
     assert len(cms_a) == len(cms_b)
     rng = np.random.default_rng(seed)
@@ -80,6 +81,8 @@ def paired_bootstrap_delta(cms_a: list[np.ndarray], cms_b: list[np.ndarray], n_b
         idx = rng.integers(0, len(a), len(a))
         deltas.append(miou(a[idx].sum(0)) - miou(b[idx].sum(0)))
     deltas = np.array(deltas)
-    return {"delta": miou(a.sum(0)) - miou(b.sum(0)),
-            "ci95": (float(np.percentile(deltas, 2.5)), float(np.percentile(deltas, 97.5))),
-            "p_delta_le_0": float((deltas <= 0).mean())}
+    return {
+        "delta": miou(a.sum(0)) - miou(b.sum(0)),
+        "ci95": (float(np.percentile(deltas, 2.5)), float(np.percentile(deltas, 97.5))),
+        "p_delta_le_0": float((deltas <= 0).mean()),
+    }

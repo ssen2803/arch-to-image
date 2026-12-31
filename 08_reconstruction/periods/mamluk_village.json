@@ -1,0 +1,130 @@
+{
+ "period": "mamluk",
+ "names": [
+  "mamluk"
+ ],
+ "region": "transjordan",
+ "place": "the hill country",
+ "years": [
+  1260,
+  1516
+ ],
+ "stone": [
+  214,
+  196,
+  160
+ ],
+ "buildings": [
+  {
+   "what": "קירות אבן מקומית מטויחים",
+   "prompt": "local stone walls with plaster",
+   "grade": "regional",
+   "source": "https://publication.doa.gov.jo/uploads/publications/43/ADAJ_2018_59-557-596.pdf"
+  },
+  {
+   "what": "קמרון חבית מעל החדר",
+   "prompt": "barrel vaulted rooms",
+   "grade": "regional",
+   "source": "https://publication.doa.gov.jo/uploads/publications/43/ADAJ_2018_59-557-596.pdf"
+  }
+ ],
+ "people": [
+  {
+   "what": "גלימות ארוכות וטורבנים",
+   "prompt": "villagers in long robes and turbans",
+   "grade": "assumed",
+   "source": "Vogelsang-Eastwood 2021, 'Turbans and Textiles: Mamluk Egyptian Clothing', RAWI 11 (מקבילה ממצרים, לא מהארץ)",
+   "unknown": "לא מצאנו בגדים של כפריים מהארץ בתקופה זו",
+   "dress": {
+    "colors": [
+     [
+      212,
+      204,
+      188
+     ],
+     [
+      92,
+      104,
+      130
+     ],
+     [
+      144,
+      114,
+      84
+     ],
+     [
+      126,
+      82,
+      68
+     ]
+    ],
+    "head": "turban"
+   }
+  }
+ ],
+ "note": "documented = תועד באתר שהגיליון מבוסס עליו; regional = תועד באתר אחר מאותה תקופה, דרך data/period_catalog; assumed = השערה בלי מקור שבדקנו.",
+ "plants": [
+  {
+   "what": "חיטה, שעורה ודגנים אחרים: בסיס הכלכלה של הכפר",
+   "prompt": "wheat fields",
+   "grade": "regional",
+   "source": "Bethany Walker על תל חשבון, Jordan Times, https://jordantimes.com/node/373086; האזור כ\"אסם התבואה\": https://ioa.uni-bonn.de/islamic-archaeology/de/research/current-field-projects/tall-hisban-1",
+   "unknown": "את הכתבה קראנו רק בתקציר"
+  },
+  {
+   "what": "מטעים: זיתים, פירות ואגוזים",
+   "prompt": "olive and fruit orchards",
+   "grade": "regional",
+   "source": "Bethany Walker על תל חשבון, Jordan Times, https://jordantimes.com/node/373086",
+   "unknown": "את הכתבה קראנו רק בתקציר"
+  }
+ ],
+ "animals": [
+  {
+   "what": "כבשים ועזים: 49.6% מהעצמות שזוהו",
+   "prompt": "sheep and goats",
+   "grade": "regional",
+   "source": "Monchot 2020, Polish Archaeology in the Mediterranean 29/2, https://pam-journal.pl/en/issues/29-vol-29-issue-2-regular-issue/the-faunal-remains-from-mamluk-khirbat-al-sar-jordan (ח'רבת א-סאר, ליד עמאן)"
+  },
+  {
+   "what": "בקר: 45.1% מהעצמות שזוהו. שימש בעיקר לחריש",
+   "prompt": "cattle",
+   "grade": "regional",
+   "source": "Monchot 2020, Polish Archaeology in the Mediterranean 29/2, https://pam-journal.pl/en/issues/29-vol-29-issue-2-regular-issue/the-faunal-remains-from-mamluk-khirbat-al-sar-jordan (ח'רבת א-סאר, ליד עמאן)"
+  }
+ ],
+ "avoid": [
+  "modern building",
+  "car",
+  "road",
+  "asphalt",
+  "glass window",
+  "electricity pole"
+ ],
+ "roof": "vault",
+ "stone_word": "limestone",
+ "places": [],
+ "land": {
+  "fields": {
+   "grain": 0.4,
+   "ploughed": 0.25,
+   "orchard": 0.35
+  },
+  "wild": [
+   130,
+   0.3
+  ],
+  "herd": {
+   "sheep": 9,
+   "cattle": 5
+  },
+  "ground": [
+   176,
+   146,
+   106
+  ],
+  "note": "כמה מכל גידול: הערכה לפי סדר השכיחות במקורות, לא מדידה. גוון הקרקע: היכרות כללית",
+  "grass": 0.3
+ },
+ "ground_word": "brown earth, dry grass"
+}

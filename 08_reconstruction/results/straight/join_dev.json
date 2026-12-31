@@ -1,0 +1,88 @@
+{
+ "name": "plain_v5_s0_h4+facts_v3_s0@700:walls:160",
+ "buildings": 42,
+ "cases": 126,
+ "means": {
+  "raw": {
+   "f1": 0.6302,
+   "found": 0.5146,
+   "rooms": 0.8097,
+   "ends": 18.2199
+  },
+  "straight": {
+   "f1": 0.6183,
+   "found": 0.4566,
+   "rooms": 0.7955,
+   "ends": 15.9202
+  },
+  "joined": {
+   "f1": 0.6306,
+   "found": 0.4789,
+   "rooms": 0.8014,
+   "ends": 4.1376
+  }
+ },
+ "difference": {
+  "f1, straight - raw": [
+   -0.0119,
+   -0.0165,
+   -0.0075
+  ],
+  "found, straight - raw": [
+   -0.058,
+   -0.0883,
+   -0.0313
+  ],
+  "rooms, straight - raw": [
+   -0.0142,
+   -0.033,
+   0.0054
+  ],
+  "ends, straight - raw": [
+   -2.2997,
+   -3.1495,
+   -1.4969
+  ],
+  "f1, joined - straight": [
+   0.0123,
+   0.0062,
+   0.0179
+  ],
+  "found, joined - straight": [
+   0.0224,
+   0.0048,
+   0.0417
+  ],
+  "rooms, joined - straight": [
+   0.0059,
+   -0.0104,
+   0.0226
+  ],
+  "ends, joined - straight": [
+   -11.7827,
+   -14.2741,
+   -9.5903
+  ],
+  "f1, joined - raw": [
+   0.0003,
+   -0.0045,
+   0.005
+  ],
+  "found, joined - raw": [
+   -0.0356,
+   -0.0615,
+   -0.0129
+  ],
+  "rooms, joined - raw": [
+   -0.0083,
+   -0.0225,
+   0.0051
+  ],
+  "ends, joined - raw": [
+   -14.0824,
+   -16.9127,
+   -11.5275
+  ]
+ },
+ "real_ends": 12.38
+}

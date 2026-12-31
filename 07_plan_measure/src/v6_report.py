@@ -3,6 +3,7 @@
 קורא את results/v6_runs/*.json (מ-run_evals.sh), את results/real_*.json, וכותב results/v6_results.json.
   python 07_plan_measure/src/v6_report.py
 """
+
 from __future__ import annotations
 
 import json
@@ -12,9 +13,16 @@ RES = Path(__file__).resolve().parents[1] / "results"
 RUNS = RES / "v6_runs"
 SETS = ["200000", "240000"]
 VERS = ["v4", "v52", "v6a", "v6b"]
-KEYS = {"iou": "iou_true_scale_mean", "cont": "walls_continuous_share_mean", "stray": "stray_m2_median",
-        "dirty": "dirty_rate", "precision": "precision_mean", "recall": "recall_mean",
-        "w_cont": "w_walls_continuous_share", "w_n": "w_walls_n"}
+KEYS = {
+    "iou": "iou_true_scale_mean",
+    "cont": "walls_continuous_share_mean",
+    "stray": "stray_m2_median",
+    "dirty": "dirty_rate",
+    "precision": "precision_mean",
+    "recall": "recall_mean",
+    "w_cont": "w_walls_continuous_share",
+    "w_n": "w_walls_n",
+}
 
 
 def _load(p: Path):
@@ -30,19 +38,34 @@ def passes(new, old):
     per = {}
     for s in SETS:
         n, o = new[s], old[s]
-        per[s] = {"iou": n["iou"] > o["iou"], "cont": n["cont"] >= o["cont"] - 0.01, "stray": n["stray"] <= o["stray"] + 0.02}
+        per[s] = {
+            "iou": n["iou"] > o["iou"],
+            "cont": n["cont"] >= o["cont"] - 0.01,
+            "stray": n["stray"] <= o["stray"] + 0.02,
+        }
     return all(all(v.values()) for v in per.values()), per
 
 
 def main():
     T = {v: {s: _row(_load(RUNS / f"{v}_{s}.json")) for s in SETS} for v in VERS}
     sens = {v: {s: _row(_load(RUNS / f"{v}_{s}_wkeep1.0.json")) for s in SETS} for v in ["v52", "v6a", "v6b"]}
-    reg = {v: {r: (round(a["iou_true_scale_mean"], 4) if (a := _load(RUNS / f"{v}_reg_{r}.json")) else None)
-               for r in ["realism1_read08", "base_read08"]} for v in ["v52", "v6a", "v6b"]}
-    reg["v4"] = {"realism1_read08": round(_load(RES / "eval_synth_realism_read08_v4.json")["iou_true_scale_mean"], 4),
-                 "base_read08": round(_load(RES / "eval_synth_read08_v4.json")["iou_true_scale_mean"], 4)}
-    out = {"what": "v6 vs v5.2, pre-registered in results/v6_criteria.md. Test sets: seeds 200000 and 240000 (realism 2, 64 plans each).",
-           "table": T, "w_keep_1.0_sensitivity": sens, "regression_iou": reg}
+    reg = {
+        v: {
+            r: (round(a["iou_true_scale_mean"], 4) if (a := _load(RUNS / f"{v}_reg_{r}.json")) else None)
+            for r in ["realism1_read08", "base_read08"]
+        }
+        for v in ["v52", "v6a", "v6b"]
+    }
+    reg["v4"] = {
+        "realism1_read08": round(_load(RES / "eval_synth_realism_read08_v4.json")["iou_true_scale_mean"], 4),
+        "base_read08": round(_load(RES / "eval_synth_read08_v4.json")["iou_true_scale_mean"], 4),
+    }
+    out = {
+        "what": "v6 vs v5.2, pre-registered in results/v6_criteria.md. Test sets: seeds 200000 and 240000 (realism 2, 64 plans each).",
+        "table": T,
+        "w_keep_1.0_sensitivity": sens,
+        "regression_iou": reg,
+    }
     dec = {}
     if all(T[v][s] for v in ["v52", "v6a"] for s in SETS):
         ok_a, per_a = passes(T["v6a"], T["v52"])
@@ -58,8 +81,11 @@ def main():
         p = RES / f"real_{tag}.json"
         if p.exists():
             d = json.loads(p.read_text(encoding="utf-8"))
-            out.setdefault("real", {})[tag] = {"median_area_change_fine": d["median_area_change_fine"],
-                                               "L_label_inside": d["L_label_inside"], "W_hit": d.get("W_hit")}
+            out.setdefault("real", {})[tag] = {
+                "median_area_change_fine": d["median_area_change_fine"],
+                "L_label_inside": d["L_label_inside"],
+                "W_hit": d.get("W_hit"),
+            }
     out["decision"] = dec
     (RES / "v6_results.json").write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8")
     hdr = f"{'set':7s} {'ver':4s} " + " ".join(f"{k:>9s}" for k in KEYS)
@@ -68,7 +94,9 @@ def main():
         for v in VERS:
             r = T[v][s]
             if r:
-                print(f"{s:7s} {v:4s} " + " ".join(f"{(r[k] if r[k] is not None else float('nan')):9.4f}" for k in KEYS))
+                print(
+                    f"{s:7s} {v:4s} " + " ".join(f"{(r[k] if r[k] is not None else float('nan')):9.4f}" for k in KEYS)
+                )
     print("sensitivity w_keep=1.0:", json.dumps(sens))
     print("regression:", json.dumps(reg))
     print("real:", json.dumps(out.get("real", {}), ensure_ascii=False))

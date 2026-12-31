@@ -12,7 +12,13 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
 from layout_core import (  # noqa: E402
-    PALETTE, api_schema, check_spans, errors_only, image_boxes, load_layout, validate,
+    PALETTE,
+    api_schema,
+    check_spans,
+    errors_only,
+    image_boxes,
+    load_layout,
+    validate,
 )
 from render_layout import render_seg  # noqa: E402
 
@@ -32,6 +38,7 @@ def _error_text(layout: dict) -> str:
 
 
 # ------------------------------------------------------------ דוגמאות ה-gold
+
 
 def test_there_are_eight_examples():
     assert len(EXAMPLES) == 8
@@ -58,6 +65,7 @@ def test_examples_cover_all_classes_evidence_levels_and_predicates():
 
 
 # ------------------------------------------------------------ שגיאות שחייבות להיתפס
+
 
 def test_schema_violation_missing_field():
     lay = _ex("ex01_iron_age_room")
@@ -138,9 +146,10 @@ def test_hallucinated_span_is_caught():
 
 # ------------------------------------------------------------ המרות ותוצרים
 
+
 def test_api_schema_has_no_unsupported_keywords():
     dumped = json.dumps(api_schema())
-    for kw in ("exclusiveMinimum", "\"minimum\"", "\"pattern\"", "uniqueItems", "minItems", "\"const\"", "$schema"):
+    for kw in ("exclusiveMinimum", '"minimum"', '"pattern"', "uniqueItems", "minItems", '"const"', "$schema"):
         assert kw not in dumped
     # nullable הומר ל-anyOf
     assert "anyOf" in dumped
@@ -159,6 +168,7 @@ def test_image_boxes_are_normalised_and_north_up():
 
 def test_seg_mask_uses_only_palette_colours():
     import numpy as np
+
     for path in EXAMPLES:
         arr = np.array(render_seg(load_layout(path), 256)).reshape(-1, 3)
         colours = {tuple(int(v) for v in c) for c in np.unique(arr, axis=0)}
@@ -167,12 +177,14 @@ def test_seg_mask_uses_only_palette_colours():
 
 def test_api_schema_is_itself_a_valid_json_schema():
     from jsonschema import Draft202012Validator
+
     Draft202012Validator.check_schema(api_schema())
 
 
 def test_prompt_worked_example_is_valid():
     """הדוגמה שבתוך הפרומפט חייבת לעמוד באותם כללים שהמודל נדרש לעמוד בהם."""
     import re
+
     prompt = (ROOT / "prompts" / "text_to_layout_system.md").read_text(encoding="utf-8")
     report = re.search(r"Report: `([^`]+)`", prompt).group(1)
     layout = json.loads(re.search(r"```json\n(.*?)\n```", prompt, re.S).group(1))
@@ -196,13 +208,14 @@ from render_layout import visibility  # noqa: E402
 def test_sealed_silo_is_pruned_from_visible_layout():
     lay = _ex("ex07_sealed_silo")
     vis = visibility(lay)
-    assert vis["P1"]["status"] == "occluded"          # הממגורה מתחת לרצפה
-    assert vis["P2"]["status"] == "visible"           # הבור שחותך את הרצפה נראה
+    assert vis["P1"]["status"] == "occluded"  # הממגורה מתחת לרצפה
+    assert vis["P2"]["status"] == "visible"  # הבור שחותך את הרצפה נראה
     assert vis["I1"]["status"] == "visible"
 
 
 def test_occluded_element_absent_from_seg_mask():
     import numpy as np
+
     lay = _ex("ex07_sealed_silo")
     seg = np.array(render_seg(lay, 512)).reshape(-1, 3)
     pit_px = (seg == PALETTE["pit"]).all(axis=1).sum()
@@ -240,23 +253,25 @@ def test_stratigraphic_order_puts_sealed_below_and_cutting_above():
 
 # ------------------------------------------------------------ מיקום לא ידוע (מקרה קצה 3)
 
+
 def test_unspecified_element_not_drawn_but_in_caption():
     import numpy as np
     from layout_core import global_caption
+
     lay = _ex("ex06_underspecified_pit")
     seg = np.array(render_seg(lay, 512)).reshape(-1, 3)
-    assert not (seg == PALETTE["pit"]).all(axis=1).any()     # הבור לא צויר בנקודה מומצאת
-    assert "round pit" in global_caption(lay)                 # אבל הטקסט אומר שהוא קיים
+    assert not (seg == PALETTE["pit"]).all(axis=1).any()  # הבור לא צויר בנקודה מומצאת
+    assert "round pit" in global_caption(lay)  # אבל הטקסט אומר שהוא קיים
     assert visibility(lay)["P1"]["status"] == "unspecified"
 
 
 def test_uncertainty_region_follows_relations():
     lay = _ex("ex06_underspecified_pit")
     p1 = _el(lay, "P1")
-    assert uncertainty_box(lay, p1) == Box(0, 0, 5, 5)        # אין אילוצים: כל השטח
+    assert uncertainty_box(lay, p1) == Box(0, 0, 5, 5)  # אין אילוצים: כל השטח
     lay["relations"].append({"subject": "P1", "predicate": "north_of", "object": "W1", "source_span": None})
     r = uncertainty_box(lay, p1)
-    assert r.y0 == pytest.approx(0.5) and r.y1 == 5          # מצפון למרכז הקיר
+    assert r.y0 == pytest.approx(0.5) and r.y1 == 5  # מצפון למרכז הקיר
 
 
 def test_unspecified_placeholder_outside_region_warns():
@@ -287,7 +302,7 @@ def test_gold_against_itself_is_perfect(path):
 def test_positional_invention_is_measured():
     gold = _ex("ex06_underspecified_pit")
     pred = copy.deepcopy(gold)
-    _el(pred, "P1")["position"] = "relative"   # המחלץ "החליט" איפה הבור, למרות שהטקסט לא אומר
+    _el(pred, "P1")["position"] = "relative"  # המחלץ "החליט" איפה הבור, למרות שהטקסט לא אומר
     r = compare(pred, gold, _text("ex06_underspecified_pit"))
     assert r["positional_invention_rate"] == 1 and r["positionally_invented"] == ["P1"]
 
@@ -307,12 +322,12 @@ def test_missed_occlusion_is_measured():
     pred = copy.deepcopy(gold)
     pred["relations"] = [r for r in pred["relations"] if r["predicate"] != "under"]
     r = compare(pred, gold, _text("ex07_sealed_silo"))
-    assert r["occlusion_recall"] == 0       # המחלץ לא גזם את הממגורה הקבורה
+    assert r["occlusion_recall"] == 0  # המחלץ לא גזם את הממגורה הקבורה
 
 
 # ------------------------------------------------------------ סכמה 1.2: מונחים, תכונות, תיארוך וגבהים
 
-from layout_core import load_thesaurus, term_ancestors, validate_v12  # noqa: E402
+from layout_core import load_thesaurus, term_ancestors  # noqa: E402
 
 
 def _warn_text(layout: dict) -> str:
@@ -325,7 +340,7 @@ def test_thesaurus_is_a_consistent_hierarchy():
     assert roots == {"wall", "floor", "installation", "pit"}
     for t, e in terms.items():
         assert e["broader"] is None or e["broader"] in terms, t
-        assert term_ancestors(t)[-1] == e["class"], t          # כל שרשרת מסתיימת בשורש המחלקה שלה
+        assert term_ancestors(t)[-1] == e["class"], t  # כל שרשרת מסתיימת בשורש המחלקה שלה
         assert e["he"], t
 
 
@@ -345,13 +360,13 @@ def test_unknown_term_is_an_error():
 
 def test_term_from_another_class_is_an_error():
     lay = _ex("ex01_iron_age_room")
-    _el(lay, "I1")["term"]["value"] = "silo"            # ממגורה היא בור, לא מתקן
+    _el(lay, "I1")["term"]["value"] = "silo"  # ממגורה היא בור, לא מתקן
     assert "שייך למחלקה" in _error_text(lay)
 
 
 def test_over_specified_term_is_flagged():
     lay = _ex("ex02_chalcolithic_pits")
-    _el(lay, "P3")["term"] = {"value": "refuse pit", "basis": "stated"}   # הטקסט מתאר רק את המילוי
+    _el(lay, "P3")["term"] = {"value": "refuse pit", "basis": "stated"}  # הטקסט מתאר רק את המילוי
     assert "ספציפיות-יתר" in _warn_text(lay)
 
 
@@ -391,7 +406,7 @@ def test_dating_and_elevation_order():
 
 
 def test_under_relation_contradicted_by_elevation_warns():
-    lay = _ex("ex07_sealed_silo")              # P1 (ממגורה) under F1 (רצפה)
+    lay = _ex("ex07_sealed_silo")  # P1 (ממגורה) under F1 (רצפה)
     _el(lay, "F1")["elevation"] = {"top_m": 100.0, "bottom_m": 99.9, "datum": "asl", "basis": "stated"}
     _el(lay, "P1")["elevation"] = {"top_m": 100.4, "bottom_m": 98.8, "datum": "asl", "basis": "stated"}
     assert "מתחת ל-F1, אך ראשו גבוה יותר" in _warn_text(lay)
@@ -411,11 +426,11 @@ def test_prompt_lists_every_thesaurus_term():
 def test_term_metrics_reward_parent_and_count_over_specification():
     gold = _ex("ex02_chalcolithic_pits")
     pred = copy.deepcopy(gold)
-    _el(pred, "P3")["term"] = {"value": "refuse pit", "basis": "inferred"}   # צאצא של 'pit' שב-gold
+    _el(pred, "P3")["term"] = {"value": "refuse pit", "basis": "inferred"}  # צאצא של 'pit' שב-gold
     r = compare(pred, gold, _text("ex02_chalcolithic_pits"))
     assert r["over_specification_rate"] == pytest.approx(1 / 6, abs=1e-3)
     assert r["term_exact"] == pytest.approx(5 / 6, abs=1e-3)
-    assert 5 / 6 < r["term_hier"] < 1                  # קרדיט חלקי: האב נכון
+    assert 5 / 6 < r["term_hier"] < 1  # קרדיט חלקי: האב נכון
     r2 = compare(gold, pred, _text("ex02_chalcolithic_pits"))
     assert r2["under_specification_rate"] == pytest.approx(1 / 6, abs=1e-3) and r2["over_specification_rate"] == 0
 
@@ -434,8 +449,9 @@ def test_early_period_slice_shows_the_sealed_floor_whole():
     sliced, context = slice_layout(lay, -800, -701)
     assert {e["id"] for e in sliced["elements"]} == {"W1", "F1"} and context == []
     from render_layout import visibility
-    assert visibility(sliced)["F1"]["visible_fraction"] == pytest.approx(1.0, abs=0.01)   # עוד לא כוסתה
-    assert visibility(lay)["F1"]["visible_fraction"] < 0.75                                # בפריסה המלאה כן
+
+    assert visibility(sliced)["F1"]["visible_fraction"] == pytest.approx(1.0, abs=0.01)  # עוד לא כוסתה
+    assert visibility(lay)["F1"]["visible_fraction"] < 0.75  # בפריסה המלאה כן
 
 
 def test_late_period_slice_marks_earlier_remains_without_drawing_them_as_current():
@@ -457,7 +473,7 @@ def test_section_crosses_the_right_elements_in_stratigraphic_order():
     els, no_elev = section_elements(_ex("ex08_two_phases"), "x", 3.0)
     ids = [e["id"] for e in els]
     assert set(ids) == {"W1", "F1", "F2", "P1"} and no_elev == []
-    assert ids.index("F1") < ids.index("F2") < ids.index("P1")       # הבור החותך מצויר אחרון
+    assert ids.index("F1") < ids.index("F2") < ids.index("P1")  # הבור החותך מצויר אחרון
     lay = _ex("ex08_two_phases")
     del _el(lay, "F2")["elevation"]
     _, no_elev = section_elements(lay, "x", 3.0)
@@ -475,6 +491,7 @@ def test_period_and_section_render(tmp_path):
 
 def test_cli_extractor_reads_json_with_or_without_code_fence():
     from extract_layout_cli import parse_json
+
     assert parse_json('{"a": 1}') == {"a": 1}
     assert parse_json('Here it is:\n```json\n{"a": {"b": 2}}\n```') == {"a": {"b": 2}}
     with pytest.raises(ValueError):
@@ -484,6 +501,7 @@ def test_cli_extractor_reads_json_with_or_without_code_fence():
 def test_request_never_contains_the_descriptive_folder_name(capsys, monkeypatch):
     """שם התיקייה מרמז על התשובה (למשל underspecified_pit), ולכן אסור שיגיע למודל."""
     import extract_layout
+
     for d in sorted(p for p in (ROOT / "examples").iterdir() if p.is_dir()):
         monkeypatch.setattr(sys, "argv", ["extract_layout.py", str(d / "report.he.txt"), "--dry-run"])
         assert extract_layout.main() == 0
@@ -494,6 +512,7 @@ def test_request_never_contains_the_descriptive_folder_name(capsys, monkeypatch)
 def test_existing_prediction_is_not_overwritten_without_force(tmp_path, capsys, monkeypatch):
     import types
     import extract_layout
+
     (tmp_path / "report.he.txt").write_text("טקסט", encoding="utf-8")
     (tmp_path / "layout.pred.json").write_text("{}", encoding="utf-8")
     monkeypatch.setitem(sys.modules, "anthropic", types.ModuleType("anthropic"))

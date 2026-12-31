@@ -20,7 +20,7 @@
 ## חישוב
 
 ```bash
-..\.venv\Scripts\python src/audit_sample.py --score
+../.venv/Scripts/python src/audit_sample.py --score
 ```
 
 הסקריפט מדווח:

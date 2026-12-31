@@ -1,0 +1,195 @@
+{
+ "period": "ottoman",
+ "names": [
+  "ottoman",
+  "late ottoman",
+  "early ottoman",
+  "turkish"
+ ],
+ "region": "judean_hills",
+ "place": "the Judean hills",
+ "years": [
+  1517,
+  1917
+ ],
+ "note": "documented = תועד בכפרי ההר של סוף התקופה העות'מאנית (Grant חי ברמאללה בתחילת המאה ה-20); regional = תועד במקום אחר באותה תקופה; assumed = השערה בלי מקור שבדקנו. על המאות ה-16 עד ה-18 הגיליון לא מעיד.",
+ "stone": [
+  206,
+  188,
+  152
+ ],
+ "stone_word": "limestone",
+ "roof": "vault",
+ "places": [
+  "judean hills",
+  "jerusalem",
+  "ramallah",
+  "el-bireh",
+  "bethlehem",
+  "ein karem",
+  "abu ghosh",
+  "samaria",
+  "nablus",
+  "hebron"
+ ],
+ "buildings": [
+  {
+   "what": "קירות אבן וטיט סיד, לרוב בלי טיח",
+   "prompt": "stone and mortar walls",
+   "grade": "documented",
+   "source": "Elihu Grant 1921, The People of Palestine, עמ' 75, https://www.gutenberg.org/ebooks/61662",
+   "unknown": "עובי הקירות והחלונות לא כתובים בחלק שקראנו"
+  },
+  {
+   "what": "גג של קמרון אבן גבוה שנושא את עצמו",
+   "prompt": "vaulted stone roofs",
+   "grade": "documented",
+   "source": "Elihu Grant 1921, The People of Palestine, עמ' 75, https://www.gutenberg.org/ebooks/61662",
+   "unknown": "הצורה של הקמרון מבחוץ היא השערה"
+  },
+  {
+   "what": "על הגג אדמה עם מוץ, שמהדקים אחרי הגשם הראשון באבן גליל",
+   "prompt": "",
+   "grade": "documented",
+   "source": "Elihu Grant 1921, The People of Palestine, עמ' 27, https://www.gutenberg.org/ebooks/61662"
+  },
+  {
+   "what": "בחדר במה מורמת על קשתות אבן, ובה גרים. החיות מתחתיה",
+   "prompt": "",
+   "grade": "documented",
+   "source": "Elihu Grant 1921, The People of Palestine, עמ' 75, https://www.gutenberg.org/ebooks/61662"
+  },
+  {
+   "what": "חדרים נוספים סביב חצר, ולפעמים קומה שנייה עם מדרגות מבחוץ",
+   "prompt": "",
+   "grade": "documented",
+   "source": "Elihu Grant 1921, The People of Palestine, עמ' 75-76, https://www.gutenberg.org/ebooks/61662"
+  },
+  {
+   "what": "בור מים מתחת לבית, שאוסף את מי הגשם מהגג",
+   "prompt": "",
+   "grade": "documented",
+   "source": "Elihu Grant 1921, The People of Palestine, עמ' 75, https://www.gutenberg.org/ebooks/61662"
+  },
+  {
+   "what": "בשפלה: קירות בוץ וגג מענפים, קש וחומר",
+   "prompt": "",
+   "grade": "documented",
+   "source": "Elihu Grant 1921, The People of Palestine, עמ' 75, https://www.gutenberg.org/ebooks/61662",
+   "unknown": "המערכת בונה לפי בית האבן של ההר. קירות מלבני בוץ נבנים כשהדו\"ח כותב אותם"
+  }
+ ],
+ "people": [
+  {
+   "what": "גברים: שמלה ארוכה (קומבאז) וחגורה, מעיל צמר מפוספס (עבאיה), מעיל קצר כחול, וצעיף לבן או צהוב סביב הכובע",
+   "prompt": "villagers in long robes, striped cloaks and headscarves",
+   "grade": "documented",
+   "source": "Elihu Grant 1921, The People of Palestine, עמ' 90-91, https://www.gutenberg.org/ebooks/61662",
+   "dress": {
+    "colors": [
+     [
+      220,
+      212,
+      194
+     ],
+     [
+      66,
+      80,
+      114
+     ],
+     [
+      142,
+      112,
+      82
+     ],
+     [
+      150,
+      66,
+      52
+     ]
+    ],
+    "head": "turban"
+   }
+  },
+  {
+   "what": "נשים: שמלת פשתן רקומה במשי, וצעיף ארוך מאותו בד",
+   "prompt": "",
+   "grade": "documented",
+   "source": "Elihu Grant 1921, The People of Palestine, עמ' 91, https://www.gutenberg.org/ebooks/61662"
+  }
+ ],
+ "plants": [
+  {
+   "what": "זיתים ותאנים",
+   "prompt": "olive and fig orchards",
+   "grade": "documented",
+   "source": "Elihu Grant 1921, The People of Palestine, עמ' 39-40, https://www.gutenberg.org/ebooks/61662"
+  },
+  {
+   "what": "כרמים, עם סוכות ומגדלי שמירה מאבן",
+   "prompt": "vineyards",
+   "grade": "documented",
+   "source": "Elihu Grant 1921, The People of Palestine, עמ' 36-38, https://www.gutenberg.org/ebooks/61662"
+  },
+  {
+   "what": "חיטה ושעורה",
+   "prompt": "wheat fields",
+   "grade": "documented",
+   "source": "Elihu Grant 1921, The People of Palestine, עמ' 25, 136, https://www.gutenberg.org/ebooks/61662"
+  }
+ ],
+ "animals": [
+  {
+   "what": "כבשים עם זנב שמן, ועזים עם אוזניים ארוכות",
+   "prompt": "sheep and goats",
+   "grade": "documented",
+   "source": "Elihu Grant 1921, The People of Palestine, עמ' 141, https://www.gutenberg.org/ebooks/61662"
+  },
+  {
+   "what": "שוורים לחריש",
+   "prompt": "oxen",
+   "grade": "documented",
+   "source": "Elihu Grant 1921, The People of Palestine, עמ' 39, 134, https://www.gutenberg.org/ebooks/61662"
+  },
+  {
+   "what": "חמורים וגמלים נושאים את התבואה אל הגורן",
+   "prompt": "",
+   "grade": "documented",
+   "source": "Elihu Grant 1921, The People of Palestine, עמ' 132, 136, https://www.gutenberg.org/ebooks/61662",
+   "unknown": "אין במערכת דמויות של חמור ושל גמל, ולכן הם לא מצוירים"
+  }
+ ],
+ "avoid": [
+  "modern building",
+  "car",
+  "road",
+  "asphalt",
+  "glass window",
+  "dome",
+  "crusader castle",
+  "electricity pole"
+ ],
+ "ground_word": "light brown earth, dry grass",
+ "land": {
+  "fields": {
+   "orchard": 0.45,
+   "vine": 0.25,
+   "grain": 0.3
+  },
+  "wild": [
+   150,
+   0.3
+  ],
+  "herd": {
+   "sheep": 12,
+   "cattle": 2
+  },
+  "grass": 0.35,
+  "ground": [
+   178,
+   152,
+   114
+  ],
+  "note": "קרקע וצמחיית בר: היכרות כללית, בלי מקור. כמה מכל גידול: הערכה, לא מדידה"
+ }
+}

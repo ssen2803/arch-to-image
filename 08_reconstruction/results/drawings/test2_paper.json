@@ -1,0 +1,362 @@
+{
+ "vogue2_14": {
+  "paper": 253,
+  "walls": 7935,
+  "got": 1.0,
+  "got_before": 1.0,
+  "extra": 0.0,
+  "extra_before": 1.41,
+  "agreed": true
+ },
+ "vogue2_18": {
+  "paper": 254,
+  "walls": 8680,
+  "got": 1.0,
+  "got_before": 1.0,
+  "extra": 0.1256,
+  "extra_before": 2.3348,
+  "agreed": true
+ },
+ "vogue2_22": {
+  "paper": 254,
+  "walls": 6283,
+  "got": 1.0,
+  "got_before": 1.0,
+  "extra": 0.0,
+  "extra_before": 6.0594,
+  "agreed": false
+ },
+ "vogue2_24": {
+  "paper": 254,
+  "walls": 27128,
+  "got": 0.5407,
+  "got_before": 0.9456,
+  "extra": 0.0,
+  "extra_before": 0.0546,
+  "agreed": true
+ },
+ "vogue2_30": {
+  "paper": 253,
+  "walls": 42060,
+  "got": 1.0,
+  "got_before": 0.3947,
+  "extra": 0.0,
+  "extra_before": 1.229,
+  "agreed": true
+ },
+ "vogue2_32": {
+  "paper": 253,
+  "walls": 32116,
+  "got": 0.7581,
+  "got_before": 1.0,
+  "extra": 0.0,
+  "extra_before": 0.6604,
+  "agreed": false
+ },
+ "vogue2_42": {
+  "paper": 253,
+  "walls": 7800,
+  "got": 1.0,
+  "got_before": 1.0,
+  "extra": 0.0,
+  "extra_before": 7.4256,
+  "agreed": true
+ },
+ "vogue2_46": {
+  "paper": 254,
+  "walls": 10851,
+  "got": 1.0,
+  "got_before": 1.0,
+  "extra": 0.238,
+  "extra_before": 5.1578,
+  "agreed": true
+ },
+ "vogue2_48": {
+  "paper": 253,
+  "walls": 29685,
+  "got": 0.979,
+  "got_before": 1.0,
+  "extra": 0.0,
+  "extra_before": 2.8624,
+  "agreed": true
+ },
+ "vogue2_50": {
+  "paper": 254,
+  "walls": 11395,
+  "got": 1.0,
+  "got_before": 1.0,
+  "extra": 0.0,
+  "extra_before": 4.0243,
+  "agreed": false
+ },
+ "vogue2_56": {
+  "paper": 253,
+  "walls": 11577,
+  "got": 1.0,
+  "got_before": 1.0,
+  "extra": 0.1677,
+  "extra_before": 3.0238,
+  "agreed": true
+ },
+ "vogue2_58": {
+  "paper": 254,
+  "walls": 1,
+  "got": 0.0,
+  "got_before": 0.0,
+  "extra": 2715.0,
+  "extra_before": 8422.0,
+  "agreed": false
+ },
+ "vogue2_64": {
+  "paper": 253,
+  "walls": 23265,
+  "got": 0.9937,
+  "got_before": 1.0,
+  "extra": 0.0946,
+  "extra_before": 1.1312,
+  "agreed": false
+ },
+ "vogue2_66": {
+  "paper": 254,
+  "walls": 33087,
+  "got": 1.0,
+  "got_before": 1.0,
+  "extra": 0.0121,
+  "extra_before": 0.8757,
+  "agreed": false
+ },
+ "vogue2_70": {
+  "paper": 253,
+  "walls": 4177,
+  "got": 0.6983,
+  "got_before": 0.6983,
+  "extra": 0.0177,
+  "extra_before": 5.8133,
+  "agreed": true
+ },
+ "vogue2_72": {
+  "paper": 253,
+  "walls": 26233,
+  "got": 0.0,
+  "got_before": 0.0,
+  "extra": 2.3925,
+  "extra_before": 2.3925,
+  "agreed": false
+ },
+ "vogue2_74": {
+  "paper": 253,
+  "walls": 70128,
+  "got": 1.0,
+  "got_before": 1.0,
+  "extra": 0.0,
+  "extra_before": 0.0807,
+  "agreed": false
+ },
+ "vogue2_80": {
+  "paper": 253,
+  "walls": 21301,
+  "got": 1.0,
+  "got_before": 1.0,
+  "extra": 0.0,
+  "extra_before": 4.0812,
+  "agreed": false
+ },
+ "vogue2_118": {
+  "paper": 253,
+  "walls": 9722,
+  "got": 1.0,
+  "got_before": 1.0,
+  "extra": 6.2478,
+  "extra_before": 6.2478,
+  "agreed": false
+ },
+ "vogue2_122": {
+  "paper": 254,
+  "walls": 9916,
+  "got": 0.988,
+  "got_before": 1.0,
+  "extra": 0.0,
+  "extra_before": 5.3714,
+  "agreed": true
+ },
+ "vogue2_124": {
+  "paper": 253,
+  "walls": 1,
+  "got": 0.0,
+  "got_before": 0.0,
+  "extra": 140087.0,
+  "extra_before": 140087.0,
+  "agreed": false
+ },
+ "vogue2_126": {
+  "paper": 254,
+  "walls": 12035,
+  "got": 1.0,
+  "got_before": 0.9948,
+  "extra": 0.0,
+  "extra_before": 4.5216,
+  "agreed": true
+ },
+ "vogue2_166": {
+  "paper": 253,
+  "walls": 10642,
+  "got": 1.0,
+  "got_before": 1.0,
+  "extra": 11.0944,
+  "extra_before": 11.0944,
+  "agreed": false
+ },
+ "vogue2_194": {
+  "paper": 253,
+  "walls": 40021,
+  "got": 1.0,
+  "got_before": 1.0,
+  "extra": 0.0004,
+  "extra_before": 1.3998,
+  "agreed": false
+ },
+ "churches_109": {
+  "paper": 193,
+  "walls": 1,
+  "got": 0.0,
+  "got_before": 0.0,
+  "extra": 69483.0,
+  "extra_before": 817.0,
+  "agreed": true
+ },
+ "churches_111": {
+  "paper": 193,
+  "walls": 1,
+  "got": 0.0,
+  "got_before": 0.0,
+  "extra": 82048.0,
+  "extra_before": 1062.0,
+  "agreed": true
+ },
+ "churches_112": {
+  "paper": 194,
+  "walls": 1,
+  "got": 0.0,
+  "got_before": 0.0,
+  "extra": 130353.0,
+  "extra_before": 1658.0,
+  "agreed": true
+ },
+ "churches_113": {
+  "paper": 191,
+  "walls": 83702,
+  "got": 1.0,
+  "got_before": 1.0,
+  "extra": 6.4887,
+  "extra_before": 0.0,
+  "agreed": true
+ },
+ "churches_156": {
+  "paper": 192,
+  "walls": 22622,
+  "got": 1.0,
+  "got_before": 0.0,
+  "extra": 26.0741,
+  "extra_before": 0.0197,
+  "agreed": true
+ },
+ "churches_160": {
+  "paper": 191,
+  "walls": 1,
+  "got": 0.0,
+  "got_before": 0.0,
+  "extra": 470288.0,
+  "extra_before": 190.0,
+  "agreed": true
+ },
+ "churches_161": {
+  "paper": 190,
+  "walls": 10460,
+  "got": 1.0,
+  "got_before": 0.0,
+  "extra": 41.8915,
+  "extra_before": 0.0213,
+  "agreed": true
+ },
+ "churches_167": {
+  "paper": 191,
+  "walls": 19483,
+  "got": 1.0,
+  "got_before": 0.0,
+  "extra": 46.6698,
+  "extra_before": 0.0188,
+  "agreed": true
+ },
+ "churches_171": {
+  "paper": 191,
+  "walls": 18113,
+  "got": 1.0,
+  "got_before": 0.0,
+  "extra": 50.4057,
+  "extra_before": 0.011,
+  "agreed": true
+ },
+ "churches_182": {
+  "paper": 195,
+  "walls": 1,
+  "got": 0.0,
+  "got_before": 0.0,
+  "extra": 318410.0,
+  "extra_before": 800.0,
+  "agreed": false
+ },
+ "churches_199": {
+  "paper": 190,
+  "walls": 1,
+  "got": 0.0,
+  "got_before": 0.0,
+  "extra": 504958.0,
+  "extra_before": 182.0,
+  "agreed": true
+ },
+ "churches_200": {
+  "paper": 193,
+  "walls": 63058,
+  "got": 1.0,
+  "got_before": 0.0,
+  "extra": 8.7492,
+  "extra_before": 0.0091,
+  "agreed": true
+ },
+ "churches_219": {
+  "paper": 191,
+  "walls": 28186,
+  "got": 1.0,
+  "got_before": 0.0,
+  "extra": 20.0246,
+  "extra_before": 0.0101,
+  "agreed": true
+ },
+ "arabia_66": {
+  "paper": 233,
+  "walls": 147919,
+  "got": 0.9303,
+  "got_before": 0.9902,
+  "extra": 0.4551,
+  "extra_before": 1.0157,
+  "agreed": false
+ },
+ "arabia_216": {
+  "paper": 233,
+  "walls": 134255,
+  "got": 0.998,
+  "got_before": 0.9981,
+  "extra": 0.4868,
+  "extra_before": 0.8597,
+  "agreed": true
+ },
+ "arabia_222": {
+  "paper": 229,
+  "walls": 104237,
+  "got": 0.9712,
+  "got_before": 0.0,
+  "extra": 0.4652,
+  "extra_before": 1.1672,
+  "agreed": true
+ }
+}

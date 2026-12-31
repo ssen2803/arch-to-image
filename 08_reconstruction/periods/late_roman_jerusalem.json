@@ -1,0 +1,175 @@
+{
+ "period": "late roman",
+ "names": [
+  "late roman",
+  "middle roman",
+  "roman",
+  "aelia capitolina"
+ ],
+ "region": "jerusalem",
+ "place": "the Judean hills",
+ "years": [
+  130,
+  330
+ ],
+ "note": "documented = תועד בירושלים הרומית (איליה קפיטולינה); regional = תועד במקום אחר באותה תקופה; assumed = השערה בלי מקור שבדקנו.",
+ "stone": [
+  212,
+  194,
+  160
+ ],
+ "stone_word": "limestone",
+ "roof": "earth",
+ "places": [
+  "jerusalem",
+  "bethlehem",
+  "judean hills",
+  "judea",
+  "judaea",
+  "ein karem",
+  "abu ghosh",
+  "emmaus"
+ ],
+ "buildings": [
+  {
+   "what": "קירות מאבני גזית גדולות מגיר: השער הצפוני, וקשת \"הנה האדם\"",
+   "prompt": "large ashlar limestone walls",
+   "grade": "documented",
+   "source": "שער שכם: https://www.jewishvirtuallibrary.org/the-northern-gate-of-aelia-capitolina; הקשת: Vincent & Abel, Jérusalem nouvelle, https://archive.org/details/jrusalemrecher02vincuoft"
+  },
+  {
+   "what": "כיכר מרוצפת בלוחות אבן מאחורי השער, ובאמצע עמוד גבוה",
+   "prompt": "",
+   "grade": "documented",
+   "source": "שער שכם: https://www.jewishvirtuallibrary.org/the-northern-gate-of-aelia-capitolina"
+  },
+  {
+   "what": "רחוב ראשי ברוחב של כ-22 מטר, עם שורת עמודים וחנויות בכל צד",
+   "prompt": "",
+   "grade": "documented",
+   "source": "https://en.wikipedia.org/wiki/Aelia_Capitolina",
+   "unknown": "בערך עצמו כתוב שחסר מקור למשפט הזה"
+  },
+  {
+   "what": "רעפים ולבנים עם החותמת של הלגיון העשירי, מבית מלאכה ליד העיר, שימשו בבנייני ציבור",
+   "prompt": "",
+   "grade": "documented",
+   "source": "https://jewishvirtuallibrary.org/history-wing/ancient-jewish-history/miscellaneous/binyane-ha-uma-ceramics-workshop-in-jerusalem",
+   "unknown": "קראנו רק את התקציר, העמוד עצמו לא נפתח לנו"
+  },
+  {
+   "what": "גג שטוח מקורות עץ, קנים וטיח",
+   "prompt": "flat mud plastered roofs",
+   "grade": "regional",
+   "source": "Bakhos, 'Architecture of Ancient Jewish Houses and Palaces', Posen Library, https://www.posenlibrary.com/node/11894"
+  }
+ ],
+ "people": [
+  {
+   "what": "טוניקה עד הברך עם חגורה, וגלימה. כך התלבשו גם חיילים כשלא היו בשריון",
+   "prompt": "townsfolk in belted tunics and cloaks",
+   "grade": "regional",
+   "source": "https://en.wikipedia.org/wiki/Clothing_in_ancient_Rome (שם: Goldman 1994, עמ' 223, 233)",
+   "unknown": "המקור כללי לאימפריה הרומית. הצבעים הם השערה",
+   "dress": {
+    "colors": [
+     [
+      216,
+      206,
+      186
+     ],
+     [
+      168,
+      120,
+      92
+     ],
+     [
+      146,
+      84,
+      66
+     ],
+     [
+      150,
+      124,
+      92
+     ]
+    ],
+    "head": "hair"
+   }
+  },
+  {
+   "what": "התושבים: בעיקר חיילים, חיילים משוחררים ומתיישבים לא יהודים",
+   "prompt": "",
+   "grade": "documented",
+   "source": "https://en.wikipedia.org/wiki/Aelia_Capitolina (שם: Magness 2024, עמ' 338-339)"
+  }
+ ],
+ "plants": [
+  {
+   "what": "זיתים",
+   "prompt": "olive groves",
+   "grade": "assumed",
+   "source": null
+  },
+  {
+   "what": "גפנים",
+   "prompt": "vineyards",
+   "grade": "assumed",
+   "source": null
+  },
+  {
+   "what": "שדות תבואה",
+   "prompt": "wheat fields",
+   "grade": "assumed",
+   "source": null
+  }
+ ],
+ "animals": [
+  {
+   "what": "כבשים ועזים",
+   "prompt": "sheep and goats",
+   "grade": "assumed",
+   "source": null
+  },
+  {
+   "what": "חזירים: מקור המזון העיקרי בעיר במאות ה-3 וה-4",
+   "prompt": "",
+   "grade": "documented",
+   "source": "Perry-Gal, Lieberman & Uziel 2024, Archaeological and Anthropological Sciences: https://cris.haifa.ac.il/en/publications/ingestible-identity-pigs-in-pagan-ritual-in-aelia-capitolina-roma/",
+   "unknown": "קראנו רק את התקציר. אין במערכת דמות של חזיר, ולכן הוא לא מצויר"
+  }
+ ],
+ "avoid": [
+  "modern building",
+  "car",
+  "road",
+  "asphalt",
+  "glass window",
+  "minaret",
+  "dome",
+  "crusader castle",
+  "electricity pole"
+ ],
+ "ground_word": "light brown earth, dry grass",
+ "land": {
+  "fields": {
+   "orchard": 0.45,
+   "vine": 0.35,
+   "grain": 0.2
+  },
+  "wild": [
+   150,
+   0.3
+  ],
+  "herd": {
+   "sheep": 12
+  },
+  "grass": 0.35,
+  "ground": [
+   178,
+   152,
+   114
+  ],
+  "note": "קרקע וצמחיית בר: היכרות כללית, בלי מקור. כמה מכל גידול: הערכה, כמו בשפלת יהודה הביזנטית"
+ }
+}

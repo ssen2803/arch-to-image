@@ -12,6 +12,7 @@
 המבנה עצמו נלקח ממחולל הפריסות של 06_layout_prior, ולכן האמת היא פריסה במטרים
 ומסכת קירות בפיקסלים.
 """
+
 from __future__ import annotations
 
 import io
@@ -41,9 +42,16 @@ ALL_STYLES = STYLES + QA_STYLES
 QA2_STYLES = ["open_stones", "two_face"]
 ALL_STYLES2 = ALL_STYLES + QA2_STYLES
 # הסגנון שהמודל המקומי אמור לזהות לכל סגנון סינתטי (רשימת הקטגוריות של read_plan_vlm)
-VLM_STYLE = {"outline": "stone_by_stone_outline", "gray": "stone_by_stone_filled", "solid": "solid_fill",
-             "double_line": "two_parallel_lines", "light_gray": "solid_fill", "loose_stones": "stone_by_stone_outline",
-             "open_stones": "stone_by_stone_outline", "two_face": "stone_by_stone_outline"}
+VLM_STYLE = {
+    "outline": "stone_by_stone_outline",
+    "gray": "stone_by_stone_filled",
+    "solid": "solid_fill",
+    "double_line": "two_parallel_lines",
+    "light_gray": "solid_fill",
+    "loose_stones": "stone_by_stone_outline",
+    "open_stones": "stone_by_stone_outline",
+    "two_face": "stone_by_stone_outline",
+}
 _FONT_PATHS = ["C:/Windows/Fonts/arial.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"]
 
 
@@ -56,12 +64,12 @@ def _font(size: int):
 
 @dataclass
 class SynthPlan:
-    image: Image.Image            # גווני אפור
-    wall_mask: np.ndarray         # bool, באותו גודל כמו התמונה
-    px_per_m: float               # קנה המידה האמיתי בתמונה הסופית
-    bar_px: tuple                 # (x0, x1, y) של הסרגל בתמונה הסופית
-    bar_m: float                  # אורך הסרגל במטרים
-    layout: dict                  # הפריסה במטרים (y צפונה)
+    image: Image.Image  # גווני אפור
+    wall_mask: np.ndarray  # bool, באותו גודל כמו התמונה
+    px_per_m: float  # קנה המידה האמיתי בתמונה הסופית
+    bar_px: tuple  # (x0, x1, y) של הסרגל בתמונה הסופית
+    bar_m: float  # אורך הסרגל במטרים
+    layout: dict  # הפריסה במטרים (y צפונה)
     style: str
     meta: dict = field(default_factory=dict)
 
@@ -88,10 +96,17 @@ def _draw_stone_wall(d, rng, rect, s, style, lw):
     two_face = style == "two_face" or (opn and rng.random() < 0.5)
     loose = style in ("loose_stones", "open_stones", "two_face")
     stone = rng.uniform(0.35, 0.6 if style == "loose_stones" else 0.45) * s
-    gap = max(1.0, (rng.uniform(0.04, 0.09) if style == "loose_stones" else
-                    rng.uniform(0.02, 0.08) if loose else 0.03) * s)
-    fill = {"outline": 255, "loose_stones": 255, "open_stones": 255, "two_face": 255,
-            "gray": rng.randint(150, 205), "solid": 0}[style]
+    gap = max(
+        1.0, (rng.uniform(0.04, 0.09) if style == "loose_stones" else rng.uniform(0.02, 0.08) if loose else 0.03) * s
+    )
+    fill = {
+        "outline": 255,
+        "loose_stones": 255,
+        "open_stones": 255,
+        "two_face": 255,
+        "gray": rng.randint(150, 205),
+        "solid": 0,
+    }[style]
     if two_face:
         # שתי פנים: שורה של אבנים לאורך כל צלע ארוכה, וליבה ריקה ביניהן (24%-44% מהעובי)
         T = T1 - T0
@@ -103,11 +118,11 @@ def _draw_stone_wall(d, rng, rect, s, style, lw):
         rows_tt = [(T0 + (T1 - T0) * r / rows, T0 + (T1 - T0) * (r + 1) / rows) for r in range(rows)]
     for r, (t0, t1) in enumerate(rows_tt):
         a = L0 + rng.uniform(0, 0.5) * stone * (r % 2)
-        if a > L0:   # חצי אבן בתחילת השורה
+        if a > L0:  # חצי אבן בתחילת השורה
             _stone(d, rng, (L0, a), (t0, t1), horiz, gap, fill, lw, opn)
         while a < L1 - 1:
             b = min(L1, a + rng.uniform(0.8, 1.7) * stone)
-            if not (loose and rng.random() < 0.08):   # אבן חסרה
+            if not (loose and rng.random() < 0.08):  # אבן חסרה
                 _stone(d, rng, (a, b), (t0, t1), horiz, gap, fill, lw, opn)
             a = b
     if two_face and rng.random() < 0.5:
@@ -137,7 +152,7 @@ def _stone(d, rng, seg, tt, horiz, gap, fill, lw, open_outline=False):
     for i in range(k):
         (ax, ay), (bx, by) = poly[i], poly[(i + 1) % k]
         if i in broken or rng.random() < 0.25:
-            t = rng.uniform(0.0, 0.5)          # מהצלע נשאר רק קטע, או כלום
+            t = rng.uniform(0.0, 0.5)  # מהצלע נשאר רק קטע, או כלום
             if t < 0.15:
                 continue
             bx, by = ax + (bx - ax) * t, ay + (by - ay) * t
@@ -171,9 +186,11 @@ def _hatch(d, rect, spacing, color):
         pb = (x0 + k + (y1 - y0), y1)
         (ax, ay), (bx, by) = pa, pb
         if ax < x0:
-            ay += x0 - ax; ax = x0
+            ay += x0 - ax
+            ax = x0
         if bx > x1:
-            by -= bx - x1; bx = x1
+            by -= bx - x1
+            bx = x1
         if ax < bx:
             d.line([(ax, ay), (bx, by)], fill=color, width=1)
 
@@ -184,7 +201,11 @@ def _dashed_rect(d, rect, dash, color, lw=1):
         n = max(1, int(math.hypot(bx - ax, by - ay) / dash))
         for i in range(0, n, 2):
             t0, t1 = i / n, min(1, (i + 1) / n)
-            d.line([(ax + (bx - ax) * t0, ay + (by - ay) * t0), (ax + (bx - ax) * t1, ay + (by - ay) * t1)], fill=color, width=lw)
+            d.line(
+                [(ax + (bx - ax) * t0, ay + (by - ay) * t0), (ax + (bx - ax) * t1, ay + (by - ay) * t1)],
+                fill=color,
+                width=lw,
+            )
 
 
 def _mosaic(d, rect, s, rng):
@@ -223,7 +244,7 @@ def make_plan(seed: int, style: str | None = None, kind: str | None = None, real
             used.add(n)
             e["locus"] = ("W" if e["class"] == "wall" else "L") + str(n)
     W_m, H_m = layout["area"]["width_m"], layout["area"]["height_m"]
-    s = rng.uniform(30, 90)                       # פיקסלים למטר, לפני הקטנה
+    s = rng.uniform(30, 90)  # פיקסלים למטר, לפני הקטנה
     margin = int(rng.uniform(60, 120))
     W, H = int(W_m * s) + 2 * margin, int(H_m * s) + 2 * margin + 60
     img = Image.new("L", (W, H), 255)
@@ -232,9 +253,13 @@ def make_plan(seed: int, style: str | None = None, kind: str | None = None, real
     dg = ImageDraw.Draw(gt)
     lw = rng.choice([1, 1, 2])
 
-    def px(b):   # bbox במטרים (y צפונה) -> מלבן בפיקסלים
-        return (margin + b["x"] * s, margin + (H_m - b["y"] - b["h"]) * s,
-                margin + (b["x"] + b["w"]) * s, margin + (H_m - b["y"]) * s)
+    def px(b):  # bbox במטרים (y צפונה) -> מלבן בפיקסלים
+        return (
+            margin + b["x"] * s,
+            margin + (H_m - b["y"] - b["h"]) * s,
+            margin + (b["x"] + b["w"]) * s,
+            margin + (H_m - b["y"]) * s,
+        )
 
     # רשת וגבול חפירה, מתחת לכל השאר
     has_grid = rng.random() < 0.5
@@ -267,9 +292,9 @@ def make_plan(seed: int, style: str | None = None, kind: str | None = None, real
     if level >= 2 and rng.random() < 0.5:
         for _ in range(rng.randint(1, 3)):
             _bedrock(d, rng, W, H, margin, s)
-    wid = Image.new("I", (W, H), 0)          # מספר הקיר (1..n) בכל פיקסל, למדידת רציפות לכל קיר
+    wid = Image.new("I", (W, H), 0)  # מספר הקיר (1..n) בכל פיקסל, למדידת רציפות לכל קיר
     dwid = ImageDraw.Draw(wid)
-    oth = Image.new("1", (W, H), 0)          # מתקנים ובורות: לא קיר, אבל גם לא "לכלוך" (למדד הניקיון)
+    oth = Image.new("1", (W, H), 0)  # מתקנים ובורות: לא קיר, אבל גם לא "לכלוך" (למדד הניקיון)
     doth = ImageDraw.Draw(oth)
     for e in els:
         r = px(e["bbox"])
@@ -280,9 +305,11 @@ def make_plan(seed: int, style: str | None = None, kind: str | None = None, real
                 # שני קווים לאורך הצלעות הארוכות בלבד: הקצוות פתוחים
                 x0, y0, x1, y1 = r
                 if (x1 - x0) >= (y1 - y0):
-                    d.line([(x0, y0), (x1, y0)], fill=0, width=lw); d.line([(x0, y1), (x1, y1)], fill=0, width=lw)
+                    d.line([(x0, y0), (x1, y0)], fill=0, width=lw)
+                    d.line([(x0, y1), (x1, y1)], fill=0, width=lw)
                 else:
-                    d.line([(x0, y0), (x0, y1)], fill=0, width=lw); d.line([(x1, y0), (x1, y1)], fill=0, width=lw)
+                    d.line([(x0, y0), (x0, y1)], fill=0, width=lw)
+                    d.line([(x1, y0), (x1, y1)], fill=0, width=lw)
             elif style == "double_line":
                 d.rectangle(r, fill=rng.choice([255, 255, 200]), outline=0, width=lw)
             elif style == "light_gray":
@@ -325,7 +352,7 @@ def make_plan(seed: int, style: str | None = None, kind: str | None = None, real
             tb = d.textbbox((0, 0), e["locus"], font=f)
             tw, th = tb[2] - tb[0], tb[3] - tb[1]
             cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-            if e["class"] == "wall":     # ליד הקיר, בצד אקראי של הצלע הארוכה
+            if e["class"] == "wall":  # ליד הקיר, בצד אקראי של הצלע הארוכה
                 off = 0.25 * s
                 if (x1 - x0) >= (y1 - y0):
                     cy = (y0 - off - th / 2) if rng.random() < 0.5 else (y1 + off + th / 2)
@@ -337,9 +364,16 @@ def make_plan(seed: int, style: str | None = None, kind: str | None = None, real
             d.text((tx, ty), e["locus"], fill=0, font=f)
             labels.append({"text": e["locus"], "id": e["id"], "box": [tx + tb[0], ty + tb[1], tx + tb[2], ty + tb[3]]})
     text_boxes = [lb["box"][:] for lb in labels]
-    extras = []      # טקסט נוסף שלא שייך לאלמנט (לוקוסים וגבהים במקום אקראי), לקריאת תוויות בגרסה 5
+    extras = []  # טקסט נוסף שלא שייך לאלמנט (לוקוסים וגבהים במקום אקראי), לקריאת תוויות בגרסה 5
     for _ in range(rng.randint(8, 22) // (2 if realism else 1)):
-        lab = rng.choice([f"L{rng.randint(100, 999)}", f"W{rng.randint(10, 999)}", f"+{rng.uniform(1, 400):.2f}", f"-{rng.uniform(0, 3):.2f}"])
+        lab = rng.choice(
+            [
+                f"L{rng.randint(100, 999)}",
+                f"W{rng.randint(10, 999)}",
+                f"+{rng.uniform(1, 400):.2f}",
+                f"-{rng.uniform(0, 3):.2f}",
+            ]
+        )
         x, y = rng.uniform(margin * 0.5, W - margin), rng.uniform(margin * 0.5, H - margin - 40)
         d.text((x, y), lab, fill=0, font=f)
         tb = d.textbbox((x, y), lab, font=f)
@@ -384,13 +418,32 @@ def make_plan(seed: int, style: str | None = None, kind: str | None = None, real
     for lb in labels + extras:
         lb["box"] = [round(v * k, 1) for v in lb["box"]]
     text_boxes = [[round(v * k, 1) for v in b] for b in text_boxes]
-    meta = {"kind": kind, "seed": seed, "scale_down": k, "lw": lw, "labels": labels, "extra_texts": extras,
-            "text_boxes": text_boxes, "mosaic": mosaic_floor is not None, "wall_ids": wall_ids, "angle": angle, "grid": has_grid,
-            "other_mask": other_mask}
-    if level >= 2:   # כמו בקריאה האמיתית: חלק מהטקסט לא נקרא, ולכן לא נמחק לפני המסכה
+    meta = {
+        "kind": kind,
+        "seed": seed,
+        "scale_down": k,
+        "lw": lw,
+        "labels": labels,
+        "extra_texts": extras,
+        "text_boxes": text_boxes,
+        "mosaic": mosaic_floor is not None,
+        "wall_ids": wall_ids,
+        "angle": angle,
+        "grid": has_grid,
+        "other_mask": other_mask,
+    }
+    if level >= 2:  # כמו בקריאה האמיתית: חלק מהטקסט לא נקרא, ולכן לא נמחק לפני המסכה
         meta["text_boxes_read"] = [b for b in text_boxes if rng.random() < 0.8]
-    return SynthPlan(img, mask, s * k, (bx0 * k, (bx0 + bar_m * s) * k, (by + bh / 2) * k * nh / nh), float(bar_m),
-                     layout, style, meta)
+    return SynthPlan(
+        img,
+        mask,
+        s * k,
+        (bx0 * k, (bx0 + bar_m * s) * k, (by + bh / 2) * k * nh / nh),
+        float(bar_m),
+        layout,
+        style,
+        meta,
+    )
 
 
 if __name__ == "__main__":

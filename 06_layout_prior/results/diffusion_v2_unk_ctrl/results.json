@@ -1,0 +1,298 @@
+{
+ "setup": {
+  "types": [
+   "courtyard",
+   "hall",
+   "cluster"
+  ],
+  "n_per_type": 3000,
+  "pool": 10,
+  "p_unk": 0.2,
+  "p_walls": 0.25,
+  "gamma": 5.0,
+  "cw_rare_only": true,
+  "class_weights": [
+   1.0,
+   1.0,
+   10.0,
+   10.0
+  ],
+  "occupancy": [
+   0.18377,
+   0.25639,
+   0.00943,
+   0.00236
+  ],
+  "batch": 64,
+  "lr": 0.0002,
+  "params_M": 6.67,
+  "init_state": "06_layout_prior/runs/diffusion_v2_long_ema.pt.state.pt",
+  "diverse_n": 3000,
+  "p_diverse": 0.0,
+  "init_step": 84360,
+  "steps": 108412,
+  "train_minutes": 120.0,
+  "loss_curve": [
+   {
+    "step": 85000,
+    "loss": 0.0027442632304882863,
+    "minutes": 3.47
+   },
+   {
+    "step": 86000,
+    "loss": 0.00275548902945593,
+    "minutes": 8.44
+   },
+   {
+    "step": 87000,
+    "loss": 0.0027368964119814337,
+    "minutes": 13.41
+   },
+   {
+    "step": 88000,
+    "loss": 0.002748095595394261,
+    "minutes": 18.37
+   },
+   {
+    "step": 89000,
+    "loss": 0.002776469332398847,
+    "minutes": 23.33
+   },
+   {
+    "step": 90000,
+    "loss": 0.0027577949058031665,
+    "minutes": 28.3
+   },
+   {
+    "step": 91000,
+    "loss": 0.002753056433983147,
+    "minutes": 33.26
+   },
+   {
+    "step": 92000,
+    "loss": 0.0027381603154353795,
+    "minutes": 38.22
+   },
+   {
+    "step": 93000,
+    "loss": 0.002751769247232005,
+    "minutes": 43.17
+   },
+   {
+    "step": 94000,
+    "loss": 0.0027575499690137804,
+    "minutes": 48.13
+   },
+   {
+    "step": 95000,
+    "loss": 0.002742900784709491,
+    "minutes": 53.09
+   },
+   {
+    "step": 96000,
+    "loss": 0.00274573619349394,
+    "minutes": 58.04
+   },
+   {
+    "step": 97000,
+    "loss": 0.0027529101523105057,
+    "minutes": 63.0
+   },
+   {
+    "step": 98000,
+    "loss": 0.0027349030133336782,
+    "minutes": 67.95
+   },
+   {
+    "step": 99000,
+    "loss": 0.002686947463196702,
+    "minutes": 72.91
+   },
+   {
+    "step": 100000,
+    "loss": 0.002690280101262033,
+    "minutes": 77.86
+   },
+   {
+    "step": 101000,
+    "loss": 0.0027210717351408677,
+    "minutes": 82.82
+   },
+   {
+    "step": 102000,
+    "loss": 0.002721701420028694,
+    "minutes": 87.78
+   },
+   {
+    "step": 103000,
+    "loss": 0.0027177820089273157,
+    "minutes": 92.74
+   },
+   {
+    "step": 104000,
+    "loss": 0.0026725664010737093,
+    "minutes": 97.7
+   },
+   {
+    "step": 105000,
+    "loss": 0.00268423830892425,
+    "minutes": 102.69
+   },
+   {
+    "step": 106000,
+    "loss": 0.0027239195755682888,
+    "minutes": 107.77
+   },
+   {
+    "step": 107000,
+    "loss": 0.002687099531525746,
+    "minutes": 112.88
+   },
+   {
+    "step": 108000,
+    "loss": 0.002700806085718796,
+    "minutes": 117.93
+   }
+  ]
+ },
+ "val_curve": [
+  {
+   "courtyard_wall_iou_window": 0.38986726902010954,
+   "courtyard_wall_iou_dropout": 0.7273919535127719,
+   "courtyard_inst_iou_window": 0.040548885077186965,
+   "courtyard_pit_iou_window": 0.04374879969272134,
+   "courtyard_invented_window": 0.1061780828682898,
+   "courtyard_all_agree_true": 0.8688590914345162,
+   "courtyard_diversity_window": 0.5882927441375516,
+   "hall_wall_iou_window": 0.48357781704126773,
+   "hall_wall_iou_dropout": 0.8065487766270182,
+   "cluster_wall_iou_window": 0.2985917637207886,
+   "cluster_wall_iou_dropout": 0.44083170344311573,
+   "random_invented_window": 0.19094561840157467,
+   "random_wall_iou_window": 0.18632982491650643,
+   "random_invented_window_rooms": 0.19320755992832267,
+   "random_wall_iou_window_rooms": 0.25694898312252507,
+   "random_invented_window_open": 0.1888481314271382,
+   "random_wall_iou_window_open": 0.0503959150447717,
+   "diverse_invented_window": 0.19675954828595607,
+   "diverse_wall_iou_window": 0.12260250204386516,
+   "minutes": 30.0,
+   "step": 90343,
+   "eval_sec": 436,
+   "gpu_peak_mb": 2995
+  },
+  {
+   "courtyard_wall_iou_window": 0.3864963248395552,
+   "courtyard_wall_iou_dropout": 0.7234752837586157,
+   "courtyard_inst_iou_window": 0.0398721399730821,
+   "courtyard_pit_iou_window": 0.044364419364419365,
+   "courtyard_invented_window": 0.10629368902616965,
+   "courtyard_all_agree_true": 0.8657313467447388,
+   "courtyard_diversity_window": 0.5887431182956248,
+   "hall_wall_iou_window": 0.4873275318975126,
+   "hall_wall_iou_dropout": 0.8113195583053273,
+   "cluster_wall_iou_window": 0.29039534607621986,
+   "cluster_wall_iou_dropout": 0.44212273721377565,
+   "random_invented_window": 0.1850527874025995,
+   "random_wall_iou_window": 0.19305661155427262,
+   "random_invented_window_rooms": 0.18834736450620415,
+   "random_wall_iou_window_rooms": 0.26442746904581416,
+   "random_invented_window_open": 0.1819977426636569,
+   "random_wall_iou_window_open": 0.05265371673294585,
+   "diverse_invented_window": 0.1975850085320681,
+   "diverse_wall_iou_window": 0.12410189035584204,
+   "minutes": 60.0,
+   "step": 96395,
+   "eval_sec": 405,
+   "gpu_peak_mb": 2995
+  },
+  {
+   "courtyard_wall_iou_window": 0.3939413394607015,
+   "courtyard_wall_iou_dropout": 0.7339975676404585,
+   "courtyard_inst_iou_window": 0.041560299604454794,
+   "courtyard_pit_iou_window": 0.04883201300020313,
+   "courtyard_invented_window": 0.10144608712439222,
+   "courtyard_all_agree_true": 0.8762437444804239,
+   "courtyard_diversity_window": 0.5858501702832496,
+   "hall_wall_iou_window": 0.4842375035594974,
+   "hall_wall_iou_dropout": 0.8049686409890289,
+   "cluster_wall_iou_window": 0.2957984971954704,
+   "cluster_wall_iou_dropout": 0.44719304792877324,
+   "random_invented_window": 0.17788703983862833,
+   "random_wall_iou_window": 0.19638171341165922,
+   "random_invented_window_rooms": 0.18206714676944924,
+   "random_wall_iou_window_rooms": 0.26711896497317766,
+   "random_invented_window_open": 0.17401084775520442,
+   "random_wall_iou_window_open": 0.0536744519158079,
+   "diverse_invented_window": 0.1907784298220058,
+   "diverse_wall_iou_window": 0.12132291141368297,
+   "minutes": 90.0,
+   "step": 102449,
+   "eval_sec": 405,
+   "gpu_peak_mb": 2995
+  },
+  {
+   "courtyard_wall_iou_window": 0.39327415994318277,
+   "courtyard_wall_iou_dropout": 0.7340719801364356,
+   "courtyard_inst_iou_window": 0.04244310957162275,
+   "courtyard_pit_iou_window": 0.04694038198616232,
+   "courtyard_invented_window": 0.10274020265871715,
+   "courtyard_all_agree_true": 0.869939856581078,
+   "courtyard_diversity_window": 0.587126510460084,
+   "hall_wall_iou_window": 0.4995810757973524,
+   "hall_wall_iou_dropout": 0.815015015015015,
+   "cluster_wall_iou_window": 0.29331423833572023,
+   "cluster_wall_iou_dropout": 0.4339892159007554,
+   "random_invented_window": 0.18051420949034536,
+   "random_wall_iou_window": 0.19732489572846254,
+   "random_invented_window_rooms": 0.1882121242857626,
+   "random_wall_iou_window_rooms": 0.26787346153098324,
+   "random_invented_window_open": 0.1733759719087033,
+   "random_wall_iou_window_open": 0.052490819096279735,
+   "diverse_invented_window": 0.18266602849572008,
+   "diverse_wall_iou_window": 0.12325348684941999,
+   "minutes": 120.0,
+   "step": 108412,
+   "eval_sec": 405,
+   "gpu_peak_mb": 2995
+  }
+ ],
+ "run_criteria": [
+  {
+   "criterion": "U1 random invented walls, end minus long-run end (val)",
+   "value": -0.0176,
+   "threshold": "<= -0.03",
+   "pass": false
+  },
+  {
+   "criterion": "U2 courtyard wall IoU window, end minus ref (val)",
+   "value": 0.0107,
+   "threshold": ">= -0.01",
+   "pass": true
+  },
+  {
+   "criterion": "U2 courtyard wall IoU dropout, end minus ref (val)",
+   "value": 0.0062,
+   "threshold": ">= -0.02",
+   "pass": true
+  },
+  {
+   "criterion": "U3 random wall IoU window, end minus ref (val)",
+   "value": 0.0089,
+   "threshold": ">= -0.02",
+   "pass": true
+  },
+  {
+   "criterion": "U4 all-agree true-wall rate, end minus ref (val)",
+   "value": 0.0081,
+   "threshold": ">= -0.02",
+   "pass": true
+  },
+  {
+   "criterion": "VERDICT pending: needs the control run (A)",
+   "value": null,
+   "threshold": null,
+   "pass": false
+  }
+ ]
+}

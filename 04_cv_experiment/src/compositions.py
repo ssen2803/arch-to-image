@@ -62,8 +62,8 @@ def composition_tags(label: np.ndarray, min_area: int = 64, ring_px: int = 6, ne
                 wy0, wy1, wx0, wx1 = wsl[0].start, wsl[0].stop, wsl[1].start, wsl[1].stop
                 if min(px1, wx1) - max(px0, wx0) <= 0:  # אין חפיפה אופקית
                     continue
-                if 0 <= wy0 - py1 <= near_px:           # הקיר מתחת לבור בתמונה = מדרום לו
+                if 0 <= wy0 - py1 <= near_px:  # הקיר מתחת לבור בתמונה = מדרום לו
                     tags.add("wall_south_of_pit")
-                if 0 <= py0 - wy1 <= near_px:           # הקיר מעל לבור = מצפון לו
+                if 0 <= py0 - wy1 <= near_px:  # הקיר מעל לבור = מצפון לו
                     tags.add("wall_north_of_pit")
     return tags

@@ -25,7 +25,7 @@ from layout_core import PALETTE as PROJECT_PALETTE  # noqa: E402
 # תוויות הפרויקט: האינדקס ב-PROJECT_CLASSES, ועוד שתי תוויות מיוחדות להערכה
 LABEL = {name: i for i, name in enumerate(PROJECT_CLASSES)}
 FOREIGN = len(PROJECT_CLASSES)  # 5: מחלקה שאין לה מקום באונטולוגיה (אדם, רכב, עץ...)
-UNKNOWN = 255                   # פיקסל שהמעריך לא הצליח לסווג (רק במעריך הפלטה)
+UNKNOWN = 255  # פיקסל שהמעריך לא הצליח לסווג (רק במעריך הפלטה)
 
 PALETTE_PATH = ROOT / "data" / "ade20k_palette.json"
 MAPPING_PATH = ROOT / "config" / "class_mapping.json"

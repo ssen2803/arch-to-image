@@ -33,8 +33,13 @@ from layout_core import image_boxes, load_layout  # noqa: E402
 from render_layout import visibility  # noqa: E402
 
 GLIGEN_MODEL = "masterful/gligen-1-4-generation-text-box"
-EXAMPLES = ["ex01_iron_age_room", "ex02_chalcolithic_pits", "ex03_byzantine_winepress",
-            "ex04_hellenistic_two_rooms", "ex05_roman_courtyard"]
+EXAMPLES = [
+    "ex01_iron_age_room",
+    "ex02_chalcolithic_pits",
+    "ex03_byzantine_winepress",
+    "ex04_hellenistic_two_rooms",
+    "ex05_roman_courtyard",
+]
 
 
 def build_gligen(use_xformers: bool = True):
@@ -70,13 +75,18 @@ def main() -> int:
     ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2, 3])
     ap.add_argument("--steps", type=int, default=50)
     ap.add_argument("--guidance", type=float, default=7.5)
-    ap.add_argument("--beta", type=float, default=1.0,
-                    help="gligen_scheduled_sampling_beta: חלק הצעדים שבהם התיבות פעילות (1 = כולם)")
+    ap.add_argument(
+        "--beta",
+        type=float,
+        default=1.0,
+        help="gligen_scheduled_sampling_beta: חלק הצעדים שבהם התיבות פעילות (1 = כולם)",
+    )
     ap.add_argument("--tag", default="", help="סיומת לשם התנאי, למשל beta03")
     ap.add_argument("--only-blank", action="store_true", help="לייצר מחדש רק תמונות קיימות שיצאו ריקות")
     args = ap.parse_args()
 
     import torch
+
     pipe, info = build_gligen()
     cond = "gligen" + (f"_{args.tag}" if args.tag else "")
     for name in args.examples:
@@ -85,8 +95,17 @@ def main() -> int:
         prompt = build_prompt(layout, "photo", None)
         out_dir = ROOT / "outputs" / name
         out_dir.mkdir(parents=True, exist_ok=True)
-        meta = {"pipeline": info, "prompt": prompt, "negative": NEGATIVE, "phrases": phrases, "boxes": boxes,
-                "steps": args.steps, "guidance": args.guidance, "beta": args.beta, "seeds": {}}
+        meta = {
+            "pipeline": info,
+            "prompt": prompt,
+            "negative": NEGATIVE,
+            "phrases": phrases,
+            "boxes": boxes,
+            "steps": args.steps,
+            "guidance": args.guidance,
+            "beta": args.beta,
+            "seeds": {},
+        }
         meta_path = out_dir / f"{cond}_meta.json"
         if args.only_blank and meta_path.exists():
             meta["seeds"] = json.loads(meta_path.read_text(encoding="utf-8"))["seeds"]
@@ -94,17 +113,30 @@ def main() -> int:
             path = out_dir / f"{cond}_s{seed}.png"
             if args.only_blank:
                 from PIL import Image
+
                 if not path.exists() or not is_blank(Image.open(path)):
                     continue
             torch.cuda.reset_peak_memory_stats()
             t0 = time.perf_counter()
             image, used_seed = run_with_retry(
-                pipe, seed, prompt=prompt, negative_prompt=NEGATIVE, gligen_phrases=phrases, gligen_boxes=boxes,
-                gligen_scheduled_sampling_beta=args.beta, height=SIZE, width=SIZE,
-                num_inference_steps=args.steps, guidance_scale=args.guidance)
+                pipe,
+                seed,
+                prompt=prompt,
+                negative_prompt=NEGATIVE,
+                gligen_phrases=phrases,
+                gligen_boxes=boxes,
+                gligen_scheduled_sampling_beta=args.beta,
+                height=SIZE,
+                width=SIZE,
+                num_inference_steps=args.steps,
+                guidance_scale=args.guidance,
+            )
             image.save(path)
-            meta["seeds"][str(seed)] = {"used_seed": used_seed, "seconds": round(time.perf_counter() - t0, 1),
-                                        "peak_vram_mb": round(torch.cuda.max_memory_allocated() / 2**20)}
+            meta["seeds"][str(seed)] = {
+                "used_seed": used_seed,
+                "seconds": round(time.perf_counter() - t0, 1),
+                "peak_vram_mb": round(torch.cuda.max_memory_allocated() / 2**20),
+            }
             print(f"{name} {cond}_s{seed}: {meta['seeds'][str(seed)]}", flush=True)
         meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
     return 0

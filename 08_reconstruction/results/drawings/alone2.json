@@ -1,0 +1,591 @@
+{
+ "what": "הפרדה בין תוכנית לציורים אחרים",
+ "part": "alone2",
+ "plans": 44,
+ "asked": 13,
+ "whole": 44,
+ "criteria": {
+  "W-4": true
+ },
+ "cases": [
+  {
+   "name": "barracks",
+   "section": true,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "plan",
+     "box": [
+      630,
+      961,
+      2885,
+      3236
+     ],
+     "seen": 7.87
+    },
+    {
+     "kind": "section",
+     "box": [
+      654,
+      2943,
+      2885,
+      3702
+     ],
+     "seen": -3.99
+    },
+    {
+     "kind": "elevation",
+     "box": [
+      654,
+      383,
+      2885,
+      961
+     ],
+     "seen": -7.97
+    }
+   ],
+   "walls": 609582,
+   "got": 0.9939
+  },
+  {
+   "name": "cathedral",
+   "section": true,
+   "style": "hatched",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "detail",
+     "box": [
+      148,
+      135,
+      1025,
+      326
+     ],
+     "seen": -7.29
+    },
+    {
+     "kind": "plan",
+     "box": [
+      156,
+      155,
+      1413,
+      1015
+     ],
+     "seen": 3.78
+    }
+   ],
+   "walls": 103004,
+   "got": 0.9994
+  },
+  {
+   "name": "chapel_e",
+   "section": true,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "section",
+     "box": [
+      185,
+      149,
+      655,
+      822
+     ],
+     "seen": 8.22
+    }
+   ],
+   "walls": 87247,
+   "got": 1.0
+  },
+  {
+   "name": "double",
+   "section": true,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "plan",
+     "box": [
+      128,
+      120,
+      958,
+      1077
+     ],
+     "seen": 6.56
+    }
+   ],
+   "walls": 114264,
+   "got": 1.0
+  },
+  {
+   "name": "east",
+   "section": true,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "plan",
+     "box": [
+      56,
+      84,
+      1373,
+      1166
+     ],
+     "seen": 9.77
+    }
+   ],
+   "walls": 306986,
+   "got": 1.0
+  },
+  {
+   "name": "house12_13",
+   "section": true,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "plan",
+     "box": [
+      427,
+      214,
+      1709,
+      1888
+     ],
+     "seen": 8.01
+    }
+   ],
+   "walls": 396136,
+   "got": 1.0
+  },
+  {
+   "name": "house17_18",
+   "section": false,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [],
+   "walls": 449121,
+   "got": 1.0
+  },
+  {
+   "name": "house19",
+   "section": true,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "plan",
+     "box": [
+      214,
+      179,
+      1223,
+      648
+     ],
+     "seen": 6.62
+    }
+   ],
+   "walls": 80520,
+   "got": 1.0
+  },
+  {
+   "name": "house3",
+   "section": false,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [],
+   "walls": 90074,
+   "got": 1.0
+  },
+  {
+   "name": "julianos",
+   "section": false,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [],
+   "walls": 347846,
+   "got": 1.0
+  },
+  {
+   "name": "klaudianos",
+   "section": true,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "detail",
+     "box": [
+      0,
+      183,
+      333,
+      647
+     ],
+     "seen": -11.49
+    },
+    {
+     "kind": "plan",
+     "box": [
+      180,
+      150,
+      1570,
+      1736
+     ],
+     "seen": 7.14
+    }
+   ],
+   "walls": 283809,
+   "got": 0.999
+  },
+  {
+   "name": "masechos",
+   "section": true,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "plan",
+     "box": [
+      140,
+      137,
+      606,
+      1268
+     ],
+     "seen": 8.01
+    }
+   ],
+   "walls": 129314,
+   "got": 1.0
+  },
+  {
+   "name": "north",
+   "section": false,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [],
+   "walls": 83283,
+   "got": 1.0
+  },
+  {
+   "name": "northeast",
+   "section": true,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "plan",
+     "box": [
+      120,
+      327,
+      769,
+      1230
+     ],
+     "seen": 7.52
+    }
+   ],
+   "walls": 94900,
+   "got": 1.0
+  },
+  {
+   "name": "numerianos",
+   "section": true,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "plan",
+     "box": [
+      137,
+      0,
+      1564,
+      1050
+     ],
+     "seen": 8.15
+    }
+   ],
+   "walls": 204955,
+   "got": 1.0
+  },
+  {
+   "name": "praetorium",
+   "section": false,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [],
+   "walls": 281349,
+   "got": 1.0
+  },
+  {
+   "name": "southeast",
+   "section": true,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "plan",
+     "box": [
+      52,
+      123,
+      549,
+      1035
+     ],
+     "seen": 8.63
+    }
+   ],
+   "walls": 70156,
+   "got": 1.0
+  },
+  {
+   "name": "southwest",
+   "section": false,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [],
+   "walls": 399134,
+   "got": 1.0
+  },
+  {
+   "name": "temple",
+   "section": true,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [
+    {
+     "kind": "plan",
+     "box": [
+      200,
+      177,
+      591,
+      680
+     ],
+     "seen": 8.59
+    }
+   ],
+   "walls": 48242,
+   "got": 1.0
+  },
+  {
+   "name": "west",
+   "section": false,
+   "style": "solid_fill",
+   "bar_m": null,
+   "drawings": [],
+   "walls": 109622,
+   "got": 1.0
+  },
+  {
+   "name": "synthetic_9300",
+   "section": false,
+   "style": "stone_by_stone_outline",
+   "bar_m": 2,
+   "drawings": [],
+   "walls": 66355,
+   "got": 1.0
+  },
+  {
+   "name": "synthetic_9301",
+   "section": false,
+   "style": "stone_by_stone_filled",
+   "bar_m": 1,
+   "drawings": [],
+   "walls": 119044,
+   "got": 1.0
+  },
+  {
+   "name": "synthetic_9302",
+   "section": false,
+   "style": "stone_by_stone_filled",
+   "bar_m": 1,
+   "drawings": [],
+   "walls": 87725,
+   "got": 1.0
+  },
+  {
+   "name": "synthetic_9303",
+   "section": false,
+   "style": "two_parallel_lines",
+   "bar_m": 1,
+   "drawings": [],
+   "walls": 168042,
+   "got": 1.0
+  },
+  {
+   "name": "synthetic_9304",
+   "section": false,
+   "style": "solid_fill",
+   "bar_m": 1,
+   "drawings": [],
+   "walls": 62097,
+   "got": 1.0
+  },
+  {
+   "name": "synthetic_9305",
+   "section": false,
+   "style": "stone_by_stone_outline",
+   "bar_m": 1,
+   "drawings": [],
+   "walls": 85105,
+   "got": 1.0
+  },
+  {
+   "name": "synthetic_9306",
+   "section": false,
+   "style": "two_parallel_lines",
+   "bar_m": 1,
+   "drawings": [],
+   "walls": 40408,
+   "got": 1.0
+  },
+  {
+   "name": "synthetic_9307",
+   "section": false,
+   "style": "stone_by_stone_outline",
+   "bar_m": 1,
+   "drawings": [],
+   "walls": 56518,
+   "got": 1.0
+  },
+  {
+   "name": "synthetic_9308",
+   "section": false,
+   "style": "stone_by_stone_outline",
+   "bar_m": 2,
+   "drawings": [],
+   "walls": 32050,
+   "got": 1.0
+  },
+  {
+   "name": "synthetic_9309",
+   "section": false,
+   "style": "stone_by_stone_filled",
+   "bar_m": 1,
+   "drawings": [],
+   "walls": 131881,
+   "got": 1.0
+  },
+  {
+   "name": "synthetic_9310",
+   "section": false,
+   "style": "stone_by_stone_filled",
+   "bar_m": 2,
+   "drawings": [],
+   "walls": 28358,
+   "got": 1.0
+  },
+  {
+   "name": "synthetic_9311",
+   "section": false,
+   "style": "two_parallel_lines",
+   "bar_m": 2,
+   "drawings": [],
+   "walls": 210746,
+   "got": 1.0
+  },
+  {
+   "name": "synthetic_9312",
+   "section": false,
+   "style": "solid_fill",
+   "bar_m": 2,
+   "drawings": [],
+   "walls": 134252,
+   "got": 1.0
+  },
+  {
+   "name": "synthetic_9313",
+   "section": false,
+   "style": "stone_by_stone_outline",
+   "bar_m": 2,
+   "drawings": [],
+   "walls": 73503,
+   "got": 1.0
+  },
+  {
+   "name": "synthetic_9314",
+   "section": false,
+   "style": "stone_by_stone_outline",
+   "bar_m": 1,
+   "drawings": [],
+   "walls": 29298,
+   "got": 1.0
+  },
+  {
+   "name": "synthetic_9315",
+   "section": false,
+   "style": "two_parallel_lines",
+   "bar_m": 2,
+   "drawings": [],
+   "walls": 29293,
+   "got": 1.0
+  },
+  {
+   "name": "synthetic_9316",
+   "section": false,
+   "style": "stone_by_stone_outline",
+   "bar_m": 1,
+   "drawings": [],
+   "walls": 194682,
+   "got": 1.0
+  },
+  {
+   "name": "synthetic_9317",
+   "section": false,
+   "style": "stone_by_stone_filled",
+   "bar_m": 1,
+   "drawings": [],
+   "walls": 65675,
+   "got": 1.0
+  },
+  {
+   "name": "synthetic_9318",
+   "section": false,
+   "style": "solid_fill",
+   "bar_m": 5,
+   "drawings": [],
+   "walls": 38674,
+   "got": 1.0
+  },
+  {
+   "name": "synthetic_9319",
+   "section": false,
+   "style": "solid_fill",
+   "bar_m": 5,
+   "drawings": [],
+   "walls": 6596,
+   "got": 1.0
+  },
+  {
+   "name": "synthetic_9320",
+   "section": false,
+   "style": "solid_fill",
+   "bar_m": 2,
+   "drawings": [],
+   "walls": 22133,
+   "got": 1.0
+  },
+  {
+   "name": "synthetic_9321",
+   "section": false,
+   "style": "solid_fill",
+   "bar_m": 1,
+   "drawings": [],
+   "walls": 71342,
+   "got": 1.0
+  },
+  {
+   "name": "synthetic_9322",
+   "section": false,
+   "style": "stone_by_stone_outline",
+   "bar_m": 2,
+   "drawings": [],
+   "walls": 9244,
+   "got": 1.0
+  },
+  {
+   "name": "synthetic_9323",
+   "section": false,
+   "style": "two_parallel_lines",
+   "bar_m": 1,
+   "drawings": [],
+   "walls": 50008,
+   "got": 1.0
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+{
+ "name": "regress_s0+facts_v3_s0@800",
+ "rule": "the highest start step whose shown proposal is within 0.01 of the best step",
+ "dev": {
+  "999 (noise only)": 0.562,
+  "900": 0.65,
+  "800": 0.663,
+  "700": 0.668,
+  "600": 0.667,
+  "500": 0.667,
+  "400": 0.668,
+  "300": 0.661,
+  "200": 0.651,
+  "100": 0.638
+ }
+}

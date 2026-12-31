@@ -1,0 +1,49 @@
+{
+ "median": {
+  "site": "uej_churches",
+  "name": "the West Church, Umm idj-Djimal",
+  "dig": "trench",
+  "j": 36,
+  "box": [
+   0,
+   0,
+   128,
+   128
+  ],
+  "side_m": 32.0,
+  "score": {
+   "extend": 0.261,
+   "nearest": 0.38,
+   "llm": 0.018,
+   "regress": 0.644,
+   "before": 0.424,
+   "diffusion": 0.546,
+   "joint": 0.576
+  },
+  "words": "An apse 7 m wide in the north. 3 columns spaced 5.5 m apart in the west. 3 columns spaced 5.5 m apart in the east. A room of 26.5 x 14 m in the centre. A room of 6.5 x 3 m in the south. A room of 5 x 3 m in the north-west.",
+  "n": 90
+ },
+ "low": {
+  "site": "uej_churches",
+  "name": "the Southwest Church, Umm idj-Djimal",
+  "dig": "trench",
+  "j": 33,
+  "box": [
+   0,
+   0,
+   128,
+   128
+  ],
+  "side_m": 32.0,
+  "score": {
+   "extend": 0.235,
+   "nearest": 0.122,
+   "regress": 0.439,
+   "before": 0.376,
+   "diffusion": 0.382,
+   "joint": 0.327
+  },
+  "words": "4 columns spaced 4 m apart in the north-west. A room of 16.5 x 10 m in the north-west. A room of 21 x 6.5 m in the east. A room of 8.5 x 5 m in the west.",
+  "n": 90
+ }
+}

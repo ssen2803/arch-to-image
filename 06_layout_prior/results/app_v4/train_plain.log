@@ -1,0 +1,27 @@
+07:30:49 start plain_v4_s0 from regress_s0 N=160 bs=32 top=1000
+07:41:22 step 1000 loss 0.0366 place 0.192 (10.6 min)
+07:51:53 step 2000 loss 0.0349 place 0.189 (21.1 min)
+07:59:53 step 3000 loss 0.0349 place 0.190 (29.1 min)
+08:00:49 kept part 1
+08:04:34 step 4000 loss 0.0353 place 0.191 (33.7 min)
+08:09:17 step 5000 loss 0.0351 place 0.188 (38.5 min)
+08:14:05 step 6000 loss 0.0347 place 0.188 (43.3 min)
+08:18:48 step 7000 loss 0.0344 place 0.185 (48.0 min)
+08:23:35 step 8000 loss 0.0345 place 0.186 (52.8 min)
+08:28:34 step 9000 loss 0.0346 place 0.186 (57.8 min)
+08:30:49 kept part 2
+08:36:51 step 10000 loss 0.0345 place 0.185 (66.0 min)
+08:41:36 step 11000 loss 0.0341 place 0.184 (70.8 min)
+08:46:17 step 12000 loss 0.0338 place 0.183 (75.5 min)
+08:51:03 step 13000 loss 0.0342 place 0.184 (80.2 min)
+08:55:50 step 14000 loss 0.0339 place 0.183 (85.0 min)
+09:00:31 step 15000 loss 0.0340 place 0.185 (89.7 min)
+09:00:49 kept part 3
+09:05:14 step 16000 loss 0.0339 place 0.184 (94.4 min)
+09:09:54 step 17000 loss 0.0334 place 0.179 (99.1 min)
+09:14:35 step 18000 loss 0.0330 place 0.178 (103.8 min)
+09:19:16 step 19000 loss 0.0328 place 0.177 (108.4 min)
+09:24:03 step 20000 loss 0.0318 place 0.172 (113.2 min)
+09:28:51 step 21000 loss 0.0319 place 0.170 (118.0 min)
+09:30:49 kept part 4
+09:30:49 done 21420 steps 120.0 min

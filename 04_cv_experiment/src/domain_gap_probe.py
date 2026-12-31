@@ -46,12 +46,19 @@ def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     dev = real_items(WALLS / "dev")
     out: dict = {"n_tiles": len(dev), "wall_iou_everything_wall": None, "seeds": {}}
-    aw = [counts(np.ones(np.array(Image.open(i["label_path"])).shape, bool), np.array(Image.open(i["label_path"]))) for i in dev]
+    aw = [
+        counts(np.ones(np.array(Image.open(i["label_path"])).shape, bool), np.array(Image.open(i["label_path"])))
+        for i in dev
+    ]
     out["wall_iou_everything_wall"] = round(float(scores(np.sum(aw, 0))["iou"]), 4)
     for s in (0, 1, 2):
         m = UNet(RUNS / f"base_s{s}" / "best.pt", 512).model
-        r = {f"side={side} sat={sat} blur={b}": run(m, dev, side, sat, b)
-             for side in (384, 512, 800, 1136) for sat in (1.0, 2.5) for b in (0, 3)}
+        r = {
+            f"side={side} sat={sat} blur={b}": run(m, dev, side, sat, b)
+            for side in (384, 512, 800, 1136)
+            for sat in (1.0, 2.5)
+            for b in (0, 3)
+        }
         for side in (384, 512):
             a = UNet(RUNS / f"base_s{s}" / "best.pt", 512).model
             for mod in a.modules():
@@ -61,11 +68,22 @@ def main() -> int:
                     mod.train()
             with torch.no_grad():
                 for it in dev:
-                    a(to_tensor(np.array(Image.open(it["image_path"]).convert("RGB").resize((side, side), Image.BILINEAR)))[None].cuda())
+                    a(
+                        to_tensor(
+                            np.array(Image.open(it["image_path"]).convert("RGB").resize((side, side), Image.BILINEAR))
+                        )[None].cuda()
+                    )
             a.eval()
             r[f"adabn side={side}"] = run(a, dev, side)
         out["seeds"][s] = r
-        print(s, "max without adabn:", max(v for k, v in r.items() if "adabn" not in k), "adabn:", {k: v for k, v in r.items() if "adabn" in k}, flush=True)
+        print(
+            s,
+            "max without adabn:",
+            max(v for k, v in r.items() if "adabn" not in k),
+            "adabn:",
+            {k: v for k, v in r.items() if "adabn" in k},
+            flush=True,
+        )
     al = [v for r in out["seeds"].values() for k, v in r.items()]
     out["max_iou_any_setting"] = max(al)
     out["max_iou_without_adabn"] = max(v for r in out["seeds"].values() for k, v in r.items() if "adabn" not in k)

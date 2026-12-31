@@ -1,0 +1,150 @@
+"""המספרים שמחברים את הדו"ח לתוכנית.
+
+חופרים נותנים מספר לכל מקום (לוקוס, L244) ולכל קיר (W34). אותו מספר כתוב בדו"ח ומצויר על התוכנית, ולכן הוא
+הקשר הישיר ביותר בין משפט למקום.
+את המספרים שעל התוכנית קורא from_plan.read. כאן מוצאים אותם בטקסט, בכללים ובלי מודל שפה, ואומרים מה כתוב על כל
+מקום ובאיזה חדר של התוכנית המספר נמצא.
+"""
+
+import re
+import numpy as np
+import report as rp
+from hebrew import hebrew, units
+
+HEAD = {
+    "L": r"(?:\bL\.?|\b[Ll]oc(?:us|i)\.?|(?<![א-ת])[ובלהמש]{0,2}לוקוס(?:ים)?|(?<![א-ת])[ובלהמש]{0,2}ל['׳])",
+    "W": r"(?:\bW\.?|\b[Ww]alls?|(?<![א-ת])[ובלהמש]{0,2}קיר(?:ות)?|(?<![א-ת])[ובלהמש]{0,2}ק['׳])",
+}
+# 'walls 3 m long' הוא לא קיר מספר 3
+NUMBER = (
+    r"""(\d{1,5})(?![.,]?\d)(?!\s*(?:(?:m|cm|mm|km|sq|courses?|rows?|stones?)\b|%|[×x]\s*\d|[מס]["'׳״]|נדבכים|שורות))"""
+)
+JOIN = r"\s*(,|;|and\b|&|/|–|—|-|to\b|ו-?|עד)\s*(?:and\s+)?"
+
+
+def sentences(t):
+    return (
+        [q for s in units(t) for q in re.split(r"(?<=[.!?])\s+(?=[LW]\.?\s?\d)", s)]
+        if hebrew(t)
+        else [q for s in rp.sentences(t) for q in re.split(r"(?<=\d\.)\s+(?=[A-Z])", s)]
+    )  # משפט נגמר לפעמים במספר: 'in L202. A wall'
+
+
+def said(text):
+    """{('L' או 'W', מספר): [המשפטים שבהם הוא מוזכר]}. 'Loci 101, 102', 'L101–L104' ו'לוקוסים 12 ו-14' הם כמה מספרים."""
+    o = {}
+    for s in sentences(text):
+        for k, h in HEAD.items():
+            for m in re.finditer(rf"{h}\s?{NUMBER}", s):
+                N, i = [m[1]], m.end()
+                while (q := re.match(rf"{JOIN}({h}\s?)?{NUMBER}", s[i:])) and (
+                    q[2] or len(q[3]) == len(N[0])
+                ):  # מספר בלי אות ממשיך את הרשימה רק כשהוא באותו אורך: 'L244, 12 sherds'
+                    a, b = int(N[-1]), int(q[3])
+                    N += [str(v) for v in range(a + 1, b)] if re.match("[–—-]|to|עד", q[1]) and 0 < b - a <= 12 else []
+                    N.append(q[3])
+                    i += q.end()
+                for n in N:
+                    if s not in o.setdefault((k, n), []):
+                        o[k, n].append(s)
+    return o
+
+
+def clip(s, n, most=320):
+    """משפט ארוך נחתך סביב המקום שבו המספר n מוזכר."""
+    if len(s) <= most:
+        return s
+    i = next((m.start() for m in re.finditer(rf"(?<!\d){n}(?!\d)", s)), 0)
+    a = max(0, min(i - most // 2, len(s) - most))
+    b = a + most
+    a = s.find(" ", a) + 1 if a else 0
+    b = s.rfind(" ", a, b) if b < len(s) else len(s)
+    return "…" * (a > 0) + s[a:b] + "…" * (b < len(s))
+
+
+def joined(L, texts, most=6):
+    """מה הדו"חות אומרים על כל מספר שכתוב על התוכנית: [{name: 'L244', at: [[x, y]], says: [{src, text}],
+    more}]. L: הרשימה loci שב-plan.json. x ו-y: חלק מרוחב התמונה ומגובהה.
+    מספר שנכתב על התוכנית בלי אות הוא לוקוס או קיר, לפי הטקסט. כשיש בטקסט גם לוקוס וגם קיר במספר הזה, לא ידוע
+    מי הוא, והוא לא מוצג."""
+    T, o = {}, {}
+    for i, t in enumerate(texts, 1):
+        for k, S in said(t).items():
+            T.setdefault(k, []).extend(dict(src=i, text=clip(s, k[1])) for s in S)
+    for l in L:
+        K = [(t, l["num"]) for t in l["kind"] or "LW" if (t, l["num"]) in T]
+        if len(K) == 1:
+            o.setdefault(K[0], []).append([l["x"], l["y"]])
+    return [
+        dict(name=t + n, at=P, says=T[t, n][:most], more=max(0, len(T[t, n]) - most))
+        for (t, n), P in sorted(o.items(), key=lambda q: (q[0][0], int(q[0][1])))
+    ]
+
+
+def cells(L, seen):
+    """איפה כתוב כל לוקוס ברשת של התוכנית: {מספר: [(שורה, עמודה)]}. ב-plan.json המקום נמדד מהקיר הראשון בכל
+    ציר. seen: הקירות שנחפרו, ברשת שבה המבנה הושלם."""
+    if not L or not seen.any():
+        return {}
+    y, x = (int(v.min()) for v in np.where(seen))
+    o = {}
+    for l in L:
+        if l["kind"] != "W":
+            o.setdefault(l["num"], []).append((l["row"] + y, l["col"] + x))
+    return o
+
+
+def spots(at, w, turn=0.0, margin=12):
+    """{מספר: [(x, y), ...]}: המקומות של כל מספר במטרים בסצנה, אחרי שהמבנה הסתובב ב-turn. at: cells. w: הקירות
+    באותה רשת. מקום שרחוק מהקירות, למשל בחתך או בשטח חפירה אחר, לא נספר."""
+    from turn import spin
+
+    y, x = np.where(w)
+    near = lambda p: y.min() - margin <= p[0] <= y.max() + margin and x.min() - margin <= p[1] <= x.max() + margin
+    n = w.shape[0] / 2
+    put = lambda p: tuple(75 + 0.25 * v for v in spin(p[1] - n, p[0] - n, -turn))
+    return {k: [put(p) for p in q if near(p)] for k, q in at.items()} if len(y) else {}
+
+
+def points(at, w, turn=0.0, margin=12):
+    """{מספר: (x, y)}, כמו spots, רק למספר שכתוב במקום אחד: בלי זה לא ידוע איפה הלוקוס."""
+    return {k: q[0] for k, q in spots(at, w, turn, margin).items() if len(q) == 1}
+
+
+def placed(L, texts, seen):
+    """כמו joined, אבל at הוא המקום של כל מספר ברשת שבה המבנה הושלם, כמו ב-cells: [(שורה, עמודה)]."""
+    if not L or not seen.any():
+        return []
+    y, x = (int(v.min()) for v in np.where(seen))
+    return joined([dict(l, x=l["row"] + y, y=l["col"] + x) for l in L], texts)
+
+
+def pins(J, w, turn=0.0):
+    """J (placed) -> אותם מספרים עם at: [(x, y), ...] במטרים בסצנה, לסימון על המודל. w ו-turn: כמו ב-spots. מספר
+    שכתוב על התוכנית בשני מקומות מסומן בשניהם, כמו שהוא מצויר."""
+    P = spots({j["name"]: j["at"] for j in J or ()}, w, turn)
+    return [dict(j, at=P[j["name"]]) for j in J or () if P.get(j["name"])]
+
+
+def room(R, P, near=2.0):
+    """באיזה חדר (מקום ברשימה של match.rooms) כתוב המספר. None כשהוא לא בחדר, או כשהוא כתוב בשני חדרים. מספר
+    שנכתב על שפת קיר שייך לחדר שעד חצי מטר ממנו. מספר שכתוב גם מחוץ לחדרים, למשל בחתך שמצויר ליד התוכנית, שייך
+    לחדר."""
+    o = set()
+    for y, x in P or ():
+        D = [
+            r["far"][int(y), int(x)] if 0 <= y < r["far"].shape[0] and 0 <= x < r["far"].shape[1] else np.inf for r in R
+        ]
+        if D and min(D) <= near:
+            o.add(int(np.argmin(D)))
+    return o.pop() if len(o) == 1 else None
+
+
+def numbers(e):
+    """מספרי הלוקוסים של חדר שהדו"ח מתאר (match.told). 'Room 17' הוא לא לוקוס 17."""
+    return list(
+        dict.fromkeys(
+            [l[1:] for l in sorted(e["labels"]) if re.fullmatch(r"L\d+", l)]
+            + [n for t, n in said(e["quote"]) if t == "L" and n in e["labels"]]
+        )
+    )

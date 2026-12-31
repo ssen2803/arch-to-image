@@ -11,6 +11,7 @@
 
   python 07_plan_measure/src/round3_variants.py      # כותב results/round3_variants.json (כמה דקות)
 """
+
 from __future__ import annotations
 
 import argparse
@@ -68,6 +69,7 @@ def main():
     ap.add_argument("--out", default=str(HERE.parent / "results" / "round3_variants.json"))
     a = ap.parse_args()
     from concurrent.futures import ProcessPoolExecutor
+
     todo = [("v2", "v2", None)] + [(k, lab, kw) for k, (lab, kw) in VARIANTS.items()]
     if a.only:
         todo = [t for t in todo if t[0] in a.only]
@@ -75,9 +77,12 @@ def main():
     with ProcessPoolExecutor(max_workers=a.jobs) as ex:
         res = list(ex.map(_one, jobs))
     got = {(j[0], j[2]): r for j, r in zip(jobs, res)}
-    out = {"what": "Round-3 variants tried on the synthetic round-2 sets before choosing v4 (aggregates only). "
-                   "set 'round2' = eval_synth --realism 2 (seed0 1000), 'round2_new_seeds' = seed0 20000. "
-                   "Written by src/round3_variants.py.", "variants": {}}
+    out = {
+        "what": "Round-3 variants tried on the synthetic round-2 sets before choosing v4 (aggregates only). "
+        "set 'round2' = eval_synth --realism 2 (seed0 1000), 'round2_new_seeds' = seed0 20000. "
+        "Written by src/round3_variants.py.",
+        "variants": {},
+    }
     for key, lab, _ in todo:
         out["variants"][key] = {"label": lab, **{name: got[(key, seed0)] for name, seed0 in SETS.items()}}
         print(key, out["variants"][key], flush=True)

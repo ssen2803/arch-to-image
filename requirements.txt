@@ -3,3 +3,9 @@
 -r 02_layout_pipeline/requirements.txt
 -r 03_controlled_generation/requirements.txt
 torchvision==0.26.0
+# stages 06 to 08: the classifiers that read walls from plans
+scikit-learn==1.10.0
+# stage 08: reading PDF reports in the app (BSD-3-Clause / Apache-2.0)
+pypdfium2==5.16.0
+# Only 06_layout_prior/src/syria_geometry.py imports opencv-python: when the plans of Butler are traced again, it measures the
+# scale of one printed map. It was run with opencv-python 5.1.0.95. Everything else, and all the tests, work without it.

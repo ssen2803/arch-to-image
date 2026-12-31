@@ -28,6 +28,7 @@ OUT = PROJECT / "results" / "metrics"
 
 # ------------------------------------------------------------------ ייצור
 
+
 def generation() -> dict:
     out = {}
     for cond in ("photo", "photo_llm", "photo_textonly", "gligen"):
@@ -49,25 +50,41 @@ def generation() -> dict:
             missed, missed_c = {m["id"] for m in fine["missed"]}, {m["id"] for m in d["missed"]}
             # רכיב זר שחופף לבור או למתקן בפריסה: לא תוכן נוסף, אלא אובייקט שצויר במראה זר
             to_px, _ = image_transform(L, 512)
-            boxes = [(*to_px(e["bbox"]["x"], e["bbox"]["y"] + e["bbox"]["h"]), *to_px(e["bbox"]["x"] + e["bbox"]["w"], e["bbox"]["y"]))
-                     for e in L["elements"] if e["class"] in ("pit", "installation")]
+            boxes = [
+                (
+                    *to_px(e["bbox"]["x"], e["bbox"]["y"] + e["bbox"]["h"]),
+                    *to_px(e["bbox"]["x"] + e["bbox"]["w"], e["bbox"]["y"]),
+                )
+                for e in L["elements"]
+                if e["class"] in ("pit", "installation")
+            ]
             fb = [h["bbox"] for h in d["hallucinated"] if h["class"] == "foreign"]
-            foreign_on += any(min(b[2], x1) - max(b[0], x0) > 0 and min(b[3], y1) - max(b[1], y0) > 0 for b in fb for x0, y0, x1, y1 in boxes)
+            foreign_on += any(
+                min(b[2], x1) - max(b[0], x0) > 0 and min(b[3], y1) - max(b[1], y0) > 0
+                for b in fb
+                for x0, y0, x1, y1 in boxes
+            )
             for e in L["elements"]:
                 if e["position"] == "unspecified":
                     continue
                 rec[e["class"]][1] += 1
                 rec[e["class"]][0] += e["id"] not in missed
-                if e["class"] != "floor":           # ברזולוציה הגסה רצפה מתמזגת לקרקע ואינה אובייקט
+                if e["class"] != "floor":  # ברזולוציה הגסה רצפה מתמזגת לקרקע ואינה אובייקט
                     rec_c[e["class"]][1] += 1
                     rec_c[e["class"]][0] += e["id"] not in missed_c
                 if e["class"] == "pit" and e["id"] not in missed:
                     pit_hits.append(f"{f.parent.name}/{f.stem.replace('.hor', '')}:{e['id']}")
-        out[cond] = {"n_images": n, "images_with_invented_wall": wall, "images_with_foreign_content": foreign,
-                     "images_with_foreign_on_pit_or_installation": foreign_on,
-                     "recall_coarse_by_class": {c: {"drawn": a, "total": b} for c, (a, b) in sorted(rec_c.items())},
-                     "recall_fine_by_class": {c: {"drawn": a, "total": b, "recall": round(a / b, 3)} for c, (a, b) in sorted(rec.items())},
-                     "pits_counted_as_drawn": pit_hits}
+        out[cond] = {
+            "n_images": n,
+            "images_with_invented_wall": wall,
+            "images_with_foreign_content": foreign,
+            "images_with_foreign_on_pit_or_installation": foreign_on,
+            "recall_coarse_by_class": {c: {"drawn": a, "total": b} for c, (a, b) in sorted(rec_c.items())},
+            "recall_fine_by_class": {
+                c: {"drawn": a, "total": b, "recall": round(a / b, 3)} for c, (a, b) in sorted(rec.items())
+            },
+            "pits_counted_as_drawn": pit_hits,
+        }
     return out
 
 
@@ -88,9 +105,14 @@ def canon(rel: tuple) -> tuple:
 
 
 def extraction(name: str) -> dict | None:
-    miss, extra, dist, ious = collections.Counter(), collections.Counter(), collections.defaultdict(list), collections.defaultdict(list)
+    miss, extra, dist, ious = (
+        collections.Counter(),
+        collections.Counter(),
+        collections.defaultdict(list),
+        collections.defaultdict(list),
+    )
     n = 0
-    strict, can = np.zeros(3, int), np.zeros(3, int)                    # TP, predicted, gold
+    strict, can = np.zeros(3, int), np.zeros(3, int)  # TP, predicted, gold
     for d in sorted(EX.iterdir()):
         p = d / name
         if not p.exists():
@@ -123,11 +145,30 @@ def extraction(name: str) -> dict | None:
     if not n:
         return None
     allc, alli = sum(dist.values(), []), sum(ious.values(), [])
-    pr = lambda t: {"tp": int(t[0]), "pred": int(t[1]), "gold": int(t[2]), "precision": round(t[0] / t[1], 5), "recall": round(t[0] / t[2], 5)}  # noqa: E731
-    return {"n_reports": n, "relations_strict": pr(strict), "relations_canonical": pr(can), "missed_relations": dict(miss.most_common()), "extra_relations": dict(extra.most_common()),
-            "centre_offset_m": {"median": round(float(np.median(allc)), 3), "p90": round(float(np.percentile(allc, 90)), 3), "max": round(float(np.max(allc)), 3),
-                                **{c: round(float(np.median(v)), 3) for c, v in sorted(dist.items())}},
-            "box_iou": {"mean": round(float(np.mean(alli)), 3), **{c: round(float(np.mean(v)), 3) for c, v in sorted(ious.items())}}}
+    pr = lambda t: {
+        "tp": int(t[0]),
+        "pred": int(t[1]),
+        "gold": int(t[2]),
+        "precision": round(t[0] / t[1], 5),
+        "recall": round(t[0] / t[2], 5),
+    }  # noqa: E731
+    return {
+        "n_reports": n,
+        "relations_strict": pr(strict),
+        "relations_canonical": pr(can),
+        "missed_relations": dict(miss.most_common()),
+        "extra_relations": dict(extra.most_common()),
+        "centre_offset_m": {
+            "median": round(float(np.median(allc)), 3),
+            "p90": round(float(np.percentile(allc, 90)), 3),
+            "max": round(float(np.max(allc)), 3),
+            **{c: round(float(np.median(v)), 3) for c, v in sorted(dist.items())},
+        },
+        "box_iou": {
+            "mean": round(float(np.mean(alli)), 3),
+            **{c: round(float(np.mean(v)), 3) for c, v in sorted(ious.items())},
+        },
+    }
 
 
 # ------------------------------------------------------------------ סגמנטציה על צילומים אמיתיים
@@ -165,20 +206,32 @@ def real_walls() -> dict | None:
                 fp[k] += (m & pr & (gt != 2)).sum()
                 fn[k] += (m & ~pr & (gt == 2)).sum()
         nonwall = area - wall
-        out[mdir.name] = {"nonwall_area_share": {n: round(float(v), 3) for n, v in zip(SURFACES, nonwall / nonwall.sum())},
-                          "false_positive_rate_by_surface": {n: round(float(a / b), 3) if b else None for n, a, b in zip(SURFACES, fp, nonwall)},
-                          "false_positive_share": {n: round(float(v), 3) for n, v in zip(SURFACES, fp / max(fp.sum(), 1))},
-                          "false_negative_share": {n: round(float(v), 3) for n, v in zip(SURFACES, fn / max(fn.sum(), 1))},
-                          "wall_recall_by_surface": {n: round(float(1 - a / b), 3) if b else None for n, a, b in zip(SURFACES, fn, wall)},
-                          "wall_share_of_surface": {n: round(float(b / a), 3) if a else None for n, a, b in zip(SURFACES, area, wall)},
-                          "wall_pixels_by_surface": {n: round(float(v), 3) for n, v in zip(SURFACES, wall / wall.sum())}}
+        out[mdir.name] = {
+            "nonwall_area_share": {n: round(float(v), 3) for n, v in zip(SURFACES, nonwall / nonwall.sum())},
+            "false_positive_rate_by_surface": {
+                n: round(float(a / b), 3) if b else None for n, a, b in zip(SURFACES, fp, nonwall)
+            },
+            "false_positive_share": {n: round(float(v), 3) for n, v in zip(SURFACES, fp / max(fp.sum(), 1))},
+            "false_negative_share": {n: round(float(v), 3) for n, v in zip(SURFACES, fn / max(fn.sum(), 1))},
+            "wall_recall_by_surface": {
+                n: round(float(1 - a / b), 3) if b else None for n, a, b in zip(SURFACES, fn, wall)
+            },
+            "wall_share_of_surface": {
+                n: round(float(b / a), 3) if a else None for n, a, b in zip(SURFACES, area, wall)
+            },
+            "wall_pixels_by_surface": {n: round(float(v), 3) for n, v in zip(SURFACES, wall / wall.sum())},
+        }
     return out
 
 
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
-    res = {"generation": generation(), "extraction_opus": extraction("layout.pred.json"),
-           "extraction_sonnet": extraction("layout.pred_sonnet.json"), "real_walls": real_walls()}
+    res = {
+        "generation": generation(),
+        "extraction_opus": extraction("layout.pred.json"),
+        "extraction_sonnet": extraction("layout.pred_sonnet.json"),
+        "real_walls": real_walls(),
+    }
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "error_analysis.json").write_text(json.dumps(res, indent=1, ensure_ascii=False), encoding="utf-8")
     print(json.dumps(res, indent=1, ensure_ascii=False))

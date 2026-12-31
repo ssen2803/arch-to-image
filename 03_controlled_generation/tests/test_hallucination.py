@@ -11,7 +11,13 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from hallucination import HallucinationConfig, PaletteEvaluator, element_masks, hallucination_report  # noqa: E402
 from mapping import (  # noqa: E402
-    FOREIGN, LABEL, UNKNOWN, ade20k, ade_to_project_lut, labels_to_ade_rgb, load_mapping,
+    FOREIGN,
+    LABEL,
+    UNKNOWN,
+    ade20k,
+    ade_to_project_lut,
+    labels_to_ade_rgb,
+    load_mapping,
     project_labels_from_rgb,
 )
 
@@ -33,6 +39,7 @@ def scene() -> np.ndarray:
 
 
 # ------------------------------------------------------------ המדד עצמו
+
 
 def test_perfect_prediction():
     gt = scene()
@@ -116,7 +123,7 @@ def test_hor_area_is_robust_to_fragmentation():
     whole, split = gt.copy(), gt.copy()
     whole[105:125, 10:110] = WALL
     for x0 in (10, 35, 60, 85):
-        split[105:125, x0:x0 + 23] = WALL
+        split[105:125, x0 : x0 + 23] = WALL
     a = hallucination_report(whole, gt, cfg=CFG)
     b = hallucination_report(split, gt, cfg=CFG)
     assert b["HOR"] > a["HOR"]
@@ -128,11 +135,11 @@ def test_hallucination_attached_to_real_structure_is_isolated():
     ההזיה חייבת להיתפס, והקיר האמיתי חייב להיספר כנכון ולא להיפסל יחד איתה."""
     gt = scene()
     pred = gt.copy()
-    pred[0:10, 10:110] = WALL      # קיר צפוני מומצא, צמוד לקיר האמיתי (שורות 10-20)
-    pred[0:20, 110:128] = WALL     # ועוד המשך שלו מזרחה
+    pred[0:10, 10:110] = WALL  # קיר צפוני מומצא, צמוד לקיר האמיתי (שורות 10-20)
+    pred[0:20, 110:128] = WALL  # ועוד המשך שלו מזרחה
     r = hallucination_report(pred, gt, cfg=CFG)
     assert r["per_class"]["wall"]["hallucinated"] >= 1
-    assert all(m["class"] != "wall" for m in r["missed"])   # הקיר האמיתי נמצא
+    assert all(m["class"] != "wall" for m in r["missed"])  # הקיר האמיתי נמצא
     assert r["object_recall"] == 1
 
 
@@ -141,9 +148,9 @@ def test_outside_excavation_area_is_ignored():
     gt = scene()
     valid = np.zeros_like(gt, bool)
     valid[:, :] = True
-    valid[110:, :] = False              # השוליים התחתונים מחוץ לשטח החפירה
+    valid[110:, :] = False  # השוליים התחתונים מחוץ לשטח החפירה
     pred = gt.copy()
-    pred[112:128, 0:128] = WALL         # המודל צייר שם קיר
+    pred[112:128, 0:128] = WALL  # המודל צייר שם קיר
     with_area = hallucination_report(pred, gt, cfg=CFG, valid=valid)
     without = hallucination_report(pred, gt, cfg=CFG)
     assert without["n_hallucinated"] == 1
@@ -153,6 +160,7 @@ def test_outside_excavation_area_is_ignored():
 @pytest.mark.parametrize("path", EXAMPLES, ids=lambda p: p.parent.name)
 def test_area_mask_covers_all_elements(path):
     from hallucination import area_mask
+
     layout = load_layout(path)
     m = area_mask(layout, 512)
     for el in element_masks(layout, 512):
@@ -171,10 +179,12 @@ def test_shape_mismatch_raises():
 
 # ------------------------------------------------------------ על דוגמאות שלב 2
 
+
 @pytest.mark.parametrize("path", EXAMPLES, ids=lambda p: p.parent.name)
 def test_gt_mask_through_palette_evaluator_is_perfect(path):
     """בדיקת שפיות של כל השרשרת: המסכה עצמה חייבת לקבל HOR=0 ו-recall=1."""
     from hallucination import layout_targets
+
     layout = load_layout(path)
     seg = np.array(render_seg(layout, 512))
     gt = project_labels_from_rgb(seg)
@@ -190,6 +200,7 @@ def test_gt_mask_through_palette_evaluator_is_perfect(path):
 @pytest.mark.parametrize("path", EXAMPLES, ids=lambda p: p.parent.name)
 def test_element_masks_agree_with_rendered_mask(path):
     from hallucination import layout_targets
+
     layout = load_layout(path)
     gt = project_labels_from_rgb(np.array(render_seg(layout, 512)))
     for el in layout_targets(layout, 512)["elements"]:  # רק האלמנטים הנראים
@@ -199,6 +210,7 @@ def test_element_masks_agree_with_rendered_mask(path):
 
 
 # ------------------------------------------------------------ מיפוי ADE20K
+
 
 def test_ade_palette_is_complete():
     classes, palette = ade20k()
@@ -256,15 +268,17 @@ def test_unknown_colours_rejected_for_conditioning():
 
 # ------------------------------------------------------------ מיקום לא ידוע והסתרה (מקרי קצה 2-3)
 
+
 def _targets(name):
     from hallucination import layout_targets
+
     layout = load_layout(ROOT.parent / "02_layout_pipeline" / "examples" / name / "layout.gold.json")
     gt = project_labels_from_rgb(np.array(render_seg(layout, 512)))
     return layout, gt, layout_targets(layout, 512)
 
 
 def _disc(shape, cy, cx, r, label, base):
-    yy, xx = np.ogrid[:shape[0], :shape[1]]
+    yy, xx = np.ogrid[: shape[0], : shape[1]]
     out = base.copy()
     out[(yy - cy) ** 2 + (xx - cx) ** 2 <= r * r] = label
     return out
@@ -276,7 +290,7 @@ def _report(pred, gt, t):
 
 def test_unspecified_pit_anywhere_in_region_is_not_hallucination():
     _, gt, t = _targets("ex06_underspecified_pit")
-    pred = _disc(gt.shape, 150, 380, 50, PIT, gt)    # בור במקום כלשהו בשטח (r=50px ~ קוטר 1 מ')
+    pred = _disc(gt.shape, 150, 380, 50, PIT, gt)  # בור במקום כלשהו בשטח (r=50px ~ קוטר 1 מ')
     r = _report(pred, gt, t)
     assert r["n_hallucinated"] == 0 and r["uncertain_found"] == 1 and r["object_recall"] == 1
 
@@ -284,7 +298,7 @@ def test_unspecified_pit_anywhere_in_region_is_not_hallucination():
 def test_second_pit_beyond_what_text_mentions_is_hallucination():
     _, gt, t = _targets("ex06_underspecified_pit")
     pred = _disc(gt.shape, 150, 380, 50, PIT, gt)
-    pred = _disc(gt.shape, 200, 120, 45, PIT, pred)   # הטקסט מזכיר בור אחד בלבד
+    pred = _disc(gt.shape, 200, 120, 45, PIT, pred)  # הטקסט מזכיר בור אחד בלבד
     r = _report(pred, gt, t)
     assert r["n_hallucinated"] == 1 and r["uncertain_found"] == 1
 
@@ -304,7 +318,7 @@ def test_drawing_sealed_silo_is_occlusion_leak():
     silo = t["occluded"][0]["mask"]
     ys, xs = np.nonzero(silo)
     leaked = gt.copy()
-    leaked[silo] = PIT                                # המודל צייר את הממגורה הקבורה
+    leaked[silo] = PIT  # המודל צייר את הממגורה הקבורה
     r = _report(leaked, gt, t)
     assert r["occlusion_leak_rate"] == 1
     assert r["per_class"]["pit"]["hallucinated"] >= 1  # והיא נספרת גם כהזיה רגילה
@@ -312,24 +326,27 @@ def test_drawing_sealed_silo_is_occlusion_leak():
 
 # ------------------------------------------------------------ GLIGEN (#14): קלט התיבות
 
+
 def test_gligen_inputs_skip_hidden_and_unplaced_elements():
     from generate_gligen import gligen_inputs
+
     ex = ROOT.parent / "02_layout_pipeline" / "examples"
     phrases, boxes = gligen_inputs(load_layout(ex / "ex07_sealed_silo" / "layout.gold.json"))
-    assert len(phrases) == len(boxes) == 3                 # F1, I1, P2; הממגורה הקבורה P1 לא מקבלת תיבה
+    assert len(phrases) == len(boxes) == 3  # F1, I1, P2; הממגורה הקבורה P1 לא מקבלת תיבה
     assert all(0 <= v <= 1 for b in boxes for v in b) and all(b[0] < b[2] and b[1] < b[3] for b in boxes)
     phrases, _ = gligen_inputs(load_layout(ex / "ex06_underspecified_pit" / "layout.gold.json"))
-    assert phrases == ["wall"]                              # הבור בלי מיקום נכנס לפרומפט בלבד
+    assert phrases == ["wall"]  # הבור בלי מיקום נכנס לפרומפט בלבד
 
 
 def test_component_map_matches_hallucinated_list():
     gt = np.zeros((64, 64), np.uint8)
-    gt[10:20, 10:50] = 2                               # קיר ב-Layout
+    gt[10:20, 10:50] = 2  # קיר ב-Layout
     pred = gt.copy()
-    pred[40:50, 5:25] = 2                              # קיר מומצא
-    pred[40:52, 40:52] = 4                             # בור מומצא
-    rep = hallucination_report(pred, gt, cfg=HallucinationConfig(min_area_px=16, dilate_px=2),
-                               return_component_map=True)
+    pred[40:50, 5:25] = 2  # קיר מומצא
+    pred[40:52, 40:52] = 4  # בור מומצא
+    rep = hallucination_report(
+        pred, gt, cfg=HallucinationConfig(min_area_px=16, dilate_px=2), return_component_map=True
+    )
     cmap = rep["component_map"]
     assert sorted(set(np.unique(cmap)) - {0}) == list(range(1, len(rep["hallucinated"]) + 1))
     for k, h in enumerate(rep["hallucinated"], start=1):
@@ -339,21 +356,31 @@ def test_component_map_matches_hallucinated_list():
 
 def test_audit_kappa():
     from audit_sample import kappa
+
     assert kappa([1, 0, 1, 0], [1, 0, 1, 0]) == 1.0
     assert kappa([1, 1, 0, 0], [0, 0, 1, 1]) == -1.0
 
 
 # ------------------------------------------------------------ שאלת המחקר: שלוש עדשות ופירוק לשלבים
 
+
 def _rq_case(tmp_path):
     """מקרה סינתטי: טקסט = ex01, תוכנית = ex01 ועוד בור שהדו"ח לא מזכיר, LLM = ex01 עם טאבון שזז."""
     import copy
     import json
+
     ex = ROOT.parent / "02_layout_pipeline" / "examples" / "ex01_iron_age_room"
     text = load_layout(ex / "layout.gold.json")
     plan = copy.deepcopy(text)
-    plan["elements"].append({**copy.deepcopy(text["elements"][-1]), "id": "P9", "class": "pit",
-                             "bbox": {"x": 3.9, "y": 0.1, "w": 0.8, "h": 0.8}, "source_span": "plan only"})
+    plan["elements"].append(
+        {
+            **copy.deepcopy(text["elements"][-1]),
+            "id": "P9",
+            "class": "pit",
+            "bbox": {"x": 3.9, "y": 0.1, "w": 0.8, "h": 0.8},
+            "source_span": "plan only",
+        }
+    )
     llm = copy.deepcopy(text)
     next(e for e in llm["elements"] if e["id"] == "I1")["bbox"].update({"x": 1.2, "y": 1.0})
     case = tmp_path / "c1"
@@ -371,12 +398,13 @@ def _rq_case(tmp_path):
 
 def test_three_lenses_separate_text_fidelity_from_plan_agreement(tmp_path):
     from fidelity import three_way
+
     _, text, plan, _ = _rq_case(tmp_path)
     ev = PaletteEvaluator()
     plan_img = ev(np.array(render_seg(plan, 512)))
     r = three_way(plan_img, text, plan)
-    assert r["plan_agreement"]["miou"] == 1.0                    # תואם לתוכנית לגמרי
-    assert r["text_grounded"]["miou"] < 1.0                      # אבל מכיל בור שהטקסט לא מזכיר
+    assert r["plan_agreement"]["miou"] == 1.0  # תואם לתוכנית לגמרי
+    assert r["text_grounded"]["miou"] < 1.0  # אבל מכיל בור שהטקסט לא מזכיר
     assert r["unsupported"]["HOR_area"] > 0
     text_img = ev(np.array(render_seg(text, 512)))
     r2 = three_way(text_img, text, plan)
@@ -386,23 +414,26 @@ def test_three_lenses_separate_text_fidelity_from_plan_agreement(tmp_path):
 
 def test_relation_fidelity_catches_a_moved_element(tmp_path):
     from fidelity import relation_fidelity
+
     _, text, _, llm = _rq_case(tmp_path)
     moved = PaletteEvaluator()(np.array(render_seg(llm, 512)))
     r = relation_fidelity(moved, text)
-    assert r["n_checked"] > 0 and r["rate"] < 1.0                 # הטאבון כבר לא צמוד לקיר 13
+    assert r["n_checked"] > 0 and r["rate"] < 1.0  # הטאבון כבר לא צמוד לקיר 13
 
 
 def test_retention_is_undefined_when_plan_and_text_are_close():
     from fidelity import retention
+
     assert retention([0.5, 0.6], [0.40, 0.42], [0.42, 0.43])["value"] is None
     r = retention([0.6, 0.7], [0.2, 0.3], [0.8, 0.9])
     assert r["value"] == pytest.approx(((0.65 - 0.25) / (0.85 - 0.25)), abs=1e-3)
-    assert retention([0.95], [0.2], [0.8])["value"] > 1              # לא נחתך ל-[0,1]
+    assert retention([0.95], [0.2], [0.8])["value"] > 1  # לא נחתך ל-[0,1]
 
 
 def test_rq_eval_end_to_end_on_a_synthetic_case(tmp_path):
     from hallucination import PaletteEvaluator as PE
     from rq_eval import aggregate, evaluate_case, to_markdown
+
     case, *_ = _rq_case(tmp_path)
     res = evaluate_case(case, PE())
     ex = res["extraction"]

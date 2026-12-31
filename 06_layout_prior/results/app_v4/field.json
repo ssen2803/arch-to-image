@@ -1,0 +1,250 @@
+{
+ "base": "plain_v5_s0_h4",
+ "views": 1,
+ "steps": 1000,
+ "plans": 12,
+ "reports": 9,
+ "windows": 56,
+ "groups": [
+  3,
+  2,
+  2,
+  2,
+  2,
+  1
+ ],
+ "took": {
+  "rule walls": [
+   9.0,
+   9.0,
+   9.0,
+   9.0,
+   9.0,
+   9.0
+  ],
+  "rule outline": [
+   9.0,
+   6.0,
+   9.0,
+   9.0,
+   9.0,
+   9.0
+  ],
+  "base walls": [
+   0.15,
+   0.15,
+   0.15,
+   0.15,
+   0.15,
+   0.15
+  ],
+  "base outline": [
+   0.35,
+   0.15,
+   0.1,
+   0.35,
+   0.35,
+   0.1
+  ],
+  "tuned walls": [
+   0.2,
+   0.2,
+   0.2,
+   0.15,
+   0.2,
+   0.2
+  ],
+  "tuned outline": [
+   0.2,
+   0.15,
+   0.2,
+   0.2,
+   0.15,
+   0.15
+  ]
+ },
+ "forgetting": {
+  "bare": -0.0527,
+  "facts": -0.0216
+ },
+ "own_threshold": {
+  "bare": -0.0444,
+  "facts": -0.0211
+ },
+ "outline": {
+  "all": {
+   "plans": 12,
+   "f1": {
+    "base pair": 0.332,
+    "tuned pair": 0.284,
+    "rule": 0.314,
+    "base": 0.383,
+    "tuned": 0.435
+   },
+   "gain": {
+    "diff": 0.052,
+    "lo": 0.023,
+    "hi": 0.072,
+    "wins": 9,
+    "plans": 12,
+    "reports": 9
+   },
+   "F-4": {
+    "diff": 0.121,
+    "lo": 0.021,
+    "hi": 0.206,
+    "wins": 7,
+    "plans": 12,
+    "reports": 9
+   },
+   "pair": {
+    "diff": -0.048,
+    "lo": -0.084,
+    "hi": 0.002,
+    "wins": 3,
+    "plans": 12,
+    "reports": 9
+   },
+   "pair-rule": {
+    "diff": -0.03,
+    "lo": -0.092,
+    "hi": 0.028,
+    "wins": 5,
+    "plans": 12,
+    "reports": 9
+   }
+  },
+  "passed QA": {
+   "plans": 8,
+   "f1": {
+    "base pair": 0.357,
+    "tuned pair": 0.315,
+    "rule": 0.354,
+    "base": 0.368,
+    "tuned": 0.432
+   },
+   "gain": {
+    "diff": 0.064,
+    "lo": 0.035,
+    "hi": 0.084,
+    "wins": 7,
+    "plans": 8,
+    "reports": 7
+   },
+   "F-4": {
+    "diff": 0.078,
+    "lo": -0.064,
+    "hi": 0.209,
+    "wins": 3,
+    "plans": 8,
+    "reports": 7
+   },
+   "pair": {
+    "diff": -0.041,
+    "lo": -0.102,
+    "hi": 0.029,
+    "wins": 3,
+    "plans": 8,
+    "reports": 7
+   },
+   "pair-rule": {
+    "diff": -0.039,
+    "lo": -0.147,
+    "hi": 0.054,
+    "wins": 3,
+    "plans": 8,
+    "reports": 7
+   }
+  }
+ },
+ "all": {
+  "plans": 12,
+  "f1": {
+   "base pair": 0.289,
+   "tuned pair": 0.344,
+   "rule": 0.354,
+   "base": 0.333,
+   "tuned": 0.327
+  },
+  "F-1": {
+   "diff": -0.005,
+   "lo": -0.032,
+   "hi": 0.031,
+   "wins": 6,
+   "plans": 12,
+   "reports": 9
+  },
+  "F-2": {
+   "diff": -0.027,
+   "lo": -0.078,
+   "hi": 0.034,
+   "wins": 4,
+   "plans": 12,
+   "reports": 9
+  },
+  "pair": {
+   "diff": 0.055,
+   "lo": -0.003,
+   "hi": 0.129,
+   "wins": 9,
+   "plans": 12,
+   "reports": 9
+  },
+  "pair-rule": {
+   "diff": -0.01,
+   "lo": -0.068,
+   "hi": 0.053,
+   "wins": 5,
+   "plans": 12,
+   "reports": 9
+  }
+ },
+ "passed QA": {
+  "plans": 8,
+  "f1": {
+   "base pair": 0.276,
+   "tuned pair": 0.351,
+   "rule": 0.349,
+   "base": 0.326,
+   "tuned": 0.327
+  },
+  "F-1": {
+   "diff": 0.001,
+   "lo": -0.038,
+   "hi": 0.049,
+   "wins": 5,
+   "plans": 8,
+   "reports": 7
+  },
+  "F-2": {
+   "diff": -0.022,
+   "lo": -0.11,
+   "hi": 0.053,
+   "wins": 2,
+   "plans": 8,
+   "reports": 7
+  },
+  "pair": {
+   "diff": 0.075,
+   "lo": -0.009,
+   "hi": 0.161,
+   "wins": 6,
+   "plans": 8,
+   "reports": 7
+  },
+  "pair-rule": {
+   "diff": 0.002,
+   "lo": -0.093,
+   "hi": 0.086,
+   "wins": 4,
+   "plans": 8,
+   "reports": 7
+  }
+ },
+ "pass": {
+  "F-1": false,
+  "F-2": false,
+  "F-3": false,
+  "F-4": true
+ }
+}

@@ -29,7 +29,7 @@
     1
    ],
    "curve_epochs": 20,
-   "out": "C:\\Users\\Sean\\arch to imge\\06_layout_prior\\results"
+   "out": "06_layout_prior\\results"
   },
   "device": "cuda",
   "params": 1950116,

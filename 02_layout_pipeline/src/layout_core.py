@@ -25,8 +25,11 @@ SCHEMA_PATH = ROOT / "schema" / "arch_layout.schema.json"
 THESAURUS_PATH = ROOT / "schema" / "thesaurus.json"
 
 # שדות שנוספו בגרסה 1.2. מסמך שמצהיר 1.1 אינו רשאי להכיל אותם.
-V12_FIELDS = {"source": {"site", "report"}, "area": {"georef"},
-              "element": {"term", "attributes", "dating", "elevation", "phase"}}
+V12_FIELDS = {
+    "source": {"site", "report"},
+    "area": {"georef"},
+    "element": {"term", "attributes", "dating", "elevation", "phase"},
+}
 
 # סובלנות גיאומטרית במטרים - מתאימה לדיוק מקובל בתיאורי חפירה (עשרות ס"מ).
 DEFAULT_TOL_M = 0.3
@@ -96,11 +99,11 @@ class Box:
         return math.hypot(dx, dy)
 
     def within(self, o: "Box", tol: float) -> bool:
-        return (self.x0 >= o.x0 - tol and self.y0 >= o.y0 - tol
-                and self.x1 <= o.x1 + tol and self.y1 <= o.y1 + tol)
+        return self.x0 >= o.x0 - tol and self.y0 >= o.y0 - tol and self.x1 <= o.x1 + tol and self.y1 <= o.y1 + tol
 
 
 # ---------------------------------------------------------------- סכמה
+
 
 def load_schema() -> dict:
     return json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
@@ -145,8 +148,19 @@ def _appears_in(forms: list[str], span: str) -> bool:
 
 
 _UNSUPPORTED_BY_API = {
-    "$schema", "$id", "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum",
-    "multipleOf", "minLength", "maxLength", "pattern", "minItems", "maxItems", "uniqueItems",
+    "$schema",
+    "$id",
+    "minimum",
+    "maximum",
+    "exclusiveMinimum",
+    "exclusiveMaximum",
+    "multipleOf",
+    "minLength",
+    "maxLength",
+    "pattern",
+    "minItems",
+    "maxItems",
+    "uniqueItems",
 }
 
 
@@ -186,6 +200,7 @@ def api_schema(schema: dict | None = None) -> dict:
 
 
 # ---------------------------------------------------------------- אימות
+
 
 def validate_structure(layout: dict, schema: dict | None = None) -> list[Issue]:
     validator = Draft202012Validator(schema or load_schema())
@@ -238,6 +253,7 @@ def stratigraphic_order(layout: dict) -> list[dict] | None:
     """סדר ציור מלמטה למעלה. מכבד את היחסים הסטרטיגרפיים, ובין אלמנטים שאין ביניהם
     יחס - לפי סדר המחלקות (רצפה, קיר, מתקן, בור). מחזיר None אם יש מעגל."""
     import heapq
+
     els = {e["id"]: e for e in layout["elements"]}
     below_count = {i: 0 for i in els}
     above_of = {i: [] for i in els}
@@ -307,24 +323,35 @@ def validate_semantics(layout: dict, tol: float = DEFAULT_TOL_M) -> list[Issue]:
             issues.append(Issue("error", where, "מזהה כפול"))
             continue
         if not el["id"].startswith(CLASS_PREFIX[el["class"]]):
-            issues.append(Issue("error", where,
-                                f"הקידומת אינה תואמת למחלקה '{el['class']}' (נדרש {CLASS_PREFIX[el['class']]})"))
+            issues.append(
+                Issue("error", where, f"הקידומת אינה תואמת למחלקה '{el['class']}' (נדרש {CLASS_PREFIX[el['class']]})")
+            )
         box = Box.from_bbox(el["bbox"])
         boxes[el["id"]] = box
         classes[el["id"]] = el["class"]
 
         if not box.within(area, tol):
-            issues.append(Issue("error", where,
-                                f"התיבה ({box.x0:.2f},{box.y0:.2f})-({box.x1:.2f},{box.y1:.2f}) "
-                                f"חורגת משטח החפירה {area.x1}x{area.y1} מ'"))
+            issues.append(
+                Issue(
+                    "error",
+                    where,
+                    f"התיבה ({box.x0:.2f},{box.y0:.2f})-({box.x1:.2f},{box.y1:.2f}) "
+                    f"חורגת משטח החפירה {area.x1}x{area.y1} מ'",
+                )
+            )
 
         # צלע קטועה חייבת לגעת בגבול החפירה באותו צד
-        edge_dist = {"N": abs(area.y1 - box.y1), "S": abs(box.y0 - area.y0),
-                     "E": abs(area.x1 - box.x1), "W": abs(box.x0 - area.x0)}
+        edge_dist = {
+            "N": abs(area.y1 - box.y1),
+            "S": abs(box.y0 - area.y0),
+            "E": abs(area.x1 - box.x1),
+            "W": abs(box.x0 - area.x0),
+        }
         for side in el["truncated"]:
             if edge_dist[side] > tol:
-                issues.append(Issue("error", where,
-                                    f"מסומן כנמשך מעבר לגבול {side} אך רחוק ממנו {edge_dist[side]:.2f} מ'"))
+                issues.append(
+                    Issue("error", where, f"מסומן כנמשך מעבר לגבול {side} אך רחוק ממנו {edge_dist[side]:.2f} מ'")
+                )
 
         if el["class"] == "wall":
             w, h = el["bbox"]["w"], el["bbox"]["h"]
@@ -357,16 +384,22 @@ def validate_semantics(layout: dict, tol: float = DEFAULT_TOL_M) -> list[Issue]:
     # סדר סטרטיגרפי: cuts / on / under חייבים ליצור גרף ללא מעגלים
     if not any(i.level == "error" and "מזהה לא קיים" in i.message for i in issues):
         if stratigraphic_order(layout) is None:
-            issues.append(Issue("error", "relations", "מעגל סטרטיגרפי: אלמנט נמצא גם מעל וגם מתחת לאחר "
-                                                     "(דרך cuts / on / under)"))
+            issues.append(
+                Issue("error", "relations", "מעגל סטרטיגרפי: אלמנט נמצא גם מעל וגם מתחת לאחר (דרך cuts / on / under)")
+            )
 
     # אלמנט בלי מיקום: לוודא שמציין המקום שלו נמצא באזור האפשרי
     for i, el in enumerate(elements):
         if el["position"] == "unspecified":
             region = uncertainty_box(layout, el)
             if not Box.from_bbox(el["bbox"]).within(region, tol):
-                issues.append(Issue("warning", f"elements/{i} ({el['id']})",
-                                    "מציין המקום של אלמנט בלי מיקום נמצא מחוץ לאזור שהיחסים מאפשרים"))
+                issues.append(
+                    Issue(
+                        "warning",
+                        f"elements/{i} ({el['id']})",
+                        "מציין המקום של אלמנט בלי מיקום נמצא מחוץ לאזור שהיחסים מאפשרים",
+                    )
+                )
 
     issues += validate_v12(layout)
     return issues
@@ -381,9 +414,11 @@ def validate_v12(layout: dict) -> list[Issue]:
     issues: list[Issue] = []
     version = layout.get("schema_version")
     if version == "1.1":
-        found = sorted({f for f in V12_FIELDS["source"] if f in layout["source"]}
-                       | {f for f in V12_FIELDS["area"] if f in layout["area"]}
-                       | {f for el in layout["elements"] for f in V12_FIELDS["element"] if f in el})
+        found = sorted(
+            {f for f in V12_FIELDS["source"] if f in layout["source"]}
+            | {f for f in V12_FIELDS["area"] if f in layout["area"]}
+            | {f for el in layout["elements"] for f in V12_FIELDS["element"] if f in el}
+        )
         if found:
             issues.append(Issue("error", "schema_version", f"שדות של גרסה 1.2 במסמך 1.1: {', '.join(found)}"))
         return issues
@@ -400,25 +435,40 @@ def validate_v12(layout: dict) -> list[Issue]:
             if value not in terms:
                 issues.append(Issue("error", where, f"המונח '{value}' אינו באוצר המונחים"))
             elif terms[value]["class"] != el["class"]:
-                issues.append(Issue("error", where,
-                                    f"המונח '{value}' שייך למחלקה '{terms[value]['class']}' ולא '{el['class']}'"))
-            elif term["basis"] == "stated" and not is_class_root(value) \
-                    and not _appears_in(_surface_forms(value, "terms", lang), el["source_span"]):
-                issues.append(Issue("warning", where,
-                                    f"ספציפיות-יתר: המונח '{value}' מסומן stated אך אינו מופיע בציטוט"))
+                issues.append(
+                    Issue("error", where, f"המונח '{value}' שייך למחלקה '{terms[value]['class']}' ולא '{el['class']}'")
+                )
+            elif (
+                term["basis"] == "stated"
+                and not is_class_root(value)
+                and not _appears_in(_surface_forms(value, "terms", lang), el["source_span"])
+            ):
+                issues.append(
+                    Issue("warning", where, f"ספציפיות-יתר: המונח '{value}' מסומן stated אך אינו מופיע בציטוט")
+                )
             # מונח ספציפי עם basis=inferred הוא הצהרה כנה ולא שגיאה. הוא נמדד ב-compare_layouts מול ה-gold.
         material = el.get("attributes", {}).get("material")
-        if material and material["basis"] == "stated" \
-                and not _appears_in(_surface_forms(material["value"], "materials", lang), el["source_span"]):
-            issues.append(Issue("warning", where,
-                                f"החומר '{material['value']}' מסומן stated אך אינו מופיע בציטוט"))
+        if (
+            material
+            and material["basis"] == "stated"
+            and not _appears_in(_surface_forms(material["value"], "materials", lang), el["source_span"])
+        ):
+            issues.append(Issue("warning", where, f"החומר '{material['value']}' מסומן stated אך אינו מופיע בציטוט"))
         dating = el.get("dating")
-        if dating and dating.get("start_year") is not None and dating.get("end_year") is not None \
-                and dating["start_year"] > dating["end_year"]:
+        if (
+            dating
+            and dating.get("start_year") is not None
+            and dating.get("end_year") is not None
+            and dating["start_year"] > dating["end_year"]
+        ):
             issues.append(Issue("error", where, "תיארוך: שנת ההתחלה מאוחרת משנת הסיום"))
         elev = el.get("elevation")
-        if elev and elev.get("top_m") is not None and elev.get("bottom_m") is not None \
-                and elev["top_m"] < elev["bottom_m"]:
+        if (
+            elev
+            and elev.get("top_m") is not None
+            and elev.get("bottom_m") is not None
+            and elev["top_m"] < elev["bottom_m"]
+        ):
             issues.append(Issue("error", where, "גובה: הראש נמוך מהבסיס"))
 
     # יחס "מתחת ל-" מול גבהים: אלמנט שמתחת לאחר לא יכול שראשו יהיה גבוה מראש האלמנט שמעליו
@@ -427,11 +477,21 @@ def validate_v12(layout: dict) -> list[Issue]:
         if rel["predicate"] != "under" or rel["subject"] not in by_id or rel["object"] not in by_id:
             continue
         lo, hi = by_id[rel["subject"]].get("elevation"), by_id[rel["object"]].get("elevation")
-        if lo and hi and lo["datum"] == hi["datum"] and lo.get("top_m") is not None \
-                and hi.get("top_m") is not None and lo["top_m"] > hi["top_m"] + 0.05:
-            issues.append(Issue("warning", f"relations/{j}",
-                                f"{rel['subject']} מתחת ל-{rel['object']}, אך ראשו גבוה יותר "
-                                f"({lo['top_m']} מול {hi['top_m']} מ')"))
+        if (
+            lo
+            and hi
+            and lo["datum"] == hi["datum"]
+            and lo.get("top_m") is not None
+            and hi.get("top_m") is not None
+            and lo["top_m"] > hi["top_m"] + 0.05
+        ):
+            issues.append(
+                Issue(
+                    "warning",
+                    f"relations/{j}",
+                    f"{rel['subject']} מתחת ל-{rel['object']}, אך ראשו גבוה יותר ({lo['top_m']} מול {hi['top_m']} מ')",
+                )
+            )
     return issues
 
 
@@ -464,7 +524,7 @@ def check_spans(layout: dict, report_text: str) -> list[Issue]:
     spans += [(f"unmapped_mentions/{k}", u["text"]) for k, u in enumerate(layout["unmapped_mentions"])]
     for where, span in spans:
         if _norm(span) not in text:
-            issues.append(Issue("error", where, f"הציטוט אינו מופיע בטקסט המקור: \"{span[:60]}\""))
+            issues.append(Issue("error", where, f'הציטוט אינו מופיע בטקסט המקור: "{span[:60]}"'))
     return issues
 
 
@@ -475,6 +535,7 @@ def find_report_text(layout_path: Path) -> Path | None:
 
 
 # ---------------------------------------------------------------- המרה לקואורדינטות תמונה
+
 
 def image_transform(layout: dict, size: int, margin_px: int = 0):
     """מחזיר פונקציה שממירה (x, y) במטרים לפיקסלים בקנבס ריבועי.
@@ -507,13 +568,15 @@ def image_boxes(layout: dict, size: int = 512, include: set[str] | None = None) 
         b = Box.from_bbox(el["bbox"])
         px0, py0 = to_px(b.x0, b.y1)  # פינה צפון-מערבית -> שמאל-עליון
         px1, py1 = to_px(b.x1, b.y0)
-        out.append({
-            "id": el["id"],
-            "class": el["class"],
-            "phrase": el["phrase"],
-            "evidence": el["evidence"],
-            "box": [round(px0 / size, 4), round(py0 / size, 4), round(px1 / size, 4), round(py1 / size, 4)],
-        })
+        out.append(
+            {
+                "id": el["id"],
+                "class": el["class"],
+                "phrase": el["phrase"],
+                "evidence": el["evidence"],
+                "box": [round(px0 / size, 4), round(py0 / size, 4), round(px1 / size, 4), round(py1 / size, 4)],
+            }
+        )
     return out
 
 

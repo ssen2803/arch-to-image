@@ -62,6 +62,7 @@ def _box_iou(a: dict, b: dict) -> float:
 def match_elements(pred: dict, gold: dict, text: str, min_overlap: float = 0.3) -> list[tuple[str, str]]:
     """התאמה אחד-לאחד (Hungarian) לפי חפיפת ציטוטים; בהיעדר ציטוט - לפי IoU של תיבות באותה מחלקה."""
     from scipy.optimize import linear_sum_assignment
+
     P, G = pred["elements"], gold["elements"]
     if not P or not G:
         return []
@@ -79,6 +80,7 @@ def match_elements(pred: dict, gold: dict, text: str, min_overlap: float = 0.3) 
 
 def compare(pred: dict, gold: dict, text: str = "") -> dict:
     from render_layout import visibility
+
     pairs = match_elements(pred, gold, text)
     pmap = {p: g for p, g in pairs}
     P = {e["id"]: e for e in pred["elements"]}
@@ -86,8 +88,11 @@ def compare(pred: dict, gold: dict, text: str = "") -> dict:
 
     gold_unspec = [g for p, g in pairs if G[g]["position"] == "unspecified"]
     invented_pos = [g for p, g in pairs if G[g]["position"] == "unspecified" and P[p]["position"] != "unspecified"]
-    ious = [_box_iou(P[p]["bbox"], G[g]["bbox"]) for p, g in pairs
-            if G[g]["position"] != "unspecified" and P[p]["position"] != "unspecified"]
+    ious = [
+        _box_iou(P[p]["bbox"], G[g]["bbox"])
+        for p, g in pairs
+        if G[g]["position"] != "unspecified" and P[p]["position"] != "unspecified"
+    ]
 
     vp, vg = visibility(pred), visibility(gold)
     gold_occ = [g for g, v in vg.items() if v["status"] == "occluded"]
@@ -113,7 +118,9 @@ def compare(pred: dict, gold: dict, text: str = "") -> dict:
         under += tp != tg and tp in ag
 
     return {
-        "n_pred": len(P), "n_gold": len(G), "n_matched": len(pairs),
+        "n_pred": len(P),
+        "n_gold": len(G),
+        "n_matched": len(pairs),
         "element_precision": ratio(len(pairs), len(P)),
         "element_recall": ratio(len(pairs), len(G)),
         "element_invention_rate": ratio(len(P) - len(pairs), len(P)),
@@ -143,8 +150,11 @@ def main() -> int:
     ap.add_argument("--gold", type=Path)
     ap.add_argument("--all", action="store_true", help="כל examples/*/layout.pred.json")
     args = ap.parse_args()
-    pairs = ([(p, p.parent / "layout.gold.json") for p in sorted((ROOT / "examples").glob("*/layout.pred.json"))]
-             if args.all else [(args.pred, args.gold)])
+    pairs = (
+        [(p, p.parent / "layout.gold.json") for p in sorted((ROOT / "examples").glob("*/layout.pred.json"))]
+        if args.all
+        else [(args.pred, args.gold)]
+    )
     if not pairs or pairs[0][0] is None:
         ap.error("צריך --pred ו---gold, או --all")
     for pred_path, gold_path in pairs:

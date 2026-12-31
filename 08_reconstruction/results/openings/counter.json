@@ -1,0 +1,1818 @@
+{
+ "spots": 220,
+ "openings": 200,
+ "kept": {
+  "held": 199,
+  "raw": 105
+ },
+ "kept_of_all": {
+  "held": 216,
+  "raw": 118
+ },
+ "rows": {
+  "demo_dig/byzantine_negev": [
+   {
+    "x": 624,
+    "y": 454,
+    "pixels": 25,
+    "behind": 1.0,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 1295,
+    "y": 635,
+    "pixels": 381,
+    "behind": 0.73,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 1124,
+    "y": 683,
+    "pixels": 426,
+    "behind": 0.75,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 918,
+    "y": 740,
+    "pixels": 465,
+    "behind": 0.75,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 741,
+    "y": 789,
+    "pixels": 500,
+    "behind": 0.77,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 324,
+    "y": 380,
+    "pixels": 314,
+    "behind": 0.74,
+    "raw": true,
+    "held": true
+   }
+  ],
+  "demo_dig/byzantine_negev_front": [
+   {
+    "x": 394,
+    "y": 438,
+    "pixels": 395,
+    "behind": 0.78,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 851,
+    "y": 440,
+    "pixels": 804,
+    "behind": 0.85,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 1031,
+    "y": 442,
+    "pixels": 765,
+    "behind": 0.86,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 283,
+    "y": 444,
+    "pixels": 266,
+    "behind": 0.58,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 1227,
+    "y": 445,
+    "pixels": 594,
+    "behind": 0.87,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 208,
+    "y": 447,
+    "pixels": 189,
+    "behind": 0.56,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 1379,
+    "y": 447,
+    "pixels": 502,
+    "behind": 0.87,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 633,
+    "y": 526,
+    "pixels": 3188,
+    "behind": 1.0,
+    "raw": true,
+    "held": true
+   }
+  ],
+  "demo_dig/byzantine_negev_house": [
+   {
+    "x": 450,
+    "y": 425,
+    "pixels": 203,
+    "behind": 0.0,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 1217,
+    "y": 619,
+    "pixels": 162,
+    "behind": 0.57,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 1080,
+    "y": 679,
+    "pixels": 171,
+    "behind": 0.6,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 916,
+    "y": 749,
+    "pixels": 182,
+    "behind": 0.6,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 779,
+    "y": 808,
+    "pixels": 196,
+    "behind": 0.64,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 804,
+    "y": 359,
+    "pixels": 52,
+    "behind": 0.0,
+    "raw": true,
+    "held": true
+   }
+  ],
+  "butler_xix_plan/byzantine_hauran": [
+   {
+    "x": 624,
+    "y": 247,
+    "pixels": 34,
+    "behind": 0.38,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 657,
+    "y": 308,
+    "pixels": 41,
+    "behind": 0.44,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 624,
+    "y": 310,
+    "pixels": 28,
+    "behind": 0.29,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 661,
+    "y": 381,
+    "pixels": 37,
+    "behind": 0.49,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 701,
+    "y": 389,
+    "pixels": 44,
+    "behind": 0.45,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 831,
+    "y": 403,
+    "pixels": 55,
+    "behind": 0.58,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 658,
+    "y": 436,
+    "pixels": 29,
+    "behind": 0.28,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 697,
+    "y": 449,
+    "pixels": 34,
+    "behind": 0.59,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 795,
+    "y": 467,
+    "pixels": 147,
+    "behind": 0.81,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 606,
+    "y": 490,
+    "pixels": 493,
+    "behind": 0.36,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 884,
+    "y": 491,
+    "pixels": 61,
+    "behind": 0.56,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 696,
+    "y": 510,
+    "pixels": 29,
+    "behind": 0.45,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 862,
+    "y": 531,
+    "pixels": 61,
+    "behind": 0.51,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 834,
+    "y": 553,
+    "pixels": 48,
+    "behind": 0.48,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 902,
+    "y": 599,
+    "pixels": 71,
+    "behind": 0.49,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 964,
+    "y": 621,
+    "pixels": 83,
+    "behind": 0.61,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 889,
+    "y": 651,
+    "pixels": 60,
+    "behind": 0.53,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 957,
+    "y": 719,
+    "pixels": 384,
+    "behind": 0.81,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 1012,
+    "y": 707,
+    "pixels": 157,
+    "behind": 0.76,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 955,
+    "y": 767,
+    "pixels": 103,
+    "behind": 0.0,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 987,
+    "y": 780,
+    "pixels": 187,
+    "behind": 0.75,
+    "raw": false,
+    "held": true
+   }
+  ],
+  "butler_xix_plan/byzantine_hauran_front": [
+   {
+    "x": 1274,
+    "y": 244,
+    "pixels": 467,
+    "behind": 0.86,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 1019,
+    "y": 277,
+    "pixels": 367,
+    "behind": 0.87,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 689,
+    "y": 280,
+    "pixels": 317,
+    "behind": 0.86,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 847,
+    "y": 299,
+    "pixels": 309,
+    "behind": 0.84,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 530,
+    "y": 303,
+    "pixels": 283,
+    "behind": 0.82,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 411,
+    "y": 320,
+    "pixels": 233,
+    "behind": 0.86,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 1344,
+    "y": 388,
+    "pixels": 109,
+    "behind": 0.62,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 1090,
+    "y": 402,
+    "pixels": 409,
+    "behind": 0.88,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 667,
+    "y": 413,
+    "pixels": 328,
+    "behind": 0.83,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 958,
+    "y": 414,
+    "pixels": 366,
+    "behind": 0.85,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 803,
+    "y": 421,
+    "pixels": 171,
+    "behind": 0.83,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 533,
+    "y": 427,
+    "pixels": 275,
+    "behind": 0.83,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 394,
+    "y": 440,
+    "pixels": 236,
+    "behind": 0.86,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 1341,
+    "y": 527,
+    "pixels": 179,
+    "behind": 0.74,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 1062,
+    "y": 539,
+    "pixels": 413,
+    "behind": 0.84,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 653,
+    "y": 545,
+    "pixels": 329,
+    "behind": 0.84,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 294,
+    "y": 547,
+    "pixels": 267,
+    "behind": 0.82,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 871,
+    "y": 550,
+    "pixels": 357,
+    "behind": 0.82,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 507,
+    "y": 554,
+    "pixels": 277,
+    "behind": 0.87,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 987,
+    "y": 730,
+    "pixels": 4074,
+    "behind": 0.7,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 401,
+    "y": 731,
+    "pixels": 2080,
+    "behind": 0.78,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 556,
+    "y": 731,
+    "pixels": 2476,
+    "behind": 0.65,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 1282,
+    "y": 524,
+    "pixels": 36,
+    "behind": 0.0,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 1260,
+    "y": 546,
+    "pixels": 35,
+    "behind": 0.0,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 1239,
+    "y": 568,
+    "pixels": 39,
+    "behind": 0.0,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 1218,
+    "y": 589,
+    "pixels": 39,
+    "behind": 0.0,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 1147,
+    "y": 665,
+    "pixels": 55,
+    "behind": 0.98,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 1068,
+    "y": 749,
+    "pixels": 62,
+    "behind": 0.0,
+    "raw": false,
+    "held": true
+   }
+  ],
+  "butler_xix_plan/byzantine_hauran_house": [
+   {
+    "x": 600,
+    "y": 241,
+    "pixels": 33,
+    "behind": 0.39,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 601,
+    "y": 287,
+    "pixels": 26,
+    "behind": 0.31,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 644,
+    "y": 322,
+    "pixels": 36,
+    "behind": 0.42,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 650,
+    "y": 378,
+    "pixels": 35,
+    "behind": 0.37,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 646,
+    "y": 413,
+    "pixels": 29,
+    "behind": 0.31,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 701,
+    "y": 427,
+    "pixels": 41,
+    "behind": 0.41,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 831,
+    "y": 436,
+    "pixels": 54,
+    "behind": 0.57,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 696,
+    "y": 465,
+    "pixels": 31,
+    "behind": 0.52,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 795,
+    "y": 481,
+    "pixels": 96,
+    "behind": 0.72,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 694,
+    "y": 504,
+    "pixels": 27,
+    "behind": 0.56,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 895,
+    "y": 544,
+    "pixels": 60,
+    "behind": 0.5,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 834,
+    "y": 548,
+    "pixels": 43,
+    "behind": 0.56,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 868,
+    "y": 555,
+    "pixels": 50,
+    "behind": 0.56,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 914,
+    "y": 635,
+    "pixels": 52,
+    "behind": 0.54,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 986,
+    "y": 701,
+    "pixels": 70,
+    "behind": 0.57,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 976,
+    "y": 760,
+    "pixels": 307,
+    "behind": 0.82,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 1029,
+    "y": 757,
+    "pixels": 78,
+    "behind": 0.58,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 1005,
+    "y": 804,
+    "pixels": 92,
+    "behind": 0.58,
+    "raw": false,
+    "held": true
+   }
+  ],
+  "demo_church/byzantine_hauran": [
+   {
+    "x": 964,
+    "y": 531,
+    "pixels": 117,
+    "behind": 0.59,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 997,
+    "y": 559,
+    "pixels": 97,
+    "behind": 0.53,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 541,
+    "y": 596,
+    "pixels": 206,
+    "behind": 0.75,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 885,
+    "y": 616,
+    "pixels": 136,
+    "behind": 0.59,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 924,
+    "y": 640,
+    "pixels": 113,
+    "behind": 0.58,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 649,
+    "y": 653,
+    "pixels": 225,
+    "behind": 0.75,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 803,
+    "y": 703,
+    "pixels": 223,
+    "behind": 0.67,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 847,
+    "y": 726,
+    "pixels": 126,
+    "behind": 0.61,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 563,
+    "y": 815,
+    "pixels": 150,
+    "behind": 0.98,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 744,
+    "y": 840,
+    "pixels": 156,
+    "behind": 0.58,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 638,
+    "y": 842,
+    "pixels": 169,
+    "behind": 0.0,
+    "raw": true,
+    "held": true
+   }
+  ],
+  "demo_church/byzantine_hauran_front": [
+   {
+    "x": 855,
+    "y": 397,
+    "pixels": 757,
+    "behind": 0.85,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 597,
+    "y": 410,
+    "pixels": 866,
+    "behind": 0.81,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 969,
+    "y": 423,
+    "pixels": 395,
+    "behind": 0.74,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 423,
+    "y": 424,
+    "pixels": 720,
+    "behind": 0.84,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 1068,
+    "y": 445,
+    "pixels": 281,
+    "behind": 0.75,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 765,
+    "y": 574,
+    "pixels": 708,
+    "behind": 0.8,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 923,
+    "y": 586,
+    "pixels": 441,
+    "behind": 0.84,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 345,
+    "y": 609,
+    "pixels": 2193,
+    "behind": 1.0,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 1027,
+    "y": 594,
+    "pixels": 338,
+    "behind": 0.73,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 1117,
+    "y": 601,
+    "pixels": 265,
+    "behind": 0.73,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 577,
+    "y": 567,
+    "pixels": 186,
+    "behind": 1.0,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 437,
+    "y": 570,
+    "pixels": 413,
+    "behind": 1.0,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 465,
+    "y": 733,
+    "pixels": 58,
+    "behind": 0.0,
+    "raw": true,
+    "held": true
+   }
+  ],
+  "demo_church/byzantine_hauran_house": [
+   {
+    "x": 988,
+    "y": 547,
+    "pixels": 56,
+    "behind": 0.3,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 553,
+    "y": 631,
+    "pixels": 117,
+    "behind": 0.62,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 916,
+    "y": 642,
+    "pixels": 62,
+    "behind": 0.35,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 656,
+    "y": 697,
+    "pixels": 125,
+    "behind": 0.64,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 842,
+    "y": 741,
+    "pixels": 71,
+    "behind": 0.34,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 746,
+    "y": 868,
+    "pixels": 84,
+    "behind": 0.44,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 631,
+    "y": 871,
+    "pixels": 56,
+    "behind": 0.41,
+    "raw": false,
+    "held": true
+   }
+  ],
+  "demo_farm/byzantine_negev": [
+   {
+    "x": 811,
+    "y": 407,
+    "pixels": 38,
+    "behind": 0.47,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 872,
+    "y": 443,
+    "pixels": 40,
+    "behind": 0.7,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 852,
+    "y": 474,
+    "pixels": 41,
+    "behind": 0.46,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 914,
+    "y": 511,
+    "pixels": 49,
+    "behind": 0.61,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 888,
+    "y": 534,
+    "pixels": 41,
+    "behind": 0.46,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 1356,
+    "y": 536,
+    "pixels": 88,
+    "behind": 0.75,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 1253,
+    "y": 564,
+    "pixels": 93,
+    "behind": 0.76,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 1024,
+    "y": 565,
+    "pixels": 112,
+    "behind": 0.76,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 921,
+    "y": 589,
+    "pixels": 45,
+    "behind": 0.56,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 1144,
+    "y": 593,
+    "pixels": 97,
+    "behind": 0.76,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 1029,
+    "y": 623,
+    "pixels": 99,
+    "behind": 0.76,
+    "raw": false,
+    "held": true
+   }
+  ],
+  "demo_farm/byzantine_negev_house": [
+   {
+    "x": 773,
+    "y": 441,
+    "pixels": 306,
+    "behind": 0.0,
+    "raw": false,
+    "held": false
+   },
+   {
+    "x": 1142,
+    "y": 672,
+    "pixels": 113,
+    "behind": 0.58,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 990,
+    "y": 737,
+    "pixels": 123,
+    "behind": 0.6,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 829,
+    "y": 807,
+    "pixels": 133,
+    "behind": 0.62,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 632,
+    "y": 839,
+    "pixels": 168,
+    "behind": 0.65,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 657,
+    "y": 882,
+    "pixels": 145,
+    "behind": 0.61,
+    "raw": false,
+    "held": true
+   }
+  ],
+  "demo_farm/early_islamic_negev": [
+   {
+    "x": 811,
+    "y": 407,
+    "pixels": 38,
+    "behind": 0.47,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 872,
+    "y": 443,
+    "pixels": 40,
+    "behind": 0.7,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 852,
+    "y": 474,
+    "pixels": 41,
+    "behind": 0.46,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 914,
+    "y": 511,
+    "pixels": 46,
+    "behind": 0.65,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 888,
+    "y": 534,
+    "pixels": 41,
+    "behind": 0.46,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 1356,
+    "y": 536,
+    "pixels": 84,
+    "behind": 0.76,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 1253,
+    "y": 564,
+    "pixels": 88,
+    "behind": 0.77,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 1024,
+    "y": 565,
+    "pixels": 111,
+    "behind": 0.76,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 921,
+    "y": 589,
+    "pixels": 45,
+    "behind": 0.56,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 1144,
+    "y": 593,
+    "pixels": 94,
+    "behind": 0.76,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 1029,
+    "y": 623,
+    "pixels": 100,
+    "behind": 0.76,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 1155,
+    "y": 419,
+    "pixels": 35,
+    "behind": 0.0,
+    "raw": true,
+    "held": true
+   }
+  ],
+  "demo_farm/early_islamic_negev_house": [
+   {
+    "x": 773,
+    "y": 441,
+    "pixels": 305,
+    "behind": 0.0,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 1142,
+    "y": 672,
+    "pixels": 110,
+    "behind": 0.58,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 990,
+    "y": 737,
+    "pixels": 119,
+    "behind": 0.59,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 829,
+    "y": 807,
+    "pixels": 128,
+    "behind": 0.6,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 632,
+    "y": 839,
+    "pixels": 164,
+    "behind": 0.65,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 657,
+    "y": 882,
+    "pixels": 145,
+    "behind": 0.61,
+    "raw": false,
+    "held": true
+   }
+  ],
+  "demo_farm/early_roman_galilee": [
+   {
+    "x": 811,
+    "y": 408,
+    "pixels": 28,
+    "behind": 0.64,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 872,
+    "y": 443,
+    "pixels": 40,
+    "behind": 0.7,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 852,
+    "y": 474,
+    "pixels": 36,
+    "behind": 0.53,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 914,
+    "y": 511,
+    "pixels": 46,
+    "behind": 0.65,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 888,
+    "y": 534,
+    "pixels": 41,
+    "behind": 0.46,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 1356,
+    "y": 536,
+    "pixels": 83,
+    "behind": 0.76,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 1253,
+    "y": 564,
+    "pixels": 86,
+    "behind": 0.77,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 1024,
+    "y": 565,
+    "pixels": 111,
+    "behind": 0.76,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 921,
+    "y": 589,
+    "pixels": 45,
+    "behind": 0.56,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 1144,
+    "y": 593,
+    "pixels": 93,
+    "behind": 0.76,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 1029,
+    "y": 623,
+    "pixels": 97,
+    "behind": 0.76,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 1155,
+    "y": 419,
+    "pixels": 35,
+    "behind": 0.0,
+    "raw": true,
+    "held": true
+   }
+  ],
+  "demo_farm/early_roman_galilee_house": [
+   {
+    "x": 773,
+    "y": 441,
+    "pixels": 304,
+    "behind": 0.0,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 1141,
+    "y": 671,
+    "pixels": 105,
+    "behind": 0.6,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 990,
+    "y": 737,
+    "pixels": 113,
+    "behind": 0.59,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 829,
+    "y": 807,
+    "pixels": 126,
+    "behind": 0.61,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 632,
+    "y": 839,
+    "pixels": 164,
+    "behind": 0.65,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 657,
+    "y": 881,
+    "pixels": 137,
+    "behind": 0.62,
+    "raw": false,
+    "held": true
+   }
+  ],
+  "demo_farm/mamluk_village": [
+   {
+    "x": 811,
+    "y": 408,
+    "pixels": 30,
+    "behind": 0.6,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 872,
+    "y": 443,
+    "pixels": 40,
+    "behind": 0.7,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 852,
+    "y": 474,
+    "pixels": 40,
+    "behind": 0.47,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 914,
+    "y": 511,
+    "pixels": 49,
+    "behind": 0.61,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 888,
+    "y": 534,
+    "pixels": 41,
+    "behind": 0.46,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 1356,
+    "y": 536,
+    "pixels": 87,
+    "behind": 0.75,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 1253,
+    "y": 564,
+    "pixels": 91,
+    "behind": 0.78,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 1024,
+    "y": 565,
+    "pixels": 112,
+    "behind": 0.76,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 921,
+    "y": 589,
+    "pixels": 45,
+    "behind": 0.56,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 1144,
+    "y": 593,
+    "pixels": 94,
+    "behind": 0.76,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 1029,
+    "y": 623,
+    "pixels": 97,
+    "behind": 0.76,
+    "raw": false,
+    "held": true
+   }
+  ],
+  "demo_farm/mamluk_village_house": [
+   {
+    "x": 1142,
+    "y": 672,
+    "pixels": 111,
+    "behind": 0.58,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 990,
+    "y": 737,
+    "pixels": 121,
+    "behind": 0.61,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 829,
+    "y": 807,
+    "pixels": 131,
+    "behind": 0.61,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 632,
+    "y": 839,
+    "pixels": 169,
+    "behind": 0.64,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 657,
+    "y": 881,
+    "pixels": 139,
+    "behind": 0.63,
+    "raw": false,
+    "held": true
+   }
+  ],
+  "site_20261228_153902/byzantine_negev": [
+   {
+    "x": 584,
+    "y": 764,
+    "pixels": 318,
+    "behind": 0.78,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 401,
+    "y": 813,
+    "pixels": 349,
+    "behind": 0.78,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 245,
+    "y": 855,
+    "pixels": 369,
+    "behind": 0.78,
+    "raw": true,
+    "held": true
+   }
+  ],
+  "site_20261228_153902/early_islamic_negev": [
+   {
+    "x": 584,
+    "y": 764,
+    "pixels": 318,
+    "behind": 0.78,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 401,
+    "y": 813,
+    "pixels": 349,
+    "behind": 0.78,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 245,
+    "y": 855,
+    "pixels": 369,
+    "behind": 0.78,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 439,
+    "y": 631,
+    "pixels": 43,
+    "behind": 1.0,
+    "raw": true,
+    "held": true
+   }
+  ],
+  "site_20261228_153902/early_roman_galilee": [
+   {
+    "x": 439,
+    "y": 636,
+    "pixels": 64,
+    "behind": 1.0,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 414,
+    "y": 638,
+    "pixels": 28,
+    "behind": 1.0,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 584,
+    "y": 764,
+    "pixels": 318,
+    "behind": 0.78,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 401,
+    "y": 813,
+    "pixels": 351,
+    "behind": 0.78,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 245,
+    "y": 855,
+    "pixels": 370,
+    "behind": 0.78,
+    "raw": true,
+    "held": true
+   }
+  ],
+  "site_20261228_153902/mamluk_village": [
+   {
+    "x": 1091,
+    "y": 482,
+    "pixels": 109,
+    "behind": 0.0,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 414,
+    "y": 638,
+    "pixels": 28,
+    "behind": 1.0,
+    "raw": false,
+    "held": false
+   },
+   {
+    "x": 584,
+    "y": 764,
+    "pixels": 318,
+    "behind": 0.78,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 401,
+    "y": 813,
+    "pixels": 349,
+    "behind": 0.78,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 245,
+    "y": 855,
+    "pixels": 369,
+    "behind": 0.78,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 315,
+    "y": 900,
+    "pixels": 568,
+    "behind": 0.0,
+    "raw": false,
+    "held": false
+   }
+  ],
+  "trial_many/byzantine_negev": [
+   {
+    "x": 988,
+    "y": 517,
+    "pixels": 196,
+    "behind": 1.0,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 570,
+    "y": 623,
+    "pixels": 267,
+    "behind": 1.0,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 1317,
+    "y": 645,
+    "pixels": 45,
+    "behind": 0.71,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 1246,
+    "y": 665,
+    "pixels": 49,
+    "behind": 0.67,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 1185,
+    "y": 682,
+    "pixels": 48,
+    "behind": 0.73,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 919,
+    "y": 700,
+    "pixels": 26,
+    "behind": 0.46,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 1112,
+    "y": 703,
+    "pixels": 52,
+    "behind": 0.71,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 1010,
+    "y": 731,
+    "pixels": 53,
+    "behind": 0.74,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 705,
+    "y": 788,
+    "pixels": 61,
+    "behind": 0.72,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 559,
+    "y": 820,
+    "pixels": 70,
+    "behind": 0.71,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 485,
+    "y": 841,
+    "pixels": 63,
+    "behind": 0.73,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 631,
+    "y": 872,
+    "pixels": 67,
+    "behind": 0.73,
+    "raw": false,
+    "held": true
+   },
+   {
+    "x": 533,
+    "y": 640,
+    "pixels": 39,
+    "behind": 0.0,
+    "raw": false,
+    "held": false
+   },
+   {
+    "x": 414,
+    "y": 756,
+    "pixels": 258,
+    "behind": 0.0,
+    "raw": true,
+    "held": true
+   },
+   {
+    "x": 706,
+    "y": 817,
+    "pixels": 26,
+    "behind": 0.0,
+    "raw": true,
+    "held": true
+   }
+  ]
+ }
+}

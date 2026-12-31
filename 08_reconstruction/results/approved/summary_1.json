@@ -1,0 +1,39 @@
+{
+ "plans": 16,
+ "scale": 11,
+ "north": 16,
+ "one_building": 7,
+ "several_buildings": 4,
+ "built": 11,
+ "completed": 10,
+ "painted": 0,
+ "period_declared": 1,
+ "sheet_chosen": 1,
+ "type_known": 3,
+ "halls": 0,
+ "open_above_doors": 3,
+ "located": 14,
+ "on_height_map": 14,
+ "rooms_described": 42,
+ "rooms_linked": 1,
+ "counted_all_storeys": 0,
+ "count_fits": 0,
+ "facts": {
+  "total": 156,
+  "median": 8.0,
+  "rejected": 29,
+  "checked_in_building": 6,
+  "hold": 5
+ },
+ "wall_thickness_m": 0.59,
+ "walls_found_m2": 26.2,
+ "walls_added_m2": 47.1,
+ "types": {
+  "street": 1,
+  "farm": 2
+ },
+ "problems": {
+  "TOO_BIG": 4,
+  "NO_SCALE": 1
+ }
+}

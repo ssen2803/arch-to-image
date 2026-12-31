@@ -29,28 +29,61 @@ from layout_core import api_schema, errors_only  # noqa: E402
 OLLAMA_CHAT = "http://localhost:11434/api/chat"
 
 
-def chat(model: str, messages: list, schema: dict, num_ctx: int, timeout: int, num_predict: int = 16384) -> dict:
+def chat(
+    model: str, messages: list, schema: dict, num_ctx: int, timeout: int, num_predict: int = 16384, stop=None, **options
+) -> dict:
+    # stop: פונקציה שמקבלת את מה שנכתב עד עכשיו ואומרת אם לעצור. אז התשובה נקראת תוך כדי הכתיבה, ו-done_reason
+    # הוא 'stuck'
+    # options: temperature, seed ועוד, במקום ברירות המחדל
     # think=False: במודלים עם מצב חשיבה (gemma4) החשיבה אכלה כ-29 אלף טוקנים בבדיקה, והתוכן חזר ריק
-    body = {"model": model, "messages": messages, "stream": False, "format": schema, "think": False,
-            "options": {"temperature": 0, "num_ctx": num_ctx, "num_predict": num_predict}}
-    req = urllib.request.Request(OLLAMA_CHAT, data=json.dumps(body).encode("utf-8"),
-                                 headers={"Content-Type": "application/json"})
+    # use_mmap: בלעדיו כל המודל נטען לזיכרון נעול (15 GB), ו-Windows מפיל את התשובה כשאין מספיק ממנו
+    body = {
+        "model": model,
+        "messages": messages,
+        "stream": stop is not None,
+        "format": schema,
+        "think": False,
+        "options": {"temperature": 0, "num_ctx": num_ctx, "num_predict": num_predict, "use_mmap": True, **options},
+    }
+    req = urllib.request.Request(
+        OLLAMA_CHAT, data=json.dumps(body).encode("utf-8"), headers={"Content-Type": "application/json"}
+    )
     with urllib.request.urlopen(req, timeout=timeout) as r:
-        return json.loads(r.read())
+        if stop is None:
+            return json.loads(r.read())
+        text, last, size = "", {}, 0
+        for line in r:
+            last = json.loads(line)
+            if last.get("error"):
+                raise OSError(last["error"])
+            text += last.get("message", {}).get("content", "")
+            if len(text) - size >= 100 and not last.get("done"):  # בודקים כל 100 תווים, לא כל טוקן
+                size = len(text)
+                if stop(text):
+                    last["done_reason"] = "stuck"  # יציאה מה-with סוגרת את החיבור, והשרת מפסיק לכתוב
+                    break
+        return {**last, "message": {"role": "assistant", "content": text}}
 
 
 def extract_local(text: str, source_id: str, model: str, attempts: int, num_ctx: int, timeout: int):
-    messages = [{"role": "system", "content": PROMPT_PATH.read_text(encoding="utf-8")},
-                {"role": "user", "content": user_message(text, source_id)}]
+    messages = [
+        {"role": "system", "content": PROMPT_PATH.read_text(encoding="utf-8")},
+        {"role": "user", "content": user_message(text, source_id)},
+    ]
     meta = {"model": model, "backend": "Ollama (localhost), format=json_schema", "attempts": []}
     layout, valid = {}, False
     for attempt in range(1, attempts + 1):
         t0 = time.perf_counter()
         resp = chat(model, messages, api_schema(), num_ctx, timeout)
         content = resp.get("message", {}).get("content", "")
-        rec = {"attempt": attempt, "seconds": round(time.perf_counter() - t0, 1),
-               "prompt_tokens": resp.get("prompt_eval_count"), "output_tokens": resp.get("eval_count"),
-               "done_reason": resp.get("done_reason"), "content_chars": len(content)}
+        rec = {
+            "attempt": attempt,
+            "seconds": round(time.perf_counter() - t0, 1),
+            "prompt_tokens": resp.get("prompt_eval_count"),
+            "output_tokens": resp.get("eval_count"),
+            "done_reason": resp.get("done_reason"),
+            "content_chars": len(content),
+        }
         try:
             layout = json.loads(content)
             errs = errors_only(check(layout, text))
@@ -63,8 +96,14 @@ def extract_local(text: str, source_id: str, model: str, attempts: int, num_ctx:
             valid = True
             break
         messages.append({"role": "assistant", "content": content})
-        messages.append({"role": "user", "content": feedback_message(errs) if errs else
-                         "The output could not be parsed as a layout. Return only the full corrected JSON object."})
+        messages.append(
+            {
+                "role": "user",
+                "content": feedback_message(errs)
+                if errs
+                else "The output could not be parsed as a layout. Return only the full corrected JSON object.",
+            }
+        )
     meta["valid"] = valid
     return layout, meta
 
@@ -100,9 +139,12 @@ def main() -> int:
         els = layout.get("elements", []) if isinstance(layout, dict) else []
         counts = dict(Counter(e.get("class", "?") for e in els if isinstance(e, dict)))
         last = meta["attempts"][-1]
-        print(f"{report.stem}: {'תקין' if meta['valid'] else 'לא תקין'} | ניסיונות {len(meta['attempts'])} | "
-              f"{time.perf_counter() - t0:.0f} ש' | שגיאות בניסיון האחרון {last['n_errors']} ({last['done_reason']}) | "
-              f"טוקנים {last['prompt_tokens']}/{last['output_tokens']} | אלמנטים {counts}", flush=True)
+        print(
+            f"{report.stem}: {'תקין' if meta['valid'] else 'לא תקין'} | ניסיונות {len(meta['attempts'])} | "
+            f"{time.perf_counter() - t0:.0f} ש' | שגיאות בניסיון האחרון {last['n_errors']} ({last['done_reason']}) | "
+            f"טוקנים {last['prompt_tokens']}/{last['output_tokens']} | אלמנטים {counts}",
+            flush=True,
+        )
     return 0
 
 

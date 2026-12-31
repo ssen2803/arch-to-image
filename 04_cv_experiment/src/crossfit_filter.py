@@ -51,14 +51,14 @@ def main() -> int:
     rows, blank = drop_blank_images(read_manifest(args.data))
     if blank:
         print(f"הוצאו {len(blank)} תמונות ריקות: {', '.join(Path(r['image']).name for r in blank)}")
-    train_rows, val_rows = split_by_layout(rows)   # הוולידציה הסינתטית לא משתתפת בסינון
+    train_rows, val_rows = split_by_layout(rows)  # הוולידציה הסינתטית לא משתתפת בסינון
     layouts = sorted({r["layout_id"] for r in train_rows})
     args.out.mkdir(parents=True, exist_ok=True)
     per_repeat: list[dict[str, float]] = []
     fold0: dict[str, int] = {}
     for rep in range(args.repeats):
         order = list(layouts)
-        if rep > 0:                                  # חזרה 0 שומרת על החלוקה המקורית, לשחזור תוצאות קודמות
+        if rep > 0:  # חזרה 0 שומרת על החלוקה המקורית, לשחזור תוצאות קודמות
             np.random.default_rng(rep).shuffle(order)
         fold_of = {lid: i % args.folds for i, lid in enumerate(order)}
         scores: dict[str, float] = {}
@@ -85,20 +85,32 @@ def main() -> int:
     rows_out = []
     for im in images:
         vals = [s[im] for s in per_repeat]
-        rows_out.append({"image": im, "fold": fold0[im], "oof_miou": round(float(np.mean(vals)), 4),
-                         "oof_std": round(float(np.std(vals)), 4),
-                         **{f"oof_r{r}": v for r, v in enumerate(vals)}})
+        rows_out.append(
+            {
+                "image": im,
+                "fold": fold0[im],
+                "oof_miou": round(float(np.mean(vals)), 4),
+                "oof_std": round(float(np.std(vals)), 4),
+                **{f"oof_r{r}": v for r, v in enumerate(vals)},
+            }
+        )
     with open(args.out / "scores.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=fields)
         w.writeheader()
         w.writerows(rows_out)
     v = sorted(r["oof_miou"] for r in rows_out)
-    print(f"{len(rows_out)} ציונים -> {args.out / 'scores.csv'} | רבעונים: "
-          f"{v[len(v) // 4]:.3f} / {v[len(v) // 2]:.3f} / {v[3 * len(v) // 4]:.3f}")
+    print(
+        f"{len(rows_out)} ציונים -> {args.out / 'scores.csv'} | רבעונים: "
+        f"{v[len(v) // 4]:.3f} / {v[len(v) // 2]:.3f} / {v[3 * len(v) // 4]:.3f}"
+    )
     if args.repeats > 1:
         from scipy.stats import spearmanr
-        rhos = [spearmanr([per_repeat[a][i] for i in images], [per_repeat[b][i] for i in images]).statistic
-                for a in range(args.repeats) for b in range(a + 1, args.repeats)]
+
+        rhos = [
+            spearmanr([per_repeat[a][i] for i in images], [per_repeat[b][i] for i in images]).statistic
+            for a in range(args.repeats)
+            for b in range(a + 1, args.repeats)
+        ]
         print(f"יציבות בין חזרות: Spearman ממוצע {np.mean(rhos):.3f} (מינימום {min(rhos):.3f})")
     return 0
 

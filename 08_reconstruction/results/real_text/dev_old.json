@@ -1,0 +1,90 @@
+{
+ "summary": {
+  "which": "dev",
+  "method": "old",
+  "pct": 0.359,
+  "better": 2,
+  "n": 3,
+  "own": 0.55,
+  "pass": null
+ },
+ "rows": [
+  {
+   "name": "ummeljimal_xix",
+   "own": 0.611,
+   "others": 0.634,
+   "pct": 0.462,
+   "rank": 8,
+   "better": true,
+   "other_texts": 0.55
+  },
+  {
+   "name": "ummeljimal_iii",
+   "own": 0.587,
+   "others": 0.597,
+   "pct": 0.538,
+   "rank": 7,
+   "better": true,
+   "other_texts": 0.578
+  },
+  {
+   "name": "serjilla_vii",
+   "own": 0.451,
+   "others": 0.527,
+   "pct": 0.077,
+   "rank": 13,
+   "better": false,
+   "other_texts": 0.528
+  }
+ ],
+ "matrix": {
+  "ummeljimal_xix": {
+   "ummeljimal_xix": 0.611,
+   "ummeljimal_iii": 0.622,
+   "serjilla_vii": 0.538,
+   "serjilla_ii": 0.649,
+   "serjilla_ix": 0.567,
+   "serjilla_x": 0.675,
+   "dalloza_i": 0.575,
+   "dalloza_ii": 0.71,
+   "dalloza_iii": 0.847,
+   "kokaba": 0.585,
+   "khirbit_hass_i": 0.527,
+   "ruweha_small": 0.685,
+   "ruweha_villa_i": 0.667,
+   "der_sambil": 0.591
+  },
+  "ummeljimal_iii": {
+   "ummeljimal_xix": 0.592,
+   "ummeljimal_iii": 0.587,
+   "serjilla_vii": 0.517,
+   "serjilla_ii": 0.561,
+   "serjilla_ix": 0.574,
+   "serjilla_x": 0.718,
+   "dalloza_i": 0.501,
+   "dalloza_ii": 0.678,
+   "dalloza_iii": 0.733,
+   "kokaba": 0.515,
+   "khirbit_hass_i": 0.505,
+   "ruweha_small": 0.612,
+   "ruweha_villa_i": 0.732,
+   "der_sambil": 0.522
+  },
+  "serjilla_vii": {
+   "ummeljimal_xix": 0.509,
+   "ummeljimal_iii": 0.534,
+   "serjilla_vii": 0.451,
+   "serjilla_ii": 0.472,
+   "serjilla_ix": 0.533,
+   "serjilla_x": 0.606,
+   "dalloza_i": 0.468,
+   "dalloza_ii": 0.602,
+   "dalloza_iii": 0.608,
+   "kokaba": 0.473,
+   "khirbit_hass_i": 0.408,
+   "ruweha_small": 0.554,
+   "ruweha_villa_i": 0.609,
+   "der_sambil": 0.479
+  }
+ }
+}

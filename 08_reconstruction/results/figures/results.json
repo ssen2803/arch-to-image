@@ -1,0 +1,383 @@
+{
+ "summary": {
+  "person": {
+   "n": 24,
+   "before": 0.458,
+   "after": 0.875,
+   "empty": 0.0
+  },
+  "sheep": {
+   "n": 16,
+   "before": 0.312,
+   "after": 0.25,
+   "empty": null
+  },
+  "pass": {
+   "D1": true,
+   "D2": false,
+   "D3": true
+  }
+ },
+ "rows": [
+  {
+   "site": "site_20261228_153902",
+   "period": "byzantine_negev",
+   "kind": "person",
+   "n": 2,
+   "before": true,
+   "after": true,
+   "empty": false
+  },
+  {
+   "site": "site_20261228_153902",
+   "period": "byzantine_negev",
+   "kind": "person",
+   "n": 1,
+   "before": true,
+   "after": true,
+   "empty": false
+  },
+  {
+   "site": "site_20261228_153902",
+   "period": "byzantine_negev",
+   "kind": "person",
+   "n": 2,
+   "before": false,
+   "after": true,
+   "empty": false
+  },
+  {
+   "site": "site_20261228_153902",
+   "period": "byzantine_negev",
+   "kind": "person",
+   "n": 2,
+   "before": false,
+   "after": true,
+   "empty": false
+  },
+  {
+   "site": "site_20261228_153902",
+   "period": "early_islamic_negev",
+   "kind": "person",
+   "n": 2,
+   "before": false,
+   "after": true,
+   "empty": false
+  },
+  {
+   "site": "site_20261228_153902",
+   "period": "early_islamic_negev",
+   "kind": "person",
+   "n": 1,
+   "before": true,
+   "after": true,
+   "empty": false
+  },
+  {
+   "site": "site_20261228_153902",
+   "period": "early_islamic_negev",
+   "kind": "person",
+   "n": 2,
+   "before": false,
+   "after": true,
+   "empty": false
+  },
+  {
+   "site": "site_20261228_153902",
+   "period": "early_islamic_negev",
+   "kind": "person",
+   "n": 2,
+   "before": false,
+   "after": true,
+   "empty": false
+  },
+  {
+   "site": "site_20261228_153902",
+   "period": "early_roman_galilee",
+   "kind": "person",
+   "n": 2,
+   "before": true,
+   "after": true,
+   "empty": false
+  },
+  {
+   "site": "site_20261228_153902",
+   "period": "early_roman_galilee",
+   "kind": "person",
+   "n": 1,
+   "before": true,
+   "after": true,
+   "empty": false
+  },
+  {
+   "site": "site_20261228_153902",
+   "period": "early_roman_galilee",
+   "kind": "person",
+   "n": 2,
+   "before": false,
+   "after": true,
+   "empty": false
+  },
+  {
+   "site": "site_20261228_153902",
+   "period": "early_roman_galilee",
+   "kind": "person",
+   "n": 2,
+   "before": false,
+   "after": true,
+   "empty": false
+  },
+  {
+   "site": "site_20261228_153902",
+   "period": "mamluk_village",
+   "kind": "person",
+   "n": 2,
+   "before": false,
+   "after": true,
+   "empty": false
+  },
+  {
+   "site": "site_20261228_153902",
+   "period": "mamluk_village",
+   "kind": "person",
+   "n": 1,
+   "before": true,
+   "after": true,
+   "empty": false
+  },
+  {
+   "site": "site_20261228_153902",
+   "period": "mamluk_village",
+   "kind": "person",
+   "n": 2,
+   "before": false,
+   "after": true,
+   "empty": false
+  },
+  {
+   "site": "site_20261228_153902",
+   "period": "mamluk_village",
+   "kind": "person",
+   "n": 2,
+   "before": true,
+   "after": true,
+   "empty": false
+  },
+  {
+   "site": "demo_farm",
+   "period": "byzantine_negev",
+   "kind": "sheep",
+   "n": 2,
+   "before": false,
+   "after": false,
+   "empty": null
+  },
+  {
+   "site": "demo_farm",
+   "period": "byzantine_negev",
+   "kind": "sheep",
+   "n": 8,
+   "before": true,
+   "after": false,
+   "empty": null
+  },
+  {
+   "site": "demo_farm",
+   "period": "byzantine_negev",
+   "kind": "sheep",
+   "n": 1,
+   "before": false,
+   "after": false,
+   "empty": null
+  },
+  {
+   "site": "demo_farm",
+   "period": "byzantine_negev",
+   "kind": "sheep",
+   "n": 1,
+   "before": false,
+   "after": true,
+   "empty": null
+  },
+  {
+   "site": "demo_farm",
+   "period": "byzantine_negev",
+   "kind": "person",
+   "n": 3,
+   "before": false,
+   "after": false,
+   "empty": false
+  },
+  {
+   "site": "demo_farm",
+   "period": "byzantine_negev",
+   "kind": "person",
+   "n": 1,
+   "before": true,
+   "after": true,
+   "empty": false
+  },
+  {
+   "site": "demo_farm",
+   "period": "early_islamic_negev",
+   "kind": "sheep",
+   "n": 2,
+   "before": false,
+   "after": false,
+   "empty": null
+  },
+  {
+   "site": "demo_farm",
+   "period": "early_islamic_negev",
+   "kind": "sheep",
+   "n": 8,
+   "before": true,
+   "after": false,
+   "empty": null
+  },
+  {
+   "site": "demo_farm",
+   "period": "early_islamic_negev",
+   "kind": "sheep",
+   "n": 1,
+   "before": false,
+   "after": false,
+   "empty": null
+  },
+  {
+   "site": "demo_farm",
+   "period": "early_islamic_negev",
+   "kind": "sheep",
+   "n": 1,
+   "before": false,
+   "after": true,
+   "empty": null
+  },
+  {
+   "site": "demo_farm",
+   "period": "early_islamic_negev",
+   "kind": "person",
+   "n": 3,
+   "before": false,
+   "after": false,
+   "empty": false
+  },
+  {
+   "site": "demo_farm",
+   "period": "early_islamic_negev",
+   "kind": "person",
+   "n": 1,
+   "before": true,
+   "after": true,
+   "empty": false
+  },
+  {
+   "site": "demo_farm",
+   "period": "early_roman_galilee",
+   "kind": "sheep",
+   "n": 2,
+   "before": true,
+   "after": true,
+   "empty": null
+  },
+  {
+   "site": "demo_farm",
+   "period": "early_roman_galilee",
+   "kind": "sheep",
+   "n": 8,
+   "before": true,
+   "after": false,
+   "empty": null
+  },
+  {
+   "site": "demo_farm",
+   "period": "early_roman_galilee",
+   "kind": "sheep",
+   "n": 1,
+   "before": false,
+   "after": false,
+   "empty": null
+  },
+  {
+   "site": "demo_farm",
+   "period": "early_roman_galilee",
+   "kind": "sheep",
+   "n": 1,
+   "before": true,
+   "after": false,
+   "empty": null
+  },
+  {
+   "site": "demo_farm",
+   "period": "early_roman_galilee",
+   "kind": "person",
+   "n": 3,
+   "before": false,
+   "after": true,
+   "empty": false
+  },
+  {
+   "site": "demo_farm",
+   "period": "early_roman_galilee",
+   "kind": "person",
+   "n": 1,
+   "before": true,
+   "after": true,
+   "empty": false
+  },
+  {
+   "site": "demo_farm",
+   "period": "mamluk_village",
+   "kind": "sheep",
+   "n": 2,
+   "before": false,
+   "after": true,
+   "empty": null
+  },
+  {
+   "site": "demo_farm",
+   "period": "mamluk_village",
+   "kind": "sheep",
+   "n": 8,
+   "before": false,
+   "after": false,
+   "empty": null
+  },
+  {
+   "site": "demo_farm",
+   "period": "mamluk_village",
+   "kind": "sheep",
+   "n": 1,
+   "before": false,
+   "after": false,
+   "empty": null
+  },
+  {
+   "site": "demo_farm",
+   "period": "mamluk_village",
+   "kind": "sheep",
+   "n": 1,
+   "before": false,
+   "after": false,
+   "empty": null
+  },
+  {
+   "site": "demo_farm",
+   "period": "mamluk_village",
+   "kind": "person",
+   "n": 3,
+   "before": false,
+   "after": false,
+   "empty": false
+  },
+  {
+   "site": "demo_farm",
+   "period": "mamluk_village",
+   "kind": "person",
+   "n": 1,
+   "before": true,
+   "after": true,
+   "empty": false
+  }
+ ]
+}

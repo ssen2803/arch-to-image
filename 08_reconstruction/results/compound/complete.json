@@ -1,0 +1,11 @@
+{
+ "sites": 20,
+ "buildings": 60,
+ "together": 0.2288,
+ "alone": 0.2448,
+ "diff": -0.0161,
+ "low": -0.0556,
+ "high": 0.0208,
+ "moved": 0,
+ "touch": 0
+}

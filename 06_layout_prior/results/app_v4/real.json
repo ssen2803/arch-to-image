@@ -1,0 +1,63 @@
+{
+ "choice": "plain_v5_s0_h4",
+ "app": "plain_v5_s0_h4+facts_v3_s0@700:walls:160",
+ "reach": 48,
+ "all": {
+  "plans": 12,
+  "cases": 56,
+  "f1": {
+   "extend": 0.343,
+   "plain_v4_s0_h3": 0.337,
+   "plain_v5_s0_h4": 0.287,
+   "app": 0.289,
+   "before": 0.269
+  },
+  "R-1": {
+   "diff": -0.049,
+   "lo": -0.092,
+   "hi": -0.001,
+   "wins": 4,
+   "plans": 12,
+   "reports": 9
+  },
+  "R-2": {
+   "diff": -0.054,
+   "lo": -0.108,
+   "hi": -0.014,
+   "wins": 4,
+   "plans": 12,
+   "reports": 9
+  }
+ },
+ "passed QA": {
+  "plans": 8,
+  "cases": 32,
+  "f1": {
+   "extend": 0.347,
+   "plain_v4_s0_h3": 0.306,
+   "plain_v5_s0_h4": 0.273,
+   "app": 0.276,
+   "before": 0.266
+  },
+  "R-1": {
+   "diff": -0.033,
+   "lo": -0.086,
+   "hi": 0.008,
+   "wins": 4,
+   "plans": 8,
+   "reports": 7
+  },
+  "R-2": {
+   "diff": -0.072,
+   "lo": -0.134,
+   "hi": -0.019,
+   "wins": 2,
+   "plans": 8,
+   "reports": 7
+  }
+ },
+ "pass": {
+  "R-1": false,
+  "R-2": false
+ }
+}

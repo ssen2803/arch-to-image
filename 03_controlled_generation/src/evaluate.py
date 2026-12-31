@@ -24,7 +24,12 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from hallucination import (  # noqa: E402
-    HallucinationConfig, PaletteEvaluator, SegformerEvaluator, hallucination_report, layout_targets, overlay,
+    HallucinationConfig,
+    PaletteEvaluator,
+    SegformerEvaluator,
+    hallucination_report,
+    layout_targets,
+    overlay,
 )
 from mapping import load_mapping, project_labels_from_rgb  # noqa: E402
 
@@ -36,16 +41,20 @@ def main() -> int:
     ap.add_argument("--images", type=Path, nargs="+", required=True)
     ap.add_argument("--evaluator", choices=["segformer", "palette"], default="segformer")
     ap.add_argument("--segformer", default="nvidia/segformer-b4-finetuned-ade-512-512")
-    ap.add_argument("--map", nargs="*", default=[], metavar="CLASS=ADE",
-                    help="אותן דריסות מיפוי שבהן נוצרו התמונות")
+    ap.add_argument("--map", nargs="*", default=[], metavar="CLASS=ADE", help="אותן דריסות מיפוי שבהן נוצרו התמונות")
     ap.add_argument("--min-area", type=int, default=HallucinationConfig.min_area_px)
     ap.add_argument("--dilate", type=int, default=HallucinationConfig.dilate_px)
-    ap.add_argument("--granularity", choices=["fine", "coarse"], default="coarse",
-                    help="coarse = בנוי מול קרקע (הרזולוציה שעברה כיול עם SegFormer בסגנון photo)")
+    ap.add_argument(
+        "--granularity",
+        choices=["fine", "coarse"],
+        default="coarse",
+        help="coarse = בנוי מול קרקע (הרזולוציה שעברה כיול עם SegFormer בסגנון photo)",
+    )
     args = ap.parse_args()
 
     from layout_core import load_layout
     from render_layout import render_seg
+
     layout = load_layout(args.layout)
     gt = project_labels_from_rgb(np.array(render_seg(layout, 512)))
     targets = layout_targets(layout, 512)
@@ -56,16 +65,19 @@ def main() -> int:
     rows = []
     for path in args.images:
         image = np.array(Image.open(path).convert("RGB").resize((512, 512), Image.NEAREST))
-        report = hallucination_report(evaluator(image), gt, targets["elements"], cfg, targets["valid"],
-                                      targets["uncertain"], targets["occluded"])
+        report = hallucination_report(
+            evaluator(image), gt, targets["elements"], cfg, targets["valid"], targets["uncertain"], targets["occluded"]
+        )
         report.update({"image": str(path), "layout": str(args.layout), "evaluator": args.evaluator})
         stem = path.with_suffix("")
         Path(f"{stem}.hor.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
         overlay(image, report).save(f"{stem}.hor.png")
         rows.append(report)
-        print(f"{path.name}: HOR={report['HOR']:.3f} ({report['n_hallucinated']} מוזים, "
-              f"{report['n_correct']} נכונים, foreign {report['foreign_components']}) "
-              f"| HOR_area={report['HOR_area']:.3f} | recall={report['object_recall']:.3f} | HAR={report['HAR']:.3f}")
+        print(
+            f"{path.name}: HOR={report['HOR']:.3f} ({report['n_hallucinated']} מוזים, "
+            f"{report['n_correct']} נכונים, foreign {report['foreign_components']}) "
+            f"| HOR_area={report['HOR_area']:.3f} | recall={report['object_recall']:.3f} | HAR={report['HAR']:.3f}"
+        )
 
     if len(rows) > 1:
         for key in ("HOR", "object_recall", "HAR"):

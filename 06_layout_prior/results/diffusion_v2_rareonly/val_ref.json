@@ -1,0 +1,17 @@
+{
+ "courtyard_wall_iou_window": 0.34996159001276045,
+ "courtyard_wall_iou_dropout": 0.6337561086379571,
+ "courtyard_inst_iou_window": 0.03329851869321564,
+ "courtyard_pit_iou_window": 0.03680039829066921,
+ "courtyard_invented_window": 0.11848059836849406,
+ "courtyard_all_agree_true": 0.8495860165593376,
+ "courtyard_diversity_window": 0.6339627430620219,
+ "hall_wall_iou_window": 0.4442770071175814,
+ "hall_wall_iou_dropout": 0.7043916913946587,
+ "cluster_wall_iou_window": 0.2613625104389305,
+ "cluster_wall_iou_dropout": 0.3679655766750636,
+ "random_invented_window": 0.2118897727457583,
+ "random_wall_iou_window": 0.16990902396731514,
+ "eval_sec": 309,
+ "gpu_peak_mb": 904
+}

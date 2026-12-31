@@ -1,0 +1,124 @@
+{
+ "period": "early islamic",
+ "names": [
+  "early islamic",
+  "umayyad",
+  "abbasid"
+ ],
+ "region": "negev_highlands",
+ "place": "the Negev desert",
+ "years": [
+  640,
+  1000
+ ],
+ "stone": [
+  208,
+  184,
+  146
+ ],
+ "buildings": [
+  {
+   "what": "קירות דו-פניים מאבן גסה",
+   "prompt": "rough stone walls",
+   "grade": "regional",
+   "source": "https://mosqpedia.org/wp-content/uploads/2024/09/YV7Y46NNOaPRCYrKoBrXC0eKBEY6HuEmQ9AwoWG9.pdf"
+  },
+  {
+   "what": "גג עץ",
+   "prompt": "flat roofs of wooden beams and earth",
+   "grade": "regional",
+   "source": "https://mosqpedia.org/wp-content/uploads/2024/09/YV7Y46NNOaPRCYrKoBrXC0eKBEY6HuEmQ9AwoWG9.pdf"
+  }
+ ],
+ "people": [
+  {
+   "what": "טוניקות גזורות ותפורות וכיסויי ראש, רובן בצבע הטבעי",
+   "prompt": "villagers in long straight cream and brown tunics and headscarves",
+   "grade": "regional",
+   "source": "Shamir & Baginski, 'Stories behind Archaeological Textiles Fragments...', ICOM Costume London 2017, עמ' 3, 6-8 (נחל עומר, קסר אל-יהוד); Hildebrandt, Shamir, Galili, Shamir & Bar-Oz 2023, Antiquity 97(393), e14, doi:10.15184/aqy.2023.62",
+   "unknown": "צורת כיסוי הראש",
+   "dress": {
+    "colors": [
+     [
+      210,
+      200,
+      178
+     ],
+     [
+      188,
+      170,
+      140
+     ],
+     [
+      134,
+      106,
+      80
+     ],
+     [
+      112,
+      122,
+      136
+     ],
+     [
+      150,
+      92,
+      70
+     ]
+    ],
+    "head": "scarf"
+   }
+  }
+ ],
+ "note": "documented = תועד באתר שהגיליון מבוסס עליו; regional = תועד באתר אחר מאותה תקופה, דרך data/period_catalog; assumed = השערה בלי מקור שבדקנו.",
+ "plants": [
+  {
+   "what": "חיטה ושעורה הן רוב הזרעים; בשבטה חלק הענבים מתחת ל-15%",
+   "prompt": "wheat and barley fields",
+   "grade": "documented",
+   "source": "Fuks et al. 2020, PNAS 117(33), https://pmc.ncbi.nlm.nih.gov/articles/PMC7443973 (שבטה, אשפתות מהתקופה האומיית)",
+   "unknown": "בניצנה חלק הענבים נשאר גבוה יותר: 28% ו-36%"
+  },
+  {
+   "what": "תמרים, זיתים ותאנים",
+   "prompt": "date palms, olive and fig trees",
+   "grade": "documented",
+   "source": "Ramsay, Tepper et al. 2016, Antiquity, https://www.cambridge.org/core/product/1B89BC5EF6C12CC7345A44C678F6F057/core-reader",
+   "unknown": "קראנו רק את התקציר, המאמר עצמו לא נפתח לנו"
+  }
+ ],
+ "animals": [
+  {
+   "what": "כבשים ועזים",
+   "prompt": "sheep and goats",
+   "grade": "regional",
+   "source": "Marom et al. 2019, Scientific Reports, https://www.nature.com/articles/s41598-019-43169-8",
+   "unknown": "קראנו רק את התקציר, המאמר עצמו לא נפתח לנו. המאמר מתאר שינוי ברעייה מהתקופה הביזנטית לאסלאמית"
+  }
+ ],
+ "avoid": [
+  "modern building",
+  "car",
+  "road",
+  "asphalt",
+  "glass window",
+  "electricity pole"
+ ],
+ "roof": "earth",
+ "stone_word": "limestone",
+ "places": [],
+ "land": {
+  "fields": {
+   "grain": 0.6,
+   "vine": 0.15,
+   "orchard": 0.25
+  },
+  "wild": [
+   50,
+   0.12
+  ],
+  "herd": {
+   "sheep": 14
+  },
+  "note": "כמה מכל גידול: הערכה לפי סדר השכיחות במקורות, לא מדידה"
+ }
+}

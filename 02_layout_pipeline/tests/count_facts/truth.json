@@ -1,0 +1,6 @@
+{"t1":{"outer_two":true,"outer_full":true,"rooms_two":3,"room_two_loc":true,"room_count":true,"court":true,"court_two":true,"columns":false,"apse":false,"rx_outer":true,"rx_room":true,"rx_court":true},
+"t2":{"outer_two":false,"outer_any":false,"room_two":false,"room_any":false,"court":false,"columns":false,"apse":false,"key_any":false,"rx_outer":false,"rx_room":false,"rx_court":false},
+"t3":{"outer_two":true,"outer_full":false,"room_two":false,"room_any":true,"room_count":true,"court":false,"rx_outer":true,"rx_room":false},
+"t4":{"outer_two":true,"outer_full":true,"rooms_two":1,"court":true,"court_two":false,"columns":true,"apse":true,"rx_outer":true,"rx_room":true},
+"t5":{"architecture":false,"outer_any":false,"room_any":false,"court":false,"columns":false,"apse":false,"rx_outer":false,"rx_room":false},
+"t6":{"outer_any":false,"room_any":false,"room_count":false,"court":true,"court_two":false,"columns":false,"rx_outer":false,"rx_room":false,"rx_court":false}}

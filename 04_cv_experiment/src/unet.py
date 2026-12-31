@@ -47,8 +47,8 @@ class ResNet18UNet(nn.Module):
     def __init__(self, num_classes: int = 5, pretrained: bool = True):
         super().__init__()
         enc = resnet18(weights=ResNet18_Weights.IMAGENET1K_V1 if pretrained else None)
-        self.stem = nn.Sequential(enc.conv1, enc.bn1, enc.relu)   # 64, H/2
-        self.pool = enc.maxpool                                    # 64, H/4
+        self.stem = nn.Sequential(enc.conv1, enc.bn1, enc.relu)  # 64, H/2
+        self.pool = enc.maxpool  # 64, H/4
         self.layer1, self.layer2, self.layer3, self.layer4 = enc.layer1, enc.layer2, enc.layer3, enc.layer4
         self.up4 = UpBlock(512, 256, 256)
         self.up3 = UpBlock(256, 128, 128)
@@ -65,11 +65,11 @@ class ResNet18UNet(nn.Module):
             yield from m.parameters()
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        s0 = self.stem(x)                 # H/2
-        s1 = self.layer1(self.pool(s0))   # H/4
-        s2 = self.layer2(s1)              # H/8
-        s3 = self.layer3(s2)              # H/16
-        s4 = self.layer4(s3)              # H/32
+        s0 = self.stem(x)  # H/2
+        s1 = self.layer1(self.pool(s0))  # H/4
+        s2 = self.layer2(s1)  # H/8
+        s3 = self.layer3(s2)  # H/16
+        s4 = self.layer4(s3)  # H/32
         d = self.up4(s4, s3)
         d = self.up3(d, s2)
         d = self.up2(d, s1)

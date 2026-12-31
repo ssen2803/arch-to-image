@@ -10,13 +10,14 @@
 
 על המסך מודפסים רק מספרים וקטגוריות. רשימת הלוקוסים נשמרת לקובץ בתיקייה המוגנת.
 """
+
 from __future__ import annotations
 
 import argparse
 import base64
 import io
 import json
-import sys
+import re
 import time
 import urllib.request
 from pathlib import Path
@@ -37,8 +38,15 @@ SCHEMA = {
         "contains_section_drawing": {"type": "boolean"},
         "loci_labels": {"type": "array", "items": {"type": "string"}},
     },
-    "required": ["scale_bar_present", "scale_bar_total_m", "north_arrow_present", "north_arrow_direction",
-                 "wall_drawing_style", "contains_section_drawing", "loci_labels"],
+    "required": [
+        "scale_bar_present",
+        "scale_bar_total_m",
+        "north_arrow_present",
+        "north_arrow_direction",
+        "wall_drawing_style",
+        "contains_section_drawing",
+        "loci_labels",
+    ],
 }
 PROMPT = """This image is an archaeological excavation plan (top view drawing).
 Answer only from what is visible in the image.
@@ -67,26 +75,44 @@ def _b64(path: Path, max_side: int = 1600) -> str:
     return base64.b64encode(buf.getvalue()).decode()
 
 
+def parsed(text: str) -> dict:
+    """התשובה כמילון. ברשימה ארוכה של מספרים התשובה נחתכת באמצע, ואז נשארים המספרים שנקראו בשלמותם, בלי חזרות.
+    רשימת המספרים היא השדה האחרון, ולכן כל השאר כבר נכתב."""
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        i = text.find("[", text.find('"loci_labels"'))
+        if '"loci_labels"' not in text or i < 0:
+            raise
+        labels = re.findall(r'"((?:[^"\\]|\\.)*)"\s*(?=[,\]])', text[i:])
+        return json.loads(text[:i] + json.dumps(list(dict.fromkeys(labels))) + "}")
+
+
 def read_plan(path: Path, model: str = "gemma4:26b", timeout: int = 900) -> dict:
     body = {
-        "model": model, "stream": False, "think": False, "format": SCHEMA,
-        "options": {"temperature": 0, "num_ctx": 8192, "num_predict": 1024},
+        "model": model,
+        "stream": False,
+        "think": False,
+        "format": SCHEMA,
+        "options": {"temperature": 0, "num_ctx": 8192, "num_predict": 1024, "use_mmap": True},
         "messages": [{"role": "user", "content": PROMPT, "images": [_b64(path)]}],
     }
     req = urllib.request.Request(OLLAMA, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
     t = time.time()
     with urllib.request.urlopen(req, timeout=timeout) as r:
         resp = json.loads(r.read())
-    out = json.loads(resp["message"]["content"])
+    out = parsed(resp["message"]["content"])
     out["_seconds"] = round(time.time() - t, 1)
     return out
 
 
 def summary(d: dict) -> str:
     """שורה בלי טקסט מהתוכנית: מספרים, קטגוריות, וכמה לוקוסים נקראו."""
-    return (f"סרגל {d['scale_bar_present']} ({d['scale_bar_total_m']} מ') | צפון {d['north_arrow_direction']} | "
-            f"קירות {d['wall_drawing_style']} | חתך {d['contains_section_drawing']} | לוקוסים {len(d['loci_labels'])} | "
-            f"{d['_seconds']} ש'")
+    return (
+        f"סרגל {d['scale_bar_present']} ({d['scale_bar_total_m']} מ') | צפון {d['north_arrow_direction']} | "
+        f"קירות {d['wall_drawing_style']} | חתך {d['contains_section_drawing']} | לוקוסים {len(d['loci_labels'])} | "
+        f"{d['_seconds']} ש'"
+    )
 
 
 if __name__ == "__main__":

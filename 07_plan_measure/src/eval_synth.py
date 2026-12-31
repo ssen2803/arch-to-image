@@ -10,6 +10,7 @@
 
 אורך הסרגל במטרים נלקח מהאמת, כי בתוכניות האמיתיות הוא נקרא מהתווית במודל המקומי.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -31,9 +32,10 @@ from synth_plans import ALL_STYLES, ALL_STYLES2, STYLES, VLM_STYLE, make_plan  #
 from scipy import ndimage as ndi  # noqa: E402
 
 
-def stray(m: np.ndarray, walls: np.ndarray, other: np.ndarray | None, s: float, near_m: float = 0.3,
-          dirty_share: float = 0.05) -> dict:
-    """"לכלוך": מסכה שאינה ליד קיר אמיתי או מתקן (רחוקה מהם יותר מ-near_m). אחרי הסיבוב והטשטוש קצה של קיר
+def stray(
+    m: np.ndarray, walls: np.ndarray, other: np.ndarray | None, s: float, near_m: float = 0.3, dirty_share: float = 0.05
+) -> dict:
+    """ "לכלוך": מסכה שאינה ליד קיר אמיתי או מתקן (רחוקה מהם יותר מ-near_m). אחרי הסיבוב והטשטוש קצה של קיר
     יכול לזוז בפיקסל או שניים, ולכן הסף הוא מרחק ולא חפיפה. תוכנית "מלוכלכת" אם יותר מ-dirty_share מהמסכה כזו."""
     base = walls | other if other is not None else walls
     far = ndi.distance_transform_edt(~base) > near_m * s
@@ -62,27 +64,42 @@ def continuity(m: np.ndarray, wall_ids: np.ndarray, s: float, min_wall_m2: float
         cont.append(r >= 0.6 and n == 1)
         if r >= 0.2:
             frags.append(n)
-    return {"walls": len(rec), "continuous_share": float(np.mean(cont)) if cont else None,
-            "wall_recall_mean": float(np.mean(rec)) if rec else None,
-            "frags_per_found_wall": float(np.mean(frags)) if frags else None}
+    return {
+        "walls": len(rec),
+        "continuous_share": float(np.mean(cont)) if cont else None,
+        "wall_recall_mean": float(np.mean(rec)) if rec else None,
+        "frags_per_found_wall": float(np.mean(frags)) if frags else None,
+    }
 
 
 def w_wall_ids(meta: dict, loci: list, layout: dict) -> set:
     """גרסה 6: הקירות האמיתיים שתווית ה-W שלהם נקראה ונשארה (read_loci). מספרי הקירות כמו ב-meta["wall_ids"]."""
     boxes = {tuple(b["box"]) for b in loci if b.get("kind") == "W"}
     idx = {e["id"]: k + 1 for k, e in enumerate(layout["elements"]) if e["class"] == "wall"}
-    return {idx[lb["id"]] for lb in meta.get("labels", [])
-            if lb["text"][:1] == "W" and lb.get("id") in idx and tuple(lb["box"]) in boxes}
+    return {
+        idx[lb["id"]]
+        for lb in meta.get("labels", [])
+        if lb["text"][:1] == "W" and lb.get("id") in idx and tuple(lb["box"]) in boxes
+    }
 
 
-def run(n: int, seed0: int = 1000, styles=None, realism: bool | int = False, cv=plan_cv, text_exclude: bool = False,
-        read_rate: float | None = None, return_rows: bool = False):
+def run(
+    n: int,
+    seed0: int = 1000,
+    styles=None,
+    realism: bool | int = False,
+    cv=plan_cv,
+    text_exclude: bool = False,
+    read_rate: float | None = None,
+    return_rows: bool = False,
+):
     """cv: מודול עם structure_mask, כדי להשוות גרסאות של האלגוריתם על אותן תוכניות.
     אם structure_mask מקבל style, מועבר לו הסגנון שהמודל המקומי אמור לזהות.
     ברמת ריאליזם 2 מועברות גם קופסאות הטקסט שנקראו (כ-80%), כמו בתוכניות האמיתיות."""
     styles = styles or STYLES
     params = inspect.signature(cv.structure_mask).parameters
     takes_style, takes_text, takes_loci = "style" in params, "text_boxes" in params, "loci" in params
+
     def read_boxes(p):
         """הטקסט שנקרא ונמחק לפני המסכה. ברמה 2 זה חלק מהמחולל. read_rate: אותו דבר לרמות 0-1
         (תת-קבוצה קבועה לכל תוכנית), כדי להשוות גרסאות בתנאים של הצנרת האמיתית."""
@@ -92,51 +109,75 @@ def run(n: int, seed0: int = 1000, styles=None, realism: bool | int = False, cv=
             R = random.Random(p.meta["seed"] * 13 + 1)
             return [b for b in p.meta["text_boxes"] if R.random() < read_rate]
         return None
+
     def kw(st, p):
-        out = {**({"style": VLM_STYLE[st]} if takes_style else {}),
-               **({"text_boxes": read_boxes(p)} if takes_text and read_boxes(p) is not None else {})}
-        if takes_loci:      # תוויות W/L שנקראו (גרסה 5 משתמשת בהן; גרסה 4 מתעלמת)
+        out = {
+            **({"style": VLM_STYLE[st]} if takes_style else {}),
+            **({"text_boxes": read_boxes(p)} if takes_text and read_boxes(p) is not None else {}),
+        }
+        if takes_loci:  # תוויות W/L שנקראו (גרסה 5 משתמשת בהן; גרסה 4 מתעלמת)
             from plan_graph import read_loci
+
             out["loci"] = read_loci(p.meta, read_boxes(p))
         return out
+
     rows = []
     for i in range(n):
         for style in styles:
             p = make_plan(seed0 + i * 7 + ALL_STYLES2.index(style), style=style, realism=realism)
             g = np.asarray(p.image)
-            if text_exclude:   # כמו בתוכניות האמיתיות: טקסט שהמודל המקומי קרא נמחק לפני המסכה (זהה לכל הגרסאות)
+            if text_exclude:  # כמו בתוכניות האמיתיות: טקסט שהמודל המקומי קרא נמחק לפני המסכה (זהה לכל הגרסאות)
                 g = plan_cv.erase_text(g, p.meta.get("text_boxes", []))
             ink = binarize(g)
             bars = find_scale_bars(ink)
             gx0, gx1, _ = p.bar_px
             true_len = gx1 - gx0
-            hit = bool(bars) and abs(bars[0].x0 - gx0) < 0.05 * true_len + 3 and abs(bars[0].x1 - gx1) < 0.05 * true_len + 3
+            hit = (
+                bool(bars)
+                and abs(bars[0].x0 - gx0) < 0.05 * true_len + 3
+                and abs(bars[0].x1 - gx1) < 0.05 * true_len + 3
+            )
             s_bar = bars[0].length_px / p.bar_m if bars else None
             excl = [(b.x0, b.x1, b.y0, b.y1) for b in bars[:1]]
             r_true = cv.structure_mask(g, p.px_per_m, exclude=excl, **kw(style, p))
             r_bar = cv.structure_mask(g, s_bar, exclude=excl, **kw(style, p)) if s_bar else None
             cont = continuity(r_true.mask, p.meta["wall_ids"], p.px_per_m)
             from plan_graph import read_loci as _rl
+
             wids = w_wall_ids(p.meta, _rl(p.meta, read_boxes(p)), p.layout)
-            wc = continuity(r_true.mask, np.where(np.isin(p.meta["wall_ids"], list(wids)), p.meta["wall_ids"], 0),
-                            p.px_per_m) if wids else {"walls": 0, "continuous_share": None}
+            wc = (
+                continuity(
+                    r_true.mask, np.where(np.isin(p.meta["wall_ids"], list(wids)), p.meta["wall_ids"], 0), p.px_per_m
+                )
+                if wids
+                else {"walls": 0, "continuous_share": None}
+            )
             sty = stray(r_true.mask, p.wall_mask, p.meta.get("other_mask"), p.px_per_m)
             walls = [e for e in p.layout["elements"] if e["class"] == "wall"]
             true_th = st.median(min(e["bbox"]["w"], e["bbox"]["h"]) for e in walls)
             gt = p.wall_mask
             m = r_true.mask
-            rows.append({
-                "style": style, "bar_hit": hit,
-                "bar_len_err": (abs(bars[0].length_px - true_len) / true_len) if bars else None,
-                "iou_true_scale": iou(m, gt),
-                "precision": float((m & gt).sum() / max(1, m.sum())), "recall": float((m & gt).sum() / max(1, gt.sum())),
-                "iou_bar_scale": iou(r_bar.mask, gt) if r_bar else None,
-                "th_true": true_th, "th_est": r_true.stats["thickness_median_m"],
-                "continuous_share": cont["continuous_share"], "wall_recall": cont["wall_recall_mean"],
-                "frags": cont["frags_per_found_wall"],
-                "stray_share": sty["stray_share"], "stray_m2": sty["stray_m2"], "dirty": sty["dirty"],
-                "w_walls": wc["walls"], "w_walls_cont": round(wc["continuous_share"] * wc["walls"]) if wc["walls"] else 0,
-            })
+            rows.append(
+                {
+                    "style": style,
+                    "bar_hit": hit,
+                    "bar_len_err": (abs(bars[0].length_px - true_len) / true_len) if bars else None,
+                    "iou_true_scale": iou(m, gt),
+                    "precision": float((m & gt).sum() / max(1, m.sum())),
+                    "recall": float((m & gt).sum() / max(1, gt.sum())),
+                    "iou_bar_scale": iou(r_bar.mask, gt) if r_bar else None,
+                    "th_true": true_th,
+                    "th_est": r_true.stats["thickness_median_m"],
+                    "continuous_share": cont["continuous_share"],
+                    "wall_recall": cont["wall_recall_mean"],
+                    "frags": cont["frags_per_found_wall"],
+                    "stray_share": sty["stray_share"],
+                    "stray_m2": sty["stray_m2"],
+                    "dirty": sty["dirty"],
+                    "w_walls": wc["walls"],
+                    "w_walls_cont": round(wc["continuous_share"] * wc["walls"]) if wc["walls"] else 0,
+                }
+            )
     return rows if return_rows else aggregate(rows, styles)
 
 
@@ -150,9 +191,12 @@ def aggregate(rows: list, styles) -> dict:
             "bar_hit_rate": sum(r["bar_hit"] for r in R) / len(R),
             "bar_len_err_median": st.median(f("bar_len_err")) if f("bar_len_err") else None,
             "iou_true_scale_mean": st.mean(f("iou_true_scale")),
-            "precision_mean": st.mean(f("precision")), "recall_mean": st.mean(f("recall")),
+            "precision_mean": st.mean(f("precision")),
+            "recall_mean": st.mean(f("recall")),
             "iou_bar_scale_mean": st.mean(f("iou_bar_scale")) if f("iou_bar_scale") else None,
-            "thickness_abs_err_median_m": st.median(abs(r["th_est"] - r["th_true"]) for r in R if r["th_est"] is not None),
+            "thickness_abs_err_median_m": st.median(
+                abs(r["th_est"] - r["th_true"]) for r in R if r["th_est"] is not None
+            ),
             "walls_continuous_share_mean": st.mean(f("continuous_share")) if f("continuous_share") else None,
             "wall_recall_mean": st.mean(f("wall_recall")) if f("wall_recall") else None,
             "frags_per_found_wall_mean": st.mean(f("frags")) if f("frags") else None,
@@ -162,7 +206,8 @@ def aggregate(rows: list, styles) -> dict:
             # גרסה 6, מדווח בלבד: רציפות על הקירות שתווית ה-W שלהם נקראה ונשארה, על כל הקירות האלה יחד
             "w_walls_n": sum(r.get("w_walls", 0) for r in R),
             "w_walls_continuous_share": (sum(r.get("w_walls_cont", 0) for r in R) / sum(r.get("w_walls", 0) for r in R))
-                                        if sum(r.get("w_walls", 0) for r in R) else None,
+            if sum(r.get("w_walls", 0) for r in R)
+            else None,
         }
     return out
 
@@ -171,23 +216,36 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=10)
     ap.add_argument("--out", default=None)
-    ap.add_argument("--realism", type=int, nargs="?", const=1, default=0,
-                    help="1: דפוסי הכשל מסבב הבקרה הראשון (6 סגנונות). 2: גם מסבב השני (8 סגנונות, סיבוב, סלע, קריאה חלקית)")
+    ap.add_argument(
+        "--realism",
+        type=int,
+        nargs="?",
+        const=1,
+        default=0,
+        help="1: דפוסי הכשל מסבב הבקרה הראשון (6 סגנונות). 2: גם מסבב השני (8 סגנונות, סיבוב, סלע, קריאה חלקית)",
+    )
     ap.add_argument("--cv", default=None, help="נתיב לגרסה אחרת של plan_cv.py, להשוואה")
     ap.add_argument("--text-exclude", action="store_true")
-    ap.add_argument("--read-rate", type=float, default=None, help="ברמות 0-1: חלק הטקסט שנקרא ונמחק לפני המסכה, כמו בצנרת האמיתית")
-    ap.add_argument("--seed0", type=int, default=1000, help="זרע ראשון. 1000 = הסט הרגיל; ערך אחר = סט חדש שלא כוונן עליו")
+    ap.add_argument(
+        "--read-rate", type=float, default=None, help="ברמות 0-1: חלק הטקסט שנקרא ונמחק לפני המסכה, כמו בצנרת האמיתית"
+    )
+    ap.add_argument(
+        "--seed0", type=int, default=1000, help="זרע ראשון. 1000 = הסט הרגיל; ערך אחר = סט חדש שלא כוונן עליו"
+    )
     a = ap.parse_args()
     cv = plan_cv
     if a.cv:
         import importlib.util
+
         spec = importlib.util.spec_from_file_location("plan_cv_alt", a.cv)
         cv = importlib.util.module_from_spec(spec)
-        sys.modules["plan_cv_alt"] = cv          # dataclass צריך את המודול ב-sys.modules
+        sys.modules["plan_cv_alt"] = cv  # dataclass צריך את המודול ב-sys.modules
         spec.loader.exec_module(cv)
     t = time.time()
     styles = ALL_STYLES2 if a.realism >= 2 else ALL_STYLES if a.realism else STYLES
-    res = run(a.n, seed0=a.seed0, styles=styles, realism=a.realism, cv=cv, text_exclude=a.text_exclude, read_rate=a.read_rate)
+    res = run(
+        a.n, seed0=a.seed0, styles=styles, realism=a.realism, cv=cv, text_exclude=a.text_exclude, read_rate=a.read_rate
+    )
     for k, v in res.items():
         print(k, {kk: (round(vv, 3) if isinstance(vv, float) else vv) for kk, vv in v.items()})
     print(f"{time.time() - t:.0f} s")

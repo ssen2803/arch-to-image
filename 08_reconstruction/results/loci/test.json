@@ -1,0 +1,238 @@
+{
+ "what": "חיבור מספרים בין דו\"ח לתוכנית, תוכניות מלאכותיות",
+ "plans": 24,
+ "first_seed": 9200,
+ "right": {
+  "share": 0.9634,
+  "low": 0.9451,
+  "of": 273
+ },
+ "found": {
+  "share": 0.8094,
+  "low": 0.7653,
+  "of": 320
+ },
+ "criteria": {
+  "N-1": true,
+  "N-2": true
+ },
+ "seconds": 1198,
+ "cases": [
+  {
+   "style": "outline",
+   "labels": 35,
+   "read": 29,
+   "joined": 14,
+   "right": 14,
+   "possible": 18,
+   "found": 14
+  },
+  {
+   "style": "gray",
+   "labels": 25,
+   "read": 29,
+   "joined": 11,
+   "right": 11,
+   "possible": 13,
+   "found": 11
+  },
+  {
+   "style": "solid",
+   "labels": 21,
+   "read": 22,
+   "joined": 10,
+   "right": 10,
+   "possible": 11,
+   "found": 10
+  },
+  {
+   "style": "double_line",
+   "labels": 37,
+   "read": 40,
+   "joined": 17,
+   "right": 17,
+   "possible": 19,
+   "found": 17
+  },
+  {
+   "style": "light_gray",
+   "labels": 48,
+   "read": 49,
+   "joined": 21,
+   "right": 21,
+   "possible": 24,
+   "found": 21
+  },
+  {
+   "style": "loose_stones",
+   "labels": 27,
+   "read": 27,
+   "joined": 14,
+   "right": 12,
+   "possible": 14,
+   "found": 11
+  },
+  {
+   "style": "open_stones",
+   "labels": 22,
+   "read": 25,
+   "joined": 10,
+   "right": 9,
+   "possible": 11,
+   "found": 8
+  },
+  {
+   "style": "two_face",
+   "labels": 25,
+   "read": 30,
+   "joined": 12,
+   "right": 12,
+   "possible": 13,
+   "found": 12
+  },
+  {
+   "style": "outline",
+   "labels": 34,
+   "read": 36,
+   "joined": 15,
+   "right": 15,
+   "possible": 17,
+   "found": 15
+  },
+  {
+   "style": "gray",
+   "labels": 31,
+   "read": 28,
+   "joined": 11,
+   "right": 10,
+   "possible": 16,
+   "found": 10
+  },
+  {
+   "style": "solid",
+   "labels": 20,
+   "read": 22,
+   "joined": 8,
+   "right": 8,
+   "possible": 10,
+   "found": 8
+  },
+  {
+   "style": "double_line",
+   "labels": 18,
+   "read": 13,
+   "joined": 8,
+   "right": 8,
+   "possible": 9,
+   "found": 8
+  },
+  {
+   "style": "light_gray",
+   "labels": 24,
+   "read": 24,
+   "joined": 9,
+   "right": 8,
+   "possible": 12,
+   "found": 8
+  },
+  {
+   "style": "loose_stones",
+   "labels": 26,
+   "read": 33,
+   "joined": 14,
+   "right": 13,
+   "possible": 13,
+   "found": 12
+  },
+  {
+   "style": "open_stones",
+   "labels": 23,
+   "read": 31,
+   "joined": 12,
+   "right": 12,
+   "possible": 12,
+   "found": 12
+  },
+  {
+   "style": "two_face",
+   "labels": 18,
+   "read": 24,
+   "joined": 6,
+   "right": 6,
+   "possible": 9,
+   "found": 6
+  },
+  {
+   "style": "outline",
+   "labels": 24,
+   "read": 19,
+   "joined": 7,
+   "right": 7,
+   "possible": 12,
+   "found": 7
+  },
+  {
+   "style": "gray",
+   "labels": 19,
+   "read": 21,
+   "joined": 10,
+   "right": 10,
+   "possible": 10,
+   "found": 10
+  },
+  {
+   "style": "solid",
+   "labels": 18,
+   "read": 21,
+   "joined": 6,
+   "right": 6,
+   "possible": 9,
+   "found": 6
+  },
+  {
+   "style": "double_line",
+   "labels": 18,
+   "read": 17,
+   "joined": 8,
+   "right": 8,
+   "possible": 9,
+   "found": 8
+  },
+  {
+   "style": "light_gray",
+   "labels": 35,
+   "read": 34,
+   "joined": 16,
+   "right": 15,
+   "possible": 18,
+   "found": 14
+  },
+  {
+   "style": "loose_stones",
+   "labels": 30,
+   "read": 23,
+   "joined": 9,
+   "right": 8,
+   "possible": 15,
+   "found": 8
+  },
+  {
+   "style": "open_stones",
+   "labels": 22,
+   "read": 32,
+   "joined": 9,
+   "right": 9,
+   "possible": 11,
+   "found": 9
+  },
+  {
+   "style": "two_face",
+   "labels": 30,
+   "read": 34,
+   "joined": 16,
+   "right": 14,
+   "possible": 15,
+   "found": 14
+  }
+ ]
+}

@@ -21,8 +21,12 @@ import torch.nn.functional as F
 
 def _block(cin: int, cout: int) -> nn.Sequential:
     return nn.Sequential(
-        nn.Conv2d(cin, cout, 3, padding=1, bias=False), nn.BatchNorm2d(cout), nn.ReLU(inplace=True),
-        nn.Conv2d(cout, cout, 3, padding=1, bias=False), nn.BatchNorm2d(cout), nn.ReLU(inplace=True),
+        nn.Conv2d(cin, cout, 3, padding=1, bias=False),
+        nn.BatchNorm2d(cout),
+        nn.ReLU(inplace=True),
+        nn.Conv2d(cout, cout, 3, padding=1, bias=False),
+        nn.BatchNorm2d(cout),
+        nn.ReLU(inplace=True),
     )
 
 
@@ -30,7 +34,12 @@ class PriorNet(nn.Module):
     def __init__(self, cin: int = 6, cout: int = 4, base: int = 32):
         super().__init__()
         c = [base, base * 2, base * 4, base * 8]
-        self.e0, self.e1, self.e2, self.e3 = _block(cin, c[0]), _block(c[0], c[1]), _block(c[1], c[2]), _block(c[2], c[3])
+        self.e0, self.e1, self.e2, self.e3 = (
+            _block(cin, c[0]),
+            _block(c[0], c[1]),
+            _block(c[1], c[2]),
+            _block(c[2], c[3]),
+        )
         self.d2, self.d1, self.d0 = _block(c[3] + c[2], c[2]), _block(c[2] + c[1], c[1]), _block(c[1] + c[0], c[0])
         self.head = nn.Conv2d(c[0], cout, 1)
 

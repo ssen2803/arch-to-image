@@ -1,0 +1,173 @@
+{
+ "paintings": 22,
+ "openings": 220,
+ "share": {
+  "held": 0.982,
+  "raw": 0.536
+ },
+ "worst": 0.667,
+ "added": {
+  "held": 0.5,
+  "raw": 1.05
+ },
+ "pass": {
+  "O2-1": false,
+  "O2-2": true
+ },
+ "rows": {
+  "demo_dig/byzantine_negev": {
+   "openings": 6,
+   "raw": 6,
+   "held": 6,
+   "raw_added": 1,
+   "held_added": 1
+  },
+  "demo_dig/byzantine_negev_front": {
+   "openings": 8,
+   "raw": 8,
+   "held": 8,
+   "raw_added": 8,
+   "held_added": 8
+  },
+  "demo_dig/byzantine_negev_house": {
+   "openings": 6,
+   "raw": 6,
+   "held": 6,
+   "raw_added": 1,
+   "held_added": 0
+  },
+  "butler_xix_plan/byzantine_hauran": {
+   "openings": 21,
+   "raw": 11,
+   "held": 21,
+   "raw_added": 3,
+   "held_added": 1
+  },
+  "butler_xix_plan/byzantine_hauran_front": {
+   "openings": 28,
+   "raw": 22,
+   "held": 28,
+   "raw_added": 2,
+   "held_added": 0
+  },
+  "butler_xix_plan/byzantine_hauran_house": {
+   "openings": 18,
+   "raw": 2,
+   "held": 18,
+   "raw_added": 2,
+   "held_added": 0
+  },
+  "demo_church/byzantine_hauran": {
+   "openings": 11,
+   "raw": 9,
+   "held": 11,
+   "raw_added": 0,
+   "held_added": 0
+  },
+  "demo_church/byzantine_hauran_front": {
+   "openings": 13,
+   "raw": 13,
+   "held": 13,
+   "raw_added": 0,
+   "held_added": 0
+  },
+  "demo_church/byzantine_hauran_house": {
+   "openings": 7,
+   "raw": 4,
+   "held": 7,
+   "raw_added": 0,
+   "held_added": 0
+  },
+  "demo_farm/byzantine_negev": {
+   "openings": 11,
+   "raw": 1,
+   "held": 11,
+   "raw_added": 0,
+   "held_added": 0
+  },
+  "demo_farm/byzantine_negev_house": {
+   "openings": 6,
+   "raw": 2,
+   "held": 5,
+   "raw_added": 1,
+   "held_added": 0
+  },
+  "demo_farm/early_islamic_negev": {
+   "openings": 12,
+   "raw": 2,
+   "held": 12,
+   "raw_added": 0,
+   "held_added": 0
+  },
+  "demo_farm/early_islamic_negev_house": {
+   "openings": 6,
+   "raw": 2,
+   "held": 6,
+   "raw_added": 1,
+   "held_added": 0
+  },
+  "demo_farm/early_roman_galilee": {
+   "openings": 12,
+   "raw": 2,
+   "held": 12,
+   "raw_added": 0,
+   "held_added": 0
+  },
+  "demo_farm/early_roman_galilee_house": {
+   "openings": 6,
+   "raw": 3,
+   "held": 6,
+   "raw_added": 1,
+   "held_added": 0
+  },
+  "demo_farm/mamluk_village": {
+   "openings": 11,
+   "raw": 1,
+   "held": 11,
+   "raw_added": 0,
+   "held_added": 0
+  },
+  "demo_farm/mamluk_village_house": {
+   "openings": 5,
+   "raw": 4,
+   "held": 5,
+   "raw_added": 1,
+   "held_added": 0
+  },
+  "site_20261228_153902/byzantine_negev": {
+   "openings": 3,
+   "raw": 3,
+   "held": 3,
+   "raw_added": 0,
+   "held_added": 0
+  },
+  "site_20261228_153902/early_islamic_negev": {
+   "openings": 4,
+   "raw": 4,
+   "held": 4,
+   "raw_added": 0,
+   "held_added": 0
+  },
+  "site_20261228_153902/early_roman_galilee": {
+   "openings": 5,
+   "raw": 5,
+   "held": 5,
+   "raw_added": 0,
+   "held_added": 0
+  },
+  "site_20261228_153902/mamluk_village": {
+   "openings": 6,
+   "raw": 4,
+   "held": 4,
+   "raw_added": 0,
+   "held_added": 0
+  },
+  "trial_many/byzantine_negev": {
+   "openings": 15,
+   "raw": 4,
+   "held": 14,
+   "raw_added": 2,
+   "held_added": 1
+  }
+ }
+}

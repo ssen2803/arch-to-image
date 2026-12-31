@@ -1,0 +1,225 @@
+{
+ "what": "42 development buildings, 126 digs. mean: average of the proposals; shown: the proposal that is most like the others; best: best of the proposals; found: share of hidden rooms found; rooms: closeness of the number of rooms; wide: wall width in metres",
+ "start": {
+  "facts": {
+   "plain": {
+    "mean": 0.685,
+    "shown": 0.685,
+    "best": 0.685,
+    "found": 0.475,
+    "rooms": 0.769,
+    "wide": 0.865
+   },
+   "from noise": {
+    "mean": 0.517,
+    "shown": 0.562,
+    "best": 0.614,
+    "found": 0.373,
+    "rooms": 0.755,
+    "wide": 0.567
+   },
+   "900": {
+    "mean": 0.636,
+    "shown": 0.65,
+    "best": 0.697,
+    "found": 0.524,
+    "rooms": 0.789,
+    "wide": 0.539
+   },
+   "800": {
+    "mean": 0.657,
+    "shown": 0.663,
+    "best": 0.707,
+    "found": 0.49,
+    "rooms": 0.792,
+    "wide": 0.535
+   },
+   "700": {
+    "mean": 0.661,
+    "shown": 0.668,
+    "best": 0.701,
+    "found": 0.486,
+    "rooms": 0.76,
+    "wide": 0.524
+   },
+   "600": {
+    "mean": 0.663,
+    "shown": 0.667,
+    "best": 0.696,
+    "found": 0.47,
+    "rooms": 0.737,
+    "wide": 0.513
+   },
+   "500": {
+    "mean": 0.665,
+    "shown": 0.667,
+    "best": 0.69,
+    "found": 0.44,
+    "rooms": 0.741,
+    "wide": 0.508
+   },
+   "400": {
+    "mean": 0.664,
+    "shown": 0.668,
+    "best": 0.687,
+    "found": 0.413,
+    "rooms": 0.731,
+    "wide": 0.509
+   },
+   "300": {
+    "mean": 0.661,
+    "shown": 0.661,
+    "best": 0.681,
+    "found": 0.395,
+    "rooms": 0.722,
+    "wide": 0.518
+   },
+   "200": {
+    "mean": 0.648,
+    "shown": 0.651,
+    "best": 0.665,
+    "found": 0.358,
+    "rooms": 0.693,
+    "wide": 0.541
+   },
+   "100": {
+    "mean": 0.64,
+    "shown": 0.638,
+    "best": 0.652,
+    "found": 0.351,
+    "rooms": 0.692,
+    "wide": 0.558
+   }
+  },
+  "bare": {
+   "plain": {
+    "mean": 0.629,
+    "shown": 0.629,
+    "best": 0.629,
+    "found": 0.416,
+    "rooms": 0.743,
+    "wide": 0.827
+   },
+   "from noise": {
+    "mean": 0.458,
+    "shown": 0.489,
+    "best": 0.567,
+    "found": 0.349,
+    "rooms": 0.681,
+    "wide": 0.57
+   },
+   "900": {
+    "mean": 0.567,
+    "shown": 0.58,
+    "best": 0.631,
+    "found": 0.401,
+    "rooms": 0.751,
+    "wide": 0.539
+   },
+   "800": {
+    "mean": 0.586,
+    "shown": 0.589,
+    "best": 0.634,
+    "found": 0.441,
+    "rooms": 0.756,
+    "wide": 0.525
+   },
+   "700": {
+    "mean": 0.595,
+    "shown": 0.596,
+    "best": 0.635,
+    "found": 0.438,
+    "rooms": 0.741,
+    "wide": 0.514
+   },
+   "600": {
+    "mean": 0.602,
+    "shown": 0.602,
+    "best": 0.635,
+    "found": 0.42,
+    "rooms": 0.735,
+    "wide": 0.504
+   },
+   "500": {
+    "mean": 0.607,
+    "shown": 0.607,
+    "best": 0.637,
+    "found": 0.392,
+    "rooms": 0.722,
+    "wide": 0.503
+   }
+  }
+ },
+ "control": {
+  "flat": {
+   "mean": 0.234,
+   "shown": 0.219,
+   "best": 0.321,
+   "found": 0.025,
+   "rooms": 0.629,
+   "wide": 0.587
+  },
+  "half": {
+   "mean": 0.268,
+   "shown": 0.273,
+   "best": 0.317,
+   "found": 0.222,
+   "rooms": 0.323,
+   "wide": 0.743
+  },
+  "own": {
+   "mean": 0.571,
+   "shown": 0.575,
+   "best": 0.619,
+   "found": 0.398,
+   "rooms": 0.79,
+   "wide": 0.535
+  },
+  "other": {
+   "mean": 0.323,
+   "shown": 0.321,
+   "best": 0.369,
+   "found": 0.246,
+   "rooms": 0.691,
+   "wide": 0.523
+  }
+ },
+ "pick": {
+  "4": {
+   "first": 0.654,
+   "alike": 0.663,
+   "near": 0.666,
+   "likely": 0.668,
+   "misfit": 0.665,
+   "app": 0.661,
+   "near_misfit": 0.667,
+   "near_alike": 0.662,
+   "all3": 0.665,
+   "best": 0.707
+  },
+  "8": {
+   "first": 0.654,
+   "alike": 0.665,
+   "near": 0.67,
+   "likely": 0.663,
+   "misfit": 0.666,
+   "app": 0.668,
+   "near_misfit": 0.668,
+   "near_alike": 0.667,
+   "all3": 0.666,
+   "best": 0.72
+  },
+  "16": {
+   "first": 0.654,
+   "alike": 0.673,
+   "near": 0.671,
+   "likely": 0.66,
+   "misfit": 0.665,
+   "app": 0.675,
+   "near_misfit": 0.672,
+   "near_alike": 0.676,
+   "all3": 0.671,
+   "best": 0.732
+  }
+ }
+}

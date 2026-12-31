@@ -35,3 +35,15 @@ slides/src/build/
 
 # פיילוט 06: משקולות ויומן אימון, נוצרים מחדש ב-train_prior.py
 06_layout_prior/runs/
+
+# הנוסח האישי להצגה: כולל שמות שלא מתפרסמים
+05_presentation/private/
+
+# דאטה פתוח שהורד (טימגאד, פומפיי): נשמר מקומית, המקור והרישיון ב-05_presentation/period_data_plan.md
+data/external/
+
+# פלט הבדיקה של count_facts
+02_layout_pipeline/tests/count_facts/out/
+
+# שלב 08: סצנות וציורים שנגזרים מהתוכנית של Röhl (זכויות יוצרים). מקומי עד שהזכויות יובהרו
+08_reconstruction/out/

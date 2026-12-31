@@ -17,7 +17,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from layout_core import (  # noqa: E402
-    DEFAULT_TOL_M, check_spans, errors_only, find_report_text, load_layout, validate,
+    DEFAULT_TOL_M,
+    check_spans,
+    errors_only,
+    find_report_text,
+    load_layout,
+    validate,
 )
 
 

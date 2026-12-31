@@ -1,0 +1,44 @@
+[
+ {
+  "criterion": "U1 random invented walls, end minus long-run end (val)",
+  "value": -0.1103,
+  "threshold": "<= -0.03",
+  "pass": true
+ },
+ {
+  "criterion": "U2 courtyard wall IoU window, end minus ref (val)",
+  "value": -0.0028,
+  "threshold": ">= -0.01",
+  "pass": true
+ },
+ {
+  "criterion": "U2 courtyard wall IoU dropout, end minus ref (val)",
+  "value": -0.0148,
+  "threshold": ">= -0.02",
+  "pass": true
+ },
+ {
+  "criterion": "U3 random wall IoU window, end minus ref (val)",
+  "value": 0.0687,
+  "threshold": ">= -0.02",
+  "pass": true
+ },
+ {
+  "criterion": "U4 all-agree true-wall rate, end minus ref (val)",
+  "value": 0.0013,
+  "threshold": ">= -0.02",
+  "pass": true
+ },
+ {
+  "criterion": "A random invented walls, control end minus run end (val)",
+  "value": 0.0927,
+  "threshold": ">= 0.02",
+  "pass": true
+ },
+ {
+  "criterion": "VERDICT diverse 'unknown' training works: U1-U4 and A",
+  "value": null,
+  "threshold": null,
+  "pass": true
+ }
+]

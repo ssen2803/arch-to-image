@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # גרסה 6: הרצות ההערכה (results/v6_criteria.md). שימוש: run_evals.sh <name> <spec> [w_keep]
 # כותב results/v6_runs/<name>_{200000,240000}.json, ובלי w_keep גם רגרסיה (read08 ברמות 0 ו-1).
-cd "/c/Users/Sean/arch to imge"
+cd "$(git rev-parse --show-toplevel)"
 PY=".venv/Scripts/python.exe -X utf8"
 OUT=07_plan_measure/results/v6_runs
 name=$1; spec=$2; wk=$3
