@@ -845,28 +845,6 @@ def NOTESFIG():
     )
 
 
-def NOTSURE():
-    """The limit that goes with the percentages: what they were worth on real excavation plans."""
-    if not _FIELD or _FIELD["gap"] <= 0.1:
-        return ""
-    way = "too high" if _FIELD["promised"] > _FIELD["there"] else "too low"
-    return f"<li>that its percentages hold on a real dig: there they were {100 * _FIELD['gap']:.0f} points {way}</li>"
-
-
-def NOTREAL():
-    """The limit that goes with the claims: real excavation plans."""
-    if _get(_TUNE, "pass/F-2"):
-        return (
-            "<li>that every completion of a real excavation is right: the gain over a simple rule there is small</li>"
-        )
-    if _get(_TWO, "pass/A-2"):  # what the app shows, not only the plain network inside it
-        return "<li>that it beats a simple rule on a real excavation when the excavated ground is not outlined: there it did not</li>"
-    q, f = _get(_WORN, "all/R-2"), _get(_WORN, "all/f1")
-    if not q or q["lo"] > 0:
-        return ""
-    return f"<li>that it beats a simple rule on real excavations: as the app works it scored {f['app']:.2f} against {f['extend']:.2f}, on {_WORN['all']['plans']} plans</li>"
-
-
 def NOTESREAL(more=False):
     """The notes about real excavations. more: the story of the trainings, which may be left out."""
     q = _get(_WORN, "all/R-1")
@@ -940,43 +918,50 @@ def NOTESREAL(more=False):
     return t
 
 
-def claims():
-    """What the last slide claims, one text each."""
-    o = ["the networks cannot move a wall that was found"]
-    bare = own() or _SUREBARE
-    o.append(
-        f"the app says how sure it is of a proposed wall: on {_SURE['buildings']} test buildings it was off by {100 * _SURE['gap']:.0f} points with facts from the whole building"
-        + (f", and by {100 * bare['gap']:.0f} without" if bare else "")
-        if _SURE and _SURE["pass"]["S-1"]
-        else "…"
-    )
-    beat = [n for k, n in _VS.items() if k in ("V-2", "V-3", "V-4") and _v(k) and _v(k)["ok"]]
-    o.append(
-        (
-            "on hidden walls of published buildings my models beat "
-            + (", ".join(beat[:-1]) + " and " + beat[-1] if len(beat) > 1 else beat[0])
-            if beat
-            else "on hidden walls they do not beat the simple methods"
-        )
-        if _D
-        else "…"
-    )
+def answers():
+    """The last slide: the three parts of the research question, each with its answer from the result files."""
     kept, raw = (f"{100 * opened()['share'][k]:.0f}%" for k in ("held", "raw"))
-    o.append(
-        "the painting keeps the building that the plan gives"
-        if not _get(_OPEN, "stays")
-        else f"doors and windows are written back into the painting: {kept} of {opened()['openings']} stay, {raw} without it"
-        + (f". But {_few()}" if few() else "")
+    bare, f = own() or _SUREBARE, _get(_WORN, "all/f1")
+    assert _v("V-2")["ok"] and _together() and f["app"] < f["extend"] and _SURE["pass"]["S-1"], "the answers changed"
+    right = (
+        f"Partly. On published buildings it scores {V3('means/joint/pick')} when a plain network guesses first, and a simple rule {V3('means/extend/pick')}. "
+        f"On {_WORN['all']['plans']} real plans it did not beat the rule: {f['app']:.2f} against {f['extend']:.2f}, as the app works."
     )
-    return o
+    sure = (
+        f"On published buildings, yes: off by {100 * _SURE['gap']:.0f} points with facts from the whole building"
+        + (f", by {100 * bare['gap']:.0f} without. " if bare else ". ")
+        + (
+            f"On real plans it was {100 * _FIELD['gap']:.0f} points too {'high' if _FIELD['promised'] > _FIELD['there'] else 'low'}, and the app says so."
+            if _FIELD["gap"] > 0.1
+            else f"On real plans it was off by {100 * _FIELD['gap']:.0f}."
+        )
+    )
+    same = (
+        "Yes. The networks cannot move a wall that was found. Doors and windows are written back into the painting: "
+        f"{kept} of {opened()['openings']} stay, {raw} without that."
+        + (f" {_few()[0].upper()}{_few()[1:]}." if few() else "")
+    )
+    return ("Is it right?", right), ("Does it say how sure it is?", sure), ("Does what was found stay?", same)
 
 
-def CLAIMS():
-    return "".join(f"<li>{x}</li>" for x in claims())
+def ANSWERS():
+    return "".join(f"<li><b>{q}</b> {a}</li>" for q, a in answers())
 
 
-def NCLAIMS():
-    return {3: "three", 4: "four", 5: "five"}[len(claims())]
+def NOTESEND():
+    """The same three answers, spoken."""
+    f, bare = _get(_WORN, "all/f1"), own() or _SUREBARE
+    return (
+        f"My research question had three parts. Is the completion right? Partly. On published buildings it scores {V3('means/joint/pick')}, when the plain network guesses first and diffusion draws from that guess, "
+        f"and a simple rule gets {V3('means/extend/pick')}. On real excavations it did not beat the rule: as the app works it scored {f['app']:.2f} on {_WORN['all']['plans']} plans, and the rule {f['extend']:.2f}. So the app shows the answer of the rule too. "
+        f"Does it say how sure it is? On published buildings, yes: the number was off by {100 * _SURE['gap']:.0f} points, and without facts by {100 * bare['gap']:.0f}. "
+        + (
+            f"On real excavations it was {100 * _FIELD['gap']:.0f} points too {'high' if _FIELD['promised'] > _FIELD['there'] else 'low'}, and the app writes that next to it. "
+            if _FIELD["gap"] > 0.1
+            else f"On real excavations it was off by {100 * _FIELD['gap']:.0f} points. "
+        )
+        + "Does what was found stay? Yes. The networks cannot move a wall that was found, and the doors and windows are written back into the painting."
+    )
 
 
 def SHEETS():

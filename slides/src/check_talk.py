@@ -125,8 +125,19 @@ def said():
     )
     yield "על כל {} התוכניות ההפרש ברור", P._TUNE["plans"]
     yield "הציון על מבני הפיתוח עלה מ-{:.2f} ל-{:.2f}", get(PICK, "hull/first/all"), get(PICK, "both/first/all")
-    yield "היישום קיבל {:.2f} והכלל {:.2f}", worn["app"], worn["extend"]
-    yield "האחוזים שהוא כותב היו שם גבוהים מדי, ב-{:.0f} נקודות", 100 * P._FIELD["gap"]
+    yield (
+        "על מבנים שפורסמו הציון הוא {}, כשהרשת הרגילה מנחשת קודם, וכלל פשוט מקבל {}",
+        P.V3("means/joint/pick"),
+        P.V3("means/extend/pick"),
+    )
+    yield (
+        "על {} תוכניות של חפירות אמיתיות היישום לא ניצח את הכלל: {:.2f} מול {:.2f}",
+        P._WORN["all"]["plans"],
+        worn["app"],
+        worn["extend"],
+    )
+    yield "על מבנים שפורסמו האחוז סטה ב-{:.0f} נקודות", 100 * S["gap"]
+    yield "בחפירות אמיתיות הוא היה גבוה מדי ב-{:.0f} נקודות", 100 * P._FIELD["gap"]
     yield "הוא מגיע ל-{:.2f}, כמו הכלל", two["tuned pair outline"]
     yield "מרעש: {:.2f}.", get(WHY, "start/facts/from noise/shown")
     yield "מהניחוש של הרשת הרגילה: {:.2f}", get(WHY, "start/facts/800/shown")
@@ -141,7 +152,6 @@ def said():
     yield "שתי הרשתות יחד קיבלו {:.2f} והכלל הפשוט {:.2f}", get(APP, "means/app/pick"), get(APP, "means/extend/pick")
     yield "שהיישום אמר עליהם {:.0f}%, {:.0f}% היו שם", *(100 * v for v in G[-1])
     yield "על זה מדברים בשקף {:.0f}", P.NO("fail")
-    yield "אני טוען {} דברים", {3: "שלושה", 4: "ארבעה", 5: "חמישה"}[len(P.claims())]
     yield "המקרה החלש בשקף {:.0f}", P.NO("fail")
     yield "שקף {:.0f} הוא תמונה בלבד", P.NO("front")
     yield "מאלה שבשקף {:.0f}", P.NO("methods")
@@ -166,7 +176,7 @@ def said():
         "על סצנה אחת, {}, כמה הקווים של המבנה ברורים בציור",
         {4: "מארבעה כיוונים", 6: "משישה כיוונים"}[len(q["views"])],
     )
-    yield "ועליהם מדברים בשקף {:.0f}", P.NO("fail")
+    yield "על חלונות קטנים מדברים בשקף {:.0f}", P.NO("fail")
     if P._FIG2:
         yield "הוא מצא את האנשים ב-{:.0f}% מהתקריבים, ואת הכבשים והעיזים רק ב-{:.0f}%", *P._seen(P._FIG2)
     if w := P.opened():
