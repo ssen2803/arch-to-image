@@ -439,13 +439,28 @@ def rooms(q):
 
 def apart(q):
     """ההבדלים בין הדו"ח לתוכנית (loci.apart), ומה כתוב עליהם ביישום ובדו"ח השמור. מספר שעל התוכנית בלי אות ושהדו"ח
-    לא מזכיר הוא לפעמים גובה או נקודת ציון, ולכן הוא נספר לבד ולא מסומן."""
+    לא מזכיר הוא לפעמים גובה או נקודת ציון, ולכן הוא נספר לבד ולא מסומן. beside: מה אומר near של loci.apart.
+    slipsay: כמה אפשר לסמוך על slips."""
+    import loci
+
     P = [p for p in q["plan"] if not p["name"].isdigit()]
-    bare = len(q["plan"]) - len(P)
+    bare, f, s = len(q["plan"]) - len(P), loci.follows(), loci.planted() if q["slips"] else {}
+    slipsay = beside = ""
+    if s:
+        slipsay = (
+            'מספרים קרובים הם לפעמים שני מקומות שונים, ולכן זה רק רמז לבדיקה. במבחן נשתלו טעויות בדו"חות של '
+            f"{s['plans']} תוכניות מלאכותיות: ב-{100 * s['found']['share']:.0f}% מהן המספר הנכון היה בשורה כזאת, ובכל תוכנית "
+            f"היו בממוצע גם {s['extra']['mean']:.1f} שורות מיותרות."
+        )
+    if f and any(r["near"] for r in q["report"]):
+        beside = (
+            "ליד המספר כתוב מי מוזכר איתו באותו משפט ונמצא על התוכנית. כדאי לחפש אותו לידם: "
+            f"ב-{f['plans']} תוכניות אמיתיות, המרחק בין שני מספרים של אותו משפט היה בממוצע {f['ratio']:.2f} מהמרחק בין מספרים אחרים."
+        )
     n = lambda k: "מספר אחד" if k == 1 else f"{k} מספרים"
     if not q["both"] + len(q["plan"]):
         say = f'בדו"ח מוזכרים {n(len(q["report"]))}, אבל על התוכנית לא נקרא אף מספר. לכן אי אפשר להשוות ביניהם.'
-        return dict(q, say=say if q["report"] else "", plan=P)
+        return dict(q, say=say if q["report"] else "", plan=P, beside=beside, slipsay=slipsay)
     say = f'בדו"ח וגם על התוכנית: {n(q["both"])}. רק בדו"ח: {n(len(q["report"]))}. רק על התוכנית: {n(len(P))}. '
     say += (
         'הבדל הוא לא תמיד טעות. מקום שכתוב רק בדו"ח יכול להיות בשטח חפירה אחר או בתוכנית אחרת, ומספר שהמערכת קראה לא '
@@ -453,7 +468,7 @@ def apart(q):
     )
     if bare:
         say += f' על התוכנית יש עוד {n(bare)} בלי אות, שהדו"ח לא מזכיר. אולי אלה גבהים, ולא מקומות.'
-    return dict(q, say=say, plan=P)
+    return dict(q, say=say, plan=P, beside=beside, slipsay=slipsay)
 
 
 def built(name, plan, c=None):

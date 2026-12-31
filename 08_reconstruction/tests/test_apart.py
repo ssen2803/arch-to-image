@@ -10,7 +10,7 @@ import apart_test as at, loci
 
 on = lambda *N: [dict(kind=n[0] if n[0] in "LW" else "", num=n.lstrip("LW"), x=0.1 * i, y=0.5) for i, n in enumerate(N)]
 names = lambda q: [v["name"] for v in q]
-pairs = lambda q: [(p["report"], p["plan"]) for p in q["pairs"]]
+pairs = lambda q: sorted(at.pairs(q))
 
 
 @pytest.mark.parametrize(
@@ -36,8 +36,8 @@ def test_numbers_that_only_one_of_them_mentions():
     q = loci.apart(L, ["L244 was a room. Locus 12 was a pit. W5 was thick.", "In L300 an oven stood. L300 was paved."])
     assert q["both"] == 2 and names(q["report"]) == ["L300", "W5"] and names(q["plan"]) == ["77", "L871", "W39"]
     assert [s["src"] for s in q["report"][0]["says"]] == [2, 2] and len(q["plan"][2]["at"]) == 2
-    assert q["pairs"] == [] and at.strange(q) is None  # ארבעה מספרים בדו"ח לא מספיקים כדי לדעת
-    assert loci.apart([], []) == dict(both=0, report=[], plan=[], pairs=[])
+    assert q["slips"] == [] and at.strange(q) is None  # ארבעה מספרים בדו"ח לא מספיקים כדי לדעת
+    assert loci.apart([], []) == dict(both=0, report=[], plan=[], slips=[])
 
 
 def test_a_number_without_a_letter_may_be_a_locus_or_a_wall():
@@ -46,7 +46,7 @@ def test_a_number_without_a_letter_may_be_a_locus_or_a_wall():
     assert q["report"] == q["plan"] == [] and q["both"] == 1
 
 
-def test_a_slip_is_shown_as_a_pair():
+def test_the_rule_of_the_first_round():
     q = loci.apart(on("L244", "L105", "W39"), ["L224 was a room. L105 was paved. W93 was thick."])
     assert pairs(q) == [("L224", "L244"), ("W93", "W39")] and q["both"] == 1
     assert pairs(loci.apart(on("244"), ["L224 was a room."])) == [("L224", "244")]  # על התוכנית אין אות
@@ -77,7 +77,8 @@ def test_planted_slips_are_counted():
         assert len(bad) == 4 and set(bad) <= set(N) and not set(bad) & s and set(bad.values()) <= s
         assert len(s & set(N)) >= 10 and len(s - set(N) - set(bad.values())) in (3, 4)
         assert all(loci.slip(n[1:], b[1:]) and n[0] == b[0] and b[1] != "0" for n, b in bad.items())
-    q = dict(pairs=[dict(report="L224", plan="L244"), dict(report="W93", plan="39"), dict(report="L7", plan="L8")])
+    one = lambda *N: [dict(name=n) for n in N]
+    q = dict(report=one("L224", "W93", "L7"), plan=one("L244", "39", "L8"))
     assert at.judge(q, {"L244": "L224", "W39": "W93", "L500": "L501"}) == dict(slips=3, found=2, extra=1)
     s = at.summary([dict(found=3, slips=4, extra=1), dict(found=2, slips=4, extra=4)])
     assert s["found"]["share"] == 0.625 and s["extra"]["mean"] == 2.5 and s["criteria"] == {"X-1": False, "X-2": False}
@@ -121,7 +122,8 @@ def test_second_round_shows_every_candidate_in_one_line():
     L = on("L101", "L102", "L109", "W39", "39", "L590")
     q = loci.apart(L, ["L103 was a pit. W93 was thick. L591 was paved. L777 was a room. L590 was dug."])
     assert at.hints(q) == {"L103": ["L101", "L102", "L109"], "W93": ["39", "W39"]}  # 590 כתוב בשניהם
-    assert at.hints(q, most=2) == {"W93": ["39", "W39"]}
+    R, P = [("L", "103"), ("W", "93")], [("", "39"), ("L", "101"), ("L", "102"), ("L", "109"), ("W", "39")]
+    assert loci.slips(R, P, most=2) == [dict(report="W93", plan=["39", "W39"])]
     assert at.hints(loci.apart([], [])) == {}
     H = {"L103": ["L101", "L102"], "W93": ["39"], "L8": ["L7"]}
     assert at.judge_hints(H, {"L102": "L103", "W39": "W93", "L5": "L6"}) == dict(slips=3, found=2, extra=1)
@@ -135,6 +137,63 @@ def test_second_round_counts_the_lines_of_real_reports():
     assert s["criteria"] == {"X-5": True} and s["with_enough_numbers"] == dict(plans=0, per_plan=None)
     C = [dict(found=3, slips=4, extra=1)]
     assert at.summary(C, names=("X-6", "X-7"))["criteria"] == {"X-6": True, "X-7": True}
+
+
+def test_every_slip_in_the_numbering_of_a_real_excavation_is_counted():
+    V = at.every("244")
+    assert len(V) == 27 and {"424", "144", "240"} <= set(V) and "244" not in V and "044" not in V
+    assert all(loci.slip(v, "244") for v in V) and at.every("7") == list("12345689")
+    find = lambda L, t: at.numbering([("a", L)], dict(a=t))
+    s = find(on("L244", "W39"), "L244 was a room. W39 was thick.")
+    assert (s["plans"], s["numbers"], s["slips"], s["found"]) == (1, 2, 27 + 18, 1.0)
+    # מספור רציף: L101 שנכתב L102 הוא מספר שקיים, ואי אפשר לראות את הטעות
+    N = [f"L{i}" for i in range(101, 110)]
+    s = find(on(*N), " ".join(f"{n} was a room." for n in N))
+    assert s["numbers"] == 9 and s["many"] == 0 and s["found"] + s["taken"] == pytest.approx(1, abs=1e-3)
+    s = find(on("L101", *N[1:]), "L101 was a room.")  # שאר המספרים רק על התוכנית
+    # 102 עד 109 תפוסים, 100 דומה לכולם, ול-201 עד 901, ל-111 עד 191 ול-110 אין יותר משלושה מועמדים
+    assert (s["taken"], s["many"], s["found"]) == (round(8 / 27, 4), round(1 / 27, 4), round(18 / 27, 4))
+    s = find(on("L101", "L111", "L121", "L131"), "L101 was a room.")
+    assert (s["taken"], s["many"], s["found"]) == (round(3 / 27, 4), round(6 / 27, 4), round(18 / 27, 4))
+    # מספר שלא ידוע אם הוא לוקוס או קיר לא נספר, ותוכנית בלי מספר משותף לא נכנסת לממוצע
+    assert find(on("39"), "L39 was a pit. W39 was thick.") == dict(plans=0, numbers=0, slips=0, by_plan=[])
+
+
+def test_who_is_mentioned_with_a_number_that_the_plan_does_not_have(monkeypatch):
+    import export, labels
+
+    L = on("L244", "W39", "L871", "7")
+    t = "Wall W39 closed L300 and L244. L300 was paved. L300 cut L244 and L7. W7 was thick. L5 was a pit near L6."
+    q = loci.apart(L, [t])
+    near = {r["name"]: r["near"] for r in q["report"]}
+    assert near == {"L300": ["L244", "W39"], "L5": [], "L6": []}  # 7: לוקוס או קיר, ולכן לא ידוע איפה הוא
+    monkeypatch.setattr(loci, "follows", lambda: dict(plans=5, ratio=0.616))
+    a = labels.apart(q)
+    assert "ב-5 תוכניות" in a["beside"] and "0.62" in a["beside"]
+    h = export.apart(a)
+    assert ">L5, L6, L300 (L244, W39)<" in h and h.count("בסוגריים") == 1
+    monkeypatch.setattr(loci, "follows", dict)  # בלי מדידה שעברה אין על מה להישען
+    assert labels.apart(q)["beside"] == ""
+
+
+def test_what_was_measured_about_one_sentence_is_the_saved_result():
+    f = loci.follows()
+    assert f["plans"] == 5 and f["ratio"] <= 0.8 and f["ratio_chance"] <= 0.05
+
+
+def test_how_far_a_hint_can_be_trusted_is_written_beside_it(monkeypatch):
+    import export, labels
+
+    saved = loci.planted()
+    assert saved["plans"] == 24 and saved["found"]["share"] >= 0.65 and saved["extra"]["mean"] <= 2
+    monkeypatch.setattr(loci, "planted", lambda: dict(plans=24, found=dict(share=0.81), extra=dict(mean=1.44)))
+    a = labels.apart(loci.apart(on("L101", "L102", "W39"), ["L103 was a pit. W7 was thick."]))
+    assert a["slips"] == [dict(report="L103", plan=["L101", "L102"])]
+    assert all(t in a["slipsay"] for t in ("24 תוכניות מלאכותיות", "81%", "1.4 שורות מיותרות"))
+    h = export.apart(a)
+    assert '<b>L103</b> בדו"ח, <b>L101</b> או <b>L102</b> על התוכנית' in h and h.count("רק רמז לבדיקה") == 1
+    a = labels.apart(loci.apart(on("L101"), ["L777 was a pit."]))  # אין רמז, ולכן גם אין מה להסביר
+    assert a["slips"] == [] and a["slipsay"] == "" and "רמז" not in export.apart(a)
 
 
 def test_what_the_app_says_about_the_differences():
@@ -155,6 +214,7 @@ def test_what_the_app_says_about_the_differences():
     h = export.apart(q)
     assert "<b>L327</b>" in h and "<b>L372</b>" in h and "A pit was &lt;b&gt;dug&lt;/b&gt; in L327." in h
     assert ">L327, W45<" in h and ">L372, W39<" in h and "311" not in h
+    assert q["beside"] == "" and "בסוגריים" not in h
     # אין מספרים על התוכנית: אין מה להשוות. אין מספרים בכלל: לא כתוב כלום
     assert "אי אפשר להשוות" in say([], "L1 was a pit.")["say"] and say([], "A pit was found.")["say"] == ""
     assert "בלי אות" not in say(on("L5"), "L5 was a pit.")["say"]

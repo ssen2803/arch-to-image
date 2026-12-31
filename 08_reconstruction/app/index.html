@@ -856,10 +856,10 @@ function spots(s) {
     );
     return r;
   };
-  const pick = k => {
-    for (const b of d.querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.k === k);
-    for (const r of B.children) r.classList.toggle('on', r.dataset.k === k);
-    if (VIEW && VIEW.place) VIEW.place(k);
+  const pick = (...K) => {
+    for (const b of d.querySelectorAll('button')) b.setAttribute('aria-pressed', K.includes(b.dataset.k));
+    for (const r of B.children) r.classList.toggle('on', K.includes(r.dataset.k));
+    if (VIEW && VIEW.place) VIEW.place(K[0]);
   };
 
   m.src = '/img/' + s.name + '/' + p.image.file + '?' + p.image.t;
@@ -901,18 +901,39 @@ function spots(s) {
   $('apart').hidden = !q.say;
   $('apartsay').textContent = q.say || '';
   $('slips').replaceChildren(
-    ...(q.pairs || []).map(v => {
-      const b = E('button', v.plan, 'alt'), h = E('p');
-      b.onclick = () => pick(v.plan);
-      h.append('אולי אותו מספר, עם טעות בספרה: ', E('b', v.report), ' בדו"ח, ', b, ' על התוכנית.');
+    ...(q.slips || []).map(v => {
+      const h = E('p');
+      const near = v.plan.flatMap((n, i) => {
+        const b = E('button', n, 'alt');
+        b.setAttribute('aria-label', 'הצגת ' + n + ' על התוכנית');
+        b.onclick = () => {
+          pick(n);
+          d.scrollIntoView({ block: 'nearest' });
+        };
+        return i ? [' או ', b] : [b];
+      });
+      h.append('אולי אותו מספר, עם טעות בספרה: ', E('b', v.report), ' בדו"ח, ', ...near, ' על התוכנית.');
       return told(R.find(r => r.name === v.report), h);
-    })
+    }),
+    ...(q.slipsay ? [E('p', q.slipsay, 'mut')] : [])
   );
   only.hidden = !R.length;
   only.open = false;
   only.replaceChildren(
     E('summary', 'מה כתוב על המספרים שנמצאים רק בדו"ח (' + R.length + ')'),
-    ...R.map(l => told(l, E('b', l.name)))
+    ...(q.beside ? [E('p', q.beside, 'mut')] : []),
+    ...R.map(l => {
+      const h = E('p'), b = E('button', (l.near || []).join(', '), 'alt');
+      h.append(E('b', l.name));
+      if (!b.textContent) return told(l, h);
+      b.setAttribute('aria-label', 'הצגת ' + b.textContent + ' על התוכנית');
+      b.onclick = () => {
+        pick(...l.near);
+        d.scrollIntoView({ block: 'nearest' });
+      };
+      h.append(' מוזכר באותו משפט עם ', b);
+      return told(l, h);
+    })
   );
 }
 

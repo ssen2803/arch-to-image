@@ -1,0 +1,316 @@
+{
+ "what": "טעויות בספרה שנשתלו בדו\"חות של תוכניות מלאכותיות",
+ "plans": 24,
+ "first_seed": 9400,
+ "found": {
+  "share": 0.7708,
+  "range": [
+   0.6979,
+   0.8339
+  ],
+  "of": 96
+ },
+ "extra": {
+  "mean": 1.25,
+  "range": [
+   0.9583,
+   1.5417
+  ],
+  "most": 3
+ },
+ "criteria": {
+  "X-6": true,
+  "X-7": true
+ },
+ "seconds": 1164,
+ "cases": [
+  {
+   "style": "outline",
+   "labels": 26,
+   "read": 27,
+   "both": 10,
+   "report_only": 9,
+   "plan_only": 17,
+   "slips": 4,
+   "found": 4,
+   "extra": 1,
+   "first": 4
+  },
+  {
+   "style": "gray",
+   "labels": 35,
+   "read": 35,
+   "both": 17,
+   "report_only": 8,
+   "plan_only": 18,
+   "slips": 4,
+   "found": 3,
+   "extra": 1,
+   "first": 3
+  },
+  {
+   "style": "solid",
+   "labels": 34,
+   "read": 31,
+   "both": 14,
+   "report_only": 9,
+   "plan_only": 17,
+   "slips": 4,
+   "found": 4,
+   "extra": 2,
+   "first": 2
+  },
+  {
+   "style": "double_line",
+   "labels": 29,
+   "read": 31,
+   "both": 11,
+   "report_only": 9,
+   "plan_only": 20,
+   "slips": 4,
+   "found": 4,
+   "extra": 1,
+   "first": 4
+  },
+  {
+   "style": "light_gray",
+   "labels": 35,
+   "read": 29,
+   "both": 12,
+   "report_only": 12,
+   "plan_only": 17,
+   "slips": 4,
+   "found": 3,
+   "extra": 2,
+   "first": 2
+  },
+  {
+   "style": "loose_stones",
+   "labels": 30,
+   "read": 30,
+   "both": 13,
+   "report_only": 7,
+   "plan_only": 17,
+   "slips": 4,
+   "found": 4,
+   "extra": 1,
+   "first": 3
+  },
+  {
+   "style": "open_stones",
+   "labels": 39,
+   "read": 45,
+   "both": 17,
+   "report_only": 10,
+   "plan_only": 26,
+   "slips": 4,
+   "found": 4,
+   "extra": 3,
+   "first": 4
+  },
+  {
+   "style": "two_face",
+   "labels": 38,
+   "read": 46,
+   "both": 18,
+   "report_only": 11,
+   "plan_only": 19,
+   "slips": 4,
+   "found": 4,
+   "extra": 1,
+   "first": 4
+  },
+  {
+   "style": "outline",
+   "labels": 18,
+   "read": 22,
+   "both": 5,
+   "report_only": 9,
+   "plan_only": 16,
+   "slips": 4,
+   "found": 4,
+   "extra": 1,
+   "first": 3
+  },
+  {
+   "style": "gray",
+   "labels": 29,
+   "read": 28,
+   "both": 10,
+   "report_only": 11,
+   "plan_only": 17,
+   "slips": 4,
+   "found": 4,
+   "extra": 0,
+   "first": 4
+  },
+  {
+   "style": "solid",
+   "labels": 26,
+   "read": 25,
+   "both": 10,
+   "report_only": 9,
+   "plan_only": 14,
+   "slips": 4,
+   "found": 3,
+   "extra": 1,
+   "first": 3
+  },
+  {
+   "style": "double_line",
+   "labels": 26,
+   "read": 21,
+   "both": 10,
+   "report_only": 10,
+   "plan_only": 11,
+   "slips": 4,
+   "found": 2,
+   "extra": 0,
+   "first": 2
+  },
+  {
+   "style": "light_gray",
+   "labels": 32,
+   "read": 33,
+   "both": 14,
+   "report_only": 10,
+   "plan_only": 17,
+   "slips": 4,
+   "found": 2,
+   "extra": 3,
+   "first": 1
+  },
+  {
+   "style": "loose_stones",
+   "labels": 24,
+   "read": 22,
+   "both": 6,
+   "report_only": 11,
+   "plan_only": 15,
+   "slips": 4,
+   "found": 2,
+   "extra": 2,
+   "first": 1
+  },
+  {
+   "style": "open_stones",
+   "labels": 30,
+   "read": 41,
+   "both": 13,
+   "report_only": 7,
+   "plan_only": 25,
+   "slips": 4,
+   "found": 3,
+   "extra": 0,
+   "first": 0
+  },
+  {
+   "style": "two_face",
+   "labels": 26,
+   "read": 31,
+   "both": 11,
+   "report_only": 7,
+   "plan_only": 18,
+   "slips": 4,
+   "found": 2,
+   "extra": 1,
+   "first": 1
+  },
+  {
+   "style": "outline",
+   "labels": 23,
+   "read": 26,
+   "both": 10,
+   "report_only": 6,
+   "plan_only": 16,
+   "slips": 4,
+   "found": 3,
+   "extra": 1,
+   "first": 3
+  },
+  {
+   "style": "gray",
+   "labels": 12,
+   "read": 10,
+   "both": 1,
+   "report_only": 8,
+   "plan_only": 9,
+   "slips": 4,
+   "found": 2,
+   "extra": 0,
+   "first": 1
+  },
+  {
+   "style": "solid",
+   "labels": 26,
+   "read": 12,
+   "both": 3,
+   "report_only": 15,
+   "plan_only": 9,
+   "slips": 4,
+   "found": 2,
+   "extra": 1,
+   "first": 2
+  },
+  {
+   "style": "double_line",
+   "labels": 27,
+   "read": 24,
+   "both": 11,
+   "report_only": 8,
+   "plan_only": 13,
+   "slips": 4,
+   "found": 2,
+   "extra": 2,
+   "first": 1
+  },
+  {
+   "style": "light_gray",
+   "labels": 33,
+   "read": 28,
+   "both": 10,
+   "report_only": 15,
+   "plan_only": 17,
+   "slips": 4,
+   "found": 3,
+   "extra": 3,
+   "first": 2
+  },
+  {
+   "style": "loose_stones",
+   "labels": 27,
+   "read": 28,
+   "both": 11,
+   "report_only": 9,
+   "plan_only": 16,
+   "slips": 4,
+   "found": 4,
+   "extra": 0,
+   "first": 2
+  },
+  {
+   "style": "open_stones",
+   "labels": 29,
+   "read": 32,
+   "both": 11,
+   "report_only": 8,
+   "plan_only": 21,
+   "slips": 4,
+   "found": 3,
+   "extra": 2,
+   "first": 3
+  },
+  {
+   "style": "two_face",
+   "labels": 30,
+   "read": 29,
+   "both": 14,
+   "report_only": 8,
+   "plan_only": 14,
+   "slips": 4,
+   "found": 3,
+   "extra": 1,
+   "first": 3
+  }
+ ]
+}

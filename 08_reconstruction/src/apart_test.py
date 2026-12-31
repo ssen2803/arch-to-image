@@ -1,14 +1,17 @@
 """מה לא מסכים בין הדו"ח לתוכנית. הקריטריונים: results/loci/criteria_apart.md, והסבב השני: criteria_apart_2.md.
 
-חלק 1: כמה טעויות בספרה, שנשתלו בדו"חות של תוכניות מלאכותיות, היישום מוצא (loci.apart), וכמה זוגות הוא מראה סתם.
+חלק 1: כמה טעויות בספרה, שנשתלו בדו"חות של תוכניות מלאכותיות, נמצאות, וכמה זוגות מוצגים סתם. הכלל הראשון
+    (pairs) נכשל ולא נמצא עוד ביישום.
 חלק 2: האם רואים שתוכנית שייכת לחפירה אחרת. הדו"חות המאושרים, ונשמרות רק ספירות.
 ספירה: האם יש בדו"חות מספיק מידות כדי להשוות גם אותן.
     python src/apart_test.py --go      דורש את מודל השפה המקומי
     python src/apart_test.py --real
     python src/apart_test.py --sizes
-סבב שני, כל המועמדים לטעות בשורה אחת (hints):
+סבב שני, כל המועמדים לטעות בשורה אחת (loci.slips). הוא עבר, ולכן הוא הכלל של היישום:
     python src/apart_test.py --real2
     python src/apart_test.py --go2     רק אם X-5 עבר. דורש את מודל השפה המקומי
+אותו כלל על המספור של חפירות אמיתיות (criteria_slips_real.md):
+    python src/apart_test.py --slips
 """
 
 import argparse, json, os, random, re, time
@@ -46,23 +49,30 @@ def report(names, seed, lang):
     return lt.write([bad.get(n, n) for n in on] + sorted(off), r, lang), bad
 
 
+def pairs(q):
+    """הכלל של הסבב הראשון: מספר שכתוב רק בדו"ח ומספר שכתוב רק על התוכנית, שנבדלים בטעות אחת, כשאין לאף אחד מהם
+    עוד מועמד. {(בדו"ח, על התוכנית)}. q: loci.apart."""
+    split = lambda n: (n[0], n[1:]) if n[0] in "LW" else ("", n)
+    P = [split(p["name"]) for p in q["plan"]]
+    C = [
+        (k + a, c + b)
+        for k, a in (split(n["name"]) for n in q["report"])
+        for c, b in P
+        if c in ("", k) and loci.slip(a, b)
+    ]
+    return {(r, p) for r, p in C if sum(r == v for v, _ in C) == sum(p == v for _, v in C) == 1}
+
+
 def judge(q, bad):
     """כמה מהטעויות מופיעות כזוג הנכון, וכמה זוגות מיותרים. q: loci.apart."""
-    P = {(p["report"], p["plan"]) for p in q["pairs"]}
+    P = pairs(q)
     right = sum((b, n) in P or (b, n[1:]) in P for n, b in bad.items())
     return dict(slips=len(bad), found=right, extra=len(P) - right)
 
 
-def hints(q, most=3):
-    """הכלל של הסבב השני. {מספר שכתוב רק בדו"ח: [המספרים שכתובים רק על התוכנית ונבדלים ממנו בטעות אחת]}, כשיש
-    אחד עד most כאלה. q: loci.apart."""
-    split = lambda n: (n[0], n[1:]) if n[0] in "LW" else ("", n)
-    P, o = [(p["name"], *split(p["name"])) for p in q["plan"]], {}
-    for k, a in (split(n["name"]) for n in q["report"]):
-        C = [name for name, c, b in P if c in ("", k) and loci.slip(a, b)]
-        if 0 < len(C) <= most:
-            o[k + a] = C
-    return o
+def hints(q):
+    """הכלל של הסבב השני (loci.slips): {מספר שכתוב רק בדו"ח: [המועמדים שכתובים רק על התוכנית]}. q: loci.apart."""
+    return {s["report"]: s["plan"] for s in q["slips"]}
 
 
 def judge_hints(H, bad):
@@ -85,6 +95,44 @@ def burden(P, T):
         report_only=sum(len(q["report"]) for q in Q),
         criteria={"X-5": bool(n.mean() <= 2)},
     )
+
+
+def every(n):
+    """כל הטעויות האפשריות במספר n: ספרה אחרת במקום אחד, או שתי ספרות סמוכות שהתחלפו. לא מתחיל ב-0."""
+    k = range(len(n))
+    V = {n[:i] + d + n[i + 1 :] for i in k for d in "0123456789"}
+    V |= {n[:i] + n[i + 1] + n[i] + n[i + 2 :] for i in k[:-1]}
+    return sorted(v for v in V - {n} if v[0] != "0")
+
+
+def numbering(P, T):
+    """איזה חלק מהטעויות האפשריות loci.slips היה מראה במספור של חפירות אמיתיות. P ו-T: כמו ב-crossed. found: המספר
+    הנכון בשורה. taken: המספר השגוי כבר כתוב בדו"ח או על התוכנית. many: יש לו יותר מועמדים ממה שהכלל מראה."""
+    A, count, numbers = [], 0, 0
+    for r, L in P:
+        K, on, free, shared = loci.told([T[r]]), {(l["kind"], l["num"]) for l in L}, set(), {}
+        for l in L:
+            M = loci.meant(l, K)
+            if not M:
+                free.add((l["kind"], l["num"]))
+            elif len(M) == 1:
+                shared[M[0]] = (l["kind"], l["num"])
+        rows = []
+        for (k, n), label in shared.items():
+            V, o = every(n), dict(found=0, taken=0, many=0)
+            for b in V:
+                if (k, b) in K or {(k, b), ("", b)} & on:
+                    o["taken"] += 1
+                else:
+                    S = loci.slips([(k, b)], [*free, label])
+                    o["found" if S and "".join(label) in S[0]["plan"] else "many"] += 1
+            rows.append([v / len(V) for v in o.values()])
+            count += len(V)
+        numbers += len(rows)
+        if rows:
+            A.append(np.mean(rows, 0))
+    mean = dict(zip(("found", "taken", "many"), (round(float(v), 4) for v in np.mean(A, 0)))) if A else {}
+    return dict(plans=len(A), numbers=numbers, slips=count, **mean, by_plan=sorted(round(float(a[0]), 2) for a in A))
 
 
 def case(i, seed=SEED, second=False):
@@ -140,7 +188,7 @@ def crossed(P, T):
         own=a,
         other=b,
         criteria={"X-3": a["warned"] <= 0.1 * a["asked"], "X-4": b["warned"] >= 0.8 * b["asked"]},
-        pairs=dict(plans=sum(bool(q["pairs"]) for q in own), total=sum(len(q["pairs"]) for q in own)),
+        pairs=dict(plans=sum(bool(pairs(q)) for q in own), total=sum(len(pairs(q)) for q in own)),
         without_letter=sum(n["name"].isdigit() for q in own for n in q["plan"]),
         plan_only=sum(len(q["plan"]) for q in own),
     )
@@ -194,6 +242,7 @@ def main():
     a.add_argument("--sizes", action="store_true")
     a.add_argument("--real2", action="store_true")
     a.add_argument("--go2", action="store_true")
+    a.add_argument("--slips", action="store_true")
     a.add_argument("--n", type=int, default=N)
     a.add_argument("--out", default=str(R / "results/loci"))
     a = a.parse_args()
@@ -216,6 +265,12 @@ def main():
         s = dict(what='שורות של מועמדים לטעות, הדו"חות המאושרים כמו שהם, ספירות בלבד', **burden(*approved()))
         save("apart_real_2.json", s)
         print(json.dumps(s, ensure_ascii=False))
+    if a.slips:
+        s = dict(
+            what='כל הטעויות האפשריות בספרה אחת, במספור של הדו"חות המאושרים, ספירות בלבד', **numbering(*approved())
+        )
+        save("slips_real.json", s)
+        print(json.dumps(s, ensure_ascii=False))
     for second in [False] * a.go + [True] * a.go2:
         seed, C, t = SEED2 if second else SEED, [], time.time()
         for i in range(a.n):
@@ -231,9 +286,9 @@ def main():
         )
         save("apart_2.json" if second else "apart.json", s)
         print({k: v for k, v in s.items() if k != "cases"})
-    if not (a.go or a.real or a.sizes or a.real2 or a.go2):
+    if not (a.go or a.real or a.sizes or a.real2 or a.go2 or a.slips):
         print('--go: חלק 1, דורש את מודל השפה המקומי. --real: חלק 2, הדו"חות המאושרים. --sizes: ספירת המידות.')
-        print("--real2 ואז --go2: הסבב השני.")
+        print('--real2 ואז --go2: הסבב השני. --slips: הכלל שלו על המספור של הדו"חות המאושרים.')
 
 
 if __name__ == "__main__":

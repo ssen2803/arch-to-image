@@ -127,14 +127,18 @@ def places(D, L, many):
 def apart(q):
     """מה לא מסכים בין הדו"ח לתוכנית (labels.apart)."""
     says = {r["name"]: " ".join(t["text"] for t in r["says"]) for r in q["report"]}
-    row = lambda t, L: f'<p>{t}: <span dir="ltr">{E(", ".join(r["name"] for r in L))}</span></p>' if L else ""
+    name = lambda r: r["name"] + (f" ({', '.join(r['near'])})" if r.get("near") else "")
+    row = lambda t, L: f'<p>{t}: <span dir="ltr">{E(", ".join(map(name, L)))}</span></p>' if L else ""
+    either = lambda K: " או ".join(f"<b>{E(k)}</b>" for k in K)
     return (
         f'<h2>מה לא מסכים בין הדו"ח לתוכנית</h2><p>{E(q["say"])}</p>'
         + "".join(
-            f'<p>אולי אותו מספר, עם טעות בספרה: <b>{E(p["report"])}</b> בדו"ח, <b>{E(p["plan"])}</b> על התוכנית. מה כתוב בדו"ח:</p><p dir="auto">{E(says[p["report"]])}</p>'
-            for p in q["pairs"]
+            f'<p>אולי אותו מספר, עם טעות בספרה: <b>{E(p["report"])}</b> בדו"ח, {either(p["plan"])} על התוכנית. מה כתוב בדו"ח:</p><p dir="auto">{E(says[p["report"]])}</p>'
+            for p in q["slips"]
         )
+        + (f"<p>{E(q['slipsay'])}</p>" if q.get("slipsay") else "")
         + row('רק בדו"ח', q["report"])
+        + (f"<p>בסוגריים: {E(q['beside'])}</p>" if q.get("beside") else "")
         + row("רק על התוכנית", q["plan"])
     )
 

@@ -1210,7 +1210,7 @@ def test_the_numbers_of_the_plan_are_shown_with_what_the_reports_say(web):
         )
     ]
     q = site()["apart"]  # ומה כתוב רק באחד מהם
-    assert (q["both"], q["pairs"], q["plan"]) == (1, [], [dict(name="W7", at=[[0.1, 0.1]])])
+    assert (q["both"], q["slips"], q["plan"]) == (1, [], [dict(name="W7", at=[[0.1, 0.1]])])
     assert [r["name"] for r in q["report"]] == ["L99"] and "רק על התוכנית: מספר אחד" in q["say"]
     page = bare(go("/")[1].decode())
     assert 'id="locibox"' in page and "spots(s)" in page and 'id="cutnote"hidden' in page and "fix&&p.section" in page

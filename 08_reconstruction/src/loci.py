@@ -6,7 +6,8 @@
 מקום ובאיזה חדר של התוכנית המספר נמצא.
 """
 
-import re
+import json, re
+from pathlib import Path
 import numpy as np
 import report as rp
 from hebrew import hebrew, units
@@ -97,27 +98,63 @@ def slip(a, b):
     )
 
 
+def slips(R, P, most=3):
+    """מספרים שאולי נכתבו עם טעות אחת (slip). R: מה שכתוב רק בדו"ח, ו-P: מה שכתוב רק על התוכנית, [(סוג, מספר)].
+    שורה לכל מספר מ-R, עם כל המספרים מ-P שנבדלים ממנו בטעות אחת, כשיש אחד עד most כאלה: [{report, plan: [...]}].
+    נבדק ב-apart_test.py --go2."""
+    C = [(r, [p for p in P if p[0] in ("", r[0]) and slip(r[1], p[1])]) for r in R]
+    return [dict(report="".join(r), plan=["".join(p) for p in c]) for r, c in C if 0 < len(c) <= most]
+
+
+def beside(texts, K, on):
+    """{מספר מ-K: [המספרים מ-on שמוזכרים איתו באותו משפט]}, לפי הסדר שבו הם מוזכרים."""
+    o = {k: [] for k in K}
+    for t in texts:
+        for s in sentences(t):
+            q = list(said(s))
+            for k in o.keys() & set(q):
+                o[k] += [c for c in q if c in on and c not in o[k]]
+    return o
+
+
+def passed(name, *marks):
+    """תוצאה של מבחן מ-results/loci. ריק כשהמבחן לא רץ, או כשאחד מהתנאים marks לא עבר."""
+    p = Path(__file__).resolve().parents[1] / "results/loci" / name
+    q = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+    return q if q and all(q["criteria"][k] for k in marks) else {}
+
+
+def follows():
+    """מה נמדד על הדו"חות המאושרים: מספרים של משפט אחד קרובים יותר על התוכנית (near_test.py)."""
+    return passed("near.json", "Y-1", "Y-2")
+
+
+def planted():
+    """כמה מהטעויות שנשתלו בדו"חות של תוכניות מלאכותיות slips מוצא (apart_test.py --go2)."""
+    return passed("apart_2.json", "X-6", "X-7")
+
+
 def apart(L, texts, most=6):
     """מה לא מסכים בין הדו"חות לתוכנית, לפי המספרים שכתובים בשניהם. L ו-texts: כמו ב-joined.
-    both: כמה מספרים כתובים בשניהם. report: [{name, says, more}], מספרים שרק הדו"ח מזכיר. plan: [{name, at}], מספרים
-    שכתובים רק על התוכנית. pairs: [{report, plan}], מספר מכל רשימה שנבדלים בטעות אחת (slip), ואין לאף אחד מהם עוד
-    מועמד."""
-    T, P, seen, hit = told(texts), {}, set(), set()
+    both: כמה מספרים כתובים בשניהם. report: [{name, near, says, more}], מספרים שרק הדו"ח מזכיר, ו-near: מי שמוזכר
+    איתם באותו משפט ונמצא על התוכנית. plan: [{name, at}], מספרים שכתובים רק על התוכנית. slips: מה מהם נבדל
+    בטעות אחת."""
+    T, P, seen, hit, sure = told(texts), {}, set(), set(), set()
     for l in L:
         k, K = (l["kind"], l["num"]), meant(l, T)
         seen.update(K)
+        sure.update(K if len(K) == 1 else ())
         if K:
             hit.add(k)
         else:
             P.setdefault(k, []).append([l["x"], l["y"]])
     R = [k for k in ranked(T) if k not in seen]
-    C = [(r, p) for r in R for p in P if p[0] in ("", r[0]) and slip(r[1], p[1])]
-    alone = lambda c: sum(r == c[0] for r, _ in C) == sum(p == c[1] for _, p in C) == 1
+    near = beside(texts, R, sure)
     return dict(
         both=min(len(seen), len(hit)),
-        report=[dict(name=k[0] + k[1], **quoted(T[k], most)) for k in R],
+        report=[dict(name=k[0] + k[1], near=[c[0] + c[1] for c in near[k]], **quoted(T[k], most)) for k in R],
         plan=[dict(name=k[0] + k[1], at=P[k]) for k in ranked(P)],
-        pairs=[dict(report="".join(r), plan="".join(p)) for r, p in C if alone((r, p))],
+        slips=slips(R, ranked(P)),
     )
 
 
