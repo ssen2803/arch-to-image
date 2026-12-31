@@ -78,6 +78,17 @@ def said():
     yield "ב-{:.0f}% מההצעות יש גוש של קיר, והסף שלי היה 5%", 100 * K["new"]["lumps"]
     yield "של המקרה החציוני מבין {} החפירות שמותר להראות", P._CASE["median"]["n"]
     yield "מבין {} החפירות שמותר להראות, תשע מכל עשר מקבלות ציון גבוה יותר", P._CASE["low"]["n"]
+    yield (
+        "{:.2f} מול {:.2f} לכלל, והחדרים שבצד",
+        *(P._CASE["high"]["score"][k] for k in ("joint", "extend")),
+    )
+    yield "למטה חלשה: {:.2f} מול {:.2f} לכלל", *(P._CASE["low"]["score"][k] for k in ("joint", "extend"))
+    yield (
+        "ושם שתי הרשתות יחד מקבלות {:.2f}, בלי שום עובדה {:.2f}, והכלל {:.2f}",
+        get(APP, "means/app/pick"),
+        BARE["app"]["app"]["f1"],
+        get(APP, "means/extend/pick"),
+    )
     yield "הדומות ביותר זה היה {:.0f}%", 100 * K["now"]["rooms_any"]
     yield (
         "({:.2f} לכלל, {:.2f} לרשת הטובה ביותר)",
@@ -159,7 +170,8 @@ def said():
     if P._FIG2:
         yield "הוא מצא את האנשים ב-{:.0f}% מהתקריבים, ואת הכבשים והעיזים רק ב-{:.0f}%", *P._seen(P._FIG2)
     if w := P.opened():
-        yield "לא נשאר אף אחד מ-{:.0f} הפתחים", P._windows()[0]
+        n, kept = P._windows()
+        yield "בבית אחד הוא מחק {} מ-{} הפתחים", n - kept, n
         yield (
             "במבחן על {} ציורים נשארו כך {:.0f}% מ-{} הפתחים, לעומת {:.0f}% בלי זה",
             w["paintings"],

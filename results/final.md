@@ -14,7 +14,7 @@ The tables of the final system, built from the result files by the same code as 
 | Plain network | gives every place the chance of a wall (trained by me) | 0.59 [0.57, 0.62] | 0.64 | 40% | 1.9× | 0.40 |
 | Diffusion, round 1 | trained on random gaps in the walls, not on excavation-shaped ones (trained by me) | 0.46 [0.44, 0.49] | 0.55 | 37% | 1.4× | 0.36 |
 | Diffusion | draws a building, starting from noise (trained by me) | 0.50 [0.47, 0.52] | 0.57 | 36% | 1.2× | 0.35 |
-| **Both networks** | the plain network guesses, diffusion draws from its guess (trained by me) | 0.60 [0.57, 0.63] | 0.64 | 48% | 1.1× | 0.36 |
+| **Both networks** | diffusion draws from the plain network’s guess (trained by me) | 0.60 [0.57, 0.63] | 0.64 | 48% | 1.1× | 0.36 |
 
 The facts were computed from the complete building. The rule does not use them, and on the real excavation plans (last column, 8 plans) nobody gets them. Source: [`dig_v3/results.json`](../06_layout_prior/results/dig_v3/results.json), [`dig_v3/real_dig.json`](../06_layout_prior/results/dig_v3/real_dig.json).
 

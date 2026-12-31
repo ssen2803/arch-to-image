@@ -388,33 +388,40 @@ def APPTEST():
 def SHORT():
     """The research question, answered in a few lines at the top of the README."""
     b, u, r = _get(_BARE, "main") or {}, F._SURE or {}, _get(F._REAL, "passed QA/f1") or {}
-    if not b:
-        F.MISSING.append("dig_v3:no_facts")
+    e, m = _get(F._EIGHT, "means") or {}, _get(_APP, "means") or {}
+    if not b or not e or not m:
+        F.MISSING.append("dig_v3:no_facts, options:test, app_v4:results_2")
+    assert not e or (F._EIGHT["pass"]["K-6"] and not F._EIGHT["pass"]["K-5"]), (
+        "the last line was written for these results"
+    )
     pc = lambda q, k: "…" if not q else f"{100 * q[k]:.0f}"  # noqa: E731
     return "\n".join(
         (
-            f"- **Is it right?** On 150 test excavations of 50 published buildings, both networks together score {_num(F._ci('joint', 'pick')[0])} on the hidden walls (F1, where 1 is perfect). A rule that only extends the found walls scores {_num(F._ci('extend', 'pick')[0])}. "
-            f"The networks were also told facts that I computed from the complete building; without any facts they score {_num(_get(b, 'joint/f1'))}. **On plans of real excavations no network beat the rule:** on eight plans both networks together score {_num(r.get('joint pick'))}, the plain network alone {_num(r.get('regress'))}, and the rule {_num(r.get('extend'))}.",
+            f"- **Is it right?** In 150 simulated excavations of 50 published buildings, both networks together score {_num(F._ci('joint', 'pick')[0])} on the hidden walls (F1, where 1 is perfect). A rule that only extends the found walls scores {_num(F._ci('extend', 'pick')[0])}. "
+            f"This test is easier than real use: the networks know which ground was excavated, and they are told facts that I computed from the complete building. The app does not know that ground, and there they score {_num(_get(m, 'app/pick'))}, without any facts {_num(_get(_BARE, 'app/app/f1'))}, and the rule {_num(_get(m, 'extend/pick'))}. "
+            f"**On plans of real excavations no network beat the rule:** on eight plans both networks together score {_num(r.get('joint pick'))}, the plain network alone {_num(r.get('regress'))}, and the rule {_num(r.get('extend'))}.",
             f"- **Does it say how sure it is?** The app writes a percentage beside every proposed wall. On published buildings it is off by {pc(u, 'gap')} points over all the walls together, and by {pc(u, 'each')} points inside one building.{UNTOLD()} On real excavations it is too high: it said {pc(F._FIELD, 'promised')}% on average, and {pc(F._FIELD, 'there')}% of the walls were there.",
-            "- **Does it leave the evidence alone?** Yes. The networks cannot move a wall that was found: it is written back after every step.",
-            f"- **Is diffusion needed?** Not for one accurate answer: a plain network of the same size scores {_num(F._ci('regress', 'pick')[0])}, and without facts it is a little better than both networks together ({_num(_get(b, 'regress/f1'))} against {_num(_get(b, 'joint/f1'))}). Diffusion adds several complete buildings for the same excavation.",
+            "- **Does it leave the evidence alone?** The networks cannot move a wall that was found: it is written back after every step. The 3D model gives each wall one straight edge, which shifts by up to half a metre.",
+            f"- **Is diffusion needed?** Not for one accurate answer: a plain network of the same size scores {_num(F._ci('regress', 'pick')[0])}, and without facts it is a little better than both networks together ({_num(_get(b, 'regress/f1'))} against {_num(_get(b, 'joint/f1'))}). "
+            f"Diffusion adds several plans whose walls close: {_num(_get(e, 'new/ends'), '{:.1f}')} loose wall ends per 100 m, against {_num(_get(e, 'plain/ends'), '{:.1f}')} when the plain network gives several answers. It does not describe the unknown better: as a set, the answers of the plain network are closer to the real building.",
         )
     )
 
 
 def SHORT_HE():
     """The same answers in Hebrew, for the notes of the release."""
-    b, u, r = _get(_BARE, "main") or {}, F._SURE or {}, _get(F._REAL, "passed QA/f1") or {}
+    u, r = F._SURE or {}, _get(F._REAL, "passed QA/f1") or {}
     n = F.own() or F._SUREBARE
     pc = lambda q, k: "…" if not q else f"{100 * q[k]:.0f}"  # noqa: E731
     return "\n".join(
         (
-            f"- **ההשלמה נכונה?** במבחן על 50 מבנים שפורסמו שתי הרשתות יחד קיבלו ציון {_num(F._ci('joint', 'pick')[0])}, וכלל פשוט שממשיך קירות {_num(F._ci('extend', 'pick')[0])}. "
-            f"הרשתות קיבלו גם עובדות שחושבו מהבניין השלם. בלי עובדות הציון הוא {_num(_get(b, 'joint/f1'))}.",
+            f"- **ההשלמה נכונה?** ב-150 חפירות מדומות של 50 מבנים שפורסמו שתי הרשתות יחד קיבלו ציון {_num(F._ci('joint', 'pick')[0])}, וכלל פשוט שממשיך קירות {_num(F._ci('extend', 'pick')[0])}. "
+            "המבחן הזה קל יותר משימוש אמיתי: הרשתות יודעות איזה שטח נחפר, וקיבלו עובדות שחושבו מהבניין השלם. "
+            f"היישום לא יודע מה נחפר, ושם הציון הוא {_num(_get(_APP, 'means/app/pick'))}, בלי עובדות {_num(_get(_BARE, 'app/app/f1'))}, והכלל מקבל {_num(_get(_APP, 'means/extend/pick'))}.",
             f"- **ובחפירות אמיתיות?** שם אף רשת לא ניצחה את הכלל: בשמונה תוכניות שתי הרשתות יחד קיבלו {_num(r.get('joint pick'))}, והכלל {_num(r.get('extend'))}.",
             f"- **היא יודעת כמה היא בטוחה?** במבנים שפורסמו האחוז שליד קיר סוטה ב-{pc(u, 'gap')} נקודות על כל הקירות יחד{f', וב-{pc(n, 'gap')} בלי עובדות' if n else ''}. בחפירות אמיתיות הוא גבוה מדי.",
             "- **מה שנמצא נשמר?** כן. הרשתות לא יכולות להזיז קיר שנחפר.",
-            "- **צריך דיפוזיה?** לא בשביל תשובה אחת מדויקת. היא מוסיפה כמה בניינים שלמים לאותה חפירה.",
+            "- **צריך דיפוזיה?** לא בשביל תשובה אחת מדויקת. היא מוסיפה כמה תוכניות שהקירות שלהן נסגרים.",
             "- **זה תיעוד?** לא. אלה הדמיות משוערות, וארכאולוג עוד לא בדק אותן.",
         )
     )
@@ -425,6 +432,95 @@ def TALLY_SHORT():
     v = [x[3] for x in _verdicts()]
     good, bad = v.count("passed"), v.count("**failed**")
     return f"The main tests of the completion had {len(v)} pass marks, written before the runs: {good} were met and {bad} were not."
+
+
+def ORDER():
+    """What git can prove about 'written before the run': the tests whose criteria were saved earlier than their
+    results, and what is only my word."""
+    t = [
+        "the [larger buildings](08_reconstruction/results/big/criteria.md): the criteria were saved in the evening and the results came the next day"
+    ]
+    if _load(_SEED2):
+        t.append(
+            "the [second training](06_layout_prior/results/dig_v3/criteria_seed.md): its criteria were published on GitHub hours before its test"
+        )
+    if F._OWN:
+        t.append(
+            "the [percentages without facts](08_reconstruction/results/place/criteria_bare.md): both the criteria and the code were saved before the run"
+        )
+    n = {1: "one test", 2: "two tests", 3: "three tests"}[len(t)]
+    return (
+        f"Git can prove this order for {n} only: {'; '.join(t)}. "
+        "The criteria of [how much the text must say](08_reconstruction/results/info_curve/criteria.md) were saved when a part of its runs was already done, and those of the other tests together with their results. There the reader has only my word and the dates inside the files."
+    )
+
+
+def ORDER_SHORT():
+    """The same for the notes of the release, without the names of the tests."""
+    n = 1 + bool(_load(_SEED2)) + bool(F._OWN)
+    word = {1: "one test", 2: "two tests", 3: "three tests"}[n]
+    return f"Git can prove for {word} that the pass marks came before the results. For the others there is my word, and the dates inside the files."
+
+
+def CODES():
+    """What the letters of the pass marks mean, where the README first uses them."""
+    return (
+        "A code such as V-5 names one pass mark, and the letter is the test: V the main test, J both networks together, W the view of the app, C the cleaning, K the set of eight plans, G the next square, S the percentages"
+        + (", T the percentages without facts" if F._OWN else "")
+        + ", and D, R, F, A, O, U and E real excavations. All of them are listed under the main results."
+    )
+
+
+def NEXTSTEPS():
+    """What should come next, and which result asks for it."""
+    b = _load(F._R08 / "approved" / "summary.json")
+    q = _load(_ROOT / "07_plan_measure" / "results" / "qa_round4.json")["yes_counts"]["round4_v5"]
+    return "\n".join(
+        (
+            f"- **Ask archaeologists.** The app already built {b['built']} sites from {b['plans']} approved plans, and nobody has checked them. The saved report ends with numbered questions that can be answered by mail.",
+            f"- **Read real plans more reliably.** The walls were right in {q['walls']} of {q['plans']} plans, and every later station depends on this one.",
+            "- **Learn from what excavations leave.** The networks learned clean plans. More approved plans, with the excavated ground marked on them, are the next thing to try: with that line a network adapted to real plans was the best that I saw there.",
+            "- **Larger sites,** building by building.",
+        )
+    )
+
+
+def WORDSCORE():
+    """The score in words, for a reader who does not know F1: precision and recall of the main test."""
+    w, r = (_get(F._WIDE, k) for k in ("joint", "extend"))
+    if not w or not r:
+        F.MISSING.append("dig_v3:describe")
+        return ""
+    p = lambda q, k: f"{100 * q[k]:.0f}%"  # noqa: E731
+    return f"In words: on average {p(w, 'precision')} of the wall lines that both networks draw are really there, and they find {p(w, 'recall')} of the hidden ones. For the rule these are {p(r, 'precision')} and {p(r, 'recall')}."
+
+
+def ONEOF8():
+    """Which of the eight answers is scored, and what the mean of all eight is."""
+    m = _get(F._D, "means") or {}
+    d = _load(F._DIG.with_name("dev.json")) or {}
+    far, real = (
+        0.25 * _get(q, k) for q, k in ((d, "extend/choice"), (_load(F._DIG.with_name("dev_hole.json")), "choice"))
+    )
+    return (
+        "The F1 of a method that gives eight answers belongs to one of them: the one that fits the facts best and is most like the others. "
+        f"The mean of all eight is {_num(_get(m, 'joint/mean'))} for both networks together and {_num(_get(m, 'diffusion/mean'))} for diffusion alone. "
+        f"The rule extends a wall by up to {far:.1f} m, and in the last column by up to {real:.0f} m; both lengths were chosen on development buildings."
+    )
+
+
+def CASES3():
+    """Three examples, chosen by their rank among the excavations that may be shown (final_assets.py case, three)."""
+    q = F._CASE
+    if not all(t in q for t in ("high", "median", "low")) or not (F._PIC / "fig_cases.jpg").exists():
+        F.MISSING.append("fig_cases.jpg")
+        return ""
+    s = lambda t: f"{_num(q[t]['score']['joint'])} (the rule {_num(q[t]['score']['extend'])})"  # noqa: E731
+    return (
+        "![A strong, a median and a weak example](visuals/final/fig_cases.jpg)\n"
+        f"*Three of the {q['low']['n']} simulated excavations whose plans may be shown, chosen by rank and not by eye. Left: a strong one, nine of ten score lower: {q['high']['name']}, F1 {s('high')}. "
+        f"Middle: the median, {q['median']['name']}, {s('median')}. Right: a weak one, nine of ten score higher: {q['low']['name']}, {s('low')}. Blue: walls that were found. White: excavated, no wall. Orange: proposed. Outline: the real walls that are still hidden.*"
+    )
 
 
 def APPROVED_SHORT():
@@ -569,7 +665,7 @@ def TRIED():
         (
             f"**Say which ground was excavated** ([criteria]({q}5.md)). An empty place on a plan can also mean that nobody dug there, so the user draws a line around the excavation",
             _band(o["real"]["O-2"], 3),
-            f"failed (O-2). On the 150 test excavations {_band(o['test']['O-1'], 3)}, passed (O-1)",
+            f"failed (O-2). On the 150 simulated excavations {_band(o['test']['O-1'], 3)}, passed (O-1)",
             "the app recommends it",
         ),
     ]
@@ -708,7 +804,7 @@ def NEXT():
     )
     w, q = e["whole"], e["rest"]["against random"]["unsure"]
     t += (
-        f"\n\nMy first idea lost to the simplest map, so the simplest map was tested. On the 150 test excavations the advised square improved the score by {_num(w['against none']['unsure']['diff'], '{:.3f}')} and a random one by {_num(w['against none']['random']['diff'], '{:.3f}')}, "
+        f"\n\nMy first idea lost to the simplest map, so the simplest map was tested. On the 150 simulated excavations the advised square improved the score by {_num(w['against none']['unsure']['diff'], '{:.3f}')} and a random one by {_num(w['against none']['random']['diff'], '{:.3f}')}, "
         f"{e['ratio']:.2f} times as much ({_band(w['against random']['unsure'], 3)}; G-2). On ground that neither square opened the difference is {_band(q, 3)} (G-1)."
     )
     return t + (
@@ -726,7 +822,7 @@ def NEXTFIG():
         return ""
     return (
         "![Where to dig next](visuals/final/fig_next.jpg)\n\n"
-        f"*{q['name']} (H. C. Butler, public domain), the test excavation whose gain is the median among the {q['n']} that may be shown. Blue: walls that were found. White: excavated ground. Orange: the chance of a wall, by the plain network. "
+        f"*{q['name']} (H. C. Butler, public domain), the simulated excavation whose gain is the median among the {q['n']} that may be shown. Blue: walls that were found. White: excavated ground. Orange: the chance of a wall, by the plain network. "
         f"Thin line: real walls that are still hidden. Left: the square that the system advises. Right: after it was opened in the real building. The score goes from {q['before']:.2f} to {q['after']:.2f}.*"
     )
 
@@ -905,8 +1001,7 @@ def TALLY():
             if _load(_SEED2)
             else "Three later tests have their own pass marks in their own sections: larger buildings, what each input gives, and how much the text must say."
         )
-        + " The tests of the other stations are in [the table of experiments](#experiments-that-led-here-including-those-that-failed).\n\n"
-        + HOWTO()
+        + " The tests of the other stations are in [the table of experiments](#experiments-that-led-here-including-those-that-failed)."
     )
 
 
@@ -966,7 +1061,7 @@ _FAILED = {
     "F-4": "nor when the excavated ground is known",
     "A-1": "it did not clearly help what the app shows",
     "A-2": "no better than the rule",
-    "O-1": "no clear gain on the test excavations",
+    "O-1": "no clear gain on the simulated excavations",
     "O-2": "no clear gain on the real plans",
     "K-1": "the set is not clearly closer to the real building",
     "K-2": "the first plan got worse",
@@ -996,6 +1091,13 @@ def NMARKS():
     return len(_verdicts())
 
 
+def AFTERWARDS():
+    """The tests on the 50 buildings that were designed when earlier results on them were known: 'J, W and S'."""
+    v = {x[0][0] for x in _verdicts() if x[3] in ("passed", "**failed**")}
+    k = [c for c in "JWCOKGST" if c in v]
+    return ", ".join(k[:-1]) + " and " + k[-1]
+
+
 def PASSMARKS():
     """The registered tests for the backup slide: one row per test, how many pass marks it met, and what did
     not pass."""
@@ -1013,7 +1115,7 @@ def PASSMARKS():
         ]
         o.append(
             row.format(
-                k.replace(" ", ", "),
+                ", ".join(c for c in k.split() if any(x[0][0] == c for x in q)) or k,
                 t,
                 on,
                 f"{len(done) - len(bad)} of {len(q)}" if len(done) == len(q) else "\u2026",
@@ -1068,11 +1170,11 @@ def PAINTER_MD():
     r = [v["tiles"] / v["render"] for v in q["views"].values()]
     return (
         f"The lines of the building in the painting were compared with the lines of the 3D view, on one scene (the quarter by the east gate of Umm idj-Djimal) from {len(r)} directions. The painting scores **{100 * q['keep']:.0f}%** of what the 3D view itself scores ({100 * min(r):.0f}% to {100 * max(r):.0f}%). "
-        f"This number says nothing about small windows. So the doors and windows were counted separately, in {o['paintings']} paintings: the painter alone keeps {100 * o['share']['raw']:.0f}% of {o['openings']}, and **{100 * o['share']['held']:.0f}%** stay when they are written back. "
+        "This number says nothing about small windows. So the doors and windows were counted separately, "
         + (
-            "That test ended on the morning of 30 December. The painter was changed later that day, and the test was not repeated."
+            f"in {o['paintings']} paintings: the painter alone keeps {100 * o['share']['raw']:.0f}% of {o['openings']}, and **{100 * o['share']['held']:.0f}%** stay when they are written back. That test ended on the morning of 30 December. The painter was changed later that day, and the test was not repeated."
             if not again
-            else f"The painter was changed after that test, so I painted the same views again on 31 December: {100 * again['share']['raw']:.0f}% of {again['openings']} stay with the painter alone, and **{100 * again['share']['held']:.0f}%** when they are written back ([criteria](08_reconstruction/results/openings/criteria_2.md))."
+            else f"in {again['paintings']} paintings: the painter alone keeps {100 * again['share']['raw']:.0f}% of {again['openings']}, and **{100 * again['share']['held']:.0f}%** stay when they are written back ([criteria](08_reconstruction/results/openings/criteria_2.md); with an earlier version of the painter these were {100 * o['share']['raw']:.0f}% and {100 * o['share']['held']:.0f}%)."
             + ("" if again["pass"]["O2-1"] else _missed(again))
             + (
                 ""
@@ -1265,19 +1367,14 @@ def _sum(*names):
 
 
 def _which(q):
-    """'passed', or which pass marks failed."""
-    bad = [k for k, v in q.items() if not v]
-    return (
-        _word(True)
-        if not bad
-        else f"**failed** {', '.join(bad)}"
-        + (f"; passed {', '.join(k for k in q if k not in bad)}" if len(bad) < len(q) else "")
-    )
+    """'passed', or how many of the pass marks failed. Their text is in the criteria file that the row links to."""
+    bad = sum(not v for v in q.values())
+    return _word(True) if not bad else _word(False) if len(q) == 1 else f"{bad} of {len(q)} **failed**"
 
 
-def HISTORY():
-    """The experiments that led to the final model, in order. Pass marks were written down before each run
-    (criteria.md in every folder)."""
+def HISTORY(part):
+    """The experiments that led to the final system, in order. Pass marks were written down before each run
+    (criteria.md in every folder). part: 'model' for the seven that shaped the networks, 'stations' for the others."""
     p, m, g, f1, f2, sp = (
         _sum("period_v1", "verdict.json"),
         _sum("multi_v1", "results_s0.json"),
@@ -1313,233 +1410,235 @@ def HISTORY():
         _load(F._R08 / "info_curve" / "results.json"),
     )
     d1, d2, d3 = (_load(F._R08 / "drawings" / f"{t}.json") for t in ("test", "test2", "test2_repaired"))
-    return _md(
-        [
-            (
-                link("period_v1", "Sizes of Byzantine houses in the generator"),
-                "16 houses of Shivta, against a generator without sizes",
-                _band(p["P1"], 3),
-                _word(p["VERDICT"]),
-                "sizes from publications stay in the generator",
-            ),
-            (
-                link("multi_v1", "One model with a period label"),
-                "same houses, against the Byzantine model",
-                _band(m["M2"], 3),
-                _word(m["VERDICT"]),
-                "trained longer; the label itself changed almost nothing",
-            ),
-            (
-                link("groups_v1", "Four building groups with a label"),
-                "50 real buildings, right label against no label (and against wrong labels)",
-                f"{_band(g['G3'], 3)} (and {_band(g['G1'], 3)})",
-                _word(g["VERDICT"]),
-                "no period name goes into the network; the period only sets the look",
-            ),
-            (
-                link("facts_v1", "Facts of the report as a condition"),
-                "16 houses, with facts against without",
-                _band(f1["K1"], 3),
-                _word(f1["VERDICT"]) + ", 0.03 was needed",
-                "each fact has to point at its place",
-            ),
-            (
-                link("facts_v2", "Every fact points at its place"),
-                "50 buildings, with facts against without",
-                _band(f2["P1"], 3),
-                _word(f2["VERDICT"]),
-                "**round 1** of the final model",
-            ),
-            (
-                link("facts_sparse", "Facts as sparse as in real reports"),
-                "same buildings, facts thinned like 44 approved reports",
-                _band(sp["R1"], 4),
-                _word(sp["R1"]["ok"]) + ", 0.01 was needed",
-                "the app asks for the outer dimensions",
-            ),
-            (
-                r8("real_text/criteria.md", "A house from words alone"),
-                "11 houses that Butler described and drew; chance is 0.50",
-                f"rank {rt['summary']['pct']:.2f}",
-                _word(rt["summary"]["pass"]["R1"]) + ", 0.70 was needed",
-                "text without dimensions is labelled “illustration only”",
-            ),
-            *(
-                [
-                    (
-                        r8("info_curve/notes.md", "How much must the text say?"),
-                        f"{cu['all']['n']} real houses without a plan, seven amounts of facts computed from the house",
-                        f"closeness {cu['size']['own']:.2f} with the outer size, {cu['3']['own']:.2f} with three spaces, {cu['all']['own']:.2f} with all",
-                        _which(cu["pass"]),
-                        "the first three spaces help and more do not; real reports rarely give such facts, so the app asks for a plan",
-                    )
-                ]
-                if cu
-                else []
-            ),
-            (
-                r8("text_to_plan/criteria_5.md", "Rooms with dimensions are placed first"),
-                "facts in the generated reports of 16 real houses",
-                f"{n(0)} of {n(1)} drawn, 44 before",
-                _word(t5["TS1"]) + f"; wall area **failed** ({t5['wall_ratio']:.2f} of the real one, 1.20 allowed)",
-                "used when the report gives dimensions",
-            ),
-            (
-                r8("fidelity/criteria_2.md", "Does the painter keep the building?"),
-                "one scene, the quarter by the east gate of Umm idj-Djimal, from four directions: how clear the lines of the building are, against the 3D view itself",
-                f"{100 * fi['keep']:.0f}% of the score of the 3D view",
-                "round 1 **failed** one of two, round 2 " + _word(fi["FA2"] and fi["FB2"]),
-                "painted in tiles, guided by depth. Small windows need a test of their own, below",
-            ),
-            (
-                r8("figures/criteria.md", "People and animals"),
-                "recognised by an independent detector",
-                f"people {100 * fg['summary']['person']['after']:.0f}%, sheep {100 * fg['summary']['sheep']['after']:.0f}%",
-                "people passed, sheep **failed**",
-                "the painter now gets smooth bodies with a shadow, and every person has a window of their own"
-                if f2nd
-                else "second round registered",
-            ),
-            *(
-                [
-                    (
-                        r8("figures/criteria_2.md", "People and animals, round 2"),
-                        "new paintings of the same two invented sites",
-                        f"people {100 * f2nd['summary']['person']['after']:.0f}%, sheep or goats {100 * f2nd['summary']['sheep']['after']:.0f}%, empty ground {100 * max(f2nd['summary'][w]['empty'] or 0 for w in ('person', 'sheep')):.0f}%",
-                        _which(f2nd["summary"]["pass"]),
-                        "no third round",
-                    )
-                ]
-                if f2nd
-                else []
-            ),
-            (
-                r8("read_scans/criteria.md", "Walls from scanned plans"),
-                f"{sc['n']} plans of 1913 with solid black walls, against the digitised plans, which an AI assistant compared with the scans by eye",
-                f"median F1 {sc['median']:.2f}; {sc['above']} of {sc['n']} above 0.75",
-                _word(all(sc["pass"].values())),
-                "pieces of a section drawn beside the plan were read as walls in 8 plans; they are now filtered out",
-            ),
-            (
-                r8("place/notes.md", "What the model is told about empty ground"),
-                "42 development buildings, whole chain of the app: “everything between the walls was excavated” against “only what the plan shows”",
-                f"{pl['hull']['first']['all']:.2f} → {pl['both']['first']['all']:.2f}",
-                "a choice on development data, no pass mark",
-                "an empty area on a plan counts as unknown",
-            ),
-            *(
-                [
-                    (
-                        r8("drawings/notes.md", "A plan with sections and elevations beside it"),
-                        f"figures of old books: {d1['figures']}, then {d2['figures']} others with CLIP as a second opinion",
-                        f"walls of the plan that stay: {100 * d1['got']:.2f}%, then {100 * d2['got']:.0f}%; 95% was needed",
-                        "**failed** twice",
-                        f"the user chooses whether only the plan is measured. Round 2 found that plans on grey paper were read wrongly; repaired. On the same figures {100 * d3['got']:.0f}% stay now, still under 95%, and this is not a test",
-                    )
-                ]
-                if d1 and d2 and d3
-                else []
-            ),
-            (
-                r8("compound/criteria.md", "Several buildings on one plan"),
-                "20 invented sites: is each wall given to the right building?",
-                f"{100 * co['test']:.0f}% of the walls",
-                _word(co["test"] >= 0.9) + ", 90% was needed",
-                "the user can correct the split",
-            ),
-            *(
-                [
-                    (
-                        r8("hebrew/criteria.md", "Reports in Hebrew"),
-                        "12 paragraphs in both languages, translated on this computer",
-                        f"{100 * he['kept']:.0f}% of the facts survive the translation",
-                        _word(all(he["pass"].values())),
-                        "one date turned from CE into BCE; dates and period names are now checked by rules, like numbers and directions",
-                    )
-                ]
-                if he
-                else []
-            ),
-            *(
-                [
-                    (
-                        r8("long/criteria.md", "Long reports: in parts or at once"),
-                        "4 short reports hidden in 20,000 characters of other text",
-                        f"{k('once')} of {k('n')} facts at once, {k('parts')} in parts",
-                        _word(lo["verdicts"]["L-3"]) + ": parts are not better",
-                        "a report is split only when it does not fit the window of the language model",
-                    )
-                ]
-                if lo
-                else []
-            ),
-            *(
-                [
-                    (
-                        r8("match/criteria.md", "Which room does a sentence describe?"),
-                        f"{wo['buildings']} real buildings, sentences written by a language model, without dimensions",
-                        f"{100 * wo[wo['pick'] + ': words']['sure']:.0f}% of the answers right, {100 * wo[wo['pick'] + ': words']['found']:.0f}% of the rooms found; by the written side alone {100 * wo['place: words']['sure']:.0f}% and {100 * wo['place: words']['found']:.0f}%",
-                        _which(wo["pass"]),
-                        "the app numbers the rooms that the report describes",
-                    )
-                ]
-                if wo
-                else []
-            ),
-            *(
-                [
-                    (
-                        r8("big/notes.md", "Buildings of 30 to 60 m, larger than the networks learned"),
-                        f"{bi['buildings']} real buildings, {bi['cases']} excavations, against extending the walls by a rule",
-                        f"{bi['table']['mosaic']['all']:.2f} against {bi['table']['extend']['all']:.2f}, difference {_band(dict(zip(('diff', 'lo', 'hi'), bi['minus_extend'])), 3)}",
-                        _which({f"B-{i}": bi[f"B{i}"] for i in (1, 2, 3, 4)}),
-                        f"completed in overlapping parts, without percentages: where 7 of 8 proposals agreed, only {100 * bi['sure_right']:.0f}% of the wall was there",
-                    )
-                ]
-                if bi
-                else []
-            ),
-            *(
-                [
-                    (
-                        r8("openings/criteria.md", "Doors and windows in the painting"),
-                        f"{op['openings']} openings in {op['paintings']} paintings of the app; the judges are a language model that sees images",
-                        f"{100 * op['share']['raw']:.0f}% kept by the painter, {100 * op['share']['held']:.0f}% after they are written back",
-                        _which(op["pass"]),
-                        "they are written back after the painting" if op["stays"] else "the painter is left as it was",
-                    )
-                ]
-                if op
-                else []
-            ),
-            *(
-                [
-                    (
-                        r8("openings/criteria_2.md", "Doors and windows, with the painter of today"),
-                        f"the same views painted again on 31 December: {F._OPENED['openings']} openings in {F._OPENED['paintings']} paintings",
-                        f"{100 * F._OPENED['share']['raw']:.0f}% kept by the painter, {100 * F._OPENED['share']['held']:.0f}% after they are written back",
-                        _which(F._OPENED["pass"]),
-                        "the numbers of the talk come from this test",
-                    )
-                ]
-                if F._OPENED
-                else []
-            ),
-            *(
-                [
-                    (
-                        r8("painters/criteria.md", "A larger painting model, SDXL"),
-                        "six views, three judges each; the judges are a language model that sees images",
-                        f"Stable Diffusion 1.5 was nicer in {pa['nicer']['sd15']} of {sum(pa['nicer'].values())} answers",
-                        _which(pa["pass"]),
-                        "Stable Diffusion 1.5 stays",
-                    )
-                ]
-                if pa
-                else []
-            ),
-        ]
-    )
+    rows = [
+        (
+            link("period_v1", "Sizes of Byzantine houses in the generator"),
+            "16 houses of Shivta, against a generator without sizes",
+            _band(p["P1"], 3),
+            _word(p["VERDICT"]),
+            "sizes from publications stay in the generator",
+        ),
+        (
+            link("multi_v1", "One model with a period label"),
+            "same houses, against the Byzantine model",
+            _band(m["M2"], 3),
+            _word(m["VERDICT"]),
+            "trained longer; the label itself changed almost nothing",
+        ),
+        (
+            link("groups_v1", "Four building groups with a label"),
+            "50 real buildings, right label against no label (and against wrong labels)",
+            f"{_band(g['G3'], 3)} (and {_band(g['G1'], 3)})",
+            _word(g["VERDICT"]),
+            "no period name goes into the network; the period only sets the look",
+        ),
+        (
+            link("facts_v1", "Facts of the report as a condition"),
+            "16 houses, with facts against without",
+            _band(f1["K1"], 3),
+            _word(f1["VERDICT"]) + ", 0.03 was needed",
+            "each fact has to point at its place",
+        ),
+        (
+            link("facts_v2", "Every fact points at its place"),
+            "50 buildings, with facts against without",
+            _band(f2["P1"], 3),
+            _word(f2["VERDICT"]),
+            "**round 1** of the final model",
+        ),
+        (
+            link("facts_sparse", "Facts as sparse as in real reports"),
+            "same buildings, facts thinned like 44 approved reports",
+            _band(sp["R1"], 4),
+            _word(sp["R1"]["ok"]) + ", 0.01 was needed",
+            "the app asks for the outer dimensions",
+        ),
+        (
+            r8("real_text/criteria.md", "A house from words alone"),
+            "11 houses that Butler described and drew; chance is 0.50",
+            f"rank {rt['summary']['pct']:.2f}",
+            _word(rt["summary"]["pass"]["R1"]) + ", 0.70 was needed",
+            "text without dimensions is labelled “illustration only”",
+        ),
+        *(
+            [
+                (
+                    r8("info_curve/notes.md", "How much must the text say?"),
+                    f"{cu['all']['n']} real houses without a plan, seven amounts of facts computed from the house",
+                    f"closeness {cu['size']['own']:.2f} with the outer size, {cu['3']['own']:.2f} with three spaces, {cu['all']['own']:.2f} with all",
+                    _which(cu["pass"]),
+                    "the first three spaces help and more do not; real reports rarely give such facts, so the app asks for a plan",
+                )
+            ]
+            if cu
+            else []
+        ),
+        (
+            r8("text_to_plan/criteria_5.md", "Rooms with dimensions are placed first"),
+            "facts in the generated reports of 16 real houses",
+            f"{n(0)} of {n(1)} drawn, 44 before",
+            _word(t5["TS1"]) + f"; wall area **failed** ({t5['wall_ratio']:.2f} of the real one, 1.20 allowed)",
+            "used when the report gives dimensions",
+        ),
+        (
+            r8("fidelity/criteria_2.md", "Does the painter keep the building?"),
+            "one scene, the quarter by the east gate of Umm idj-Djimal, from four directions: how clear the lines of the building are, against the 3D view itself",
+            f"{100 * fi['keep']:.0f}% of the score of the 3D view",
+            "round 1 **failed** one of two, round 2 " + _word(fi["FA2"] and fi["FB2"]),
+            "painted in tiles, guided by depth. Small windows need a test of their own, below",
+        ),
+        (
+            r8("figures/criteria.md", "People and animals"),
+            "recognised by an independent detector",
+            f"people {100 * fg['summary']['person']['after']:.0f}%, sheep {100 * fg['summary']['sheep']['after']:.0f}%",
+            "people passed, sheep **failed**",
+            "the painter now gets smooth bodies with a shadow, and every person has a window of their own"
+            if f2nd
+            else "second round registered",
+        ),
+        *(
+            [
+                (
+                    r8("figures/criteria_2.md", "People and animals, round 2"),
+                    "new paintings of the same two invented sites",
+                    f"people {100 * f2nd['summary']['person']['after']:.0f}%, sheep or goats {100 * f2nd['summary']['sheep']['after']:.0f}%, empty ground {100 * max(f2nd['summary'][w]['empty'] or 0 for w in ('person', 'sheep')):.0f}%",
+                    "; ".join(
+                        f"{t} {_word(f2nd['summary']['pass'][k])}"
+                        for k, t in (("D1", "people"), ("D2", "sheep or goats"), ("D3", "empty ground"))
+                    ),
+                    "no third round",
+                )
+            ]
+            if f2nd
+            else []
+        ),
+        (
+            r8("read_scans/criteria.md", "Walls from scanned plans"),
+            f"{sc['n']} plans of 1913 with solid black walls, against the digitised plans, which an AI assistant compared with the scans by eye",
+            f"median F1 {sc['median']:.2f}; {sc['above']} of {sc['n']} above 0.75",
+            _word(all(sc["pass"].values())),
+            "pieces of a section drawn beside the plan were read as walls in 8 plans; they are now filtered out",
+        ),
+        (
+            r8("place/notes.md", "What the model is told about empty ground"),
+            "42 development buildings, whole chain of the app: “everything between the walls was excavated” against “only what the plan shows”",
+            f"{pl['hull']['first']['all']:.2f} → {pl['both']['first']['all']:.2f}",
+            "a choice on development data, no pass mark",
+            "an empty area on a plan counts as unknown",
+        ),
+        *(
+            [
+                (
+                    r8("drawings/notes.md", "A plan with sections and elevations beside it"),
+                    f"figures of old books: {d1['figures']}, then {d2['figures']} others with CLIP as a second opinion",
+                    f"walls of the plan that stay: {100 * d1['got']:.2f}%, then {100 * d2['got']:.0f}%; 95% was needed",
+                    "**failed** twice",
+                    f"the user chooses whether only the plan is measured. Round 2 found that plans on grey paper were read wrongly; repaired. On the same figures {100 * d3['got']:.0f}% stay now, still under 95%, and this is not a test",
+                )
+            ]
+            if d1 and d2 and d3
+            else []
+        ),
+        (
+            r8("compound/criteria.md", "Several buildings on one plan"),
+            "20 invented sites: is each wall given to the right building?",
+            f"{100 * co['test']:.0f}% of the walls",
+            _word(co["test"] >= 0.9) + ", 90% was needed",
+            "the user can correct the split",
+        ),
+        *(
+            [
+                (
+                    r8("hebrew/criteria.md", "Reports in Hebrew"),
+                    "12 paragraphs in both languages, translated on this computer",
+                    f"{100 * he['kept']:.0f}% of the facts survive the translation",
+                    _word(all(he["pass"].values())),
+                    "one date turned from CE into BCE; dates and period names are now checked by rules, like numbers and directions",
+                )
+            ]
+            if he
+            else []
+        ),
+        *(
+            [
+                (
+                    r8("long/criteria.md", "Long reports: in parts or at once"),
+                    "4 short reports hidden in 20,000 characters of other text",
+                    f"{k('once')} of {k('n')} facts at once, {k('parts')} in parts",
+                    _word(lo["verdicts"]["L-3"]) + ": parts are not better",
+                    "a report is split only when it does not fit the window of the language model",
+                )
+            ]
+            if lo
+            else []
+        ),
+        *(
+            [
+                (
+                    r8("match/criteria.md", "Which room does a sentence describe?"),
+                    f"{wo['buildings']} real buildings, sentences written by a language model, without dimensions",
+                    f"{100 * wo[wo['pick'] + ': words']['sure']:.0f}% of the answers right, {100 * wo[wo['pick'] + ': words']['found']:.0f}% of the rooms found; by the written side alone {100 * wo['place: words']['sure']:.0f}% and {100 * wo['place: words']['found']:.0f}%",
+                    _which(wo["pass"]),
+                    "the app numbers the rooms that the report describes",
+                )
+            ]
+            if wo
+            else []
+        ),
+        *(
+            [
+                (
+                    r8("big/notes.md", "Buildings of 30 to 60 m, larger than the networks learned"),
+                    f"{bi['buildings']} real buildings, {bi['cases']} excavations, against extending the walls by a rule",
+                    f"{bi['table']['mosaic']['all']:.2f} against {bi['table']['extend']['all']:.2f}, difference {_band(dict(zip(('diff', 'lo', 'hi'), bi['minus_extend'])), 3)}",
+                    _which({f"B-{i}": bi[f"B{i}"] for i in (1, 2, 3, 4)}),
+                    f"completed in overlapping parts, without percentages: where 7 of 8 proposals agreed, only {100 * bi['sure_right']:.0f}% of the wall was there",
+                )
+            ]
+            if bi
+            else []
+        ),
+        *(
+            [
+                (
+                    r8("openings/criteria.md", "Doors and windows in the painting"),
+                    f"{op['openings']} openings in {op['paintings']} paintings of the app; the judges are a language model that sees images",
+                    f"{100 * op['share']['raw']:.0f}% kept by the painter, {100 * op['share']['held']:.0f}% after they are written back",
+                    _which(op["pass"]),
+                    "they are written back after the painting" if op["stays"] else "the painter is left as it was",
+                )
+            ]
+            if op
+            else []
+        ),
+        *(
+            [
+                (
+                    r8("openings/criteria_2.md", "Doors and windows, with the painter of today"),
+                    f"the same views painted again on 31 December: {F._OPENED['openings']} openings in {F._OPENED['paintings']} paintings",
+                    f"{100 * F._OPENED['share']['raw']:.0f}% kept by the painter, {100 * F._OPENED['share']['held']:.0f}% after they are written back",
+                    _which(F._OPENED["pass"]),
+                    "the numbers of the talk come from this test",
+                )
+            ]
+            if F._OPENED
+            else []
+        ),
+        *(
+            [
+                (
+                    r8("painters/criteria.md", "A larger painting model, SDXL"),
+                    "six views, three judges each; the judges are a language model that sees images",
+                    f"Stable Diffusion 1.5 was nicer in {pa['nicer']['sd15']} of {sum(pa['nicer'].values())} answers",
+                    _which(pa["pass"]),
+                    "Stable Diffusion 1.5 stays",
+                )
+            ]
+            if pa
+            else []
+        ),
+    ]
+    return _md(rows[:7] if part == "model" else rows[7:])
 
 
 def QA14():

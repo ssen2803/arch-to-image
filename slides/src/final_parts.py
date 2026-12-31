@@ -97,6 +97,8 @@ _AGAIN = _load(_R08 / "place" / "field.json")
 _STEP = _load(_R08 / "place" / "excavation.json")
 # measured after the tests: the same networks when nobody tells them any facts
 _BARE = _load(_DIG.with_name("no_facts.json"))
+# the main test as the app works: nobody says which ground was excavated
+_APPLIKE = _load(_ROOT / "06_layout_prior" / "results" / "app_v4" / "results_2.json")
 _SUREBARE = _load(_R08 / "place" / "sure_bare.json")
 # T-1, T-2: a calibration of its own for a building without any fact. The app uses it only when both passed
 _OWN = _load(_R08 / "place" / "trust_bare.json")
@@ -184,9 +186,26 @@ def CASE(path, tag="median"):
     return _NONE if v is None else html.escape(str(v))
 
 
+# inside the program north is the top of the picture. On a plan of a church, whose apse is in the east, that reads
+# as a mistake
+_SIDES = {
+    "in the north-west": "at the top left",
+    "in the north-east": "at the top right",
+    "in the south-west": "at the bottom left",
+    "in the south-east": "at the bottom right",
+    "in the north": "at the top",
+    "in the south": "at the bottom",
+    "in the west": "on the left",
+    "in the east": "on the right",
+}
+
+
 def FACTS(n=2):
     """The first facts that the networks got in the example. All of them do not fit on a slide."""
-    said = re.split(r"(?<=\.) ", CASE("words"))
+    said = CASE("words")
+    for a, b in _SIDES.items():
+        said = said.replace(a, b)
+    said = re.split(r"(?<=\.) ", said)
     return " ".join(said[:n]) + (" …" if len(said) > n else "")
 
 
@@ -198,7 +217,7 @@ METHODS6 = [
     ("llm", "Language model", "Gemma 4 26B draws the rooms after two examples", "few-shot"),
     ("regress", "Plain network", "gives every place the chance of a wall", "trained by me"),
     ("diffusion", "Diffusion", "draws a building, starting from noise", "trained by me"),
-    ("joint", "Both networks", "the plain network guesses, diffusion draws from its guess", "trained by me"),
+    ("joint", "Both networks", "diffusion draws from the plain network’s guess", "trained by me"),
 ]
 ROUND1 = (
     "before",
@@ -220,12 +239,58 @@ def _ci(arm, key="pick"):
     return float(np.mean([np.mean(g) for g in G if g])), float(np.quantile(b, 0.05)), float(np.quantile(b, 0.95))
 
 
+def BAR(width, meters=32.0, long=10, at="left:22px;top:18px", back="none"):
+    """A scale bar on a plan. width: of the picture on the slide, meters: of the ground that it shows."""
+    s = width * long / meters / 2
+    return (
+        f'<svg style="position:absolute;{at};background:{back}" viewBox="-8 -4 {2 * s + 40:.0f} 42" width="{2 * s + 40:.0f}" height="42" role="img" aria-label="Scale bar, {long} metres">'
+        f'<rect x="1" y="24" width="{s:.1f}" height="8" fill="{_INK}" stroke="{_INK}" stroke-width="1.5"/><rect x="{1 + s:.1f}" y="24" width="{s:.1f}" height="8" fill="#fff" stroke="{_INK}" stroke-width="1.5"/>'
+        f'<text x="0" y="17" font-size="19">0</text><text x="{2 * s:.1f}" y="17" font-size="19" text-anchor="middle">{long} m</text></svg>'
+    )
+
+
+def SUREWIDE():
+    """How many metres the picture of the percentages shows: final_assets.py draws every cell of 25 cm with 6 pixels."""
+    from PIL import Image
+
+    return Image.open(_PIC / "median_sure.png").size[0] / 24
+
+
+def APPLIKE(path, fmt="{:.2f}"):
+    """A number of the main test as the app works, e.g. APPLIKE('means/app/pick')."""
+    v = _get(_APPLIKE, path)
+    if v is None:
+        MISSING.append("app_v4:" + path)
+        return _NONE
+    return fmt.format(v)
+
+
+def HILO(w=300):
+    """A strong and a weak completion, one above the other. They are chosen by their rank (final_assets.py case)."""
+    o = []
+    for tag, gap, alt, rank in (
+        ("high", 16, "A completion that is mostly right", "Nine of ten digs score lower."),
+        ("low", 20, "A completion that is mostly wrong", "Nine of ten digs score higher."),
+    ):
+        q = _CASE.get(tag)
+        if not q:
+            MISSING.append("case.json:" + tag)
+            continue
+        name = html.escape(q["name"][0].upper() + q["name"][1:])
+        o.append(
+            f'<div style="display:flex;gap:22px;margin-top:{gap}px"><div style="border:2px solid var(--line);position:relative;flex:0 0 {w + 4}px">'
+            f"{FIG(tag + '_joint.png', w, w, alt)}{BAR(w, q['side_m'], at='left:0;bottom:0', back='#fff')}</div>"
+            f'<p class="t-xs"><b>{name}</b><br>Score {q["score"]["joint"]:.2f}, rule {q["score"]["extend"]:.2f}.<br>{rank}</p></div>'
+        )
+    return "".join(o)
+
+
 def SIX(w=1700):
     """Six columns: the answer of each method on one dig, and its score on all digs. One number for each
     method; rooms, wall area and real plans are in the README."""
     n, gap = len(METHODS6), 22
     cw = (w - gap * (n - 1)) // n
-    H, o = 250, []
+    H, o = 212, []
     C = {a: _ci(a, "one" if a == "llm" else "pick") for a, *_ in METHODS6}
     top = 1.18 * max([c[2] for c in C.values() if c], default=1)
     for a, name, line, tag in METHODS6:
@@ -246,7 +311,7 @@ def SIX(w=1700):
             bar = f'<div style="height:{H + 8}px;border:3px dashed #B5C4BF;display:flex;align-items:center;justify-content:center"><span style="font-size:20px;color:#7F8C94">not tested yet</span></div>'
         o.append(
             f'<div style="width:{cw}px"><figure>{FIG(f"median_{a}.png", cw, cw, name + ": answer on the example dig")}</figure>'
-            f'<h4 style="margin-top:12px;font-size:25px;{"color:#A65207" if us else ""}">{name}</h4><p class="t-xs mut" style="min-height:84px;margin-top:2px">{line}</p>{bar}</div>'
+            f'<h4 style="margin-top:12px;font-size:25px;{"color:#A65207" if us else ""}">{name}</h4><p class="t-xs mut" style="min-height:58px;margin-top:2px">{line}</p>{bar}</div>'
         )
     return f'<div style="display:flex;gap:{gap}px">{"".join(o)}</div>'
 
@@ -292,6 +357,20 @@ def _field():
     return _FIELD if _FIELD and _SURE and _FIELD["weights"] == _SURE["weights"] else None
 
 
+def PROVEN():
+    """The later tests for which git proves that the pass marks came before the results."""
+    q = ["the one on larger buildings"]
+    if _load(_DIG.with_name("second_seed.json")):
+        q.append("the second training")
+    if _OWN:
+        q.append("the percentages without facts")
+    return (
+        "one later test only, " + q[0]
+        if len(q) == 1
+        else f"{('two', 'three')[len(q) - 2]} later tests only: " + (", ".join(q[:-1]) + " and " + q[-1])
+    )
+
+
 def own():
     """What the second calibration did on the test buildings, when the app uses it."""
     return _OWN["test"]["after"] if _FIELD is not _FIRST else None
@@ -322,11 +401,13 @@ def PROMISE():
     """The percentage that the app writes on every proposed wall, checked on buildings it never saw (criterion S-1)."""
     if not _SURE:
         MISSING.append("place:sure_test")
-        return f"On new buildings the percentage was off by {_NONE} points on average (my pass mark: 10)."
+        return f"On the test buildings the percentage was off by {_NONE} points on average (my pass mark: 10)."
+    bare = own() or _SUREBARE
     return (
-        f"On {_SURE['buildings']} new buildings the percentage was off by <b>{100 * _SURE['gap']:.0f} points</b>, all walls together (my pass mark: 10)"
+        f"On {_SURE['buildings']} test buildings, with facts from the whole building, it was off by <b>{100 * _SURE['gap']:.0f} points</b>, all walls together (my pass mark: 10)"
         + (
-            f". Inside one building it is off by {100 * _SURE['each']:.0f} points on average."
+            (f"; without facts by <b>{100 * bare['gap']:.0f}</b>" if bare else "")
+            + f". Inside one building it is off by {100 * _SURE['each']:.0f} points on average."
             if _SURE["pass"]["S-1"]
             else ", so the app shows only darker and lighter, without a number."
         )
@@ -471,7 +552,9 @@ def VERDICT6():
         return "The result of the registered test comes here."
     return (
         "<b>I had expected diffusion to come close to the plain network. It lost clearly.</b> Now the plain network guesses first and diffusion draws from its guess, and together they are level with the plain network. "
-        "What diffusion adds is not accuracy. It gives several complete buildings for one excavation."
+        "Diffusion adds no accuracy. It adds several plans whose walls close."
+        "<br><b>This test is easier than real use:</b> the networks know which ground was excavated, and facts from the whole building. "
+        f"As the app works they score <b>{APPLIKE('means/app/pick')}</b>, without facts <b>{BARE('app/app/f1')}</b>, and the rule {APPLIKE('means/extend/pick')}."
     )
 
 
@@ -488,7 +571,7 @@ def _several():
             else ""
         )
         + (
-            f"But its walls do not close: it leaves {m['plain']['ends']:.0f} loose wall ends in a hundred metres, and the two networks together leave {m['new']['ends']:.0f}. A plan like that cannot carry a roof. "
+            f"But its walls do not close: it leaves {m['plain']['ends']:.1f} loose wall ends in a hundred metres, and the two networks together leave {m['new']['ends']:.1f}. A plan like that cannot carry a roof. "
             if ok["K-6"]
             else ""
         )
@@ -505,9 +588,10 @@ def NOTES6():
         "The first is a simple rule: extend every broken wall. The second copies the most similar training plan. The third is a language model that got two examples. "
         "The fourth is a plain network that I trained. It gives every place the chance of a wall. The fifth is my diffusion model. Before the run I wrote down that I expected it to come close to the plain network. It lost clearly. "
         "I looked for the reason on other buildings, and found it in the first steps, where the general layout is decided. So now the plain network makes the first guess, and diffusion draws a building from it. "
-        "Together they get the score of the plain network. So what diffusion adds is not accuracy. It gives several complete buildings for the same excavation. "
-        "Two honest remarks. All the methods except the rule were also told facts, and I computed these facts from the complete building, so they say more than a real report. "
+        "Together they get the score of the plain network. So what diffusion adds is not accuracy. It gives several plans whose walls close. "
+        "Three honest remarks. All the methods except the rule were also told facts, and I computed these facts from the complete building, so they say more than a real report. "
         + f"Without any facts the two networks together get {BARE('main/joint/f1')}, the plain network alone {BARE('main/regress/f1')}, and the rule {BARE('main/extend/f1')}. "
+        + f"In this test they also know which ground was excavated. The app does not know it, and there the two networks get {APPLIKE('means/app/pick')} with facts and {BARE('app/app/f1')} without, and the rule {APPLIKE('means/extend/pick')}. "
         + "And on eight real excavation plans no network beats the simple rule."
         + MORE
         + "in the pictures the last one looks better, because the plain network leaves blots. But one simple cleaning step removes the blots, and then both find about the same share of the hidden rooms. "
@@ -521,8 +605,8 @@ def TITLE7():
     if not _SURE or not _SURE["pass"]["S-1"]:
         return "How sure is the system of each wall, and is it right about that?"
     # the limit of the claim belongs in the title
-    return f"The percentages are off by {100 * _SURE['gap']:.0f} points overall" + (
-        f", and by {100 * q['gap']:.0f} on real digs" if q and q["gap"] >= 0.05 else ""
+    return f"Percentages: off by {100 * _SURE['gap']:.0f} points on published buildings" + (
+        f", by {100 * q['gap']:.0f} on real digs" if q and q["gap"] >= 0.05 else ""
     )
 
 
@@ -530,30 +614,22 @@ def SUREDIGS():
     """Which excavations were counted: the app gives percentages only for a building that fits into one grid
     of the networks."""
     return (
-        f", on the {_SURE['digs']} test excavations that are up to 30 metres long. For a longer building the app gives no percentages, and the other {_SURE['cases'] - _SURE['digs']} are longer"
+        f", on the {_SURE['digs']} simulated excavations that are up to 30 metres long. For a longer building the app gives no percentages, and the other {_SURE['cases'] - _SURE['digs']} are longer"
         if _SURE
-        else ", on the test excavations"
+        else ", on the simulated excavations"
     )
 
 
 def SURESRC():
     n = (
-        f"{_SURE['digs']} of the 150 test digs: the app gives percentages up to 30 m, the other {_SURE['cases'] - _SURE['digs']} are longer."
+        f"{_SURE['digs']} of the 150 simulated digs: the app gives percentages up to 30 m, the other {_SURE['cases'] - _SURE['digs']} are longer."
         if _SURE
-        else "The test excavations."
+        else "The simulated excavations."
     )
     return (
         n
-        + " Given: the found walls, and facts computed from the whole building"
-        + (
-            f" (without facts, calibrated separately: off by {100 * own()['gap']:.0f} points)"
-            if own()
-            else f" (without facts: off by {100 * _SUREBARE['gap']:.0f} points)"
-            if _SUREBARE
-            else ""
-        )
-        + ". Counted: proposed walls over 0.75 m from a found one, every building alike."
-        + (" Next square: all 150, excavated ground known." if NEXTDIG() else "")
+        + " The chart: with facts. Counted: proposed walls over 0.75 m from a found one, every building alike."
+        + (" Next square: all 150 digs, excavated ground known, wall lines only." if NEXTDIG() else "")
     )
 
 
@@ -600,14 +676,14 @@ def NEXTDIG():
     if not _get(_NEXT, "pass/G-1") or not _NEXT["pass"]["G-2"]:
         return ""
     return (
-        '<div class="note g" style="margin-top:14px"><p class="t-s"><b>It can also say where to dig next.</b> A square of 5 \u00d7 5 m where the network is least sure improved the plan '
+        '<div class="note g" style="margin-top:14px"><p class="t-s"><b>It can also say where to dig next.</b> In simulated digs a square of 5 \u00d7 5 m where the network is least sure improved the plan '
         f"{_NEXT['ratio']:.1f} times as much as a random square.</p></div>"
     )
 
 
 def NOTESNEXT():
     return (
-        f"And this has a use. The app can mark the square of five by five metres where the network is least sure. I opened that square in the real buildings, and the plan improved {_NEXT['ratio']:.1f} times as much as with a random square. "
+        f"And this has a use. The app can mark the square of five by five metres where the network is least sure. In the simulated excavations I opened that square in the real buildings, and the plan improved {_NEXT['ratio']:.1f} times as much as with a random square. "
         if NEXTDIG()
         else ""
     )
@@ -618,37 +694,19 @@ def _word(q, no="changed nothing clear"):
     return "helped" if q["lo"] > 0 else "made it worse" if q["hi"] < 0 else no
 
 
-def _changed():
-    """What changed because the networks did not beat the rule on the plans of real excavations. The numbers
-    of the extra trainings are in the notes and in the README."""
-    if not _get(_WORN, "all/R-1"):
-        MISSING.append("app_v4:real")
-        return None
-    two, f = _TWO if _get(_TWO, "pass/A-1") else None, _get(_TUNE, "all/F-1")
-    if two:
-        g = two["all"]["f1"]
-        return f". A short training on other real plans helps when the user outlines the excavated ground: {g['base pair outline']:.2f} before, {g['tuned pair outline']:.2f} after"
-    if _get(_TUNE, "pass/F-4") and not _TUNE["pass"]["F-1"]:
-        return ", so the app asks the user to outline the excavated ground, and " + (
-            "warns that its percentages are too high there"
-            if _field()
-            else "a short training on other real plans helps only then"
-        )
-    return f". Training on other real plans {_word(f)}" if f else ". Training on broken walls did not solve it"
-
-
 def REALROW():
-    """The row about real excavations on the slide of failures."""
+    """The row about real excavations on the slide of failures. What the extra trainings gave is in the notes and in
+    the README."""
     r = _get(_REAL, "passed QA/f1") or {}
     best = max((r[k] for k in ("regress", "diffusion pick", "joint pick") if k in r), default=None)
     told = (
-        f"no network beat the simple rule: {best:.2f} against {r['extend']:.2f} on eight plans"
+        f"no network beat the simple rule: {best:.2f} against {r['extend']:.2f}, on the eight plans that were read right"
         if best is not None
         else _NONE
     )
     return (
         "<tr><td><b>Complete the plans of real excavations</b></td>"
-        f"<td>{told}</td><td>real walls are broken and crooked{_changed() or _NONE}. The app now shows the rule's answer too</td></tr>"
+        f"<td>{told}</td><td>the app shows the rule's answer too, and warns that its percentages are too high there</td></tr>"
     )
 
 
@@ -715,9 +773,9 @@ def WORDSNOTE():
 
 
 def _windows():
-    """(doors and windows of one house, how many the painter kept by itself), once the registered test has run
-    and the correction stays."""
-    r = (_get(_OPEN, "rows") or {}).get("butler_xix_plan/byzantine_hauran_house")
+    """(doors and windows of one house, how many the painter kept by itself) in the last test, once the correction
+    stays."""
+    r = (_get(opened(), "rows") or {}).get("butler_xix_plan/byzantine_hauran_house")
     return (r["openings"], r["raw"]) if r and _OPEN["stays"] else None
 
 
@@ -772,7 +830,8 @@ def FIGSLIDE():
     p, s = _seen(_FIG2 or _FIG1)
     if not _FIG2:
         return f"People are recognised in <b>{p}%</b> of the close-ups, sheep in only <b>{s}%</b>."
-    return f"An independent detector finds the people in <b>{p}%</b> of the close-ups, and sheep or goats in <b>{s}%</b>; in the first round only {_seen(_FIG1)[1]}%."
+    a, b = _seen(_FIG1)
+    return f"An independent detector finds the people in <b>{p}%</b> of the close-ups (first round {a}%), and sheep or goats in <b>{s}%</b> (first round {b}%). I asked for 70%."
 
 
 def NOTESFIG():
@@ -781,7 +840,7 @@ def NOTESFIG():
         return "And an independent detector recognises the people in most close-ups. It does not recognise most of the sheep, so that part failed and I am still working on it."
     q = _FIG2["summary"]["pass"]
     return (
-        f"And an independent detector finds the people in {new[0]} percent of the close-ups{'' if q['D1'] else ', which is below my mark of seventy'}. The sheep failed at first, with only {old[1]} percent. "
+        f"And an independent detector finds the people in {new[0]} percent of the close-ups{'' if q['D1'] else ', which is below my mark of seventy'}; in the first round it was {old[0]}. The sheep failed at first, with only {old[1]} percent. "
         f"The painter had received animals that were built of small steps, and gave them spikes. Now it receives smooth ones, and the detector finds {new[1]} percent{'.' if q['D2'] else ', which is still below my mark of seventy.'}"
     )
 
@@ -802,11 +861,10 @@ def NOTREAL():
         )
     if _get(_TWO, "pass/A-2"):  # what the app shows, not only the plain network inside it
         return "<li>that it beats a simple rule on a real excavation when the excavated ground is not outlined: there it did not</li>"
-    q = _get(_WORN, "all/R-2") or _get(_REAL, "passed QA/D-2")
-    n = _get(_WORN, "all/plans") if _get(_WORN, "all/R-2") else _get(_REAL, "passed QA/plans")
+    q, f = _get(_WORN, "all/R-2"), _get(_WORN, "all/f1")
     if not q or q["lo"] > 0:
         return ""
-    return f"<li>that it beats a simple rule on the plans of real excavations: on {n or 'eight'} such plans it did not</li>"
+    return f"<li>that it beats a simple rule on real excavations: as the app works it scored {f['app']:.2f} against {f['extend']:.2f}, on {_WORN['all']['plans']} plans</li>"
 
 
 def NOTESREAL(more=False):
@@ -884,9 +942,11 @@ def NOTESREAL(more=False):
 
 def claims():
     """What the last slide claims, one text each."""
-    o = ["the networks cannot move a wall that was found: it is written back at every step"]
+    o = ["the networks cannot move a wall that was found"]
+    bare = own() or _SUREBARE
     o.append(
-        f"the app says how sure it is of a proposed wall: on {_SURE['buildings']} new buildings it was off by {100 * _SURE['gap']:.0f} points, all walls together"
+        f"the app says how sure it is of a proposed wall: on {_SURE['buildings']} test buildings it was off by {100 * _SURE['gap']:.0f} points with facts from the whole building"
+        + (f", and by {100 * bare['gap']:.0f} without" if bare else "")
         if _SURE and _SURE["pass"]["S-1"]
         else "…"
     )
@@ -901,13 +961,12 @@ def claims():
         if _D
         else "…"
     )
-    kept = f"{100 * opened()['share']['held']:.0f}%"
+    kept, raw = (f"{100 * opened()['share'][k]:.0f}%" for k in ("held", "raw"))
     o.append(
         "the painting keeps the building that the plan gives"
         if not _get(_OPEN, "stays")
-        else f"in my test the paintings kept {kept} of the doors and windows of the 3D model, but {_few(short=True)}"
-        if few()
-        else f"the painting follows the 3D model: in my test {kept} of its doors and windows stayed"
+        else f"doors and windows are written back into the painting: {kept} of {opened()['openings']} stay, {raw} without it"
+        + (f". But {_few()}" if few() else "")
     )
     return o
 
