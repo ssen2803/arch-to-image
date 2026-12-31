@@ -6,11 +6,12 @@
 נבדקים הקבצים שגיט היה מפרסם (כולל חדשים שלא נוספו), בכמה תהליכים במקביל. הרשימה הפרטית של הדו"חות (data/restricted/registry.csv)
 נקראת מקומית, ומילים ממנה לא מודפסות אף פעם: רק שם הקובץ הציבורי, סוג ההתאמה וכמה פעמים. במחשב שאין בו הרשימה,
 החלק הזה מדולג ונאמר שהוא דולג.
-גם PDF, מצגות, תמונות וסרטים נבדקים: בקישורים ובפרטי הקובץ יכול להישאר הנתיב של המחשב. קישור במסמך לקובץ שלא
-יהיה במאגר הוא גם בעיה.
+גם PDF, מצגות, תמונות, סרטים ומערכים של numpy נבדקים, וגם תמונות שמוטמעות בתוך דף: בקישורים ובפרטי הקובץ יכול
+להישאר הנתיב של המחשב. קובץ שאי אפשר לקרוא נחשב לבעיה (unchecked), ולא מדולג בשקט. קישור במסמך לקובץ שלא יהיה במאגר
+הוא גם בעיה.
 """
 
-import csv, os, re, subprocess, sys, zipfile, zlib
+import base64, csv, os, re, subprocess, sys, zipfile, zlib
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from functools import cache
@@ -18,33 +19,12 @@ from pathlib import Path
 
 R = Path(__file__).resolve().parents[1]
 P = R / "data/restricted"
-TEXT = {
-    ".py",
-    ".md",
-    ".json",
-    ".csv",
-    ".html",
-    ".js",
-    ".mjs",
-    ".css",
-    ".txt",
-    ".sh",
-    ".bat",
-    ".ps1",
-    ".yml",
-    ".toml",
-    ".log",
-    ".ipynb",
-    ".svg",
-    ".example",
-    "",
-}
 # קבצים שאינם טקסט: מחפשים בתוכם נתיבים, מפתחות ומילים מהרשימה הפרטית
 INSIDE = {".pdf", ".pptx", ".docx", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".mp4", ".bin"}
 NEVER = re.compile(r"(^|/)(restricted|external|private|runs|models)/|\.(pt|safetensors|ckpt|pkl|env)$")
 FINE = re.compile(r"^07_plan_measure/results/v6_runs/|^04_cv_experiment/runs/")  # תיקיות runs שיש בהן רק תוצאות
 # תמונה בתוך דף: רצף ארוך שיש בו במקרה גם תווים שנראים כמו מפתח
-PICTURE = re.compile(r"data:[\w/+.-]+;base64,[A-Za-z0-9+/=]+")
+PICTURE = re.compile(r"data:[\w/+.-]+;base64,([A-Za-z0-9+/=]+)")
 LOOK = dict(
     email=re.compile(r"[\w.+-]+@(?!\d{3}(?:x\d+)?\.pt)[\w-]+\.[a-z]{2,}(?![\w/])"),
     home=re.compile(r"[Cc]:[\\/]+Users[\\/]+\w+|/c/Users/\w+"),
@@ -92,14 +72,33 @@ def inside(q):
                 o.append(zlib.decompressobj().decompress(b[m.end() :], 400_000).decode("latin-1"))
             except zlib.error:
                 pass
-        try:
-            import pypdfium2 as P2
+        import pypdfium2 as P2
 
-            d = P2.PdfDocument(b)
-            o += [d[i].get_textpage().get_text_bounded() for i in range(len(d))]
-        except ImportError:
-            pass
+        d = P2.PdfDocument(b)
+        o += [d[i].get_textpage().get_text_bounded() for i in range(len(d))]
     return " ".join(o)
+
+
+def arrays(q):
+    """השמות והטקסט שבתוך מערכים של numpy. מערך שנשמר כ-pickle לא נפתח, ואז np.load זורק שגיאה."""
+    import numpy as np
+
+    z = np.load(q, allow_pickle=False)
+    A = {"": z} if isinstance(z, np.ndarray) else {k: z[k] for k in z.files}
+    return " ".join([*A, *(str(v) for a in A.values() if a.dtype.kind in "US" for v in a.ravel())])
+
+
+def content(q):
+    """מה שיש בקובץ: הטקסט שלו, והתוכן הבינארי שלו כתווים. קובץ שאי אפשר לקרוא זורק שגיאה."""
+    e = q.suffix.lower()
+    if e in INSIDE:
+        return "", inside(q)
+    if e in (".npy", ".npz"):
+        return arrays(q), ""
+    s = q.read_text(encoding="utf-8")
+    return PICTURE.sub("", s), " ".join(
+        base64.b64decode(b + "=" * (-len(b) % 4)).decode("latin-1") for b in PICTURE.findall(s)
+    )
 
 
 def one(a):
@@ -109,17 +108,21 @@ def one(a):
     q = Path(at) / p
     if NEVER.search(p) and not FINE.search(p):
         bad["path", p] += 1
-    t = q.suffix.lower() in TEXT
-    if not q.exists() or not t and q.suffix.lower() not in INSIDE or q.stat().st_size > (8e6 if t else 4e7):
+    if not q.exists():
+        return bad, warn  # נמחק, ולכן לא יתפרסם
+    try:
+        text, data = content(q)
+    except Exception as x:  # noqa: BLE001  כל סיבה: קובץ שלא נקרא הוא בעיה, ולא קובץ נקי
+        bad[f"unchecked ({type(x).__name__})", p] += 1
         return bad, warn
-    s = PICTURE.sub("", q.read_text(encoding="utf-8", errors="ignore")) if t else inside(q)
     for k, r in LOOK.items():
-        if not t and k in ("email", "phone"):
-            continue  # בתוך נתונים דחוסים יש רצפים מקריים שנראים כך
+        s = (
+            text if k in ("email", "phone") else f"{text} {data}"
+        )  # בנתונים דחוסים יש רצפים מקריים שנראים כמו כתובת או טלפון
         if n := len(r.findall(s)):
             bad[k, p] += n
     for k, r in private().items():
-        if n := len(r.findall(s)):
+        if n := len(r.findall(f"{text} {data}")):
             (warn if k in ("site", "author") else bad)[k, p] += n
     return bad, warn
 
