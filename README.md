@@ -579,7 +579,7 @@ If a newer package breaks something, [`requirements-exact.txt`](requirements-exa
 
 **A quick check without a GPU and without weights:** `cd 06_layout_prior && ../.venv/Scripts/python src/samples.py score` scores the simple rule on the 30 real buildings that are in the repository. It prints 0.351 for the houses of Umm idj-Djimal, 0.310 for its churches and 0.428 for Pompeii.
 
-Tests: 1199 (02: 71, 03: 56, 04: 29, 06: 219, 07: 47, 08: 777). None needs a GPU. In a fresh clone, the tests that need the trained weights or the scanned books are skipped.
+Tests: 1208 (02: 71, 03: 56, 04: 29, 06: 219, 07: 47, 08: 786). None needs a GPU. In a fresh clone, the tests that need the trained weights or the scanned books are skipped.
 
 ```bash
 for d in 02_layout_pipeline 03_controlled_generation 04_cv_experiment \
