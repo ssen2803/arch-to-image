@@ -242,6 +242,17 @@ void main() {
     return { head, b, at: 4 + n };
   }
 
+  /* הראש של מה שנבנה, בלי אווירה מומצאת (מקור 4). משם מתחיל החתך, ועץ גבוה לא מאריך אותו */
+  function tallest(b, at, n, unit) {
+    const q = new DataView(b, at, n * 20);
+    let z = 0;
+    for (let i = 0; i < n * 20; i += 20) {
+      const a = q.getUint32(i + 12, true);
+      if ((a >> 5 & 7) !== 4 && (a >> 14 & 7) === 4) z = Math.max(z, q.getInt16(i + 4, true));
+    }
+    return z * unit;
+  }
+
   return async function (canvas, bytes, on = {}) {
     const { head: H, b, at } = await open(bytes);
     const A = H.arrays;
@@ -575,6 +586,7 @@ void main() {
     later();
     return {
       info: H,
+      tall: tallest(b, at + A.quads[0], n, H.unit) || H.top,
       mode: v => {
         st.mode = v;
         later();
@@ -810,7 +822,7 @@ const MODEL = (() => {
     const z = E('label', null, 'mgrp');
     const r = E('input');
     const n = E('span', t.none, 'mnum');
-    const top = Math.ceil(v.info.top * 5) / 5 + .2;
+    const top = Math.ceil(v.tall * 5) / 5 + .2;
     r.type = 'range';
     r.min = .2;
     r.max = top;

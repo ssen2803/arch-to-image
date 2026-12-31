@@ -1,4 +1,4 @@
-import html, json, re, sys, threading, urllib.request, urllib.error
+import html, json, re, shutil, subprocess, sys, threading, urllib.request, urllib.error
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 import pytest
@@ -1036,6 +1036,29 @@ def test_a_plan_of_the_whole_building_is_not_called_excavated_and_has_no_options
         p, "x", "", "en"
     )
     assert "בעלי הזכויות" not in export.model_page(b, "x") + export.model_page(p, "x", free=True)
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs Node")
+def test_a_tall_tree_does_not_stretch_the_cut():
+    """המחוון של החתך נגמר בראש המבנה. פעם הוא נגמר בראש העץ הגבוה, ורוב התנועה שלו לא שינתה כלום."""
+    import export, mesh, numpy as np, scene as sc
+
+    S = sc.Scene(6.0, 6.0, 0.125, 3)
+    m = np.zeros(S.n, bool)
+    m[8:20, 8:30] = True
+    S.add(m, 0.0, 3.0, sc.WALL, sc.EXC)
+    t = np.zeros(S.n, bool)
+    t[30:34, 30:34] = True
+    S.add(t, 0.0, 15.0, sc.LEAF, sc.MOOD)
+    h, q = mesh.unpack(mesh.pack(S, np.zeros((20, 3)), np.zeros((7, 3))))
+    assert h["top"] == 15.0
+    js = (Path(export.__file__).parent / "viewer.js").read_text(encoding="utf-8")
+    assert "v.info.top" not in js and "Math.ceil(v.tall" in js
+    f = js[js.index("  function tallest(") :]
+    f = f[: f.index("\n  }\n") + 4]
+    run = f"{f};const b=Uint8Array.from(Buffer.from('{q.tobytes().hex()}','hex')).buffer;console.log(tallest(b,0,{len(q)},{h['unit']}))"
+    got = subprocess.run(["node", "-e", run], capture_output=True, text=True, timeout=60)
+    assert got.returncode == 0 and abs(float(got.stdout) - 3.0) < 0.05, got.stderr[-500:]
 
 
 def test_every_part_that_the_model_page_makes_has_a_style():

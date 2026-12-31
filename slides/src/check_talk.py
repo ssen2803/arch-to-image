@@ -79,10 +79,10 @@ def said():
     yield "של המקרה החציוני מבין {} החפירות שמותר להראות", P._CASE["median"]["n"]
     yield "מבין {} החפירות שמותר להראות, תשע מכל עשר מקבלות ציון גבוה יותר", P._CASE["low"]["n"]
     yield (
-        "{:.2f} מול {:.2f} לכלל, והחדרים שבצד",
+        "למעלה חזקה, {:.2f} מול {:.2f} לכלל",
         *(P._CASE["high"]["score"][k] for k in ("joint", "extend")),
     )
-    yield "למטה חלשה: {:.2f} מול {:.2f} לכלל", *(P._CASE["low"]["score"][k] for k in ("joint", "extend"))
+    yield "למטה חלשה, {:.2f} מול {:.2f}", *(P._CASE["low"]["score"][k] for k in ("joint", "extend"))
     yield (
         "ושם שתי הרשתות יחד מקבלות {:.2f}, בלי שום עובדה {:.2f}, והכלל {:.2f}",
         get(APP, "means/app/pick"),
