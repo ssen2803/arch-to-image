@@ -108,17 +108,41 @@ if _OWN and _OWNREAL and all(_OWN["pass"].values()) and _OWN["weights"] == _SURE
 # the app on 16 plans of the approved reports: counts only
 _APPROVED = _load(_R08 / "approved" / "summary.json")
 _NONE = '<span style="color:#7F8C94">…</span>'
+# a slide with one real excavation, if one was chosen. The file is outside the repository
+_EXAMPLE = _ROOT / "data" / "restricted" / "real_slide" / "slide.html"
+
+
+def EXAMPLE():
+    """The place of the slide with a real excavation, or nothing when none was chosen. The permission covers the PDF
+    and the PowerPoint, so the page on the site only says where the slide is. build_decks.build puts the slide itself
+    into a copy of the page outside the repository, and export.mjs makes the two files from that copy."""
+    if not _EXAMPLE.exists():
+        return ""
+    return """<section class="slide" data-id="example">
+<h2>A real excavation, from the report to the painting</h2>
+<div class="abs note" style="left:110px;top:300px;width:1240px">
+<p class="t-l">This slide is in the <a href="https://github.com/ssen2803/arch-to-image/blob/main/slides/final.pdf">PDF</a> and in the <a href="https://github.com/ssen2803/arch-to-image/blob/main/slides/final.pptx">PowerPoint</a> of the talk.</p>
+<p class="t-s" style="margin-top:18px">It shows the published plan of a real excavation and what the system built from it, courtesy of the Israel Antiquities Authority. The permission covers these two files, so the pictures are not on this page.</p>
+</div>
+<aside>The pictures of this slide are only in the PDF and in the PowerPoint.</aside>
+</section>"""
+
+
+def EXAMPLESLIDE():
+    """The slide itself, for the copy that becomes the PDF and the PowerPoint."""
+    return _EXAMPLE.read_text(encoding="utf-8") if _EXAMPLE.exists() else ""
+
+
+def EXAMPLED(without, shown):
+    """One of two texts: while no real excavation is shown, and when one is. {} in the second is the number of the
+    slide."""
+    return shown.replace("{}", str(NO("example"))) if _EXAMPLE.exists() else without
 
 
 def NO(key):
     """The number of a slide, by its data-id in the template: what refers to a slide stays right when slides move."""
-    return (
-        re.findall(
-            r'<section class="slide[^"]*" data-id="(\w+)"',
-            Path(__file__).with_name("final.tpl.html").read_text(encoding="utf-8"),
-        ).index(key)
-        + 1
-    )
+    t = Path(__file__).with_name("final.tpl.html").read_text(encoding="utf-8").replace("{{ EXAMPLE() }}", EXAMPLE())
+    return re.findall(r'<section class="slide[^"]*" data-id="(\w+)"', t).index(key) + 1
 
 
 def _get(d, path):

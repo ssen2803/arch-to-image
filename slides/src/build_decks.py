@@ -959,6 +959,15 @@ def build(name: str, ctx: dict) -> None:
     dst.parent.mkdir(exist_ok=True)
     dst.write_text(out, encoding="utf-8")
     print(f"{dst.name}: {body.count('<section ')} slides, {dst.stat().st_size / 1e6:.1f} MB")
+    if (
+        name == "final"
+    ):  # the page with the real excavation: the PDF and the PowerPoint are made from it (make_final.sh)
+        whole = ROOT / ".work" / "final_whole.html"
+        whole.unlink(missing_ok=True)
+        if real := ctx["EXAMPLESLIDE"]():
+            assert out.count(ctx["EXAMPLE"]()) == 1, "the slide of the real excavation has no place in the page"
+            whole.write_text(out.replace(ctx["EXAMPLE"](), real), encoding="utf-8")
+            print(f"  with a real excavation, outside the repository: {whole.relative_to(ROOT)}")
     if name == "final" and ctx["CHECK_FINAL"]():
         print("  not measured or drawn yet:", ", ".join(ctx["CHECK_FINAL"]()))
 

@@ -234,8 +234,8 @@ def page():
             print("NOT BUILT YET:", name)
             continue
         size = f"{max(1, round(f.stat().st_size / 1e6))} MB"
-        tpl = P._ROOT / "slides/src" / name.replace(".html", ".tpl.html")
-        kinds = re.findall(r'<section class="(slide[^"]*)"', tpl.read_text(encoding="utf-8")) if tpl.exists() else []
+        text = f.read_text(encoding="utf-8") if f.suffix == ".html" else ""
+        kinds = re.findall(r'<section class="(slide[^"]*)"', text)
         extra = sum("extra" in k for k in kinds)
         slides = f"{len(kinds) - extra} slides" + (f" and {extra} backup slides" if extra else "")
         bad += [f"{name}: {t}" for t in ([size] if not kinds else [size, slides]) if t not in words]

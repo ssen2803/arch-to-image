@@ -61,7 +61,7 @@ I did not find a work that joins the text of an excavation report, a partial pla
 | Real buildings, digitised for this project | 50: Shivta 16, Umm idj-Djimal 19, Pompeii 11, Jordan 4 | Umm idj-Djimal: Butler 1913, public domain. Pompeii: OpenStreetMap contributors, ODbL. Shivta (Röhl 2010) and Jordan ([Ahn 2010](https://fount.aucegypt.edu/retro_etds/2528)): used for measuring only, not distributed | **test**, never trained on |
 | Real buildings for development | 42: Shivta 20, Pompeii 16, Fustat 6 | same sources, other buildings; Fustat: Gabriel 1921, measured only | choosing settings and the checkpoint |
 | Larger real buildings, 30 to 60 m long | 17 for the test: Umm idj-Djimal 12, Jordan 5; 27 for development: Syria 19, Pompeii 8 | Butler 1903 and 1913, Brünnow and Domaszewski 1905, Mau 1899: all public domain | test of buildings larger than the networks learned; the 17 were never trained on, and some of them are also in the main test, there cut to 32 m |
-| Real excavation reports with plans | 14 plans of 11 reports (12 plans of 9 reports are large enough for the test); text of 44 reports | Israel Antiquities Authority, under written approval. Never in this repository; only averages and counts are published | second test; how much real reports say; one run of the whole app (16 plans of 12 reports) |
+| Real excavation reports with plans | 14 plans of 11 reports (12 plans of 9 reports are large enough for the test); text of 44 reports | Israel Antiquities Authority, under written approval. {{ EXAMPLED("Never in this repository; only averages and counts are published", "Not in this repository, except one example with its credit: slide {} of the final PDF and PowerPoint. Apart from it, only averages and counts are published") }} | second test; how much real reports say; one run of the whole app (16 plans of 12 reports) |
 | Descriptions with plans | 14 houses in northern Syria and Umm idj-Djimal: 3 development, 11 test | Butler 1903, 1913, 1920, public domain | test of "a house from words alone" |
 | Drawings of plans with known walls | 320 for training, others for tests | generator in [`07_plan_measure`](07_plan_measure) | training the plan reader |
 
@@ -368,7 +368,7 @@ $PY src/paint_period.py my_house --period byzantine_negev --view house
 
 Slides and this file are built from the result files: `cd slides/src && ../../.venv/Scripts/python build_decks.py final readme`, then `node export.mjs final` (with Chrome) and `pwsh make_pptx.ps1 -Name final` (with PowerPoint).
 
-**What is not in the repository:** the trained weights (on request, but never weights that learned from the approved plans), the scanned books, and everything that comes from the Israel Antiquities Authority.
+**What is not in the repository:** the trained weights (on request, but never weights that learned from the approved plans), the scanned books, and everything that comes from the Israel Antiquities Authority{{ EXAMPLED("", ", except one example in the final PDF and PowerPoint") }}.
 
 ## Repository structure
 

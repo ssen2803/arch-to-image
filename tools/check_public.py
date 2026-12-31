@@ -23,6 +23,8 @@ P = R / "data/restricted"
 INSIDE = {".pdf", ".pptx", ".docx", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".mp4", ".bin"}
 NEVER = re.compile(r"(^|/)(restricted|external|private|runs|models)/|\.(pt|safetensors|ckpt|pkl|env)$")
 FINE = re.compile(r"^07_plan_measure/results/v6_runs/|^04_cv_experiment/runs/")  # תיקיות runs שיש בהן רק תוצאות
+# דוגמה מהחומר של רשות העתיקות מותרת ב-PDF וב-PowerPoint של המצגות. דף או מסמך עם הקרדיט הזה הוא טעות
+CREDIT = re.compile(r"Courtesy of the Israel Antiquities Authority, from|החומרים מוצגים באדיבות רשות העתיקות, מתוך")
 # תמונה בתוך דף: רצף ארוך שיש בו במקרה גם תווים שנראים כמו מפתח
 PICTURE = re.compile(r"data:[\w/+.-]+;base64,([A-Za-z0-9+/=]+)")
 LOOK = dict(
@@ -121,6 +123,8 @@ def one(a):
         )  # בנתונים דחוסים יש רצפים מקריים שנראים כמו כתובת או טלפון
         if n := len(r.findall(s)):
             bad[k, p] += n
+    if q.suffix.lower() in (".html", ".md") and (n := len(CREDIT.findall(text))):
+        bad["example outside the PDF", p] += n
     for k, r in private().items():
         if n := len(r.findall(f"{text} {data}")):
             (warn if k in ("site", "author") else bad)[k, p] += n

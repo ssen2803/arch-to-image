@@ -2,6 +2,7 @@
 // PPTX.
 //   node export.mjs midterm                 -> ../midterm.pdf + build/midterm/{png,bg,deck.json}
 //   node export.mjs midterm --shots out/    -> PNG per slide only (for visual checks)
+//   add --page FILE to read the slides from another page than ../NAME.html. The results keep the name
 //   add --fallback-font to check the slides as a computer without Bahnschrift shows them
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync, mkdtempSync, rmSync, existsSync } from 'node:fs';
@@ -13,6 +14,8 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const name = process.argv[2];
 const shotsIx = process.argv.indexOf('--shots');
 const shotsOnly = shotsIx > 0 ? process.argv[shotsIx + 1] : null;
+const pageIx = process.argv.indexOf('--page');
+const page = pageIx > 0 ? path.resolve(process.argv[pageIx + 1]) : null;
 const CHROME = [
   'C:/Program Files/Google/Chrome/Application/chrome.exe',
   '/usr/bin/google-chrome',
@@ -203,7 +206,7 @@ try {
   const deckDir = name.endsWith('_he') ? path.join(here, '..', '..', '.work') : path.join(here, '..');
   const url =
     pathToFileURL(
-      name === 'visuals' ? path.join(here, 'build', 'visuals.html') : path.join(deckDir, `${name}.html`)
+      page || (name === 'visuals' ? path.join(here, 'build', 'visuals.html') : path.join(deckDir, `${name}.html`))
     ).href;
   await cdp('Page.navigate', { url: url + '?full' });
   for (let k = 0; k < 100; k++) {
