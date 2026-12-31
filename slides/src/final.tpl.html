@@ -218,17 +218,17 @@
 <h2>The text gives the inventory. The plan gives the arrangement.</h2>
 <div class="abs" style="left:110px;top:186px;width:830px">
 <h3>How close is the building to the real one?</h3>
-<div style="margin-top:24px">{{ INPUTS(w=830) }}</div>
+<div style="margin-top:14px">{{ INPUTS(w=830) }}</div>
 <p class="t-xs mut" style="margin-top:12px">{{ INPUTSCAP() }} F1 of wall lines or cells within 0.5 m, after the best alignment.</p>
-<div class="note" style="margin-top:40px"><p class="t-s"><b>On real descriptions, text alone failed.</b> For 11 houses that Butler described in 1920, the plan built from his words was no closer to the right house than to the others: rank {{ R08('real_text/test.json', 'summary/pct') }}, chance 0.50, my pass mark 0.70.</p></div>
-<p class="t-s mut" style="margin-top:28px"><b>In real reports the two overlap only in part.</b> {{ AGREE() }}</p>
+<div class="note" style="margin-top:26px"><p class="t-s"><b>On real descriptions, text alone failed.</b> For 11 houses that Butler described in 1920, the plan built from his words was no closer to the right house than to the others: rank {{ R08('real_text/test.json', 'summary/pct') }}, chance 0.50, my pass mark 0.70.</p></div>
+<p class="t-s mut" style="margin-top:20px">{{ AGREE() }}</p>
 </div>
 <div class="abs" style="left:1020px;top:186px;width:790px;display:grid;grid-template-columns:96px 337px 337px;gap:12px 10px;align-items:center">
 <span></span><h4>built from the words only</h4><h4>drawn by the same archaeologist</h4>
 {{ ''.join(f'<p class="t-xs mut">{t}</p><div style="border:1.5px solid #B5C4BF">{FIG("words_" + str(i) + "_text.png", 334, 203)}</div><div style="border:1.5px solid #B5C4BF">{FIG("words_" + str(i) + "_real.png", 334, 203)}</div>' for i, t in enumerate(('best', 'median', 'worst'))) }}
 </div>
 <p class="src">Houses at Serjilla, Dalloza and Ruweha. H. C. Butler, Syria, Division II, Section B (Leiden 1920) and Architecture and other arts (New York 1903), public domain.</p>
-<aside>If I am asked what each input gives, or what happened to the question of my proposal. There I asked how close a layout from the text alone comes to the published plan. The answer is that the text names the places and hardly says where they are, and that only about half of the numbers are written in both. This is why the plan became an input. The facts here are as few as in a real report, but I computed them from the building. With these facts alone the building has the right rooms, but not in the right places. With the plan it gets much closer, and with both it is best. The facts help even in the part that was not excavated: from {{ R08('plan_input/results_2.json', 'summary/hidden/plan') }} to {{ R08('plan_input/results_2.json', 'summary/hidden/both') }}. I also tested this on real descriptions, by Howard Crosby Butler, who described houses in words and also drew them. There the text alone failed: the plan built from his words was no closer to the right house than to any other house. Reports say what was found, and rarely say where. This failure changed the product. The app now asks for the plan or for the dimensions, and if it gets neither, it labels the result as an illustration.</aside>
+<aside>If I am asked what each input gives, or what happened to the question of my proposal. There I asked how close a layout from the text alone comes to the published plan. The answer is that the text names the places, but it is not enough to draw them, and that only about half of the numbers are written in both. What the text mentions in one sentence is usually close together on the plan, so the two do agree about the ground. But close is not a place. This is why the plan became an input. The facts here are as few as in a real report, but I computed them from the building. With these facts alone the building has the right rooms, but not in the right places. With the plan it gets much closer, and with both it is best. The facts help even in the part that was not excavated: from {{ R08('plan_input/results_2.json', 'summary/hidden/plan') }} to {{ R08('plan_input/results_2.json', 'summary/hidden/both') }}. I also tested this on real descriptions, by Howard Crosby Butler, who described houses in words and also drew them. There the text alone failed: the plan built from his words was no closer to the right house than to any other house. Reports say what was found, and rarely say where. This failure changed the product. The app now asks for the plan or for the dimensions, and if it gets neither, it labels the result as an illustration.</aside>
 </section>
 
 <section class="slide extra" data-id="quarter">
@@ -278,9 +278,10 @@
 <li>The information is about this building: with another building’s guess the score drops too.</li>
 <li>Only a small part comes from averaging: a vote of the model’s own answers gains little.</li>
 </ul>
-<p class="t-s mut" style="margin-top:40px">Starting in the middle from another network’s output is a known idea in image restoration: DifFace, Yue and Loy 2022.</p>
-<p class="t-s mut" style="margin-top:16px">The gap that remains (0.66 against 0.69) fits a known trade-off: the best guess averages over all the options and does not look real, and a drawing that looks real scores lower. Blau and Michaeli 2018.</p></div>
-<p class="src">F1 of hidden wall lines on 42 development buildings, 126 excavations, none of them in the test, with facts from the whole building. No network was trained again.</p>
+<p class="t-s mut" style="margin-top:28px">Starting in the middle from another network’s output is a known idea in image restoration: DifFace, Yue and Loy 2022.</p>
+<p class="t-s mut" style="margin-top:16px">The gap that remains (0.66 against 0.69) fits a known trade-off: the best guess averages over all the options and does not look real, and a drawing that looks real scores lower. Blau and Michaeli 2018.</p>
+<p class="t-s mut" style="margin-top:16px">{{ TWICE() }}</p></div>
+<p class="src">F1 of hidden wall lines on 42 development buildings, 126 excavations, none of them in the test, with facts from the whole building. All the bars come from the same two trained networks.</p>
 <aside>If I am asked why diffusion lost. I kept the diffusion model as it is, and changed only what it starts from. From noise it gets about fifty-six. From an empty guess it falls, so skipping steps is not what helps. From the guess for another building it also falls. From the plain network's guess for this building it rises to sixty-six. So the weak part was the beginning, where the general layout is decided. This idea is known from image restoration.</aside>
 </section>
 

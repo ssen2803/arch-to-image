@@ -231,12 +231,32 @@ def said():
             own["asked"],
             here,
         )
-        yield "רק {:.0f}% בממוצע כתובים גם על התוכנית שלו. לכן המערכת מקבלת היום את שניהם", here
+        yield "רק {:.0f}% בממוצע כתובים גם על התוכנית שלו. מה שכן מצאתי", here
         yield (
             '{:.0f}% מהמספרים שבדו"ח כתובים גם על התוכנית שלו, ו-{:.0f}% ממה שעל התוכנית מוזכר בדו"ח. מול דו"ח של חפירה אחרת זה {:.0f}%',
             here,
             there,
             100 * far["of_report_on_plan"],
+        )
+    if q := P._load(P._R08 / "loci" / "near.json"):
+        assert q["criteria"]["Y-1"] and q["criteria"]["Y-2"], "the distances did not pass"
+        yield (
+            "ב-{} תוכניות, המרחק בין שני מספרים של אותו משפט הוא בממוצע {:.2f} מהמרחק בין מספרים אחרים",
+            q["plans"],
+            q["ratio"],
+        )
+        yield (
+            "המרחק ביניהם הוא {:.2f} מהמרחק בין מספרים אחרים, ובערבוב מקרי זה קורה ב-{:.1f}% מהמקרים",
+            q["ratio"],
+            100 * q["ratio_chance"],
+        )
+    if q := P._load(P._R08 / "loci" / "slips_real.json"):
+        t = P._load(P._R08 / "loci" / "apart_2.json")
+        assert all(t["criteria"].values()), "the second rule did not pass"
+        yield (
+            "במספור של {} תוכניות אמיתיות הוא היה מראה את המספר הנכון ב-{:.0f}% מהטעויות האפשריות",
+            q["plans"],
+            100 * q["found"],
         )
     q = P._load(P._ROOT / "07_plan_measure" / "results" / "compare_summary.json")["summary"]
     yield "{:.0f}% מהמקומות שהמודל מצא בטקסט כתובים על התוכנית", 100 * q["loci_precision"][0]
@@ -257,6 +277,7 @@ def said():
             "הרשת הרגילה קיבלה {:.2f} ו-{:.2f}, הדיפוזיה {:.2f} ו-{:.2f}, ושתיהן יחד {:.2f} ו-{:.2f}",
             *(v for a in ("regress", "diffusion", "joint") for v in q["f1"][a]),
         )
+        yield "ואף ציון של שקף {} לא זז ביותר מ-{:.2f}", P.NO("methods"), max(abs(v) for v in q["move"].values())
     if P._OWN and P.own():
         yield "אחרי כיול נפרד, בלי אף עובדה, הסטייה היא {:.0f} נקודות", 100 * P.own()["gap"]
         yield (

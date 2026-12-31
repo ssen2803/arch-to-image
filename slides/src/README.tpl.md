@@ -19,7 +19,7 @@ Excavation destroys what it uncovers, and most excavations open only part of a b
 - **Output:** several complete plans of the building, a map of how sure each wall is, a 3D model with a source for every part that can be turned and cut open in the browser, and paintings from a few directions.
 - **Constraints:** the networks cannot move a wall that was found; everything runs on one laptop with a 6 GB GPU, because real reports may not leave the computer; one building at a time, up to 60 m. The networks learned buildings of up to 30 m, so a larger one is completed in overlapping parts, without the facts of the report and without percentages. A plan with several buildings is split and each is completed on its own.
 - **Research question:** can a diffusion model that learned building plans complete a partly excavated building, so that the completion is **right**, says **how sure** it is, and **never changes what was found**?
-- **The question of the proposal** was how close a layout that is read from the text comes to the published plan. [The answer](#the-question-of-the-proposal-do-the-report-and-its-plan-agree) is the reason why the plan is an input here: the report says what was found, and hardly says where.
+- **The question of the proposal** was how close a layout that is read from the text comes to the published plan. [The answer](#the-question-of-the-proposal-do-the-report-and-its-plan-agree) is the reason why the plan is an input here: the report says what was found and what lies near what, but not where.
 
 **The answer in short:**
 

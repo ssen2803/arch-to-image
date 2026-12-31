@@ -99,13 +99,20 @@ _APPMARKS = [
 ]
 
 
+def _again():
+    """What the second training said about the same question, when it did not agree."""
+    q = _load(_SEED2)
+    return f"; in a second training {_band(q['gaps']['Z-3'], 3)}, not met" if q and not q["pass"]["Z-3"] else ""
+
+
 def _verdicts():
     """Every registered criterion of the completion test with its result, passed or not."""
     o = [
         (
             k,
             t,
-            "…" if not _v(k) else f"{100 * _v(k)['right']:.0f}%" if "right" in _v(k) else _band(_v(k), 3),
+            ("…" if not _v(k) else f"{100 * _v(k)['right']:.0f}%" if "right" in _v(k) else _band(_v(k), 3))
+            + (_again() if k == "J-2" else ""),
             _word(_v(k) and _v(k)["ok"]),
         )
         for k, t in _CRITERIA
@@ -439,7 +446,7 @@ def ORDER():
     results, and what is only my word."""
     t = [
         "the [larger buildings](08_reconstruction/results/big/criteria.md): the criteria were saved in the evening and the results came the next day",
-        "the [comparison of a report with its plan](08_reconstruction/results/loci/criteria_apart.md): the criteria were saved before the code, and the code before the run",
+        "the comparisons of a report with its plan ([differences](08_reconstruction/results/loci/criteria_apart.md), [slips again](08_reconstruction/results/loci/criteria_apart_2.md), [slips in real numbers](08_reconstruction/results/loci/criteria_slips_real.md), [distances](08_reconstruction/results/loci/criteria_near.md)): the criteria were saved before the code, and the code before the run",
     ]
     if _load(_SEED2):
         t.append(
@@ -449,18 +456,15 @@ def ORDER():
         t.append(
             "the [percentages without facts](08_reconstruction/results/place/criteria_bare.md): both the criteria and the code were saved before the run"
         )
-    n = {2: "two tests", 3: "three tests", 4: "four tests"}[len(t)]
     return (
-        f"Git can prove this order for {n} only: {'; '.join(t)}. "
+        f"Git can prove this order only for the later tests: {'; '.join(t)}. "
         "The criteria of [how much the text must say](08_reconstruction/results/info_curve/criteria.md) were saved when a part of its runs was already done, and those of the other tests together with their results. There the reader has only my word and the dates inside the files."
     )
 
 
 def ORDER_SHORT():
     """The same for the notes of the release, without the names of the tests."""
-    n = 2 + bool(_load(_SEED2)) + bool(F._OWN)
-    word = {2: "two tests", 3: "three tests", 4: "four tests"}[n]
-    return f"Git can prove for {word} that the pass marks came before the results. For the others there is my word, and the dates inside the files."
+    return "For the later tests git can prove that the pass marks came before the results. For the others there is my word, and the dates inside the files."
 
 
 def CODES():
@@ -1206,6 +1210,12 @@ def SEEDS():
         return "- **One training of each network.** The seed is 0, so I do not know how much the scores would change with another one."
     pair = lambda a: "{:.3f} and {:.3f}".format(*q["f1"][a])  # noqa: E731
     bad = [k for k, v in q["pass"].items() if not v]
+    z, first = q["gaps"]["Z-3"], q["f1"]["joint"][0] - q["f1"]["regress"][0]
+    even = (
+        f"This time the plain network alone was ahead by {-z['diff']:.3f}, and the lower end of the range was just past my limit. The first time both together were ahead by {first:.3f}. So the two are equal, and which one is ahead depends on the training. "
+        if bad == ["Z-3"] and first > 0 > z["diff"]
+        else ""
+    )
     return (
         "- **Two trainings of the last stage only.** I trained the last 240 minutes of both networks again, with another seed, and ran the main test on them once "
         f"([criteria](06_layout_prior/results/dig_v3/criteria_seed.md)). F1 of the first and of the second training: plain network {pair('regress')}, diffusion {pair('diffusion')}, both networks {pair('joint')}. "
@@ -1215,6 +1225,7 @@ def SEEDS():
             else f"Of the five pass marks, {len(bad)} {'was' if len(bad) == 1 else 'were'} not met: "
             f"{'; '.join(f'{_SEEDMARKS[k]} ({k})' for k in bad)}. "
         )
+        + even
         + "The first 16 hours of training were not repeated."
     )
 
@@ -1253,19 +1264,38 @@ def WORDS_MD():
 
 # the question of the proposal: do the report and its plan agree. Stage 07 (14 December), and the test of 31 December
 _S07 = _ROOT / "07_plan_measure" / "results"
-_AGREE, _SLIPS, _SIZES = (_load(F._R08 / "loci" / f"{n}.json") for n in ("apart_real", "apart", "sizes"))
+_AGREE, _SLIPS, _SIZES, _NEAR = (_load(F._R08 / "loci" / f"{n}.json") for n in ("apart_real", "apart", "sizes", "near"))
+_SLIPS2, _LINES, _ALLSLIPS = (_load(F._R08 / "loci" / f"{n}.json") for n in ("apart_2", "apart_real_2", "slips_real"))
+
+
+def _nearby():
+    """The row about numbers that the report mentions in one sentence."""
+    q = _NEAR
+    return (
+        "Is what is written together also found together?",
+        f"{q['plans']} approved plans of {q['reports']} reports, {q['numbers']} numbers that are in the report and on the plan",
+        f"Yes. On the plan two numbers of the same sentence are on average only **{q['ratio']:.2f}** times as far apart as two other numbers. This held in {sum(v < 1 for v in q['each'])} of the {q['plans']} plans, and only {100 * q['ratio_chance']:.1f}% of random shuffles of the places gave so low a number. "
+        + (
+            "All three pass marks were met"
+            if all(q["criteria"].values())
+            else f"Not met: {', '.join(k for k, v in q['criteria'].items() if not v)}"
+        ),
+    )
 
 
 def _slips():
-    """What the test with planted slips showed. Empty until it has run."""
-    if not _SLIPS:
-        F.MISSING.append("loci/apart.json")
+    """What the tests with slips of one digit showed: two rules, and the second one on the numbers of real
+    excavations. Empty until they have run."""
+    if not (_SLIPS and _SLIPS2 and _LINES and _ALLSLIPS):
+        F.MISSING.append("loci/apart.json, apart_2.json, apart_real_2.json or slips_real.json")
         return ""
-    f, e, c = _SLIPS["found"], _SLIPS["extra"], _SLIPS["criteria"]
-    mark = lambda ok: "passed" if ok else "**failed**"  # noqa: E731
+    a, b, r, n = _SLIPS, _SLIPS2, _LINES, _ALLSLIPS
+    assert not a["criteria"]["X-1"] and all({**b["criteria"], **r["criteria"]}.values()), "the text tells another story"
+    p = lambda v: f"{100 * v:.0f}%"  # noqa: E731
     return (
-        f"In the reports of {_SLIPS['plans']} synthetic plans I planted {f['of']} slips of one digit. The app found **{100 * f['share']:.0f}%** of them (pass mark 65%: {mark(c['X-1'])}), "
-        f"and showed {e['mean']:.1f} wrong pairs per plan (at most 2 allowed: {mark(c['X-2'])}). "
+        f"To test this I planted {a['found']['of']} slips in the reports of {a['plans']} synthetic plans. My first rule was silent when a number had more than one candidate, and it found only {p(a['found']['share'])} of them (pass mark 65%: **failed**). "
+        f"The rule that is in the app now shows up to three candidates in one line. On {b['plans']} new plans the right number was in the line for **{p(b['found']['share'])}** of the slips, with {b['extra']['mean']:.2f} superfluous lines per plan (all pass marks met). On these plans the first rule would have found {p(sum(c['first'] for c in b['cases']) / b['found']['of'])}. "
+        f"The numbers of a real excavation follow each other, so a slip can give a number that exists already, and then nobody can see it. I went over every possible slip in the {n['numbers']} numbers that {n['plans']} approved plans share with their reports: the app would show the right number for **{p(n['found'])}** of them."
     )
 
 
@@ -1290,22 +1320,25 @@ def AGREE_MD(recall, miou):
             f"**{p(c['loci_precision'][0])}** of the places that the language model listed are written on the plan. On plans of other reports {p(c['loci_precision_other_reports'][0])}",
         ),
         (
-            "Does the text say where they are?",
+            "Is the text enough to draw the walls in their places?",
             f"{c['precision'][1]} approved plans",
-            f"Hardly. A layout from the text was moved as one block to its best place on the plan. Then {p(c['precision'][0])} of its walls lie on something that is built, and {p(c['shuffle_mean'][0])} when its elements are shuffled first. This test is weak, because half of the layouts had {c['n_built_median']:.0f} such elements or fewer",
+            f"No. A layout from the text was moved as one block to its best place on the plan. Then {p(c['precision'][0])} of its walls lie on something that is built, and {p(c['shuffle_mean'][0])} when its elements are shuffled first. This test is weak, because half of the layouts had {c['n_built_median']:.0f} such elements or fewer",
         ),
         (
             "How many numbers of places and walls are written in both?",
             f"{a['asked']} approved plans, with 5 numbers or more in the report and also on the plan",
             f"On average **{p(a['of_report_on_plan'])}** of the numbers in the report are on its plan, and **{p(a['of_plan_in_report'])}** of those on the plan are in the report. With a report of another excavation {p(b['of_report_on_plan'])}. This counts every number in the text, while the second row counts only the places that the language model chose for its layout. The true shares are probably higher: on synthetic plans the reader finds {p(_load(F._R08 / 'loci' / 'test.json')['found']['share'])} of the numbers",
         ),
+        *([_nearby()] if _NEAR else []),
     )
     return (
         "| Question | Tested on | Result |\n|---|---|---|\n" + _md(rows) + "\n\n"
-        "So the report says what was found, the plan says where, and neither can replace the other. This is why the final system takes both, and why its question became what neither of them shows: the part that was not excavated. ([stage 07](07_plan_measure/README.md), [interim stage](results/interim.md), [counts of 31 December](08_reconstruction/results/loci/notes.md))\n\n"
-        "**What an editor can do with it.** The app lists the numbers that are written in only one of the two, and pairs that look like one number with a slip of a digit. "
-        + _slips()
-        + f"A difference is not always a mistake: a place may belong to another area or to another plan. I also tried a warning that the plan may be of another excavation. It recognised {b['warned']} of {b['asked']} wrong pairs of report and plan, but it also warned about {a['warned']} of {a['asked']} right ones, and I had allowed one in ten. So this warning is not in the app. Sizes are not compared: in {_SIZES['reports']} approved reports only {_SIZES['rooms']} places have both a number and the size of a room, and {('none', 'one', 'two', 'three')[_SIZES['rooms_on_plan']]} of them was found on a plan. ([criteria](08_reconstruction/results/loci/criteria_apart.md), [results](08_reconstruction/results/loci/notes.md))\n"
+        "So the report says what was found and what lies near what, the plan says where, and neither can replace the other. This is why the final system takes both, and why its question became what neither of them shows: the part that was not excavated. ([stage 07](07_plan_measure/README.md), [interim stage](results/interim.md), [counts of 31 December](08_reconstruction/results/loci/notes.md))\n\n"
+        "**What an editor can do with it.** The app lists the numbers that are written in only one of the two. Beside a number that only the report has, it shows which numbers of the same sentence are on the plan: that is where to look for it. It also shows numbers that differ in one digit and may be the same place. A difference is not always a mistake: a place may belong to another area or to another plan.\n\n"
+        + (f"- **Slips of one digit.** {_slips()}\n" if _slips() else "")
+        + f"- **A plan of another excavation.** I also tried a warning for this. It recognised {b['warned']} of {b['asked']} wrong pairs of report and plan, but it also warned about {a['warned']} of {a['asked']} right ones, and I had allowed one in ten. So the warning is not in the app.\n"
+        f"- **Sizes are not compared.** In {_SIZES['reports']} approved reports only {_SIZES['rooms']} places have both a number and the size of a room, and {('none', 'one', 'two', 'three')[_SIZES['rooms_on_plan']]} of them was found on a plan.\n\n"
+        "The criteria: [differences](08_reconstruction/results/loci/criteria_apart.md), [slips again](08_reconstruction/results/loci/criteria_apart_2.md), [slips in real numbers](08_reconstruction/results/loci/criteria_slips_real.md), [distances](08_reconstruction/results/loci/criteria_near.md). All the results are in the [notes](08_reconstruction/results/loci/notes.md).\n"
     )
 
 
@@ -1667,6 +1700,35 @@ def HISTORY(part):
                 )
             ]
             if _AGREE
+            else []
+        ),
+        *(
+            [
+                (
+                    r8(
+                        "loci/criteria_apart_2.md",
+                        "Slips of one digit, a second rule: up to three candidates in one line",
+                    ),
+                    f"{_SLIPS2['found']['of']} slips planted in the reports of {_SLIPS2['plans']} new synthetic plans; {_LINES['plans']} approved plans as they are; and [every possible slip](08_reconstruction/results/loci/criteria_slips_real.md) in {_ALLSLIPS['numbers']} numbers of real excavations",
+                    f"the right number in the line for {100 * _SLIPS2['found']['share']:.0f}% of the planted slips, {_SLIPS2['extra']['mean']:.2f} superfluous lines per plan; {_LINES['per_plan']:.2f} lines on an approved plan; {100 * _ALLSLIPS['found']:.0f}% with the numbers of real excavations (no pass mark)",
+                    _which({**_LINES["criteria"], **_SLIPS2["criteria"]}),
+                    "the app shows these lines and says how far they can be trusted",
+                )
+            ]
+            if _SLIPS2 and _LINES and _ALLSLIPS
+            else []
+        ),
+        *(
+            [
+                (
+                    r8("loci/criteria_near.md", "Is what the report writes together also found together?"),
+                    f"{_NEAR['plans']} approved plans, {_NEAR['pairs']} pairs of numbers, {_NEAR['together']} of them in one sentence, averages only",
+                    f"two numbers of one sentence are on average {_NEAR['ratio']:.2f} times as far apart on the plan as two others",
+                    _which(_NEAR["criteria"]),
+                    "beside a number that the plan does not have, the app shows who is mentioned with it",
+                )
+            ]
+            if _NEAR
             else []
         ),
         *(

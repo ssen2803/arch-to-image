@@ -359,12 +359,12 @@ def _field():
 
 def PROVEN():
     """The later tests for which git proves that the pass marks came before the results."""
-    q = ["the one on larger buildings", "the comparison of a report with its plan"]
+    q = ["larger buildings", "the comparisons of a report with its plan"]
     if _load(_DIG.with_name("second_seed.json")):
         q.append("the second training")
     if _OWN:
         q.append("the percentages without facts")
-    return f"{('two', 'three', 'four')[len(q) - 2]} later tests only: " + ", ".join(q[:-1]) + " and " + q[-1]
+    return "the later tests only: " + ", ".join(q[:-1]) + " and " + q[-1]
 
 
 def own():
@@ -512,9 +512,14 @@ def AGREE(short=False):
     a, b, p = q["own"], q["other"], lambda v: f"{100 * v:.0f}%"
     if short:
         return f"On {a['asked']} real plans, that is {p(a['of_report_on_plan'])} of the report’s numbers."
+    n = _load(_R08 / "loci" / "near.json")
     return (
-        f"On {a['asked']} real plans, {p(a['of_report_on_plan'])} of the numbers in the report are also on its plan, and {p(a['of_plan_in_report'])} the other way round. "
-        f"With the report of another excavation it is {p(b['of_report_on_plan'])}. The app lists what is written in only one of the two."
+        f"<b>In real reports the two overlap in part:</b> {p(a['of_report_on_plan'])} of the report’s numbers are on its plan, and {p(a['of_plan_in_report'])} the other way round ({a['asked']} plans; with another excavation {p(b['of_report_on_plan'])}). "
+        + (
+            f"<b>But the text follows the ground:</b> two numbers of one sentence are {n['ratio']:.2f} times as far apart as two others ({n['plans']} plans)."
+            if n
+            else ""
+        )
     )
 
 
@@ -600,6 +605,7 @@ def NOTES6():
         "The fourth is a plain network that I trained. It gives every place the chance of a wall. The fifth is my diffusion model. Before the run I wrote down that I expected it to come close to the plain network. It lost clearly. "
         "I looked for the reason on other buildings, and found it in the first steps, where the general layout is decided. So now the plain network makes the first guess, and diffusion draws a building from it. "
         "Together they get the score of the plain network. So what diffusion adds is not accuracy. It gives several plans whose walls close. "
+        "I trained the last stage of both networks again, with another seed, and the picture stayed the same. "
         "Three honest remarks. All the methods except the rule were also told facts, and I computed these facts from the complete building, so they say more than a real report. "
         + f"Without any facts the two networks together get {BARE('main/joint/f1')}, the plain network alone {BARE('main/regress/f1')}, and the rule {BARE('main/extend/f1')}. "
         + f"In this test they also know which ground was excavated. The app does not know it, and there the two networks get {APPLIKE('means/app/pick')} with facts and {BARE('app/app/f1')} without, and the rule {APPLIKE('means/extend/pick')}. "
@@ -608,6 +614,19 @@ def NOTES6():
         + "in the pictures the last one looks better, because the plain network leaves blots. But one simple cleaning step removes the blots, and then both find about the same share of the hidden rooms. "
         + _several()
         + "I had the idea of joining the networks after I saw the result on these buildings, so I chose its settings on other buildings and tested once."
+    )
+
+
+def TWICE():
+    """The same test after a second training of the last stage of both networks."""
+    q = _load(_DIG.with_name("second_seed.json"))
+    if not q:
+        MISSING.append("dig_v3/second_seed.json")
+        return ""
+    f, most = q["f1"], max(abs(v) for v in q["move"].values())
+    return (
+        f"<b>Not one lucky training.</b> I trained the last stage of both networks again, with another seed. In the test of slide {NO('methods')} no score moved by more than {most:.2f}: "
+        f"plain network {f['regress'][1]:.2f}, diffusion {f['diffusion'][1]:.2f}, both {f['joint'][1]:.2f}."
     )
 
 
