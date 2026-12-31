@@ -1,0 +1,104 @@
+"""מה לא מסכים בין הדו"ח לתוכנית: מספרים שכתובים רק באחד מהם, טעות בספרה אחת, ותוכנית של חפירה אחרת."""
+
+import random, sys
+from pathlib import Path
+import pytest
+
+R = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(R / "src"), str(R / "app"), str(R.parent / "07_plan_measure/src")]
+import apart_test as at, loci
+
+on = lambda *N: [dict(kind=n[0] if n[0] in "LW" else "", num=n.lstrip("LW"), x=0.1 * i, y=0.5) for i, n in enumerate(N)]
+names = lambda q: [v["name"] for v in q]
+pairs = lambda q: [(p["report"], p["plan"]) for p in q["pairs"]]
+
+
+@pytest.mark.parametrize(
+    "a, b, want",
+    [
+        ("244", "224", True),
+        ("244", "424", True),
+        ("244", "244", False),
+        ("244", "422", False),
+        ("244", "24", False),
+        ("1234", "1243", True),
+        ("1234", "4231", False),
+        ("12", "21", True),
+        ("12", "34", False),
+    ],
+)
+def test_one_slip_of_the_pen(a, b, want):
+    assert loci.slip(a, b) is want and loci.slip(b, a) is want
+
+
+def test_numbers_that_only_one_of_them_mentions():
+    L = on("L244", "W39", "W39", "L871", "12", "77")
+    q = loci.apart(L, ["L244 was a room. Locus 12 was a pit. W5 was thick.", "In L300 an oven stood. L300 was paved."])
+    assert q["both"] == 2 and names(q["report"]) == ["L300", "W5"] and names(q["plan"]) == ["77", "L871", "W39"]
+    assert [s["src"] for s in q["report"][0]["says"]] == [2, 2] and len(q["plan"][2]["at"]) == 2
+    assert q["pairs"] == [] and q["other"] is None  # ארבעה מספרים בדו"ח לא מספיקים כדי לדעת
+    assert loci.apart([], []) == dict(both=0, report=[], plan=[], pairs=[], other=None)
+
+
+def test_a_number_without_a_letter_may_be_a_locus_or_a_wall():
+    """כשבדו"ח יש גם L39 וגם W39, לא ידוע למי מהם שייך 39 שעל התוכנית, ואף אחד מהם לא מוצג כחסר."""
+    q = loci.apart(on("39"), ["L39 was a pit. W39 was built of stone."])
+    assert q["report"] == q["plan"] == [] and q["both"] == 1
+
+
+def test_a_slip_is_shown_as_a_pair():
+    q = loci.apart(on("L244", "L105", "W39"), ["L224 was a room. L105 was paved. W93 was thick."])
+    assert pairs(q) == [("L224", "L244"), ("W93", "W39")] and q["both"] == 1
+    assert pairs(loci.apart(on("244"), ["L224 was a room."])) == [("L224", "244")]  # על התוכנית אין אות
+    assert pairs(loci.apart(on("W244"), ["L224 was a room."])) == []  # קיר הוא לא לוקוס
+
+
+def test_no_pair_when_there_is_more_than_one_candidate():
+    assert pairs(loci.apart(on("L101", "L102"), ["L103 was a pit."])) == []
+    assert pairs(loci.apart(on("L103"), ["L101 was a pit. L102 was a room."])) == []
+    q = loci.apart(on("L101", "L205"), ["L101 was a room. L102 was a pit. L206 was paved."])
+    assert pairs(q) == [("L206", "L205")]  # 101 כתוב בשניהם, ולכן הוא לא מועמד של 102
+
+
+def test_a_plan_of_another_excavation():
+    t = "Loci 101, 102, 103, 104, 105, 106, 107 and 108 were rooms."
+    other = lambda *N: loci.apart(on(*N), [t])["other"]
+    assert other("L101", "L102", "L301", "L302", "L303") is False
+    assert other("L101", "L301", "L302", "L303", "L304") is True
+    assert other("L101", "L102", *[f"L{i}" for i in range(301, 307)]) is False  # רבע מהרשימה הקצרה, בדיוק
+    assert other("L301", "L302", "L303", "L304") is None and loci.apart(on("L301"), [])["other"] is None
+
+
+def test_planted_slips_are_counted():
+    N = [f"L{i}" for i in range(100, 113)] + [f"W{i}" for i in range(20, 31)]
+    for lang in ("en", "he"):
+        t, bad = at.report(N, 5, lang)
+        s = {k + n for k, n in loci.said(t)}
+        assert len(bad) == 4 and set(bad) <= set(N) and not set(bad) & s and set(bad.values()) <= s
+        assert len(s & set(N)) >= 10 and len(s - set(N) - set(bad.values())) in (3, 4)
+        assert all(loci.slip(n[1:], b[1:]) and n[0] == b[0] and b[1] != "0" for n, b in bad.items())
+    q = dict(pairs=[dict(report="L224", plan="L244"), dict(report="W93", plan="39"), dict(report="L7", plan="L8")])
+    assert at.judge(q, {"L244": "L224", "W39": "W93", "L500": "L501"}) == dict(slips=3, found=2, extra=1)
+    s = at.summary([dict(found=3, slips=4, extra=1), dict(found=2, slips=4, extra=4)])
+    assert s["found"]["share"] == 0.625 and s["extra"]["mean"] == 2.5 and s["criteria"] == {"X-1": False, "X-2": False}
+
+
+def test_every_kind_of_slip_is_planted():
+    r = random.Random(0)
+    S = {at.slipped("120", r) for _ in range(400)}
+    assert "210" in S and "102" in S and "125" in S and not any(v[0] == "0" or v == "120" for v in S)
+    assert {at.slipped("11", r) for _ in range(200)} == {f"1{d}" for d in "023456789"} | {f"{d}1" for d in "23456789"}
+
+
+def test_every_plan_is_compared_with_every_report():
+    t = lambda a: " ".join(f"L{i} was a room." for i in range(a, a + 8))
+    T = dict(a=t(100), b=t(200), c="L1 was a pit.")
+    P = [
+        ("a", on(*[f"L{i}" for i in range(100, 106)])),
+        ("b", on(*[f"L{i}" for i in range(300, 306)])),
+        ("c", on("L1")),
+    ]
+    s = at.crossed(P, T)
+    assert (s["plans"], s["reports"], s["own"], s["other"]) == (3, 3, dict(asked=2, warned=1), dict(asked=2, warned=2))
+    assert s["criteria"] == {"X-3": False, "X-4": True}  # אזהרה אחת על שתי תוכניות היא יותר מעשירית
+    assert s["of_report_on_plan"] == 0.375 and s["of_plan_in_report"] == 0.5

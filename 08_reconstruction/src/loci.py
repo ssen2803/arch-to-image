@@ -62,23 +62,68 @@ def clip(s, n, most=320):
     return "…" * (a > 0) + s[a:b] + "…" * (b < len(s))
 
 
+def told(texts):
+    """{(האות, המספר): [{src, text}]}: מה כל הדו"חות יחד אומרים על כל מספר."""
+    T = {}
+    for i, t in enumerate(texts, 1):
+        for k, S in said(t).items():
+            T.setdefault(k, []).extend(dict(src=i, text=clip(s, k[1])) for s in S)
+    return T
+
+
+ranked = lambda K: sorted(K, key=lambda k: (k[0], int(k[1])))
+quoted = lambda S, most: dict(says=S[:most], more=max(0, len(S) - most))
+meant = lambda l, T: [(t, l["num"]) for t in l["kind"] or "LW" if (t, l["num"]) in T]  # בלי אות: לוקוס או קיר
+
+
 def joined(L, texts, most=6):
     """מה הדו"חות אומרים על כל מספר שכתוב על התוכנית: [{name: 'L244', at: [[x, y]], says: [{src, text}],
     more}]. L: הרשימה loci שב-plan.json. x ו-y: חלק מרוחב התמונה ומגובהה.
     מספר שנכתב על התוכנית בלי אות הוא לוקוס או קיר, לפי הטקסט. כשיש בטקסט גם לוקוס וגם קיר במספר הזה, לא ידוע
     מי הוא, והוא לא מוצג."""
-    T, o = {}, {}
-    for i, t in enumerate(texts, 1):
-        for k, S in said(t).items():
-            T.setdefault(k, []).extend(dict(src=i, text=clip(s, k[1])) for s in S)
+    T, o = told(texts), {}
     for l in L:
-        K = [(t, l["num"]) for t in l["kind"] or "LW" if (t, l["num"]) in T]
+        K = meant(l, T)
         if len(K) == 1:
             o.setdefault(K[0], []).append([l["x"], l["y"]])
-    return [
-        dict(name=t + n, at=P, says=T[t, n][:most], more=max(0, len(T[t, n]) - most))
-        for (t, n), P in sorted(o.items(), key=lambda q: (q[0][0], int(q[0][1])))
-    ]
+    return [dict(name=k[0] + k[1], at=o[k], **quoted(T[k], most)) for k in ranked(o)]
+
+
+def slip(a, b):
+    """האם a הוא b עם טעות אחת: ספרה אחת אחרת, או שתי ספרות סמוכות שהתחלפו."""
+    d = [i for i, (p, q) in enumerate(zip(a, b)) if p != q]
+    return len(a) == len(b) and (
+        len(d) == 1 or len(d) == 2 and d[1] == d[0] + 1 and a[d[0]] + a[d[1]] == b[d[1]] + b[d[0]]
+    )
+
+
+ENOUGH, SHARED = 5, 0.25  # results/loci/criteria_apart.md
+
+
+def apart(L, texts, most=6):
+    """מה לא מסכים בין הדו"חות לתוכנית, לפי המספרים שכתובים בשניהם. L ו-texts: כמו ב-joined.
+    both: כמה מספרים כתובים בשניהם. report: [{name, says, more}], מספרים שרק הדו"ח מזכיר. plan: [{name, at}], מספרים
+    שכתובים רק על התוכנית. pairs: [{report, plan}], מספר מכל רשימה שנבדלים בטעות אחת (slip), ואין לאף אחד מהם עוד
+    מועמד. other: אולי זו תוכנית של חפירה אחרת, או None כשאין מספיק מספרים כדי לדעת."""
+    T, P, seen, hit = told(texts), {}, set(), set()
+    for l in L:
+        k, K = (l["kind"], l["num"]), meant(l, T)
+        seen.update(K)
+        if K:
+            hit.add(k)
+        else:
+            P.setdefault(k, []).append([l["x"], l["y"]])
+    R = [k for k in ranked(T) if k not in seen]
+    C = [(r, p) for r in R for p in P if p[0] in ("", r[0]) and slip(r[1], p[1])]
+    alone = lambda c: sum(r == c[0] for r, _ in C) == sum(p == c[1] for _, p in C) == 1
+    both, few = min(len(seen), len(hit)), min(len(T), len(hit) + len(P))
+    return dict(
+        both=both,
+        report=[dict(name=k[0] + k[1], **quoted(T[k], most)) for k in R],
+        plan=[dict(name=k[0] + k[1], at=P[k]) for k in ranked(P)],
+        pairs=[dict(report="".join(r), plan="".join(p)) for r, p in C if alone((r, p))],
+        other=both < SHARED * few if few >= ENOUGH else None,
+    )
 
 
 def cells(L, seen):
