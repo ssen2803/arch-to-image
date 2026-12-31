@@ -1,8 +1,10 @@
-# 07_plan_measure: מה כל קובץ עושה
+# &rlm;07_plan_measure: מה כל קובץ עושה
 
 נבנה מהשורה הראשונה של כל קובץ (`python tools/index_code.py`). איך הכול מתחבר: [README של השלב](../README.md).
 
 ## מה שהיישום טוען
+
+<div dir="rtl">
 
 | קובץ | |
 |---|---|
@@ -11,7 +13,11 @@
 | [`plan_text.py`](plan_text.py) | מציאת תוויות הטקסט בתוכנית וקריאתן: איפה כתוב W12, ואיפה L105. |
 | [`read_plan_vlm.py`](read_plan_vlm.py) | קריאת הטקסט שבתוכנית במודל ראייה מקומי (Ollama), בלי ששום תמונה יוצאת מהמחשב. |
 
+</div>
+
 ## אימון, ניסויים ומבחנים
+
+<div dir="rtl">
 
 | קובץ | |
 |---|---|
@@ -39,3 +45,5 @@
 | [`tune_v5.py`](tune_v5.py) | בחירת הספים של גרסה 5, לפי הכלל שנקבע מראש ([v5_criteria.md](../results/v5_criteria.md)). |
 | [`v5_diagnostics.py`](v5_diagnostics.py) | בדיקות האבחון של גרסה 5, במקום אחד: כל מספר ב-README שלא בא מהערכה רגילה מגיע מכאן. |
 | [`v6_report.py`](v6_report.py) | גרסה 6: טבלת התוצאות וההחלטה לפי הכללים שנקבעו מראש ([v6_criteria.md](../results/v6_criteria.md)). מספרים מצרפיים בלבד. |
+
+</div>
