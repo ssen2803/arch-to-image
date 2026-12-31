@@ -32,11 +32,13 @@ const ch = spawn(
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let ws, id = 0;
 const wait = new Map();
+// a busy computer can make Chrome stop answering: an error after this time (ms) is better than waiting for ever
+const LIMIT = 90000;
 
 async function connect() {
   for (let k = 0; k < 60; k++) {
     try {
-      const t = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
+      const t = await (await fetch(`http://127.0.0.1:${port}/json`, { signal: AbortSignal.timeout(3000) })).json();
       const p = t.find(x => x.type === 'page');
       if (p) {
         ws = new WebSocket(p.webSocketDebuggerUrl);
@@ -51,6 +53,8 @@ async function connect() {
     }
     await sleep(200);
   }
+  if (!ws) throw new Error('Chrome did not start. Run the command again.');
+  ws.onclose = () => wait.forEach(([, no]) => no(new Error('Chrome closed. Run the command again.')));
   ws.onmessage = m => {
     const d = JSON.parse(m.data);
     if (d.id && wait.has(d.id)) {
@@ -63,7 +67,14 @@ async function connect() {
 
 const cdp = (method, params = {}) => new Promise((a, b) => {
   const i = ++id;
-  wait.set(i, [a, b]);
+  const late = setTimeout(() => {
+    wait.delete(i);
+    b(new Error(`Chrome did not answer ${method} for ${LIMIT / 1000} seconds. Run the command again.`));
+  }, LIMIT);
+  wait.set(i, [a, b].map(f => v => {
+    clearTimeout(late);
+    f(v);
+  }));
   ws.send(JSON.stringify({ id: i, method, params }));
 });
 
@@ -197,7 +208,11 @@ try {
   await cdp('Page.navigate', { url: url + '?full' });
   for (let k = 0; k < 100; k++) {
     await sleep(100);
-    if (await ev('!!window.deck && document.readyState==="complete"').catch(() => false)) break;
+    const ready = await ev('!!window.deck && document.readyState==="complete"').catch(e => {
+      if (/Run the command again/.test(e.message)) throw e;
+      return false;  // the page is still being replaced
+    });
+    if (ready) break;
   }
   if (process.argv.includes('--fallback-font'))
     // what a computer without Bahnschrift shows
