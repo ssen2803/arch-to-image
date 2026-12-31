@@ -106,6 +106,12 @@ def test_the_app_says_how_the_percentages_did_on_new_buildings(monkeypatch):
         and "ב-14 נקודות בתוך בניין אחד" in t
         and "מבנים אחרים" not in labels.built("sure.png", True, dict(trust=dict(n=42, expect=60)))
     )
+    J["sure_bare"] = dict(weights="m", promised=0.602, there=0.5)  # בלי אף עובדה, מדידה נפרדת
+    assert sure.checked() == dict(test=[46, 4, 14], bare=[60, 50])
+    u = labels.built("sure.png", True, dict(trust=dict(n=42, expect=60, **sure.checked())))
+    assert "עובדות מהמבנה השלם" in t and "בלי אף עובדה הובטחו 60%, והקיר היה שם ב-50%" in u and "בלי אף עובדה" not in t
+    J["sure_bare"]["weights"] = "other"
+    assert sure.checked() == dict(test=[46, 4, 14])
     J["sure_test"]["pass"] = {"S-1": False}
     assert sure.checked() == {}
     J["sure_test"].update({"pass": {"S-1": True}, "weights": "other"})

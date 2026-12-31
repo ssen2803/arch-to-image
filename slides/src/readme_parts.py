@@ -384,7 +384,7 @@ def SHORT():
         (
             f"- **Is it right?** On 150 test excavations of 50 published buildings, both networks together score {_num(F._ci('joint', 'pick')[0])} on the hidden walls (F1, where 1 is perfect). A rule that only extends the found walls scores {_num(F._ci('extend', 'pick')[0])}. "
             f"The networks were also told facts that I computed from the complete building; without any facts they score {_num(_get(b, 'joint/f1'))}. **On plans of real excavations no network beat the rule:** on eight plans both networks together score {_num(r.get('joint pick'))}, the plain network alone {_num(r.get('regress'))}, and the rule {_num(r.get('extend'))}.",
-            f"- **Does it say how sure it is?** The app writes a percentage beside every proposed wall. On published buildings it is off by {pc(u, 'gap')} points over all the walls together, and by {pc(u, 'each')} points inside one building. On real excavations it is too high: it said {pc(F._FIELD, 'promised')}% on average, and {pc(F._FIELD, 'there')}% of the walls were there.",
+            f"- **Does it say how sure it is?** The app writes a percentage beside every proposed wall. On published buildings it is off by {pc(u, 'gap')} points over all the walls together, and by {pc(u, 'each')} points inside one building.{UNTOLD()} On real excavations it is too high: it said {pc(F._FIELD, 'promised')}% on average, and {pc(F._FIELD, 'there')}% of the walls were there.",
             "- **Does it leave the evidence alone?** Yes. The networks cannot move a wall that was found: it is written back after every step.",
             f"- **Is diffusion needed?** Not for one accurate answer: a plain network of the same size scores {_num(F._ci('regress', 'pick')[0])}, and without facts it is a little better than both networks together ({_num(_get(b, 'regress/f1'))} against {_num(_get(b, 'joint/f1'))}). Diffusion adds several complete buildings for the same excavation.",
         )
@@ -394,13 +394,14 @@ def SHORT():
 def SHORT_HE():
     """The same answers in Hebrew, for the notes of the release."""
     b, u, r = _get(_BARE, "main") or {}, F._SURE or {}, _get(F._REAL, "passed QA/f1") or {}
+    n = F._SUREBARE
     pc = lambda q, k: "…" if not q else f"{100 * q[k]:.0f}"  # noqa: E731
     return "\n".join(
         (
             f"- **ההשלמה נכונה?** במבחן על 50 מבנים שפורסמו שתי הרשתות יחד קיבלו ציון {_num(F._ci('joint', 'pick')[0])}, וכלל פשוט שממשיך קירות {_num(F._ci('extend', 'pick')[0])}. "
             f"הרשתות קיבלו גם עובדות שחושבו מהבניין השלם. בלי עובדות הציון הוא {_num(_get(b, 'joint/f1'))}.",
             f"- **ובחפירות אמיתיות?** שם אף רשת לא ניצחה את הכלל: בשמונה תוכניות שתי הרשתות יחד קיבלו {_num(r.get('joint pick'))}, והכלל {_num(r.get('extend'))}.",
-            f"- **היא יודעת כמה היא בטוחה?** במבנים שפורסמו האחוז שליד קיר סוטה ב-{pc(u, 'gap')} נקודות על כל הקירות יחד. בחפירות אמיתיות הוא גבוה מדי.",
+            f"- **היא יודעת כמה היא בטוחה?** במבנים שפורסמו האחוז שליד קיר סוטה ב-{pc(u, 'gap')} נקודות על כל הקירות יחד{f', וב-{pc(n, 'gap')} בלי עובדות' if n else ''}. בחפירות אמיתיות הוא גבוה מדי.",
             "- **מה שנמצא נשמר?** כן. הרשתות לא יכולות להזיז קיר שנחפר.",
             "- **צריך דיפוזיה?** לא בשביל תשובה אחת מדויקת. היא מוסיפה כמה בניינים שלמים לאותה חפירה.",
             "- **זה תיעוד?** לא. אלה הדמיות משוערות, וארכאולוג עוד לא בדק אותן.",
@@ -785,6 +786,12 @@ def SURE_REAL():
     )
 
 
+def UNTOLD():
+    """The same two numbers when the networks get no facts, for the summary."""
+    b = F._SUREBARE
+    return f" Without any facts it is off by {100 * b['gap']:.0f} and {100 * b['each']:.0f} points." if b else ""
+
+
 def SURELINE():
     """How far that percentage was off: over all the walls, and inside one building."""
     s, b = F._SURE, F._SUREBARE
@@ -792,7 +799,7 @@ def SURELINE():
         f"It was off by {100 * s['gap']:.0f} points over all the walls together, and by {100 * s['each']:.0f} points inside one building: in some buildings the network is right more often than in others. "
         "In this test too the networks got facts that were computed from the complete building."
         + (
-            f" Without any facts it is off by {100 * b['gap']:.0f} and {100 * b['each']:.0f} points (measured after the test, without a pass mark)."
+            f" Without any facts the percentage is too high: on average it said {100 * b['promised']:.0f}%, and the wall was there in {100 * b['there']:.0f}%. That is off by {100 * b['gap']:.0f} points over all the walls and by {100 * b['each']:.0f} inside one building (measured after the test, without a pass mark)."
             if b
             else " How far it is off without facts has not been measured yet."
         )

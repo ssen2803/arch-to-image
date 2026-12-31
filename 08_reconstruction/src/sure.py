@@ -168,12 +168,14 @@ def field(ring=False):
 
 def checked():
     """מה נמצא כשהאחוזים נבדקו על מבנים שלא השתתפו בכיול (place_test.py sure): dict(test=(כמה מבנים, בכמה
-    נקודות הם סטו על כולם יחד, ובכמה בתוך בניין אחד)). ריק כשזה לא נבדק על המודל הזה, או לא עבר."""
-    q = load("sure_test")
-    return (
-        dict(test=[q["buildings"], round(100 * q["gap"]), round(100 * q["each"])])
-        if q.get("pass", {}).get("S-1") and q["weights"] == load().get("weights")
-        else {}
+    נקודות הם סטו על כולם יחד, ובכמה בתוך בניין אחד)). ריק כשזה לא נבדק על המודל הזה, או לא עבר.
+    שם הרשתות קיבלו עובדות מהמבנה השלם. bare: מה הובטח ומה היה כשאין אף עובדה, אם גם זה נמדד (place_test.py bare)."""
+    q, u, w = load("sure_test"), load("sure_bare"), load().get("weights")
+    if not q.get("pass", {}).get("S-1") or q["weights"] != w:
+        return {}
+    return dict(
+        test=[q["buildings"], round(100 * q["gap"]), round(100 * q["each"])],
+        **(dict(bare=[round(100 * u[k]) for k in ("promised", "there")]) if u.get("weights") == w else {}),
     )
 
 

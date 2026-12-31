@@ -526,7 +526,7 @@ def NOTES7(more=False):
         if each:
             t += f" Inside one building the number is off by {100 * each:.0f} points on average."
         if _SUREBARE:
-            t += f" Without any facts it is off by {100 * _SUREBARE['gap']:.0f} points."
+            t += f" Without any facts the percentage is too high: the app said {100 * _SUREBARE['promised']:.0f} percent on average, and {100 * _SUREBARE['there']:.0f} percent of the walls were there."
         if there and _tried():
             u, e = _AGAIN, _STEP["walls"]
             t += (
