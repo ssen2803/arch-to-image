@@ -117,6 +117,26 @@ def test_which_places_have_a_number_and_a_size():
     assert s == dict(reports=2, places=3, rooms=2, reports_with_rooms=1, plans=2, on_plan=2, rooms_on_plan=1)
 
 
+def test_second_round_shows_every_candidate_in_one_line():
+    L = on("L101", "L102", "L109", "W39", "39", "L590")
+    q = loci.apart(L, ["L103 was a pit. W93 was thick. L591 was paved. L777 was a room. L590 was dug."])
+    assert at.hints(q) == {"L103": ["L101", "L102", "L109"], "W93": ["39", "W39"]}  # 590 כתוב בשניהם
+    assert at.hints(q, most=2) == {"W93": ["39", "W39"]}
+    assert at.hints(loci.apart([], [])) == {}
+    H = {"L103": ["L101", "L102"], "W93": ["39"], "L8": ["L7"]}
+    assert at.judge_hints(H, {"L102": "L103", "W39": "W93", "L5": "L6"}) == dict(slips=3, found=2, extra=1)
+    assert at.judge_hints(H, {"L102": "L103", "L101": "L103"}) == dict(slips=2, found=2, extra=2)
+
+
+def test_second_round_counts_the_lines_of_real_reports():
+    a, b = "L103 was a pit. W93 was thick. L5 was paved.", "L1 was a pit."
+    s = at.burden([("a", on("L101", "L102", "W39", "L6")), ("b", on("L1")), ("b", [])], dict(a=a, b=b))
+    assert (s["plans"], s["lines"], s["per_plan"], s["most"], s["report_only"]) == (3, 3, 1.0, 3, 4)
+    assert s["criteria"] == {"X-5": True} and s["with_enough_numbers"] == dict(plans=0, per_plan=None)
+    C = [dict(found=3, slips=4, extra=1)]
+    assert at.summary(C, names=("X-6", "X-7"))["criteria"] == {"X-6": True, "X-7": True}
+
+
 def test_what_the_app_says_about_the_differences():
     import export, labels
 

@@ -58,7 +58,7 @@
 
 | קובץ | |
 |---|---|
-| [`apart_test.py`](apart_test.py) | מה לא מסכים בין הדו"ח לתוכנית. הקריטריונים: [loci/criteria_apart.md](../results/loci/criteria_apart.md). |
+| [`apart_test.py`](apart_test.py) | מה לא מסכים בין הדו"ח לתוכנית. הקריטריונים: [loci/criteria_apart.md](../results/loci/criteria_apart.md), וסבב שני: [criteria_apart_2.md](../results/loci/criteria_apart_2.md) |
 | [`big_test.py`](big_test.py) | מבנים אמיתיים שגדולים מהרשת של המודל (יותר מ-29.5 מ' ועד 60 מ'). הקריטריונים נרשמו מראש: [big/criteria.md](../results/big/criteria.md) |
 | [`clean_test.py`](clean_test.py) | מה הדיפוזיה מוסיפה אחרי אותו ניקוי שהיישום עושה לכל הצעה (straight.py). קריטריונים: [straight/criteria_2.md](../results/straight/criteria_2.md) |
 | [`closeness.py`](closeness.py) | כמה התוכנית קרובה לבית האמיתי: F1 של קירות (סובלנות 0.5 מ') אחרי יישור זווית והזזה. בסיס: אותו חישוב מול בית אמיתי אחר. |
@@ -78,6 +78,7 @@
 | [`join_test.py`](join_test.py) | סגירת פתחים בקירות מוצעים (straight.joined): כמה חדרים נכונים היא מוסיפה, ומה קורה למקום הקירות. קריטריונים: [straight/criteria.md](../results/straight/criteria.md). |
 | [`loci_test.py`](loci_test.py) | כמה מהחיבורים בין מספר בדו"ח למספר על התוכנית נכונים. הקריטריונים: [loci/criteria.md](../results/loci/criteria.md). |
 | [`long_test.py`](long_test.py) | האם עובדות בדו"ח ארוך נמצאות גם כשהן באמצע ובסוף. הקריטריונים: [long/criteria.md](../results/long/criteria.md). |
+| [`near_test.py`](near_test.py) | האם מספרים שהדו"ח מזכיר באותו משפט גם קרובים זה לזה על התוכנית. הקריטריונים: [loci/criteria_near.md](../results/loci/criteria_near.md) |
 | [`offset_test.py`](offset_test.py) | כמה מההשלמה נשענת על כך שהבית תמיד במרכז הרשת? הסבר: [position/notes.md](../results/position/notes.md). |
 | [`openings_test.py`](openings_test.py) | האם הפתחים נשארים בציור, והאם התיקון לא מכער אותו. קריטריונים: [openings/criteria.md](../results/openings/criteria.md). כל שלב נקטע וממשיך. |
 | [`paint_report.py`](paint_report.py) | ציור סצנה שנבנתה מדו"ח. כל אריח מתואר לפי מה שיש בו בסצנה; הבנייה והלבוש מגיליון התקופה, ונשמרים עם המקורות. |
