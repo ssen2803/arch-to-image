@@ -1507,8 +1507,14 @@ def QA14():
     )
 
 
+def FACTS_N(site="house_xix"):
+    return len(
+        json.loads((_ROOT / "08_reconstruction/examples" / site / "facts.json").read_text(encoding="utf-8"))["facts"]
+    )
+
+
 def FACTS_EX(site="house_xix", n=5):
-    """What the local language model returned for the example (unedited), shortened to the first n facts."""
+    """What the local language model returned for the example (unedited): its first n facts, as valid JSON."""
     p = _ROOT / "08_reconstruction" / "examples" / site / "facts.json"
     d = json.loads(p.read_text(encoding="utf-8"))["facts"]
     keep = [
@@ -1522,7 +1528,7 @@ def FACTS_EX(site="house_xix", n=5):
         i = t.rfind(', "', 0, wide) + 1 if len(t) > wide else 0
         return t[:i] + "\n  " + t[i:] if i else t
 
-    return "[" + ",\n ".join(map(line, keep[:n])) + (",\n …" if len(keep) > n else "") + "]"
+    return "[" + ",\n ".join(map(line, keep[:n])) + "]"
 
 
 _TESTS = _ROOT / "results" / "tests.json"

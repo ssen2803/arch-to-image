@@ -28,7 +28,7 @@ Excavation destroys what it uncovers, and most excavations open only part of a b
 
 House XIX at Umm idj-Djimal, published by H. C. Butler in 1913 (public domain). From the report: *"…The ground-plan shows a large arched room, facing west, with three small rooms in a row on the north of it… and with a long narrow room on the south…"*
 
-What the text reader returned (a local language model; a program then checks that every quote is in the text; no manual editing):
+What the text reader returned, the first five of {{ FACTS_N() }} facts (a local language model; a program then checks that every quote is in the text; no manual editing):
 
 ```json
 {{ FACTS_EX() }}

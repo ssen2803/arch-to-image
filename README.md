@@ -31,7 +31,7 @@ Excavation destroys what it uncovers, and most excavations open only part of a b
 
 House XIX at Umm idj-Djimal, published by H. C. Butler in 1913 (public domain). From the report: *"…The ground-plan shows a large arched room, facing west, with three small rooms in a row on the north of it… and with a long narrow room on the south…"*
 
-What the text reader returned (a local language model; a program then checks that every quote is in the text; no manual editing):
+What the text reader returned, the first five of 8 facts (a local language model; a program then checks that every quote is in the text; no manual editing):
 
 ```json
 [{"kind": "rooms", "v": [14.0], "quote": "It had fourteen rooms"},
@@ -39,8 +39,7 @@ What the text reader returned (a local language model; a program then checks tha
  {"kind": "room", "quote": "a large arched room, facing west", "n": 1, "word": "large"},
  {"kind": "room", "quote": "three small rooms in a row on the north of it", "loc": "N", "n": 3,
    "word": "small"},
- {"kind": "room", "quote": "a long narrow room on the south", "loc": "S", "n": 1, "word": "narrow"},
- …]
+ {"kind": "room", "quote": "a long narrow room on the south", "loc": "S", "n": 1, "word": "narrow"}]
 ```
 
 ![House XIX](visuals/final/fig_house.jpg)
