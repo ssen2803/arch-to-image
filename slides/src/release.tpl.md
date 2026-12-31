@@ -47,10 +47,14 @@ The code and the generated data are [MIT](https://github.com/ssen2803/arch-to-im
 <details>
 <summary><b>בעברית</b></summary>
 
+<div dir="rtl">
+
 המערכת מקבלת דו"ח חפירה ותוכנית, משלימה את מה שלא נחפר, בונה מודל תלת-ממדי ומציירת אותו בתקופה שהמשתמש בוחר. ליד כל חלק כתוב מאיפה הוא: נחפר, כתוב בדו"ח, הוצע על ידי הרשתות או הונח לפי כלל.
 
 {{ SHORT_HE() }}
 
 הסבר נוסף: [README בעברית](https://github.com/ssen2803/arch-to-image/blob/main/README.he.md).
+
+</div>
 
 </details>
