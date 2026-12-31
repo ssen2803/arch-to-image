@@ -26,8 +26,8 @@ def sentences(t):
     return (
         [q for s in units(t) for q in re.split(r"(?<=[.!?])\s+(?=[LW]\.?\s?\d)", s)]
         if hebrew(t)
-        else [q for s in rp.sentences(t) for q in re.split(r"(?<=\d\.)\s+(?=[A-Z])", s)]
-    )  # משפט נגמר לפעמים במספר: 'in L202. A wall'
+        else [q for s in rp.sentences(t) for q in re.split(r"(?:(?<=\d\.)|(?<=CE\.))\s+(?=[A-Z])", s)]
+    )  # משפט נגמר לפעמים במספר או בתאריך: 'in L202. A wall', 'the sixth century CE. A wall'
 
 
 def said(text):
@@ -97,14 +97,11 @@ def slip(a, b):
     )
 
 
-ENOUGH, SHARED = 5, 0.25  # results/loci/criteria_apart.md
-
-
 def apart(L, texts, most=6):
     """מה לא מסכים בין הדו"חות לתוכנית, לפי המספרים שכתובים בשניהם. L ו-texts: כמו ב-joined.
     both: כמה מספרים כתובים בשניהם. report: [{name, says, more}], מספרים שרק הדו"ח מזכיר. plan: [{name, at}], מספרים
     שכתובים רק על התוכנית. pairs: [{report, plan}], מספר מכל רשימה שנבדלים בטעות אחת (slip), ואין לאף אחד מהם עוד
-    מועמד. other: אולי זו תוכנית של חפירה אחרת, או None כשאין מספיק מספרים כדי לדעת."""
+    מועמד."""
     T, P, seen, hit = told(texts), {}, set(), set()
     for l in L:
         k, K = (l["kind"], l["num"]), meant(l, T)
@@ -116,13 +113,11 @@ def apart(L, texts, most=6):
     R = [k for k in ranked(T) if k not in seen]
     C = [(r, p) for r in R for p in P if p[0] in ("", r[0]) and slip(r[1], p[1])]
     alone = lambda c: sum(r == c[0] for r, _ in C) == sum(p == c[1] for _, p in C) == 1
-    both, few = min(len(seen), len(hit)), min(len(T), len(hit) + len(P))
     return dict(
-        both=both,
+        both=min(len(seen), len(hit)),
         report=[dict(name=k[0] + k[1], **quoted(T[k], most)) for k in R],
         plan=[dict(name=k[0] + k[1], at=P[k]) for k in ranked(P)],
         pairs=[dict(report="".join(r), plan="".join(p)) for r, p in C if alone((r, p))],
-        other=both < SHARED * few if few >= ENOUGH else None,
     )
 
 

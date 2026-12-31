@@ -1,0 +1,27 @@
+{
+ "what": "מספרים משותפים לתוכנית ולדו\"ח, הדו\"חות המאושרים, ספירות בלבד",
+ "plans": 16,
+ "reports": 12,
+ "own": {
+  "asked": 9,
+  "warned": 2,
+  "of_report_on_plan": 0.45,
+  "of_plan_in_report": 0.5578
+ },
+ "other": {
+  "asked": 71,
+  "warned": 68,
+  "of_report_on_plan": 0.039,
+  "of_plan_in_report": 0.0391
+ },
+ "criteria": {
+  "X-3": false,
+  "X-4": true
+ },
+ "pairs": {
+  "plans": 1,
+  "total": 1
+ },
+ "without_letter": 55,
+ "plan_only": 131
+}

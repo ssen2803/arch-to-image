@@ -124,6 +124,21 @@ def places(D, L, many):
     )
 
 
+def apart(q):
+    """מה לא מסכים בין הדו"ח לתוכנית (labels.apart)."""
+    says = {r["name"]: " ".join(t["text"] for t in r["says"]) for r in q["report"]}
+    row = lambda t, L: f'<p>{t}: <span dir="ltr">{E(", ".join(r["name"] for r in L))}</span></p>' if L else ""
+    return (
+        f'<h2>מה לא מסכים בין הדו"ח לתוכנית</h2><p>{E(q["say"])}</p>'
+        + "".join(
+            f'<p>אולי אותו מספר, עם טעות בספרה: <b>{E(p["report"])}</b> בדו"ח, <b>{E(p["plan"])}</b> על התוכנית. מה כתוב בדו"ח:</p><p dir="auto">{E(says[p["report"]])}</p>'
+            for p in q["pairs"]
+        )
+        + row('רק בדו"ח', q["report"])
+        + row("רק על התוכנית", q["plan"])
+    )
+
+
 def checked(q):
     """מה ענה מי שבדק את השחזור ביישום (server.review)."""
     A = q["answers"]
@@ -242,6 +257,8 @@ def page(s, D, title, source=None, now=None):
         )
     if s.get("loci"):
         o.append(places(D, s["loci"], s.get("reports", 1) > 1))
+    if (s.get("apart") or {}).get("say"):
+        o.append(apart(s["apart"]))
     off = [f for f in s["facts"] if f["off"]]
     if off:
         o.append(f'<p class="mut">עובדות שהמשתמש ביטל: {E("; ".join(f["text"] for f in off))}.</p>')

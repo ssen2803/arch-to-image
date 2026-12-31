@@ -74,23 +74,34 @@ def summary(C, n=4000):
     )
 
 
+def strange(q, enough=5, shared=0.25):
+    """האם לפי loci.apart זו אולי תוכנית של חפירה אחרת. None: אין מספיק מספרים כדי לדעת. התנאי X-3 נכשל, ולכן
+    הכלל הזה לא נמצא ביישום."""
+    few = q["both"] + min(len(q["report"]), len(q["plan"]))
+    return q["both"] < shared * few if few >= enough else None
+
+
 def crossed(P, T):
-    """כל תוכנית מול הדו"ח שלה, ואז מול כל דו"ח אחר. P: [(הדו"ח, loci)]. T: {הדו"ח: הטקסט}. רק ספירות."""
+    """כל תוכנית מול הדו"ח שלה, ואז מול כל דו"ח אחר. P: [(הדו"ח, loci)]. T: {הדו"ח: הטקסט}. רק ספירות וממוצעים."""
+
+    def count(Q):
+        Q = [q for q in Q if strange(q) is not None]
+        mean = lambda k: round(float(np.mean([q["both"] / (q["both"] + len(q[k])) for q in Q])), 4) if Q else None
+        return dict(
+            asked=len(Q), warned=sum(map(strange, Q)), of_report_on_plan=mean("report"), of_plan_in_report=mean("plan")
+        )
+
     own = [loci.apart(L, [T[r]]) for r, L in P]
-    rest = [loci.apart(L, [t]) for r, L in P for k, t in T.items() if k != r]
-    asked = lambda Q: [q["other"] for q in Q if q["other"] is not None]
-    A, B = asked(own), asked(rest)
-    known = [q for q in own if q["other"] is not None]
-    mean = lambda k: round(float(np.mean([q["both"] / max(1, q["both"] + len(q[k])) for q in known])), 4)
+    a, b = count(own), count([loci.apart(L, [t]) for r, L in P for k, t in T.items() if k != r])
     return dict(
         plans=len(P),
         reports=len(T),
-        own=dict(asked=len(A), warned=sum(A)),
-        other=dict(asked=len(B), warned=sum(B)),
-        criteria={"X-3": sum(A) <= 0.1 * len(A), "X-4": sum(B) >= 0.8 * len(B)},
-        of_report_on_plan=mean("report"),
-        of_plan_in_report=mean("plan"),
+        own=a,
+        other=b,
+        criteria={"X-3": a["warned"] <= 0.1 * a["asked"], "X-4": b["warned"] >= 0.8 * b["asked"]},
         pairs=dict(plans=sum(bool(q["pairs"]) for q in own), total=sum(len(q["pairs"]) for q in own)),
+        without_letter=sum(n["name"].isdigit() for q in own for n in q["plan"]),
+        plan_only=sum(len(q["plan"]) for q in own),
     )
 
 

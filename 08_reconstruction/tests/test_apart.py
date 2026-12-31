@@ -36,8 +36,8 @@ def test_numbers_that_only_one_of_them_mentions():
     q = loci.apart(L, ["L244 was a room. Locus 12 was a pit. W5 was thick.", "In L300 an oven stood. L300 was paved."])
     assert q["both"] == 2 and names(q["report"]) == ["L300", "W5"] and names(q["plan"]) == ["77", "L871", "W39"]
     assert [s["src"] for s in q["report"][0]["says"]] == [2, 2] and len(q["plan"][2]["at"]) == 2
-    assert q["pairs"] == [] and q["other"] is None  # ארבעה מספרים בדו"ח לא מספיקים כדי לדעת
-    assert loci.apart([], []) == dict(both=0, report=[], plan=[], pairs=[], other=None)
+    assert q["pairs"] == [] and at.strange(q) is None  # ארבעה מספרים בדו"ח לא מספיקים כדי לדעת
+    assert loci.apart([], []) == dict(both=0, report=[], plan=[], pairs=[])
 
 
 def test_a_number_without_a_letter_may_be_a_locus_or_a_wall():
@@ -62,11 +62,11 @@ def test_no_pair_when_there_is_more_than_one_candidate():
 
 def test_a_plan_of_another_excavation():
     t = "Loci 101, 102, 103, 104, 105, 106, 107 and 108 were rooms."
-    other = lambda *N: loci.apart(on(*N), [t])["other"]
+    other = lambda *N: at.strange(loci.apart(on(*N), [t]))
     assert other("L101", "L102", "L301", "L302", "L303") is False
     assert other("L101", "L301", "L302", "L303", "L304") is True
     assert other("L101", "L102", *[f"L{i}" for i in range(301, 307)]) is False  # רבע מהרשימה הקצרה, בדיוק
-    assert other("L301", "L302", "L303", "L304") is None and loci.apart(on("L301"), [])["other"] is None
+    assert other("L301", "L302", "L303", "L304") is None and at.strange(loci.apart(on("L301"), [])) is None
 
 
 def test_planted_slips_are_counted():
@@ -99,6 +99,30 @@ def test_every_plan_is_compared_with_every_report():
         ("c", on("L1")),
     ]
     s = at.crossed(P, T)
-    assert (s["plans"], s["reports"], s["own"], s["other"]) == (3, 3, dict(asked=2, warned=1), dict(asked=2, warned=2))
+    assert (s["plans"], s["reports"], s["plan_only"], s["without_letter"]) == (3, 3, 6, 0)
+    assert s["own"] == dict(asked=2, warned=1, of_report_on_plan=0.375, of_plan_in_report=0.5)
+    assert s["other"] == dict(asked=2, warned=2, of_report_on_plan=0.0, of_plan_in_report=0.0)
     assert s["criteria"] == {"X-3": False, "X-4": True}  # אזהרה אחת על שתי תוכניות היא יותר מעשירית
-    assert s["of_report_on_plan"] == 0.375 and s["of_plan_in_report"] == 0.5
+
+
+def test_what_the_app_says_about_the_differences():
+    import export, labels
+
+    say = lambda L, *T: labels.apart(loci.apart(L, T))
+    q = say(on("L372", "L161", "W39", "12", "311"), "L161 was a room. A pit was <b>dug</b> in L327. W45 was thick.")
+    assert all(
+        t in q["say"]
+        for t in (
+            "וגם על התוכנית: מספר אחד.",
+            'רק בדו"ח: 2 מספרים.',
+            "רק על התוכנית: 2 מספרים.",
+            "עוד 2 מספרים בלי אות",
+        )
+    )
+    assert names(q["plan"]) == ["L372", "W39"]
+    h = export.apart(q)
+    assert "<b>L327</b>" in h and "<b>L372</b>" in h and "A pit was &lt;b&gt;dug&lt;/b&gt; in L327." in h
+    assert ">L327, W45<" in h and ">L372, W39<" in h and "311" not in h
+    # אין מספרים על התוכנית: אין מה להשוות. אין מספרים בכלל: לא כתוב כלום
+    assert "אי אפשר להשוות" in say([], "L1 was a pit.")["say"] and say([], "A pit was found.")["say"] == ""
+    assert "בלי אות" not in say(on("L5"), "L5 was a pit.")["say"]

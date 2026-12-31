@@ -434,6 +434,11 @@ def status(n):
     ]
     with LOCK:
         j = dict(JOB, seconds=round(time.time() - JOB["started"]) if JOB["started"] else 0)
+    both = (
+        (load(D / "plan.json", {}).get("loci") or [], [p.read_text(encoding="utf-8") for p in reports(n)])
+        if plan and (D / "plan_walls.png").exists()
+        else None
+    )  # המספרים שעל התוכנית, והדו"חות
     o = dict(
         name=n,
         title=title(n),
@@ -466,11 +471,8 @@ def status(n):
         )
         if plan
         else None,
-        loci=loci.joined(
-            load(D / "plan.json", {}).get("loci") or [], [p.read_text(encoding="utf-8") for p in reports(n)]
-        )
-        if plan and (D / "plan_walls.png").exists()
-        else [],
+        loci=loci.joined(*both) if both else [],
+        apart=labels.apart(loci.apart(*both)) if both else None,
         features=load(D / "features.json", []),
         declared=hit,
         no_sheet=miss,

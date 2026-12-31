@@ -1182,8 +1182,9 @@ def test_the_numbers_of_the_plan_are_shown_with_what_the_reports_say(web):
             dict(reports=["A pit (L12) was found. L99 was a floor.", "L12 was sealed."], plan=dict(data=png())),
         )[1]
     )["name"]
-    look = lambda: json.loads(go("/api/site/" + n)[1])["loci"]
-    assert look() == []
+    site = lambda: json.loads(go("/api/site/" + n)[1])
+    look = lambda: site()["loci"]
+    assert look() == [] and site()["apart"] is None
     (d / n / "plan.json").write_text(
         json.dumps(
             dict(
@@ -1208,5 +1209,8 @@ def test_the_numbers_of_the_plan_are_shown_with_what_the_reports_say(web):
             more=0,
         )
     ]
+    q = site()["apart"]  # ומה כתוב רק באחד מהם
+    assert (q["both"], q["pairs"], q["plan"]) == (1, [], [dict(name="W7", at=[[0.1, 0.1]])])
+    assert [r["name"] for r in q["report"]] == ["L99"] and "רק על התוכנית: מספר אחד" in q["say"]
     page = bare(go("/")[1].decode())
     assert 'id="locibox"' in page and "spots(s)" in page and 'id="cutnote"hidden' in page and "fix&&p.section" in page
