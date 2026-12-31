@@ -213,6 +213,20 @@ def said():
         "הסטייה ירדה מ-{:.0f} נקודות ל-{:.0f} ול-{:.0f}",
         *(100 * v for v in (P._AGAIN["before"]["gap"], P._AGAIN["after"]["gap"], P._STEP["walls"]["after"]["gap"])),
     )
+    if q := P._load(P._ROOT / "06_layout_prior/results/dig_v3/second_seed.json"):
+        yield (
+            "הרשת הרגילה קיבלה {:.2f} ו-{:.2f}, הדיפוזיה {:.2f} ו-{:.2f}, ושתיהן יחד {:.2f} ו-{:.2f}",
+            *(v for a in ("regress", "diffusion", "joint") for v in q["f1"][a]),
+        )
+    if P._OWN and P.own():
+        yield "אחרי כיול נפרד, בלי אף עובדה, הסטייה היא {:.0f} נקודות", 100 * P.own()["gap"]
+        yield (
+            "הכיול הנפרד הוריד שם את הסטייה מ-{:.0f} נקודות ל-{:.0f}",
+            100 * P._FIRST["gap"],
+            100 * P._FIELD["gap"],
+        )
+    elif P._OWN:
+        yield "ניסיתי כיול נפרד בלי עובדות, והסטייה ירדה רק ל-{:.0f} נקודות", 100 * P._OWN["test"]["after"]["gap"]
     a, b = (100 * get(q, k) for q, k in ((P._AGAIN, "checked/after/gap"), (P._STEP, "walls/checked/after/gap")))
     assert round(a) == round(b), "the two corrections differ on the checked plans"
     yield "היא נשארה {:.0f} נקודות בשני התיקונים, והסף שלי היה 10", a

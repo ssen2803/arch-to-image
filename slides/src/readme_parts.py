@@ -899,7 +899,13 @@ def TALLY():
         f"**The main tests of the completion had {len(v)} pass marks, written before the runs: {good} were met and {bad} were not"
         + (f", {wait} are still open" if wait else "")
         + ".** "
-        "The ones that were not met are part of the result: they say what the networks do not add. Three later tests have their own pass marks in their own sections: larger buildings, what each input gives, and how much the text must say. The tests of the other stations are in [the table of experiments](#experiments-that-led-here-including-those-that-failed).\n\n"
+        "The ones that were not met are part of the result: they say what the networks do not add. "
+        + (
+            "Four later tests have their own pass marks in their own sections: larger buildings, what each input gives, how much the text must say, and a second training of both networks."
+            if _load(_SEED2)
+            else "Three later tests have their own pass marks in their own sections: larger buildings, what each input gives, and how much the text must say."
+        )
+        + " The tests of the other stations are in [the table of experiments](#experiments-that-led-here-including-those-that-failed).\n\n"
         + HOWTO()
     )
 
@@ -1077,9 +1083,20 @@ def PAINTER_MD():
     )
 
 
+# what the pass marks of the second training ask, for the ones that were not met
+_SEED2 = F._ROOT / "06_layout_prior" / "results" / "dig_v3" / "second_seed.json"
+_SEEDMARKS = {
+    "Z-1": "diffusion alone clearly loses to the plain network",
+    "Z-2": "both networks together are clearly better than diffusion alone",
+    "Z-3": "both networks together are not worse than the plain network",
+    "Z-4": "both networks together are clearly better than the simple rule",
+    "Z-5": "no score moves by more than 0.03",
+}
+
+
 def SEEDS():
     """One of the limits of the tests: how much the scores depend on the luck of one training."""
-    q = _load(F._ROOT / "06_layout_prior" / "results" / "dig_v3" / "second_seed.json")
+    q = _load(_SEED2)
     if not q:
         return "- **One training of each network.** The seed is 0, so I do not know how much the scores would change with another one."
     pair = lambda a: "{:.3f} and {:.3f}".format(*q["f1"][a])  # noqa: E731
@@ -1090,7 +1107,8 @@ def SEEDS():
         + (
             "The conclusions stayed the same: all five pass marks were met. "
             if not bad
-            else f"Not met: {', '.join(bad)}. "
+            else f"Of the five pass marks, {len(bad)} {'was' if len(bad) == 1 else 'were'} not met: "
+            f"{'; '.join(f'{_SEEDMARKS[k]} ({k})' for k in bad)}. "
         )
         + "The first 16 hours of training were not repeated."
     )
