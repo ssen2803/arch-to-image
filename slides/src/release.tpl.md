@@ -26,7 +26,7 @@ Everything runs on one laptop with a 6 GB GPU. The report and the plan stay on t
 - The 3D stage, with thirteen sheets of periods and regions. Every line in them names its source or says "assumption".
 - An app in the browser, for a report in Hebrew or English and a plan. It saves the whole result as one file.
 - Buildings of up to 60 m, completed in overlapping parts.
-- The number of a locus or a wall joins the sentence in the report, the place on the plan, and the place on the 3D model. The app also lists the numbers that are written in only one of the two, so an editor can compare a report with its plan.
+- The number of a locus or a wall joins the sentence in the report, the place on the plan, and the place on the 3D model. The app also helps an editor compare a report with its plan. It lists the numbers that are written in only one of the two, shows which places the report mentions beside each missing one, and points to numbers that differ in one digit and may be the same place.
 {{ APPROVED_SHORT() }}
 
 ## What it does not claim
