@@ -83,9 +83,9 @@ def measure(Q, n=10000, seed=0):
         not_consecutive=dict(ratio=round(mean(far), 3), plans=len(far)) if far else None,
     )
     q["criteria"] = {
-        "Y-1": q["ratio"] <= 0.8 and q["ratio_chance"] <= 0.05,
-        "Y-2": sum(v < 1 for v in each) >= 0.8 * len(each),
-        "Y-3": bool(np.mean(rho) > 0) and q["order_chance"] <= 0.05,
+        "Y-1": bool(q["ratio"] <= 0.8 and q["ratio_chance"] <= 0.05),
+        "Y-2": bool(sum(v < 1 for v in each) >= 0.8 * len(each)),
+        "Y-3": bool(np.mean(rho) > 0 and q["order_chance"] <= 0.05),
     }
     return q
 

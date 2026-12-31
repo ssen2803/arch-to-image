@@ -1,6 +1,6 @@
 """near_test: האם מה שכתוב יחד גם נמצא יחד. טקסט ותוכנית שהומצאו לבדיקה."""
 
-import sys
+import json, sys
 from pathlib import Path
 import numpy as np
 import pytest
@@ -45,7 +45,7 @@ def test_a_text_that_follows_the_plan_gives_a_low_ratio_and_one_that_does_not_a_
     a = nt.measure([nt.pairs(L, NEAR)] * 3, n=400)
     b = nt.measure([nt.pairs(L, FAR)] * 3, n=400)
     assert a["ratio"] < 0.2 and a["ratio_chance"] <= 0.05 and a["order"] > 0.5
-    assert all(a["criteria"].values())
+    assert all(a["criteria"].values()) and json.loads(json.dumps(a)) == a
     assert b["ratio"] > 1 and b["ratio_chance"] > 0.5 and not b["criteria"]["Y-1"] and not b["criteria"]["Y-2"]
 
 

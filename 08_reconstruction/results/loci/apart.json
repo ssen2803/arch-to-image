@@ -1,0 +1,292 @@
+{
+ "what": "טעויות בספרה שנשתלו בדו\"חות של תוכניות מלאכותיות",
+ "plans": 24,
+ "first_seed": 9300,
+ "found": {
+  "share": 0.3958,
+  "range": [
+   0.2812,
+   0.5104
+  ],
+  "of": 96
+ },
+ "extra": {
+  "mean": 0.8333,
+  "range": [
+   0.5833,
+   1.125
+  ],
+  "most": 3
+ },
+ "criteria": {
+  "X-1": false,
+  "X-2": true
+ },
+ "seconds": 1220,
+ "cases": [
+  {
+   "style": "outline",
+   "labels": 26,
+   "read": 29,
+   "both": 12,
+   "report_only": 8,
+   "plan_only": 17,
+   "slips": 4,
+   "found": 3,
+   "extra": 1
+  },
+  {
+   "style": "gray",
+   "labels": 35,
+   "read": 35,
+   "both": 15,
+   "report_only": 9,
+   "plan_only": 19,
+   "slips": 4,
+   "found": 4,
+   "extra": 1
+  },
+  {
+   "style": "solid",
+   "labels": 28,
+   "read": 3,
+   "both": 0,
+   "report_only": 20,
+   "plan_only": 3,
+   "slips": 4,
+   "found": 0,
+   "extra": 0
+  },
+  {
+   "style": "double_line",
+   "labels": 37,
+   "read": 38,
+   "both": 15,
+   "report_only": 12,
+   "plan_only": 22,
+   "slips": 4,
+   "found": 1,
+   "extra": 1
+  },
+  {
+   "style": "light_gray",
+   "labels": 26,
+   "read": 26,
+   "both": 10,
+   "report_only": 9,
+   "plan_only": 15,
+   "slips": 4,
+   "found": 2,
+   "extra": 1
+  },
+  {
+   "style": "loose_stones",
+   "labels": 23,
+   "read": 31,
+   "both": 10,
+   "report_only": 7,
+   "plan_only": 20,
+   "slips": 4,
+   "found": 2,
+   "extra": 0
+  },
+  {
+   "style": "open_stones",
+   "labels": 24,
+   "read": 29,
+   "both": 10,
+   "report_only": 8,
+   "plan_only": 18,
+   "slips": 4,
+   "found": 4,
+   "extra": 0
+  },
+  {
+   "style": "two_face",
+   "labels": 25,
+   "read": 22,
+   "both": 3,
+   "report_only": 16,
+   "plan_only": 19,
+   "slips": 4,
+   "found": 1,
+   "extra": 1
+  },
+  {
+   "style": "outline",
+   "labels": 21,
+   "read": 19,
+   "both": 7,
+   "report_only": 9,
+   "plan_only": 12,
+   "slips": 4,
+   "found": 4,
+   "extra": 0
+  },
+  {
+   "style": "gray",
+   "labels": 26,
+   "read": 27,
+   "both": 11,
+   "report_only": 7,
+   "plan_only": 16,
+   "slips": 4,
+   "found": 4,
+   "extra": 1
+  },
+  {
+   "style": "solid",
+   "labels": 30,
+   "read": 19,
+   "both": 4,
+   "report_only": 17,
+   "plan_only": 12,
+   "slips": 4,
+   "found": 0,
+   "extra": 1
+  },
+  {
+   "style": "double_line",
+   "labels": 22,
+   "read": 21,
+   "both": 8,
+   "report_only": 8,
+   "plan_only": 13,
+   "slips": 4,
+   "found": 0,
+   "extra": 1
+  },
+  {
+   "style": "light_gray",
+   "labels": 31,
+   "read": 34,
+   "both": 15,
+   "report_only": 8,
+   "plan_only": 19,
+   "slips": 4,
+   "found": 0,
+   "extra": 1
+  },
+  {
+   "style": "loose_stones",
+   "labels": 31,
+   "read": 28,
+   "both": 9,
+   "report_only": 14,
+   "plan_only": 19,
+   "slips": 4,
+   "found": 3,
+   "extra": 3
+  },
+  {
+   "style": "open_stones",
+   "labels": 32,
+   "read": 40,
+   "both": 14,
+   "report_only": 10,
+   "plan_only": 23,
+   "slips": 4,
+   "found": 0,
+   "extra": 1
+  },
+  {
+   "style": "two_face",
+   "labels": 24,
+   "read": 26,
+   "both": 7,
+   "report_only": 11,
+   "plan_only": 17,
+   "slips": 4,
+   "found": 3,
+   "extra": 0
+  },
+  {
+   "style": "outline",
+   "labels": 31,
+   "read": 34,
+   "both": 14,
+   "report_only": 9,
+   "plan_only": 19,
+   "slips": 4,
+   "found": 2,
+   "extra": 1
+  },
+  {
+   "style": "gray",
+   "labels": 21,
+   "read": 14,
+   "both": 6,
+   "report_only": 10,
+   "plan_only": 8,
+   "slips": 4,
+   "found": 1,
+   "extra": 1
+  },
+  {
+   "style": "solid",
+   "labels": 38,
+   "read": 33,
+   "both": 14,
+   "report_only": 15,
+   "plan_only": 19,
+   "slips": 4,
+   "found": 1,
+   "extra": 3
+  },
+  {
+   "style": "double_line",
+   "labels": 18,
+   "read": 10,
+   "both": 1,
+   "report_only": 13,
+   "plan_only": 9,
+   "slips": 4,
+   "found": 1,
+   "extra": 1
+  },
+  {
+   "style": "light_gray",
+   "labels": 22,
+   "read": 17,
+   "both": 7,
+   "report_only": 8,
+   "plan_only": 9,
+   "slips": 4,
+   "found": 0,
+   "extra": 0
+  },
+  {
+   "style": "loose_stones",
+   "labels": 21,
+   "read": 21,
+   "both": 7,
+   "report_only": 8,
+   "plan_only": 14,
+   "slips": 4,
+   "found": 1,
+   "extra": 1
+  },
+  {
+   "style": "open_stones",
+   "labels": 31,
+   "read": 37,
+   "both": 14,
+   "report_only": 8,
+   "plan_only": 21,
+   "slips": 4,
+   "found": 0,
+   "extra": 0
+  },
+  {
+   "style": "two_face",
+   "labels": 17,
+   "read": 18,
+   "both": 6,
+   "report_only": 5,
+   "plan_only": 11,
+   "slips": 4,
+   "found": 1,
+   "extra": 0
+  }
+ ]
+}
