@@ -26,7 +26,7 @@ jobs:
       - name: Collect the pages
         run: |
           mkdir _site
-          cp slides/index.html slides/proposal.html slides/midterm.html slides/progress.html slides/final.html slides/model_dig.html slides/model_house.html slides/model_quarter.html slides/report_demo.html slides/demo.mp4 _site/
+          cp slides/index.html slides/proposal.html slides/midterm.html slides/progress.html slides/final.html slides/model_dig.html slides/model_house.html slides/model_quarter.html slides/report_demo.html slides/nine_places.html slides/demo.mp4 _site/
           ls -l _site
       - uses: actions/upload-pages-artifact@v5
         with:

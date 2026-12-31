@@ -391,6 +391,38 @@ def SHORT():
     )
 
 
+def SHORT_HE():
+    """The same answers in Hebrew, for the notes of the release."""
+    b, u, r = _get(_BARE, "main") or {}, F._SURE or {}, _get(F._REAL, "passed QA/f1") or {}
+    pc = lambda q, k: "…" if not q else f"{100 * q[k]:.0f}"  # noqa: E731
+    return "\n".join(
+        (
+            f"- **ההשלמה נכונה?** במבחן על 50 מבנים שפורסמו שתי הרשתות יחד קיבלו ציון {_num(F._ci('joint', 'pick')[0])}, וכלל פשוט שממשיך קירות {_num(F._ci('extend', 'pick')[0])}. "
+            f"הרשתות קיבלו גם עובדות שחושבו מהבניין השלם. בלי עובדות הציון הוא {_num(_get(b, 'joint/f1'))}.",
+            f"- **ובחפירות אמיתיות?** שם אף רשת לא ניצחה את הכלל: בשמונה תוכניות שתי הרשתות יחד קיבלו {_num(r.get('joint pick'))}, והכלל {_num(r.get('extend'))}.",
+            f"- **היא יודעת כמה היא בטוחה?** במבנים שפורסמו האחוז שליד קיר סוטה ב-{pc(u, 'gap')} נקודות על כל הקירות יחד. בחפירות אמיתיות הוא גבוה מדי.",
+            "- **מה שנמצא נשמר?** כן. הרשתות לא יכולות להזיז קיר שנחפר.",
+            "- **צריך דיפוזיה?** לא בשביל תשובה אחת מדויקת. היא מוסיפה כמה בניינים שלמים לאותה חפירה.",
+            "- **זה תיעוד?** לא. אלה הדמיות משוערות, וארכאולוג עוד לא בדק אותן.",
+        )
+    )
+
+
+def TALLY_SHORT():
+    """How many pass marks of the main tests were met, in one sentence for the notes of the release."""
+    v = [x[3] for x in _verdicts()]
+    good, bad = v.count("passed"), v.count("**failed**")
+    return f"The main tests of the completion had {len(v)} pass marks, written before the runs: {good} were met and {bad} were not."
+
+
+def APPROVED_SHORT():
+    """The run of the app on approved reports, in one line for the notes of the release. Counts only."""
+    a, b = (_load(F._R08 / "approved" / f"{n}.json") for n in ("summary_1", "summary"))
+    if not a or not b:
+        return ""
+    return f"- The whole app ran on {b['plans']} plans from 12 approved reports. The first run built {a['built']} of them, and after repairs it builds {b['built']}. This is only a count: nobody has checked these reconstructions yet."
+
+
 def NOFACTS_MD():
     """What the facts are worth in both tests: the same networks on the same excavations, without any facts."""
     if not _BARE:

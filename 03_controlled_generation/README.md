@@ -4,12 +4,9 @@
 
 השלב הזה מקבל מסכת סגמנטציה, או Layout משלב 2 שממנו המסכה נגזרת, ומייצר תמונה ב-512×512. הייצור מתבצע ב-Stable Diffusion 1.5 יחד עם ControlNet-seg. השלב כולל גם את שיטת המדידה להזיות אובייקטים, ואת הכיול שלה על תמונות אמיתיות.
 
-```
-layout.json ─► מסכת 5 מחלקות ─► מסכה בצבעי ADE20K ─► SD1.5 + ControlNet-seg ─► תמונה 512×512
-  (שלב 2)        (פלטת פרויקט)    (config/class_mapping)   (FP16 · xformers · offload)
-                                                                        │
-מדידה: SegFormer-ADE20K ─► מפת תוויות ─► HOR / HOR_area / Recall / HAR ◄┘   (measurement_HOR.md)
-```
+1. **מסכה.** הקובץ `layout.json` משלב 2 ← מסכת 5 מחלקות, בצבעים של הפרויקט ← מסכה בצבעי ADE20K (`config/class_mapping`).
+2. **תמונה.** המסכה ← SD 1.5 עם ControlNet-seg (FP16, xformers, offload) ← תמונה בגודל 512×512.
+3. **מדידה.** התמונה ← SegFormer-ADE20K ← מפת תוויות ← המדדים HOR, HOR_area, Recall ו-HAR. הסבר: [measurement_HOR.md](measurement_HOR.md).
 
 ## אילוצי החומרה בקוד, ומה נמדד בפועל
 

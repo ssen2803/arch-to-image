@@ -4,7 +4,7 @@ Course project in **Deep Generative Models**, Holon Institute of Technology (HIT
 
 An excavation uncovers part of a building. This project takes the excavation report and the excavation plan, completes the building with two networks that I trained (one says where walls are likely, and a diffusion model draws a building from that), raises it in 3D by rules that name their source or say that they are an assumption, and paints it for a period that the user chooses. Every part of the result carries its source: found, written, proposed by the model, or a rule.
 
-**Slides:** final talk ([browser](https://ssen2803.github.io/arch-to-image/final.html), [pdf](slides/final.pdf), [pptx](slides/final.pptx)) · [midterm, 16 December](slides/progress.pdf) · [interim, 1 December](slides/midterm.pdf) · [proposal](slides/proposal.pdf) — **Results:** [tables of the final system](results/final.md), [interim experiments](results/interim.md) — **Data:** [data/README.md](data/README.md) — [Hebrew README](README.he.md)
+**Slides:** final talk ([browser](https://ssen2803.github.io/arch-to-image/final.html), [pdf](slides/final.pdf), [pptx](slides/final.pptx)) · [midterm, 16 December](slides/progress.pdf) · [interim, 1 December](slides/midterm.pdf) · [proposal](slides/proposal.pdf) — **Post:** [nine places in Jerusalem](posts/nine_places/README.md) — **Results:** [tables of the final system](results/final.md), [interim experiments](results/interim.md) — **Data:** [data/README.md](data/README.md) — [Hebrew README](README.he.md)
 
 ![Visual abstract](visuals/final/fig_flow.jpg)
 *Visual abstract. Five stations: read the report, measure the plan, complete the building, raise it in 3D, paint it. New walls come only from station 3, the two networks trained in this project. The report and the plan in this picture were written for the project. All paintings are hypothetical reconstructions.*
@@ -569,6 +569,7 @@ Slides and this file are built from the result files: `cd slides/src && ../../.v
 | [`05_presentation/`](05_presentation) | goal and plans (Hebrew) |
 | [`data/`](data), [`results/`](results), [`notebooks/`](notebooks), [`visuals/`](visuals) | documentation of the data with samples, final and interim results, exploration, figures |
 | [`slides/`](slides) | proposal, interim, midterm and final slides; sources in `src/` |
+| [`posts/`](posts) | posts about the project: [nine places in Jerusalem](posts/nine_places/README.md), drawn from open sources, and why they look different from what you know |
 
 What each source file does is listed in `src/README.md` of the last three stages: [06](06_layout_prior/src/README.md), [07](07_plan_measure/src/README.md), [08](08_reconstruction/src/README.md). [`tools/`](tools) builds these lists and checks that nothing restricted is about to be published. Documentation inside the stage folders is in Hebrew.
 

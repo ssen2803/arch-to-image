@@ -5,6 +5,7 @@
 The deck and the README are built from the result files, but the script (05_presentation/final_talk_he.md) is
 written by hand.
 The landing page (slides/index.html) is too: the number of slides and the size of each file are checked here.
+The script is a private file: without it only the landing page is checked.
 Each line below is a piece of a sentence with places for numbers. Filled with today's results it must appear
 in the script, word for word.
 """
@@ -242,6 +243,10 @@ def page():
 
 
 def main():
+    if not SCRIPT.exists():
+        old = page()
+        print("\n".join(["The script is not here, so only the landing page was checked.", *old]))
+        return 1 if old else 0
     flat = lambda t: re.sub(r"\s+", " ", t.replace("**", ""))  # noqa: E731
     text, n, bad = flat(SCRIPT.read_text(encoding="utf-8")), 0, []
     for piece, *v in said():

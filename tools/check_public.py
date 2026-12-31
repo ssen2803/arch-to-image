@@ -1,8 +1,9 @@
 """בדיקה לפני פרסום: האם בקבצים שייכנסו למאגר הציבורי יש משהו שאסור לפרסם.
 
   python tools/check_public.py          יוצא עם קוד 1 אם נמצאה בעיה
+  python tools/check_public.py DIR      אותה בדיקה על כל הקבצים בתיקייה אחרת, למשל על שמירה ישנה שחולצה מגיט
 
-נבדקים הקבצים שגיט היה מפרסם (כולל חדשים שלא נוספו). הרשימה הפרטית של הדו"חות (data/restricted/registry.csv)
+נבדקים הקבצים שגיט היה מפרסם (כולל חדשים שלא נוספו), בכמה תהליכים במקביל. הרשימה הפרטית של הדו"חות (data/restricted/registry.csv)
 נקראת מקומית, ומילים ממנה לא מודפסות אף פעם: רק שם הקובץ הציבורי, סוג ההתאמה וכמה פעמים. במחשב שאין בו הרשימה,
 החלק הזה מדולג ונאמר שהוא דולג.
 גם PDF, מצגות, תמונות וסרטים נבדקים: בקישורים ובפרטי הקובץ יכול להישאר הנתיב של המחשב. קישור במסמך לקובץ שלא
@@ -11,6 +12,8 @@
 
 import csv, os, re, subprocess, sys, zipfile, zlib
 from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
+from functools import cache
 from pathlib import Path
 
 R = Path(__file__).resolve().parents[1]
@@ -52,6 +55,7 @@ LOOK = dict(
 )
 
 
+@cache
 def private():
     """מילים מהרשימה הפרטית, לפי סוג. מספרי רישיון וכתובות של דו"חות חד-משמעיים; שמות אתרים ומחברים מופיעים גם
     בספרות, ולכן הם רק אזהרה."""
@@ -98,6 +102,28 @@ def inside(q):
     return " ".join(o)
 
 
+def one(a):
+    """הבדיקה של קובץ אחד: (תיקיית הבסיס, הנתיב בתוכה) ← הבעיות, והמקומות שכדאי להסתכל בהם."""
+    at, p = a
+    bad, warn = Counter(), Counter()
+    q = Path(at) / p
+    if NEVER.search(p) and not FINE.search(p):
+        bad["path", p] += 1
+    t = q.suffix.lower() in TEXT
+    if not q.exists() or not t and q.suffix.lower() not in INSIDE or q.stat().st_size > (8e6 if t else 4e7):
+        return bad, warn
+    s = PICTURE.sub("", q.read_text(encoding="utf-8", errors="ignore")) if t else inside(q)
+    for k, r in LOOK.items():
+        if not t and k in ("email", "phone"):
+            continue  # בתוך נתונים דחוסים יש רצפים מקריים שנראים כך
+        if n := len(r.findall(s)):
+            bad[k, p] += n
+    for k, r in private().items():
+        if n := len(r.findall(s)):
+            (warn if k in ("site", "author") else bad)[k, p] += n
+    return bad, warn
+
+
 def links(F):
     """קישורים במסמכים ובדפים, ורשימת הקבצים של דף הנחיתה, שמובילים לקובץ שלא יהיה במאגר."""
     S = {*F, *(q.as_posix() for f in F for q in Path(f).parents)}
@@ -128,37 +154,21 @@ def links(F):
 
 
 def main():
-    F = sorted(
-        set(
-            subprocess.run(
-                ["git", "-c", "core.quotepath=off", "ls-files", "-c", "-o", "--exclude-standard"],
-                cwd=R,
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-            ).stdout.splitlines()
-        )
-    )
+    at = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else R
+    if at != R:
+        F = sorted(q.relative_to(at).as_posix() for q in at.rglob("*") if q.is_file())
+    else:
+        g = ["git", "-c", "core.quotepath=off", "ls-files", "-c", "-o", "--exclude-standard"]
+        F = sorted({*subprocess.run(g, cwd=R, capture_output=True, text=True, encoding="utf-8").stdout.splitlines()})
+    print("files", len(F), "| private list", "read" if private() else "NOT FOUND, skipped", flush=True)
     bad, warn = Counter(), Counter()
-    W = private()
-    print("files", len(F), "| private list", "read" if W else "NOT FOUND, skipped")
-    for p in F:
-        q = R / p
-        if NEVER.search(p) and not FINE.search(p):
-            bad["path", p] += 1
-        t = q.suffix.lower() in TEXT
-        if not q.exists() or not t and q.suffix.lower() not in INSIDE or q.stat().st_size > (8e6 if t else 4e7):
-            continue
-        s = PICTURE.sub("", q.read_text(encoding="utf-8", errors="ignore")) if t else inside(q)
-        for k, r in LOOK.items():
-            if not t and k in ("email", "phone"):
-                continue  # בתוך נתונים דחוסים יש רצפים מקריים שנראים כך
-            if n := len(r.findall(s)):
-                bad[k, p] += n
-        for k, r in W.items():
-            if n := len(r.findall(s)):
-                (warn if k in ("site", "author") else bad)[k, p] += n
-    bad += links(F)
+    big = lambda p: -(at / p).stat().st_size if (at / p).exists() else 0  # noqa: E731  הגדולים קודם, כדי שלא יישארו לסוף
+    with ProcessPoolExecutor(min(6, os.cpu_count() or 1)) as X:
+        for b, w in X.map(one, [(str(at), p) for p in sorted(F, key=big)], chunksize=4):
+            bad += b
+            warn += w
+    if at == R:
+        bad += links(F)  # בתיקייה חלקית אין טעם לחפש קישורים חסרים
     for t, c in (("PROBLEM", bad), ("LOOK", warn)):
         for (k, p), n in sorted(c.items()):
             print(t, k, n, p)

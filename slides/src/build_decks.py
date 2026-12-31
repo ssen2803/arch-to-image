@@ -914,7 +914,9 @@ def context() -> dict:
         Q4=jload("07_plan_measure/results/qa_round4.json"),
         qa_chart=qa_chart,
         **_parts(),
-        **_parts("explainer_parts.py"),
+        **(
+            _parts("explainer_parts.py") if (HERE / "explainer_parts.py").exists() else {}
+        ),  # a deck that is not published
         **_parts("final_parts.py"),
         **_parts("readme_parts.py"),
     )
@@ -979,6 +981,9 @@ def build_readme(ctx: dict) -> None:
     for page, src in pages.items():
         (ROOT / "results" / page).write_text(re.sub(r"\]\((?!https?://|#)", "](../", render(src)), encoding="utf-8")
     print("README.md,", ", ".join(f"results/{p}" for p in pages), "written")
+    # the notes of the release on GitHub: a summary of the system, with the same numbers. Not a page of the repository
+    (ROOT / ".work").mkdir(exist_ok=True)
+    (ROOT / ".work" / "release_notes.md").write_text(render("release.tpl.md"), encoding="utf-8")
     if ctx["README_MISSING"]():
         print("  not measured yet:", ", ".join(ctx["README_MISSING"]()))
     for f in (ROOT / "README.md", *(ROOT / "results" / p for p in pages)):
