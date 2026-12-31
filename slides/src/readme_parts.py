@@ -266,6 +266,17 @@ def _verdicts():
             _word(ok.get("S-2")),
         )
     )
+    if F._OWN:
+        a, z, ok = F._OWN["test"]["before"], F._OWN["test"]["after"], F._OWN["pass"]
+        for k, t, u in (
+            (
+                "T-1",
+                "no facts at all, and a calibration of its own for that case, from the development buildings: that percentage is off by at most 5 points",
+                "gap",
+            ),
+            ("T-2", "the same: inside one building it is off by no more than with the first calibration", "each"),
+        ):
+            o.append((k, t, f"{100 * z[u]:.1f} points, before {100 * a[u]:.1f}", _word(ok[k])))
     u = F._AGAIN or {}
     ok = u.get("pass") or {}
     pts = lambda *k: ", ".join(f"{100 * u[i]['gap']:.1f}" for i in k) + " points" if u else "…"  # noqa: E731
@@ -394,7 +405,7 @@ def SHORT():
 def SHORT_HE():
     """The same answers in Hebrew, for the notes of the release."""
     b, u, r = _get(_BARE, "main") or {}, F._SURE or {}, _get(F._REAL, "passed QA/f1") or {}
-    n = F._SUREBARE
+    n = F.own() or F._SUREBARE
     pc = lambda q, k: "…" if not q else f"{100 * q[k]:.0f}"  # noqa: E731
     return "\n".join(
         (
@@ -766,14 +777,16 @@ def SURE_REAL():
         .replace("</b>", "**")
         .strip()
     )
+    if t and F.own():
+        t += f" This is the calibration without facts, because nobody told the networks anything about these plans. It learned nothing from them. The first calibration said {100 * F._FIRST['promised']:.0f}% there."
     if t and F._tried():
-        t += " I tried two ways to correct it, and each of them missed one of its pass marks ([first](08_reconstruction/results/place/criteria_field.md), [second](08_reconstruction/results/place/criteria_field_2.md)), so neither is in the app."
+        t += f" {'Before that ' if F.own() else ''}I tried two ways to correct {'the first one' if F.own() else 'it'}, and each of them missed one of its pass marks ([first](08_reconstruction/results/place/criteria_field.md), [second](08_reconstruction/results/place/criteria_field_2.md)), so neither is in the app."
         a, b = (_get(q, k) for q, k in ((F._AGAIN, "checked/after/gap"), (F._STEP, "walls/checked/after/gap")))
         if a and b:
             a, b = f"{100 * a:.0f}", f"{100 * b:.0f}"
             off = f"both are still off by {a} points" if a == b else f"they are still off by {a} and {b} points"
             t += f" On the eight plans that passed the check of the plan reader {off}, and my mark was 10."
-    u = _get(_load(F._R08 / "place" / "sure_line.json"), "real")
+    u = _get(F._OWNREAL, "line/after") if F.own() else _get(_load(F._R08 / "place" / "sure_line.json"), "real")
     line = (
         f" When the user outlines the excavated ground, it said {100 * u['promised']:.0f}% and the wall was there in {100 * u['there']:.0f}%."
         if u
@@ -788,18 +801,30 @@ def SURE_REAL():
 
 def UNTOLD():
     """The same two numbers when the networks get no facts, for the summary."""
-    b = F._SUREBARE
-    return f" Without any facts it is off by {100 * b['gap']:.0f} and {100 * b['each']:.0f} points." if b else ""
+    b = F.own() or F._SUREBARE
+    return (
+        f" Without any facts it {'has a calibration of its own, and ' if F.own() else ''}is off by {100 * b['gap']:.0f} and {100 * b['each']:.0f} points."
+        if b
+        else ""
+    )
 
 
 def SURELINE():
     """How far that percentage was off: over all the walls, and inside one building."""
-    s, b = F._SURE, F._SUREBARE
+    s, b, z = F._SURE, F._SUREBARE, F._OWN and F._OWN["test"]["after"]
+    crit = "[criteria](08_reconstruction/results/place/criteria_bare.md)"
+    if F.own():
+        then = f" So a building without any fact has a calibration of its own, from the same development buildings and without facts ({crit}). On the test buildings it is off by {100 * z['gap']:.0f} points over all the walls, and by {100 * z['each']:.0f} inside one building."
+    elif z:
+        then = f" A calibration of its own for this case missed a pass mark (off by {100 * z['gap']:.0f} points over all the walls, my mark was 5; {crit}), so the app only says that the percentage is too high there."
+    else:
+        then = ""
     return (
         f"It was off by {100 * s['gap']:.0f} points over all the walls together, and by {100 * s['each']:.0f} points inside one building: in some buildings the network is right more often than in others. "
         "In this test too the networks got facts that were computed from the complete building."
         + (
             f" Without any facts the percentage is too high: on average it said {100 * b['promised']:.0f}%, and the wall was there in {100 * b['there']:.0f}%. That is off by {100 * b['gap']:.0f} points over all the walls and by {100 * b['each']:.0f} inside one building (measured after the test, without a pass mark)."
+            + then
             if b
             else " How far it is off without facts has not been measured yet."
         )
@@ -898,7 +923,7 @@ _MARKSETS = (
     ("A", "The same training, second round", "12 plans"),
     ("O", "The user outlines the excavated ground", "150 and 12 plans"),
     ("K", "Showing eight plans that differ", "the same 150"),
-    ("G S", "Where to dig next; the percentage beside a wall", "150 and 121"),
+    ("G S T", "Where to dig next; the percentage beside a wall", "150 and 121"),
     ("U E", "Two corrections of the percentage", "12 real plans"),
 )
 _FAILED = {
@@ -949,6 +974,8 @@ _FAILED = {
     "G-3": "the gain is only {} times that of a random square, 1.2 needed",
     "S-1": "it is off by {} on average; 10 was allowed",
     "S-2": "it tells right from wrong walls no better than counting answers",
+    "T-1": "without facts it is still off by {}; 5 was allowed",
+    "T-2": "without facts it is off more inside one building",
     "U-1": "on real plans it is still off by {}; 10 was allowed",
     "U-2": "on published buildings it is now off by {}; 10 was allowed",
     "U-3": "it tells right from wrong walls less well",

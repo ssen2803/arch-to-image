@@ -98,6 +98,13 @@ _STEP = _load(_R08 / "place" / "excavation.json")
 # measured after the tests: the same networks when nobody tells them any facts
 _BARE = _load(_DIG.with_name("no_facts.json"))
 _SUREBARE = _load(_R08 / "place" / "sure_bare.json")
+# T-1, T-2: a calibration of its own for a building without any fact. The app uses it only when both passed
+_OWN = _load(_R08 / "place" / "trust_bare.json")
+_OWNREAL = _load(_R08 / "place" / "real_bare.json")
+_FIRST = _FIELD
+if _OWN and _OWNREAL and all(_OWN["pass"].values()) and _OWN["weights"] == _SURE["weights"]:
+    # nobody told the networks anything about the real plans, so there the app uses the second calibration
+    _FIELD = dict(_OWNREAL["real"]["after"], weights=_OWNREAL["weights"])
 # the app on 16 plans of the approved reports: counts only
 _APPROVED = _load(_R08 / "approved" / "summary.json")
 _NONE = '<span style="color:#7F8C94">…</span>'
@@ -259,6 +266,11 @@ def _field():
     """What happened to the percentage on plans of real excavations, or None when it was not measured for the
     same networks."""
     return _FIELD if _FIELD and _SURE and _FIELD["weights"] == _SURE["weights"] else None
+
+
+def own():
+    """What the second calibration did on the test buildings, when the app uses it."""
+    return _OWN["test"]["after"] if _FIELD is not _FIRST else None
 
 
 def INFIELD():
@@ -509,7 +521,13 @@ def SURESRC():
     return (
         n
         + " Given: the found walls, and facts computed from the whole building"
-        + (f" (without facts: off by {100 * _SUREBARE['gap']:.0f} points)" if _SUREBARE else "")
+        + (
+            f" (without facts, calibrated separately: off by {100 * own()['gap']:.0f} points)"
+            if own()
+            else f" (without facts: off by {100 * _SUREBARE['gap']:.0f} points)"
+            if _SUREBARE
+            else ""
+        )
         + ". Counted: proposed walls over 0.75 m from a found one, every building alike."
         + (" Next square: all 150, excavated ground known." if NEXTDIG() else "")
     )
@@ -526,13 +544,17 @@ def NOTES7(more=False):
         if each:
             t += f" Inside one building the number is off by {100 * each:.0f} points on average."
         if _SUREBARE:
-            t += f" Without any facts the percentage is too high: the app said {100 * _SUREBARE['promised']:.0f} percent on average, and {100 * _SUREBARE['there']:.0f} percent of the walls were there."
+            t += f" Without any facts the percentage {'was' if own() else 'is'} too high: the app said {100 * _SUREBARE['promised']:.0f} percent on average, and {100 * _SUREBARE['there']:.0f} percent of the walls were there."
+        if own():
+            t += f" It had been calibrated with facts. So I calibrated it once more without any fact, on the development buildings only, and now it is off by {100 * own()['gap']:.0f} points on the test buildings. The app uses this one when the report gives no facts."
         if there and _tried():
             u, e = _AGAIN, _STEP["walls"]
             t += (
                 f" I tried two ways to correct the number on real excavations, each time on a report that the correction had not seen. On average both helped: from {100 * u['before']['gap']:.0f} points to {100 * u['after']['gap']:.0f} and to {100 * e['after']['gap']:.0f}. "
                 "But the first one was worse at telling right walls from wrong ones, and for the second I could not show that it helps in every single plan. So neither is in the app."
             )
+            if own():
+                t += f" The calibration without facts learned nothing from these plans, and there it brought the number from {100 * _FIRST['gap']:.0f} points down to {100 * _FIELD['gap']:.0f}."
         return t + (
             " The percentage comes from the first network, the one that says where walls are likely. I had planned something else: to count how many of the eight answers agree. "
             "That failed. All eight start from the same guess, so they agree too easily."
