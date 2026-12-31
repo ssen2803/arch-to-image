@@ -83,12 +83,12 @@ def judge(J, truth, on, size, pad=3):
     )
 
 
-def drawn(seed, i):
-    """תוכנית מלאכותית: (הסגנון, מה שכתוב עליה, התמונה באפור, סרגל קנה המידה)."""
+def drawn(seed, i, along=False):
+    """תוכנית מלאכותית: (הסגנון, מה שכתוב עליה, התמונה באפור, סרגל קנה המידה). along: מספרים לאורך קירות."""
     import synth_plans as sp
 
     style = sp.ALL_STYLES2[i % len(sp.ALL_STYLES2)]
-    p = sp.make_plan(seed + i, style=style, realism=True)
+    p = sp.make_plan(seed + i, style=style, realism=True, along=along)
     g = np.asarray(p.image.convert("L"))
     with tempfile.TemporaryDirectory() as d:
         f = Path(d) / "p.png"
