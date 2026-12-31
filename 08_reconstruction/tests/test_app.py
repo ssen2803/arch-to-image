@@ -1,4 +1,4 @@
-import re, json, sys, threading, urllib.request, urllib.error
+import html, json, re, sys, threading, urllib.request, urllib.error
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 import pytest
@@ -865,6 +865,21 @@ def test_the_report_says_what_was_checked_and_by_whom(web):
     # מי שאינו מהתחום יכול לענות, אבל אז השחזור עדיין לא נבדק בידי ארכאולוג
     assert go("/api/review", dict(a, role="other"))[0] == 200
     assert nobody in page() and "לא מתחום הארכאולוגיה" in page()
+
+
+def test_who_got_the_report_by_mail_can_answer_without_the_app(web):
+    """שאלה בכל שורה, עם מספר. אחרי תשובה של ארכאולוג השאלות יורדות, ותשובה של מי שלא מהתחום לא מורידה אותן."""
+    go, ran, d = web
+    n = reviewed(go, d)
+    ask = json.loads(go("/api/site/" + n)[1])["review"]["ask"]
+    here = lambda: go("/api/export/" + n)[1].decode()
+    rows = lambda: re.findall(r"<tr><td>(\d)</td><td>([^<]+)</td><td class=blank></td></tr>", here())
+    want = [(str(i), html.escape(s.labels.ASKED[k])) for i, k in enumerate(ask, 1)]
+    assert rows() == want and len(want) == 6
+    assert ", ".join(s.labels.ANSWER.values()) in here()
+    say = lambda role: go("/api/review", dict(name=n, answers=dict(walls="no"), role=role, note=""))[0]
+    assert say("other") == 200 and rows() == want
+    assert say("dug") == 200 and rows() == []
 
 
 def test_only_counts_of_the_checks_leave_the_computer(tmp_path):

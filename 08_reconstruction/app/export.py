@@ -61,8 +61,10 @@ td.q { direction: ltr; text-align: left; font-size: 13px; color: #6d6459 }
   -webkit-print-color-adjust: exact;
 }
 .says p { margin: 0 0 6px }
+.blank { width: 34%; border-right: 1px solid #ddd3c2 }
+table + p { margin-top: 12px }
 li { margin-bottom: 6px }
-a { color: #1f5f5b }
+a { color: #1f5f5b; overflow-wrap: anywhere }
 @media print {
   body { background: #fff }
   main { padding: 0 }
@@ -137,6 +139,19 @@ def checked(q):
             else ""
         )
         + (f'<p dir="auto"><b>מה כדאי לתקן קודם:</b> {E(q["note"])}</p>' if q["note"] else "")
+    )
+
+
+def questions(ask):
+    """למי שקיבל את הדו"ח בלי היישום: מה לבדוק, ואיך לענות במייל. את התשובות מכניסים לטופס שביישום."""
+    return (
+        "<h2>לבדיקה של מי שמכיר את האתר או את התקופה</h2><p>אפשר לבדוק את השחזור גם בלי היישום. בכל שורה כתוב חלק אחד "
+        "שלו, והשאלה היא אם החלק הזה מתאים למה שידוע על האתר. יש ארבע תשובות: "
+        f"{', '.join(L.ANSWER.values())}. אפשר לענות במייל חוזר, לפי מספר השורה. למשל: 1 מתאים, 2 לא מתאים.</p>"
+        + table(
+            ("", "החלק", "התשובה"), [(td(i), td(L.ASKED[k]), "<td class=blank></td>") for i, k in enumerate(ask, 1)]
+        )
+        + "<p>ועוד שתי שאלות: האם חפרת באתר הזה? מה כדאי לתקן קודם?</p>"
     )
 
 
@@ -319,6 +334,8 @@ def page(s, D, title, source=None, now=None):
         )
         + "</li></ul>"
     )
+    if rev.get("ask") and rev.get("role") not in ("dug", "arch"):
+        o.append(questions(rev["ask"]))
     o.append(
         '<p class="mut">הקובץ נוצר במחשב המקומי ולא נשלח לשום מקום. הוא כולל ציטוטים מהדו"ח ותמונות שנגזרו מהתוכנית, ולכן כדי לפרסם אותו צריך אישור של בעלי הזכויות בהם.</p></main></body></html>'
     )
