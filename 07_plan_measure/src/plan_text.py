@@ -255,7 +255,8 @@ def alike(boxes: list, L: list[dict]) -> list:
 
 
 def numbers(g: np.ndarray, L: list[dict], boxes: list) -> list[dict]:
-    """L, המספרים מהחיפוש הרגיל, ועוד מה שהחיפוש השני מוצא. boxes: הקופסאות של החיפוש הרגיל."""
+    """L, המספרים מהחיפוש הרגיל, ועוד מה שהחיפוש השני מוצא. boxes: הקופסאות של החיפוש הרגיל. זה לא ביישום: על
+    התוכניות שאושרו זה כמעט לא הוסיף מספרים (08_reconstruction/results/loci/criteria_read_2.md)."""
     X = alike(closer(g, boxes), L)
     return single(L + found(X, read_boxes(g, X) if X else [], True))
 
