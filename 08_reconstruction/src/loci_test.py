@@ -34,8 +34,9 @@ SAYS = dict(
 )
 
 
-def report(names, seed, lang):
-    """(הדו"ח, המספרים שבו שנמצאים על התוכנית). names: מה שכתוב על התוכנית, כמו 'L105'."""
+def report(names, seed, lang, serial=False):
+    """(הדו"ח, המספרים שבו שנמצאים על התוכנית). names: מה שכתוב על התוכנית, כמו 'L105'. חצי מהמספרים שהדו"ח מזכיר
+    לא נמצאים עליה. serial: כמו בחפירה אמיתית הם קרובים למספרים שכן נמצאים, ולא אקראיים."""
     r = random.Random(seed)
     names = sorted(set(names))
     on = r.sample(names, (len(names) + 1) // 2)
@@ -43,7 +44,11 @@ def report(names, seed, lang):
     for n in on:
         q = n
         while q in names or q in off:
-            q = n[0] + str(r.randrange(10 ** (len(n) - 2), 10 ** (len(n) - 1)))
+            q = n[0] + str(
+                max(10, int(n[1:]) + r.randint(-25, 25))
+                if serial
+                else r.randrange(10 ** (len(n) - 2), 10 ** (len(n) - 1))
+            )
         off.add(q)
     return write(on + sorted(off), r, lang), on
 
@@ -83,12 +88,13 @@ def judge(J, truth, on, size, pad=3):
     )
 
 
-def drawn(seed, i, along=False):
-    """תוכנית מלאכותית: (הסגנון, מה שכתוב עליה, התמונה באפור, סרגל קנה המידה). along: מספרים לאורך קירות."""
+def drawn(seed, i, along=False, serial=False):
+    """תוכנית מלאכותית: (הסגנון, מה שכתוב עליה, התמונה באפור, סרגל קנה המידה). along: מספרים לאורך קירות. serial:
+    מספרים עוקבים."""
     import synth_plans as sp
 
     style = sp.ALL_STYLES2[i % len(sp.ALL_STYLES2)]
-    p = sp.make_plan(seed + i, style=style, realism=True, along=along)
+    p = sp.make_plan(seed + i, style=style, realism=True, along=along, serial=serial)
     g = np.asarray(p.image.convert("L"))
     with tempfile.TemporaryDirectory() as d:
         f = Path(d) / "p.png"

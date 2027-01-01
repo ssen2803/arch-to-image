@@ -54,7 +54,7 @@ def test_a_number_along_a_wall_is_read_and_put_back_in_its_place(monkeypatch):
         seen = []
         monkeypatch.setattr(pt, "read_boxes", lambda r, B, **k: seen.append(r.shape) or ["W12"] * len(B))
         one = T("L", "9", 0, 0, 12, 8)
-        (l,) = pt.aside(g, [one])
+        (l,) = pt.single(pt.aside(g, [one]))
         y, x = np.where(g < 255)
         x0, y0, x1, y1 = l["box"]
         assert (

@@ -87,12 +87,18 @@ def find_text_boxes(
 
 
 # ---------------------------------------------------------------- קריאה במודל המקומי
+def wider(b) -> tuple[int, int, int, int]:
+    """מה שנחתך מהתמונה סביב קופסה: הכיתוב ועוד שוליים."""
+    pad = max(2, int(0.35 * (b[3] - b[1])))
+    return max(0, b[0] - pad), max(0, b[1] - pad), b[2] + pad, b[3] + pad
+
+
 def _sheet(g: np.ndarray, boxes: list, row_h: int = 44) -> Image.Image:
     font = ImageFont.load_default()
     crops = []
-    for x0, y0, x1, y1 in boxes:
-        pad = max(2, int(0.35 * (y1 - y0)))
-        c = Image.fromarray(g[max(0, y0 - pad) : y1 + pad, max(0, x0 - pad) : x1 + pad])
+    for b in boxes:
+        x0, y0, x1, y1 = wider(b)
+        c = Image.fromarray(g[y0:y1, x0:x1])
         k = (row_h - 8) / max(1, c.size[1])
         crops.append(c.resize((max(8, int(c.size[0] * k)), row_h - 8), Image.LANCZOS))
     W = 70 + max(c.size[0] for c in crops) + 10
@@ -221,6 +227,26 @@ def single(L: list[dict]) -> list[dict]:
     return o
 
 
+def once(L: list[dict]) -> list[dict]:
+    """כל מספר פעם אחת. החיתוך של שורת אבנים כולל לפעמים גם מספר שכתוב לידה, או רק את סופו: '10' ליד L710. מספר
+    שנקרא בשתי קופסאות שכנות נמצא בשני החיתוכים, ולכן המקום שלו הוא החלק המשותף שלהם. מספר שכתוב על התוכנית
+    בשני מקומות רחוקים נשאר בשניהם."""
+    size = lambda l: (l["box"][2] - l["box"][0]) * (l["box"][3] - l["box"][1])
+    part = lambda l, k: k["kind"] and not l["kind"] and (k["num"].startswith(l["num"]) or k["num"].endswith(l["num"]))
+    o = {}
+    for i, l in sorted(enumerate(L), key=lambda p: (not p[1]["kind"], size(p[1]))):
+        for k in o.values():
+            same = (k["kind"], k["num"]) == (l["kind"], l["num"])
+            if (same or part(l, k)) and inside(k["box"], wider(l["box"])) > 0:
+                if same:
+                    a, b = wider(k["box"]), wider(l["box"])
+                    k["box"] = [*map(max, a[:2], b[:2]), *map(min, a[2:], b[2:])]
+                break
+        else:
+            o[i] = dict(l)
+    return [o[i] for i in sorted(o)]
+
+
 def alike(boxes: list, L: list[dict]) -> list:
     """הקופסאות שהצורה שלהן כמו של מספר, והגובה שלהן כמו של המספרים שכבר נקראו (L). רוב השאר הן אבנים."""
     tall = np.median([l["box"][3] - l["box"][1] for l in L]) if L else None
@@ -235,8 +261,10 @@ def numbers(g: np.ndarray, L: list[dict], boxes: list) -> list[dict]:
 
 
 def aside(g: np.ndarray, L: list[dict]) -> list[dict]:
-    """מספרים שכתובים לאורך קיר, ברבע סיבוב לכל צד. L: המספרים שכבר נקראו. מחפשים רק כיתוב שדומה להם (alike)
-    ולא במקום שכבר נקרא בו מספר. מספר בלי אות לא נספר כאן: שורה של אבנים נקראת לפעמים '100'."""
+    """מספרים שאולי כתובים לאורך קיר, ברבע סיבוב לכל צד. L: המספרים שכבר נקראו. מחפשים רק כיתוב שדומה להם (alike)
+    ולא במקום שכבר נקרא בו מספר. מספר בלי אות לא נספר כאן: שורה של אבנים נקראת לפעמים '100'.
+    אלה מועמדים: אותו מקום יכול להופיע פעמיים, כי W604 הפוך נקרא W409, וגם אבנים נקראות לפעמים כמספר. מי מהם
+    באמת כתוב שם, הדו"ח אומר (loci.confirmed)."""
     if not L:
         return []
     h, w = g.shape
@@ -252,11 +280,11 @@ def aside(g: np.ndarray, L: list[dict]) -> list[dict]:
             if not any(max(inside(back(b), l["box"]), inside(l["box"], back(b))) > 0.2 for l in L)
         ]
         o += [
-            dict(l, box=list(back(l["box"])))
+            dict(l, box=list(back(l["box"])), turn={1: 270, 3: 90}[k])
             for l in found(B, read_boxes(r, B, per_sheet=36, few=True) if B else [], True)
             if l["kind"]
         ]
-    return single(o)
+    return o
 
 
 def plan_labels(g: np.ndarray, **kw) -> list[dict]:

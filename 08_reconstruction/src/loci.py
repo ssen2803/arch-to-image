@@ -90,6 +90,20 @@ def joined(L, texts, most=6):
     return [dict(name=k[0] + k[1], at=o[k], **quoted(T[k], most)) for k in ranked(o)]
 
 
+def confirmed(C, L, texts):
+    """מהמועמדים C, מספרים שאולי כתובים לאורך קיר (plan_text.aside), רק מה שהדו"ח מאשר: מספר שהוא מזכיר, שלא נמצא
+    כבר ב-L, הקריאה הראשונה, ושנקרא במקום אחד. שני מספרים שונים שהתאשרו באותו מקום נפסלים שניהם."""
+    T, have, o = told(texts), {(l["kind"] or "", l["num"]) for l in L}, {}
+    for c in C:
+        k = (c["kind"], c["num"])
+        if k in T and k not in have and ("", k[1]) not in have:
+            o.setdefault(k, []).append(c)
+    mid = lambda c: ((c["box"][0] + c["box"][2]) / 2, (c["box"][1] + c["box"][3]) / 2)
+    same = lambda a, b: max(abs(p - q) for p, q in zip(mid(a), mid(b))) < a["box"][2] - a["box"][0]  # הכיתוב עומד
+    A = [Q[0] for Q in o.values() if all(same(Q[0], q) for q in Q)]
+    return [a for a in A if not any(b is not a and same(a, b) for b in A)]
+
+
 def slip(a, b):
     """האם a הוא b עם טעות אחת: ספרה אחת אחרת, או שתי ספרות סמוכות שהתחלפו."""
     d = [i for i, (p, q) in enumerate(zip(a, b)) if p != q]
