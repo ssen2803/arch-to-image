@@ -1,0 +1,663 @@
+{
+ "what": "הקריאה הראשונה והשנייה של המספרים, אותן תוכניות מלאכותיות",
+ "plans": 24,
+ "first_seed": 9500,
+ "first": {
+  "right": {
+   "share": 0.9398,
+   "low": 0.9,
+   "of": 249
+  },
+  "found": {
+   "share": 0.7358,
+   "low": 0.6433,
+   "of": 318
+  }
+ },
+ "second": {
+  "right": {
+   "share": 0.9727,
+   "low": 0.9538,
+   "of": 256
+  },
+  "found": {
+   "share": 0.783,
+   "low": 0.7134,
+   "of": 318
+  },
+  "more": {
+   "share": 0.0472,
+   "range": [
+    0.0033,
+    0.1138
+   ]
+  }
+ },
+ "turned": {
+  "right": {
+   "share": 0.9727,
+   "low": 0.9538,
+   "of": 256
+  },
+  "found": {
+   "share": 0.783,
+   "low": 0.7134,
+   "of": 318
+  },
+  "more": {
+   "share": 0.0,
+   "range": [
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "criteria": {
+  "M-1": true,
+  "M-2": true,
+  "M-1 turned": true
+ },
+ "seconds": 2144,
+ "cases": [
+  {
+   "style": "outline",
+   "labels": 16,
+   "first": {
+    "read": 20,
+    "joined": 9,
+    "right": 8,
+    "possible": 8,
+    "found": 8
+   },
+   "second": {
+    "read": 20,
+    "joined": 9,
+    "right": 8,
+    "possible": 8,
+    "found": 8
+   },
+   "turned": {
+    "read": 20,
+    "joined": 9,
+    "right": 8,
+    "possible": 8,
+    "found": 8
+   }
+  },
+  {
+   "style": "gray",
+   "labels": 29,
+   "first": {
+    "read": 33,
+    "joined": 13,
+    "right": 13,
+    "possible": 15,
+    "found": 13
+   },
+   "second": {
+    "read": 28,
+    "joined": 13,
+    "right": 13,
+    "possible": 15,
+    "found": 13
+   },
+   "turned": {
+    "read": 29,
+    "joined": 13,
+    "right": 13,
+    "possible": 15,
+    "found": 13
+   }
+  },
+  {
+   "style": "solid",
+   "labels": 29,
+   "first": {
+    "read": 0,
+    "joined": 0,
+    "right": 0,
+    "possible": 15,
+    "found": 0
+   },
+   "second": {
+    "read": 23,
+    "joined": 11,
+    "right": 11,
+    "possible": 15,
+    "found": 11
+   },
+   "turned": {
+    "read": 23,
+    "joined": 11,
+    "right": 11,
+    "possible": 15,
+    "found": 11
+   }
+  },
+  {
+   "style": "double_line",
+   "labels": 16,
+   "first": {
+    "read": 15,
+    "joined": 3,
+    "right": 3,
+    "possible": 8,
+    "found": 3
+   },
+   "second": {
+    "read": 15,
+    "joined": 2,
+    "right": 2,
+    "possible": 8,
+    "found": 2
+   },
+   "turned": {
+    "read": 15,
+    "joined": 2,
+    "right": 2,
+    "possible": 8,
+    "found": 2
+   }
+  },
+  {
+   "style": "light_gray",
+   "labels": 37,
+   "first": {
+    "read": 44,
+    "joined": 18,
+    "right": 18,
+    "possible": 19,
+    "found": 18
+   },
+   "second": {
+    "read": 43,
+    "joined": 18,
+    "right": 18,
+    "possible": 19,
+    "found": 18
+   },
+   "turned": {
+    "read": 43,
+    "joined": 18,
+    "right": 18,
+    "possible": 19,
+    "found": 18
+   }
+  },
+  {
+   "style": "loose_stones",
+   "labels": 29,
+   "first": {
+    "read": 19,
+    "joined": 6,
+    "right": 6,
+    "possible": 15,
+    "found": 6
+   },
+   "second": {
+    "read": 18,
+    "joined": 6,
+    "right": 6,
+    "possible": 15,
+    "found": 6
+   },
+   "turned": {
+    "read": 19,
+    "joined": 6,
+    "right": 6,
+    "possible": 15,
+    "found": 6
+   }
+  },
+  {
+   "style": "open_stones",
+   "labels": 17,
+   "first": {
+    "read": 14,
+    "joined": 7,
+    "right": 7,
+    "possible": 9,
+    "found": 7
+   },
+   "second": {
+    "read": 15,
+    "joined": 7,
+    "right": 7,
+    "possible": 9,
+    "found": 7
+   },
+   "turned": {
+    "read": 18,
+    "joined": 7,
+    "right": 7,
+    "possible": 9,
+    "found": 7
+   }
+  },
+  {
+   "style": "two_face",
+   "labels": 24,
+   "first": {
+    "read": 25,
+    "joined": 10,
+    "right": 10,
+    "possible": 12,
+    "found": 10
+   },
+   "second": {
+    "read": 26,
+    "joined": 11,
+    "right": 11,
+    "possible": 12,
+    "found": 11
+   },
+   "turned": {
+    "read": 26,
+    "joined": 11,
+    "right": 11,
+    "possible": 12,
+    "found": 11
+   }
+  },
+  {
+   "style": "outline",
+   "labels": 25,
+   "first": {
+    "read": 24,
+    "joined": 12,
+    "right": 11,
+    "possible": 13,
+    "found": 11
+   },
+   "second": {
+    "read": 24,
+    "joined": 11,
+    "right": 11,
+    "possible": 13,
+    "found": 11
+   },
+   "turned": {
+    "read": 26,
+    "joined": 11,
+    "right": 11,
+    "possible": 13,
+    "found": 11
+   }
+  },
+  {
+   "style": "gray",
+   "labels": 19,
+   "first": {
+    "read": 18,
+    "joined": 6,
+    "right": 4,
+    "possible": 10,
+    "found": 4
+   },
+   "second": {
+    "read": 17,
+    "joined": 5,
+    "right": 4,
+    "possible": 10,
+    "found": 4
+   },
+   "turned": {
+    "read": 17,
+    "joined": 5,
+    "right": 4,
+    "possible": 10,
+    "found": 4
+   }
+  },
+  {
+   "style": "solid",
+   "labels": 20,
+   "first": {
+    "read": 22,
+    "joined": 8,
+    "right": 7,
+    "possible": 10,
+    "found": 7
+   },
+   "second": {
+    "read": 24,
+    "joined": 9,
+    "right": 8,
+    "possible": 10,
+    "found": 8
+   },
+   "turned": {
+    "read": 24,
+    "joined": 9,
+    "right": 8,
+    "possible": 10,
+    "found": 8
+   }
+  },
+  {
+   "style": "double_line",
+   "labels": 35,
+   "first": {
+    "read": 31,
+    "joined": 16,
+    "right": 16,
+    "possible": 18,
+    "found": 16
+   },
+   "second": {
+    "read": 31,
+    "joined": 16,
+    "right": 16,
+    "possible": 18,
+    "found": 16
+   },
+   "turned": {
+    "read": 31,
+    "joined": 16,
+    "right": 16,
+    "possible": 18,
+    "found": 16
+   }
+  },
+  {
+   "style": "light_gray",
+   "labels": 31,
+   "first": {
+    "read": 27,
+    "joined": 8,
+    "right": 8,
+    "possible": 16,
+    "found": 8
+   },
+   "second": {
+    "read": 26,
+    "joined": 8,
+    "right": 8,
+    "possible": 16,
+    "found": 8
+   },
+   "turned": {
+    "read": 26,
+    "joined": 8,
+    "right": 8,
+    "possible": 16,
+    "found": 8
+   }
+  },
+  {
+   "style": "loose_stones",
+   "labels": 24,
+   "first": {
+    "read": 28,
+    "joined": 12,
+    "right": 12,
+    "possible": 12,
+    "found": 12
+   },
+   "second": {
+    "read": 27,
+    "joined": 12,
+    "right": 12,
+    "possible": 12,
+    "found": 12
+   },
+   "turned": {
+    "read": 27,
+    "joined": 12,
+    "right": 12,
+    "possible": 12,
+    "found": 12
+   }
+  },
+  {
+   "style": "open_stones",
+   "labels": 25,
+   "first": {
+    "read": 28,
+    "joined": 13,
+    "right": 13,
+    "possible": 13,
+    "found": 13
+   },
+   "second": {
+    "read": 28,
+    "joined": 13,
+    "right": 13,
+    "possible": 13,
+    "found": 13
+   },
+   "turned": {
+    "read": 30,
+    "joined": 13,
+    "right": 13,
+    "possible": 13,
+    "found": 13
+   }
+  },
+  {
+   "style": "two_face",
+   "labels": 23,
+   "first": {
+    "read": 36,
+    "joined": 10,
+    "right": 10,
+    "possible": 12,
+    "found": 10
+   },
+   "second": {
+    "read": 34,
+    "joined": 12,
+    "right": 12,
+    "possible": 12,
+    "found": 12
+   },
+   "turned": {
+    "read": 34,
+    "joined": 12,
+    "right": 12,
+    "possible": 12,
+    "found": 12
+   }
+  },
+  {
+   "style": "outline",
+   "labels": 22,
+   "first": {
+    "read": 28,
+    "joined": 15,
+    "right": 11,
+    "possible": 11,
+    "found": 11
+   },
+   "second": {
+    "read": 25,
+    "joined": 12,
+    "right": 11,
+    "possible": 11,
+    "found": 11
+   },
+   "turned": {
+    "read": 25,
+    "joined": 12,
+    "right": 11,
+    "possible": 11,
+    "found": 11
+   }
+  },
+  {
+   "style": "gray",
+   "labels": 37,
+   "first": {
+    "read": 27,
+    "joined": 14,
+    "right": 14,
+    "possible": 19,
+    "found": 14
+   },
+   "second": {
+    "read": 26,
+    "joined": 14,
+    "right": 14,
+    "possible": 19,
+    "found": 14
+   },
+   "turned": {
+    "read": 26,
+    "joined": 14,
+    "right": 14,
+    "possible": 19,
+    "found": 14
+   }
+  },
+  {
+   "style": "solid",
+   "labels": 23,
+   "first": {
+    "read": 27,
+    "joined": 12,
+    "right": 10,
+    "possible": 12,
+    "found": 10
+   },
+   "second": {
+    "read": 26,
+    "joined": 11,
+    "right": 11,
+    "possible": 12,
+    "found": 11
+   },
+   "turned": {
+    "read": 26,
+    "joined": 11,
+    "right": 11,
+    "possible": 12,
+    "found": 11
+   }
+  },
+  {
+   "style": "double_line",
+   "labels": 30,
+   "first": {
+    "read": 31,
+    "joined": 15,
+    "right": 15,
+    "possible": 15,
+    "found": 15
+   },
+   "second": {
+    "read": 33,
+    "joined": 16,
+    "right": 15,
+    "possible": 15,
+    "found": 15
+   },
+   "turned": {
+    "read": 33,
+    "joined": 16,
+    "right": 15,
+    "possible": 15,
+    "found": 15
+   }
+  },
+  {
+   "style": "light_gray",
+   "labels": 27,
+   "first": {
+    "read": 28,
+    "joined": 12,
+    "right": 12,
+    "possible": 14,
+    "found": 12
+   },
+   "second": {
+    "read": 28,
+    "joined": 12,
+    "right": 12,
+    "possible": 14,
+    "found": 12
+   },
+   "turned": {
+    "read": 28,
+    "joined": 12,
+    "right": 12,
+    "possible": 14,
+    "found": 12
+   }
+  },
+  {
+   "style": "loose_stones",
+   "labels": 29,
+   "first": {
+    "read": 20,
+    "joined": 7,
+    "right": 7,
+    "possible": 15,
+    "found": 7
+   },
+   "second": {
+    "read": 21,
+    "joined": 7,
+    "right": 7,
+    "possible": 15,
+    "found": 7
+   },
+   "turned": {
+    "read": 21,
+    "joined": 7,
+    "right": 7,
+    "possible": 15,
+    "found": 7
+   }
+  },
+  {
+   "style": "open_stones",
+   "labels": 23,
+   "first": {
+    "read": 26,
+    "joined": 13,
+    "right": 9,
+    "possible": 12,
+    "found": 9
+   },
+   "second": {
+    "read": 25,
+    "joined": 11,
+    "right": 9,
+    "possible": 12,
+    "found": 9
+   },
+   "turned": {
+    "read": 33,
+    "joined": 11,
+    "right": 9,
+    "possible": 12,
+    "found": 9
+   }
+  },
+  {
+   "style": "two_face",
+   "labels": 29,
+   "first": {
+    "read": 30,
+    "joined": 10,
+    "right": 10,
+    "possible": 15,
+    "found": 10
+   },
+   "second": {
+    "read": 29,
+    "joined": 10,
+    "right": 10,
+    "possible": 15,
+    "found": 10
+   },
+   "turned": {
+    "read": 29,
+    "joined": 10,
+    "right": 10,
+    "possible": 15,
+    "found": 10
+   }
+  }
+ ]
+}
