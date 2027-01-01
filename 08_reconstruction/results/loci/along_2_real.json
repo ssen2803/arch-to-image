@@ -1,0 +1,12 @@
+{
+ "what": "מספרים שכתובים לאורך קיר ושהדו\"ח מאשר. התוכניות של הדו\"חות המאושרים, ספירות בלבד",
+ "plans": 16,
+ "reports": 12,
+ "candidates": 23,
+ "confirmed": 7,
+ "plans_with": 4,
+ "by_another_report": 0.45,
+ "criteria": {
+  "B-3": true
+ }
+}

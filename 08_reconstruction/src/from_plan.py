@@ -54,23 +54,36 @@ def gray(p):
 
 
 def read(p):
-    """מה שכתוב על התוכנית. דורש את מודל השפה המקומי."""
+    """מה שכתוב על התוכנית. דורש את מודל השפה המקומי. labels: המספרים שכתובים ישר. along: מספרים שאולי כתובים
+    לאורך קיר, והדו"ח עוד צריך לאשר אותם (loci.confirmed)."""
     import plan_text as pt, read_plan_vlm as rv
 
     g = gray(p)
     v = rv.read_plan(Path(p))
     B = pt.find_text_boxes(g)
     T = pt.read_boxes(g, B) if B else []
-    L = [(pt.parse_locus(t), b) for b, t in zip(B, T)]
+    L = pt.found(B, T)
     return dict(
         bar_m=v["scale_bar_total_m"],
         north=v["north_arrow_direction"],
         style=v["wall_drawing_style"],
         section=v["contains_section_drawing"],
         drawings=pictured(p, v),
-        labels=[dict(kind=q[0], num=q[1], box=list(b)) for q, b in L if q],
+        labels=L,
+        along=along(g, L),
         text_boxes=[list(b) for b, t in zip(B, T) if t],
     )
+
+
+def along(g, L):
+    """plan_text.aside. כשמודל השפה לא עונה אין מועמדים, ומה שכבר נקרא נשאר."""
+    import plan_text as pt
+
+    try:
+        return pt.aside(g, L)
+    except (OSError, ValueError, KeyError) as e:
+        print("no numbers along the walls", type(e).__name__)
+        return []
 
 
 def pictured(p, v):
@@ -743,16 +756,19 @@ def spread(g, s, shape):
 
 def excavated(p, q):
     """תוכנית -> (קירות, איפה ידוע שאין קיר, סיכום), ברשת 0.25 מ' כשהצפון למעלה. None כשאין קנה מידה. מה
-    שהמשתמש סימן ביד גובר על המדידה."""
+    שהמשתמש סימן ביד גובר על המדידה. q["confirmed"]: מספרים לאורך קיר שהדו"ח אישר. הם מתחברים לדו"ח, והקירות
+    נמדדים בלעדיהם."""
     r = walls(p, q)
     if r is None:
         return None
     s, k = r["px_per_m"], marked(q.get("marks"), r["mask"].shape)
     m = (r["mask"] | (k == 1)) & (k < 2)
     ring = outlined(q.get("marks"), m.shape)
-    import drawings as dr
+    import drawings as dr, plan_text as pt
 
-    q = dict(q, labels=[l for l in q.get("labels", []) if not dr.inside(l["box"], drawings_of(q))])
+    mine = lambda L: [l for l in L if not dr.inside(l["box"], drawings_of(q))]
+    N = mine([*pt.once(q.get("labels", [])), *q.get("confirmed", [])])
+    q = dict(q, labels=mine(q.get("labels", [])))
     m, part = (m, None) if q.get("whole") else area(m, s, ring, q.get("north"))
     g0 = grid(m, s)
     near = q.get("labels", [])
@@ -775,7 +791,7 @@ def excavated(p, q):
     g = turn(m)
     if g.sum() < 12:
         return None
-    N = [l for l in q.get("labels", []) if not on_scale(l, r["scale"])]
+    N = [l for l in N if not on_scale(l, r["scale"])]
     y0, x0 = (int(v.min()) for v in np.where(g))
     loci = [
         dict(
@@ -785,6 +801,7 @@ def excavated(p, q):
             y=round((l["box"][1] + l["box"][3]) / 2 / m.shape[0], 4),
             row=round(float(u["box"][1]) / (s * RES) - y0, 1),
             col=round(float(u["box"][0]) / (s * RES) - x0, 1),
+            **({"turn": l["turn"]} if "turn" in l else {}),
         )
         for l, u in zip(N, upright(m, N, q.get("north"))[1])
     ]  # המספרים שכתובים על התוכנית: מקום בתמונה, ומקום ברשת ביחס לקיר הראשון (loci.py)

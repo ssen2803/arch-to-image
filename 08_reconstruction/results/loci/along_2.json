@@ -1,0 +1,1122 @@
+{
+ "what": "מספרים שכתובים לאורך קיר ושהדו\"ח מאשר, תוכניות מלאכותיות עם מספרים עוקבים",
+ "first_seed": 9700,
+ "first": {
+  "right": {
+   "share": 0.9179,
+   "low": 0.88,
+   "of": 195
+  },
+  "found": {
+   "share": 0.5329,
+   "low": 0.4907,
+   "of": 334
+  }
+ },
+ "once": {
+  "right": {
+   "share": 0.957,
+   "low": 0.9264,
+   "of": 186
+  },
+  "found": {
+   "share": 0.5329,
+   "low": 0.4907,
+   "of": 334
+  }
+ },
+ "both": {
+  "right": {
+   "share": 0.9554,
+   "low": 0.9313,
+   "of": 269
+  },
+  "found": {
+   "share": 0.7695,
+   "low": 0.7237,
+   "of": 334
+  }
+ },
+ "right": {
+  "share": 0.9518,
+  "low": 0.908,
+  "of": 83
+ },
+ "found": {
+  "share": 0.6695,
+  "low": 0.5882,
+  "of": 118
+ },
+ "straight": {
+  "first": {
+   "right": {
+    "share": 0.958,
+    "low": 0.9351,
+    "of": 262
+   },
+   "found": {
+    "share": 0.7455,
+    "low": 0.6222,
+    "of": 334
+   }
+  },
+  "once": {
+   "right": {
+    "share": 0.9727,
+    "low": 0.9533,
+    "of": 256
+   },
+   "found": {
+    "share": 0.7455,
+    "low": 0.6222,
+    "of": 334
+   }
+  }
+ },
+ "places": {
+  "first": 427,
+  "once": 427
+ },
+ "criteria": {
+  "B-1": true,
+  "B-2": true,
+  "B-4": true,
+  "B-5": true
+ },
+ "plans": 24,
+ "seconds": 2350,
+ "cases": [
+  {
+   "style": "outline",
+   "labels": 24,
+   "along": 6,
+   "asked": 2,
+   "found": 2,
+   "candidates": 10,
+   "added": 2,
+   "right": 2,
+   "first": {
+    "joined": 6,
+    "right": 4,
+    "possible": 12,
+    "found": 4
+   },
+   "once": {
+    "joined": 6,
+    "right": 4,
+    "possible": 12,
+    "found": 4
+   },
+   "both": {
+    "joined": 8,
+    "right": 6,
+    "possible": 12,
+    "found": 6
+   },
+   "seconds": 13,
+   "straight": {
+    "first": {
+     "joined": 9,
+     "right": 9,
+     "possible": 12,
+     "found": 9
+    },
+    "once": {
+     "joined": 9,
+     "right": 9,
+     "possible": 12,
+     "found": 9
+    }
+   }
+  },
+  {
+   "style": "gray",
+   "labels": 25,
+   "along": 7,
+   "asked": 5,
+   "found": 3,
+   "candidates": 5,
+   "added": 3,
+   "right": 3,
+   "first": {
+    "joined": 5,
+    "right": 5,
+    "possible": 13,
+    "found": 5
+   },
+   "once": {
+    "joined": 5,
+    "right": 5,
+    "possible": 13,
+    "found": 5
+   },
+   "both": {
+    "joined": 8,
+    "right": 8,
+    "possible": 13,
+    "found": 8
+   },
+   "seconds": 11,
+   "straight": {
+    "first": {
+     "joined": 7,
+     "right": 7,
+     "possible": 13,
+     "found": 7
+    },
+    "once": {
+     "joined": 7,
+     "right": 7,
+     "possible": 13,
+     "found": 7
+    }
+   }
+  },
+  {
+   "style": "solid",
+   "labels": 35,
+   "along": 13,
+   "asked": 4,
+   "found": 3,
+   "candidates": 36,
+   "added": 3,
+   "right": 3,
+   "first": {
+    "joined": 12,
+    "right": 12,
+    "possible": 18,
+    "found": 12
+   },
+   "once": {
+    "joined": 12,
+    "right": 12,
+    "possible": 18,
+    "found": 12
+   },
+   "both": {
+    "joined": 15,
+    "right": 15,
+    "possible": 18,
+    "found": 15
+   },
+   "seconds": 36,
+   "straight": {
+    "first": {
+     "joined": 18,
+     "right": 18,
+     "possible": 18,
+     "found": 18
+    },
+    "once": {
+     "joined": 18,
+     "right": 18,
+     "possible": 18,
+     "found": 18
+    }
+   }
+  },
+  {
+   "style": "double_line",
+   "labels": 26,
+   "along": 6,
+   "asked": 4,
+   "found": 4,
+   "candidates": 20,
+   "added": 4,
+   "right": 4,
+   "first": {
+    "joined": 8,
+    "right": 8,
+    "possible": 13,
+    "found": 8
+   },
+   "once": {
+    "joined": 8,
+    "right": 8,
+    "possible": 13,
+    "found": 8
+   },
+   "both": {
+    "joined": 12,
+    "right": 12,
+    "possible": 13,
+    "found": 12
+   },
+   "seconds": 16,
+   "straight": {
+    "first": {
+     "joined": 12,
+     "right": 11,
+     "possible": 13,
+     "found": 11
+    },
+    "once": {
+     "joined": 12,
+     "right": 11,
+     "possible": 13,
+     "found": 11
+    }
+   }
+  },
+  {
+   "style": "light_gray",
+   "labels": 33,
+   "along": 13,
+   "asked": 7,
+   "found": 4,
+   "candidates": 28,
+   "added": 4,
+   "right": 4,
+   "first": {
+    "joined": 10,
+    "right": 10,
+    "possible": 17,
+    "found": 10
+   },
+   "once": {
+    "joined": 10,
+    "right": 10,
+    "possible": 17,
+    "found": 10
+   },
+   "both": {
+    "joined": 14,
+    "right": 14,
+    "possible": 17,
+    "found": 14
+   },
+   "seconds": 19,
+   "straight": {
+    "first": {
+     "joined": 13,
+     "right": 13,
+     "possible": 17,
+     "found": 13
+    },
+    "once": {
+     "joined": 13,
+     "right": 13,
+     "possible": 17,
+     "found": 13
+    }
+   }
+  },
+  {
+   "style": "loose_stones",
+   "labels": 40,
+   "along": 18,
+   "asked": 10,
+   "found": 5,
+   "candidates": 38,
+   "added": 6,
+   "right": 5,
+   "first": {
+    "joined": 12,
+    "right": 9,
+    "possible": 20,
+    "found": 9
+   },
+   "once": {
+    "joined": 10,
+    "right": 9,
+    "possible": 20,
+    "found": 9
+   },
+   "both": {
+    "joined": 16,
+    "right": 14,
+    "possible": 20,
+    "found": 14
+   },
+   "seconds": 38,
+   "straight": {
+    "first": {
+     "joined": 22,
+     "right": 19,
+     "possible": 20,
+     "found": 19
+    },
+    "once": {
+     "joined": 19,
+     "right": 19,
+     "possible": 20,
+     "found": 19
+    }
+   }
+  },
+  {
+   "style": "open_stones",
+   "labels": 27,
+   "along": 7,
+   "asked": 2,
+   "found": 0,
+   "candidates": 17,
+   "added": 0,
+   "right": 0,
+   "first": {
+    "joined": 15,
+    "right": 12,
+    "possible": 14,
+    "found": 12
+   },
+   "once": {
+    "joined": 12,
+    "right": 12,
+    "possible": 14,
+    "found": 12
+   },
+   "both": {
+    "joined": 12,
+    "right": 12,
+    "possible": 14,
+    "found": 12
+   },
+   "seconds": 27,
+   "straight": {
+    "first": {
+     "joined": 14,
+     "right": 14,
+     "possible": 14,
+     "found": 14
+    },
+    "once": {
+     "joined": 14,
+     "right": 14,
+     "possible": 14,
+     "found": 14
+    }
+   }
+  },
+  {
+   "style": "two_face",
+   "labels": 25,
+   "along": 9,
+   "asked": 4,
+   "found": 3,
+   "candidates": 15,
+   "added": 3,
+   "right": 3,
+   "first": {
+    "joined": 8,
+    "right": 8,
+    "possible": 13,
+    "found": 8
+   },
+   "once": {
+    "joined": 8,
+    "right": 8,
+    "possible": 13,
+    "found": 8
+   },
+   "both": {
+    "joined": 11,
+    "right": 11,
+    "possible": 13,
+    "found": 11
+   },
+   "seconds": 30,
+   "straight": {
+    "first": {
+     "joined": 10,
+     "right": 10,
+     "possible": 13,
+     "found": 10
+    },
+    "once": {
+     "joined": 10,
+     "right": 10,
+     "possible": 13,
+     "found": 10
+    }
+   }
+  },
+  {
+   "style": "outline",
+   "labels": 17,
+   "along": 6,
+   "asked": 4,
+   "found": 2,
+   "candidates": 10,
+   "added": 2,
+   "right": 2,
+   "first": {
+    "joined": 6,
+    "right": 5,
+    "possible": 9,
+    "found": 5
+   },
+   "once": {
+    "joined": 5,
+    "right": 5,
+    "possible": 9,
+    "found": 5
+   },
+   "both": {
+    "joined": 7,
+    "right": 7,
+    "possible": 9,
+    "found": 7
+   },
+   "seconds": 15,
+   "straight": {
+    "first": {
+     "joined": 7,
+     "right": 7,
+     "possible": 9,
+     "found": 7
+    },
+    "once": {
+     "joined": 7,
+     "right": 7,
+     "possible": 9,
+     "found": 7
+    }
+   }
+  },
+  {
+   "style": "gray",
+   "labels": 25,
+   "along": 11,
+   "asked": 4,
+   "found": 3,
+   "candidates": 27,
+   "added": 3,
+   "right": 3,
+   "first": {
+    "joined": 8,
+    "right": 8,
+    "possible": 13,
+    "found": 8
+   },
+   "once": {
+    "joined": 8,
+    "right": 8,
+    "possible": 13,
+    "found": 8
+   },
+   "both": {
+    "joined": 11,
+    "right": 11,
+    "possible": 13,
+    "found": 11
+   },
+   "seconds": 24,
+   "straight": {
+    "first": {
+     "joined": 11,
+     "right": 11,
+     "possible": 13,
+     "found": 11
+    },
+    "once": {
+     "joined": 11,
+     "right": 11,
+     "possible": 13,
+     "found": 11
+    }
+   }
+  },
+  {
+   "style": "solid",
+   "labels": 37,
+   "along": 11,
+   "asked": 3,
+   "found": 2,
+   "candidates": 42,
+   "added": 2,
+   "right": 2,
+   "first": {
+    "joined": 8,
+    "right": 8,
+    "possible": 19,
+    "found": 8
+   },
+   "once": {
+    "joined": 8,
+    "right": 8,
+    "possible": 19,
+    "found": 8
+   },
+   "both": {
+    "joined": 10,
+    "right": 10,
+    "possible": 19,
+    "found": 10
+   },
+   "seconds": 42,
+   "straight": {
+    "first": {
+     "joined": 0,
+     "right": 0,
+     "possible": 19,
+     "found": 0
+    },
+    "once": {
+     "joined": 0,
+     "right": 0,
+     "possible": 19,
+     "found": 0
+    }
+   }
+  },
+  {
+   "style": "double_line",
+   "labels": 26,
+   "along": 8,
+   "asked": 5,
+   "found": 5,
+   "candidates": 26,
+   "added": 5,
+   "right": 5,
+   "first": {
+    "joined": 6,
+    "right": 6,
+    "possible": 13,
+    "found": 6
+   },
+   "once": {
+    "joined": 6,
+    "right": 6,
+    "possible": 13,
+    "found": 6
+   },
+   "both": {
+    "joined": 11,
+    "right": 11,
+    "possible": 13,
+    "found": 11
+   },
+   "seconds": 18,
+   "straight": {
+    "first": {
+     "joined": 13,
+     "right": 13,
+     "possible": 13,
+     "found": 13
+    },
+    "once": {
+     "joined": 13,
+     "right": 13,
+     "possible": 13,
+     "found": 13
+    }
+   }
+  },
+  {
+   "style": "light_gray",
+   "labels": 34,
+   "along": 13,
+   "asked": 6,
+   "found": 5,
+   "candidates": 36,
+   "added": 5,
+   "right": 5,
+   "first": {
+    "joined": 9,
+    "right": 9,
+    "possible": 17,
+    "found": 9
+   },
+   "once": {
+    "joined": 9,
+    "right": 9,
+    "possible": 17,
+    "found": 9
+   },
+   "both": {
+    "joined": 14,
+    "right": 14,
+    "possible": 17,
+    "found": 14
+   },
+   "seconds": 23,
+   "straight": {
+    "first": {
+     "joined": 13,
+     "right": 12,
+     "possible": 17,
+     "found": 12
+    },
+    "once": {
+     "joined": 13,
+     "right": 12,
+     "possible": 17,
+     "found": 12
+    }
+   }
+  },
+  {
+   "style": "loose_stones",
+   "labels": 20,
+   "along": 8,
+   "asked": 5,
+   "found": 2,
+   "candidates": 14,
+   "added": 2,
+   "right": 2,
+   "first": {
+    "joined": 5,
+    "right": 4,
+    "possible": 10,
+    "found": 4
+   },
+   "once": {
+    "joined": 5,
+    "right": 4,
+    "possible": 10,
+    "found": 4
+   },
+   "both": {
+    "joined": 7,
+    "right": 6,
+    "possible": 10,
+    "found": 6
+   },
+   "seconds": 13,
+   "straight": {
+    "first": {
+     "joined": 2,
+     "right": 1,
+     "possible": 10,
+     "found": 1
+    },
+    "once": {
+     "joined": 2,
+     "right": 1,
+     "possible": 10,
+     "found": 1
+    }
+   }
+  },
+  {
+   "style": "open_stones",
+   "labels": 18,
+   "along": 7,
+   "asked": 3,
+   "found": 2,
+   "candidates": 20,
+   "added": 2,
+   "right": 2,
+   "first": {
+    "joined": 7,
+    "right": 5,
+    "possible": 9,
+    "found": 5
+   },
+   "once": {
+    "joined": 7,
+    "right": 5,
+    "possible": 9,
+    "found": 5
+   },
+   "both": {
+    "joined": 9,
+    "right": 7,
+    "possible": 9,
+    "found": 7
+   },
+   "seconds": 17,
+   "straight": {
+    "first": {
+     "joined": 9,
+     "right": 8,
+     "possible": 9,
+     "found": 8
+    },
+    "once": {
+     "joined": 9,
+     "right": 8,
+     "possible": 9,
+     "found": 8
+    }
+   }
+  },
+  {
+   "style": "two_face",
+   "labels": 31,
+   "along": 12,
+   "asked": 8,
+   "found": 8,
+   "candidates": 50,
+   "added": 9,
+   "right": 8,
+   "first": {
+    "joined": 8,
+    "right": 8,
+    "possible": 16,
+    "found": 8
+   },
+   "once": {
+    "joined": 8,
+    "right": 8,
+    "possible": 16,
+    "found": 8
+   },
+   "both": {
+    "joined": 17,
+    "right": 16,
+    "possible": 16,
+    "found": 16
+   },
+   "seconds": 58,
+   "straight": {
+    "first": {
+     "joined": 14,
+     "right": 12,
+     "possible": 16,
+     "found": 12
+    },
+    "once": {
+     "joined": 14,
+     "right": 12,
+     "possible": 16,
+     "found": 12
+    }
+   }
+  },
+  {
+   "style": "outline",
+   "labels": 19,
+   "along": 8,
+   "asked": 4,
+   "found": 2,
+   "candidates": 15,
+   "added": 2,
+   "right": 2,
+   "first": {
+    "joined": 6,
+    "right": 6,
+    "possible": 10,
+    "found": 5
+   },
+   "once": {
+    "joined": 5,
+    "right": 5,
+    "possible": 10,
+    "found": 5
+   },
+   "both": {
+    "joined": 7,
+    "right": 7,
+    "possible": 10,
+    "found": 7
+   },
+   "seconds": 14,
+   "straight": {
+    "first": {
+     "joined": 10,
+     "right": 9,
+     "possible": 10,
+     "found": 8
+    },
+    "once": {
+     "joined": 9,
+     "right": 8,
+     "possible": 10,
+     "found": 8
+    }
+   }
+  },
+  {
+   "style": "gray",
+   "labels": 25,
+   "along": 13,
+   "asked": 7,
+   "found": 6,
+   "candidates": 39,
+   "added": 6,
+   "right": 6,
+   "first": {
+    "joined": 4,
+    "right": 4,
+    "possible": 13,
+    "found": 4
+   },
+   "once": {
+    "joined": 4,
+    "right": 4,
+    "possible": 13,
+    "found": 4
+   },
+   "both": {
+    "joined": 10,
+    "right": 10,
+    "possible": 13,
+    "found": 10
+   },
+   "seconds": 24,
+   "straight": {
+    "first": {
+     "joined": 12,
+     "right": 12,
+     "possible": 13,
+     "found": 12
+    },
+    "once": {
+     "joined": 12,
+     "right": 12,
+     "possible": 13,
+     "found": 12
+    }
+   }
+  },
+  {
+   "style": "solid",
+   "labels": 39,
+   "along": 15,
+   "asked": 7,
+   "found": 3,
+   "candidates": 32,
+   "added": 3,
+   "right": 3,
+   "first": {
+    "joined": 11,
+    "right": 10,
+    "possible": 20,
+    "found": 10
+   },
+   "once": {
+    "joined": 11,
+    "right": 10,
+    "possible": 20,
+    "found": 10
+   },
+   "both": {
+    "joined": 14,
+    "right": 13,
+    "possible": 20,
+    "found": 13
+   },
+   "seconds": 22,
+   "straight": {
+    "first": {
+     "joined": 1,
+     "right": 1,
+     "possible": 20,
+     "found": 1
+    },
+    "once": {
+     "joined": 1,
+     "right": 1,
+     "possible": 20,
+     "found": 1
+    }
+   }
+  },
+  {
+   "style": "double_line",
+   "labels": 27,
+   "along": 10,
+   "asked": 5,
+   "found": 4,
+   "candidates": 38,
+   "added": 4,
+   "right": 4,
+   "first": {
+    "joined": 9,
+    "right": 9,
+    "possible": 14,
+    "found": 9
+   },
+   "once": {
+    "joined": 9,
+    "right": 9,
+    "possible": 14,
+    "found": 9
+   },
+   "both": {
+    "joined": 13,
+    "right": 13,
+    "possible": 14,
+    "found": 13
+   },
+   "seconds": 25,
+   "straight": {
+    "first": {
+     "joined": 14,
+     "right": 14,
+     "possible": 14,
+     "found": 14
+    },
+    "once": {
+     "joined": 14,
+     "right": 14,
+     "possible": 14,
+     "found": 14
+    }
+   }
+  },
+  {
+   "style": "light_gray",
+   "labels": 16,
+   "along": 7,
+   "asked": 4,
+   "found": 4,
+   "candidates": 16,
+   "added": 4,
+   "right": 4,
+   "first": {
+    "joined": 4,
+    "right": 4,
+    "possible": 8,
+    "found": 4
+   },
+   "once": {
+    "joined": 4,
+    "right": 4,
+    "possible": 8,
+    "found": 4
+   },
+   "both": {
+    "joined": 8,
+    "right": 8,
+    "possible": 8,
+    "found": 8
+   },
+   "seconds": 14,
+   "straight": {
+    "first": {
+     "joined": 8,
+     "right": 8,
+     "possible": 8,
+     "found": 8
+    },
+    "once": {
+     "joined": 8,
+     "right": 8,
+     "possible": 8,
+     "found": 8
+    }
+   }
+  },
+  {
+   "style": "loose_stones",
+   "labels": 33,
+   "along": 14,
+   "asked": 8,
+   "found": 3,
+   "candidates": 18,
+   "added": 5,
+   "right": 3,
+   "first": {
+    "joined": 10,
+    "right": 8,
+    "possible": 17,
+    "found": 8
+   },
+   "once": {
+    "joined": 8,
+    "right": 8,
+    "possible": 17,
+    "found": 8
+   },
+   "both": {
+    "joined": 13,
+    "right": 11,
+    "possible": 17,
+    "found": 11
+   },
+   "seconds": 18,
+   "straight": {
+    "first": {
+     "joined": 17,
+     "right": 17,
+     "possible": 17,
+     "found": 16
+    },
+    "once": {
+     "joined": 16,
+     "right": 16,
+     "possible": 17,
+     "found": 16
+    }
+   }
+  },
+  {
+   "style": "open_stones",
+   "labels": 23,
+   "along": 8,
+   "asked": 5,
+   "found": 4,
+   "candidates": 20,
+   "added": 4,
+   "right": 4,
+   "first": {
+    "joined": 6,
+    "right": 5,
+    "possible": 12,
+    "found": 5
+   },
+   "once": {
+    "joined": 6,
+    "right": 5,
+    "possible": 12,
+    "found": 5
+   },
+   "both": {
+    "joined": 10,
+    "right": 9,
+    "possible": 12,
+    "found": 9
+   },
+   "seconds": 31,
+   "straight": {
+    "first": {
+     "joined": 12,
+     "right": 12,
+     "possible": 12,
+     "found": 12
+    },
+    "once": {
+     "joined": 12,
+     "right": 12,
+     "possible": 12,
+     "found": 12
+    }
+   }
+  },
+  {
+   "style": "two_face",
+   "labels": 28,
+   "along": 11,
+   "asked": 2,
+   "found": 0,
+   "candidates": 27,
+   "added": 0,
+   "right": 0,
+   "first": {
+    "joined": 12,
+    "right": 12,
+    "possible": 14,
+    "found": 12
+   },
+   "once": {
+    "joined": 12,
+    "right": 12,
+    "possible": 14,
+    "found": 12
+   },
+   "both": {
+    "joined": 12,
+    "right": 12,
+    "possible": 14,
+    "found": 12
+   },
+   "seconds": 32,
+   "straight": {
+    "first": {
+     "joined": 14,
+     "right": 13,
+     "possible": 14,
+     "found": 13
+    },
+    "once": {
+     "joined": 13,
+     "right": 13,
+     "possible": 14,
+     "found": 13
+    }
+   }
+  }
+ ]
+}

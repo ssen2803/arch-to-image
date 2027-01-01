@@ -34,8 +34,9 @@ SAYS = dict(
 )
 
 
-def report(names, seed, lang):
-    """(הדו"ח, המספרים שבו שנמצאים על התוכנית). names: מה שכתוב על התוכנית, כמו 'L105'."""
+def report(names, seed, lang, serial=False):
+    """(הדו"ח, המספרים שבו שנמצאים על התוכנית). names: מה שכתוב על התוכנית, כמו 'L105'. חצי מהמספרים שהדו"ח מזכיר
+    לא נמצאים עליה. serial: כמו בחפירה אמיתית הם קרובים למספרים שכן נמצאים, ולא אקראיים."""
     r = random.Random(seed)
     names = sorted(set(names))
     on = r.sample(names, (len(names) + 1) // 2)
@@ -43,7 +44,11 @@ def report(names, seed, lang):
     for n in on:
         q = n
         while q in names or q in off:
-            q = n[0] + str(r.randrange(10 ** (len(n) - 2), 10 ** (len(n) - 1)))
+            q = n[0] + str(
+                max(10, int(n[1:]) + r.randint(-25, 25))
+                if serial
+                else r.randrange(10 ** (len(n) - 2), 10 ** (len(n) - 1))
+            )
         off.add(q)
     return write(on + sorted(off), r, lang), on
 
@@ -83,21 +88,25 @@ def judge(J, truth, on, size, pad=3):
     )
 
 
-def read(seed, i):
-    """תוכנית מלאכותית: (הסגנון, מה שכתוב עליה, רוחב וגובה, מה שהיישום קורא ממנה)."""
-    import plan_text as pt, synth_plans as sp
+def drawn(seed, i, along=False, serial=False):
+    """תוכנית מלאכותית: (הסגנון, מה שכתוב עליה, התמונה באפור, סרגל קנה המידה). along: מספרים לאורך קירות. serial:
+    מספרים עוקבים."""
+    import synth_plans as sp
 
     style = sp.ALL_STYLES2[i % len(sp.ALL_STYLES2)]
-    p = sp.make_plan(seed + i, style=style, realism=True)
+    p = sp.make_plan(seed + i, style=style, realism=True, along=along, serial=serial)
     g = np.asarray(p.image.convert("L"))
     with tempfile.TemporaryDirectory() as d:
         f = Path(d) / "p.png"
         p.image.save(f)
         B = fp.bars(f)
-    bar = [B[0].x0, B[0].x1, B[0].y0, B[0].y1] if B else None
-    L = [l for l in pt.plan_labels(g) if not fp.on_scale(l, bar)]
+    return style, p.meta["labels"], g, [B[0].x0, B[0].x1, B[0].y0, B[0].y1] if B else None
+
+
+def put(L, bar, g):
+    """המספרים שנקראו כמו ב-plan.json: המקום הוא חלק מרוחב התמונה ומגובהה, ובלי מה שכתוב ליד הסרגל."""
     H, W = g.shape
-    L = [
+    return [
         dict(
             kind=l["kind"] or "",
             num=l["num"],
@@ -105,8 +114,16 @@ def read(seed, i):
             y=(l["box"][1] + l["box"][3]) / 2 / H,
         )
         for l in L
+        if not fp.on_scale(l, bar)
     ]
-    return style, p.meta["labels"], (W, H), L
+
+
+def read(seed, i):
+    """תוכנית מלאכותית: (הסגנון, מה שכתוב עליה, רוחב וגובה, מה שנקרא ממנה בקריאה הראשונה)."""
+    import plan_text as pt
+
+    style, truth, g, bar = drawn(seed, i)
+    return style, truth, g.shape[::-1], put(pt.plan_labels(g), bar, g)
 
 
 def case(i):

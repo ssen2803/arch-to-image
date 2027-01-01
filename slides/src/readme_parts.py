@@ -1266,6 +1266,10 @@ def WORDS_MD():
 _S07 = _ROOT / "07_plan_measure" / "results"
 _AGREE, _SLIPS, _SIZES, _NEAR = (_load(F._R08 / "loci" / f"{n}.json") for n in ("apart_real", "apart", "sizes", "near"))
 _SLIPS2, _LINES, _ALLSLIPS = (_load(F._R08 / "loci" / f"{n}.json") for n in ("apart_2", "apart_real_2", "slips_real"))
+# two more ways to read the numbers that stand on a plan (1 January), and the second round of one of them
+_READ2, _READ2REAL, _ALONG, _ALONG2, _ALONG2REAL = (
+    _load(F._R08 / "loci" / f"{n}.json") for n in ("read_2", "read_2_real", "along", "along_2", "along_2_real")
+)
 
 
 def _nearby():
@@ -1352,6 +1356,11 @@ def NUMBERS_MD():
     return (
         f"- **Are the numbers on the plan joined to the right sentences?** On {w['plans']} synthetic plans **{100 * r['share']:.0f}%** of {r['of']} joins were right, and **{100 * f['share']:.0f}%** of the {f['of']} possible places were found. "
         + ("Both pass marks were met. " if all(w["criteria"].values()) else "**Not all pass marks were met.** ")
+        + (
+            f"Those numbers were random. In a real excavation they follow each other, so a number that was read wrongly can fall on another one that the report mentions. With such numbers **{100 * _ALONG2['straight']['once']['right']['share']:.0f}%** of {_ALONG2['straight']['once']['right']['of']} joins were right, on {_ALONG2['plans']} more synthetic plans ([second test](08_reconstruction/results/loci/criteria_along_2.md)). "
+            if _ALONG2
+            else ""
+        )
         + (
             f"On the approved plans {b['places_joined']} places got their sentences"
             + (f", and {b['places_on_model']} of them stand on the 3D models" if b.get("places_on_model") else "")
@@ -1729,6 +1738,54 @@ def HISTORY(part):
                 )
             ]
             if _NEAR
+            else []
+        ),
+        *(
+            [
+                (
+                    r8("loci/criteria_read_2.md", "A second search for the numbers of a plan, in an enlarged picture"),
+                    f"{_READ2['plans']} synthetic plans; {_READ2REAL['plans']} approved plans, counts only",
+                    f"finds {100 * _READ2['second']['found']['share']:.0f}% of the places instead of {100 * _READ2['first']['found']['share']:.0f}% on the synthetic plans, but only {_READ2REAL['added']['second']['numbers']} more number on all the approved ones, and its report does not mention it",
+                    _which(
+                        {
+                            k: v
+                            for q in (_READ2, _READ2REAL)
+                            for k, v in q["criteria"].items()
+                            if k in ("M-1", "M-2", "M-3")
+                        }
+                    ),
+                    "not in the app",
+                ),
+                (
+                    r8("loci/criteria_along.md", "Numbers that are written along a wall"),
+                    f"{_ALONG['plans']} new synthetic plans; {_READ2REAL['plans']} approved plans, counts only",
+                    f"{100 * _ALONG['along']['share']:.0f}% of {_ALONG['along']['of']} such numbers read right, but {_ALONG['false_per_plan']:.1f} false ones per plan (pass mark 0.25); {_READ2REAL['added']['turned']['numbers']} more numbers on the approved plans, and {100 * _READ2REAL['added']['turned']['in_own_report']:.0f}% of them are in the report of the same excavation",
+                    _which({**_ALONG["criteria"], "M-4": _READ2REAL["criteria"]["M-4"]}),
+                    "not in the app in this form",
+                ),
+                (
+                    r8("loci/criteria_along_2.md", "The same, when the report has to confirm each number"),
+                    f"{_ALONG2['plans']} new synthetic plans, where the numbers follow each other as in a real excavation; {_ALONG2REAL['plans']} approved plans, counts only",
+                    f"{100 * _ALONG2['right']['share']:.0f}% of the {_ALONG2['right']['of']} added numbers right; {100 * _ALONG2['found']['share']:.0f}% of the {_ALONG2['found']['of']} that the report mentions found; on the approved plans the report confirms {_ALONG2REAL['confirmed']}, and a report of another excavation {_ALONG2REAL['by_another_report']} on average",
+                    _which(
+                        {
+                            k: v
+                            for q in (_ALONG2, _ALONG2REAL)
+                            for k, v in q["criteria"].items()
+                            if k in ("B-1", "B-2", "B-3")
+                        }
+                    ),
+                    "the app reads them",
+                ),
+                (
+                    r8("loci/criteria_along_2.md", "Numbers joined to their sentences, when they follow each other"),
+                    f"the same {_ALONG2['plans']} plans, with all the numbers written straight",
+                    f"{100 * _ALONG2['straight']['once']['right']['share']:.1f}% of {_ALONG2['straight']['once']['right']['of']} joins right. Before each number was kept only once: {100 * _ALONG2['straight']['first']['right']['share']:.1f}% of {_ALONG2['straight']['first']['right']['of']}",
+                    _which({k: _ALONG2["criteria"][k] for k in ("B-4", "B-5")}),
+                    "a number that was read in two boxes side by side is kept once",
+                ),
+            ]
+            if _READ2 and _READ2REAL and _ALONG and _ALONG2 and _ALONG2REAL
             else []
         ),
         *(

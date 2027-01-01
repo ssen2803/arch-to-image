@@ -19,12 +19,13 @@ import io
 import json
 import re
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
 from PIL import Image
 
-OLLAMA = "http://localhost:11434/api/chat"
+OLLAMA = "http://127.0.0.1:11434/api/chat"  # ב-Windows הכתובת localhost מוסיפה שתי שניות לכל פנייה
 DIRS = ["up", "up-right", "right", "down-right", "down", "down-left", "left", "up-left", "none"]
 STYLES = ["stone_by_stone_outline", "stone_by_stone_filled", "solid_fill", "two_parallel_lines", "hatched", "other"]
 SCHEMA = {
@@ -75,6 +76,18 @@ def _b64(path: Path, max_side: int = 1600) -> str:
     return base64.b64encode(buf.getvalue()).decode()
 
 
+def answer(body: dict, timeout: int = 900) -> str | None:
+    """מה שמודל השפה ענה. None כשהוא חזר על אותה אות בלי סוף: השרת מפסיק אותו בשגיאה, ואותה בקשה תיתקע שוב."""
+    req = urllib.request.Request(OLLAMA, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return json.loads(r.read())["message"]["content"]
+    except urllib.error.HTTPError as e:
+        if b"repeat limit" in e.read():
+            return None
+        raise
+
+
 def parsed(text: str) -> dict:
     """התשובה כמילון. ברשימה ארוכה של מספרים התשובה נחתכת באמצע, ואז נשארים המספרים שנקראו בשלמותם, בלי חזרות.
     רשימת המספרים היא השדה האחרון, ולכן כל השאר כבר נכתב."""
@@ -89,6 +102,7 @@ def parsed(text: str) -> dict:
 
 
 def read_plan(path: Path, model: str = "gemma4:26b", timeout: int = 900) -> dict:
+    """מה שכתוב ומסומן על התוכנית. מודל שנתקע נשאל שוב, עם מעט אקראיות."""
     body = {
         "model": model,
         "stream": False,
@@ -97,11 +111,14 @@ def read_plan(path: Path, model: str = "gemma4:26b", timeout: int = 900) -> dict
         "options": {"temperature": 0, "num_ctx": 8192, "num_predict": 1024, "use_mmap": True},
         "messages": [{"role": "user", "content": PROMPT, "images": [_b64(path)]}],
     }
-    req = urllib.request.Request(OLLAMA, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
     t = time.time()
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        resp = json.loads(r.read())
-    out = parsed(resp["message"]["content"])
+    for k in range(3):
+        text = answer(dict(body, options=dict(body["options"], temperature=0.3, seed=k)) if k else body, timeout)
+        if text is not None:
+            break
+    else:
+        raise OSError("the model repeats itself")
+    out = parsed(text)
     out["_seconds"] = round(time.time() - t, 1)
     return out
 

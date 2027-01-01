@@ -375,3 +375,80 @@ def test_an_answer_that_was_cut_keeps_what_was_read():
         == [{"row": 1, "text": "L105"}, {"row": 2, "text": ""}]
         and answered('{"rows": []}') == []
     )
+
+
+# ---------------------------------------------------------------- מודל שפה שנתקע על אות שחוזרת בלי סוף
+STUCK = b'{"error":"prediction aborted, token repeat limit reached"}'
+
+
+class _Model:
+    """במקום השרת: כל קופסה היא ריבוע אפור, והאפור שלו הוא המספר שלה. bad: קופסאות שהמודל נתקע עליהן."""
+
+    def __init__(self, monkeypatch, bad=(), error=STUCK):
+        import urllib.request
+
+        self.bad, self.error, self.sheets = set(bad), error, []
+        monkeypatch.setattr(urllib.request, "urlopen", self.open)
+
+    def open(self, req, timeout=None):
+        import base64, io, json, urllib.error
+        from PIL import Image
+
+        q = json.loads(req.data)
+        im = np.asarray(Image.open(io.BytesIO(base64.b64decode(q["messages"][0]["images"][0]))).convert("L"))
+        nums = [int(np.median(im[y + 12 : y + 32, 66:74])) for y in range(0, len(im), 44)]
+        self.sheets.append(nums)
+        if self.bad & set(nums):
+            raise urllib.error.HTTPError("http://localhost", 500, "Internal Server Error", {}, io.BytesIO(self.error))
+        rows = [dict(row=i, text=f"L{n}") for i, n in enumerate(nums, 1)]
+        return io.BytesIO(json.dumps(dict(message=dict(content=json.dumps(dict(rows=rows))))).encode())
+
+
+def _boxes(n):
+    g = np.full((40, 60 * n), 255, np.uint8)
+    for i in range(n):
+        g[:, 60 * i : 60 * i + 60] = 100 + 5 * i
+    return g, [(60 * i + 15, 12, 60 * i + 45, 28) for i in range(n)]
+
+
+def test_a_box_that_stops_the_model_does_not_take_the_others_with_it(monkeypatch):
+    from plan_text import read_boxes
+
+    g, B = _boxes(14)
+    m = _Model(monkeypatch)
+    want = [f"L{100 + 5 * i}" for i in range(14)]
+    assert read_boxes(g, B) == want and [len(s) for s in m.sheets] == [12, 2]
+    m = _Model(monkeypatch, bad=[125])
+    assert read_boxes(g, B) == [*want[:5], "", *want[6:]]
+    assert len(m.sheets) < 12  # חצאים, ולא שורה אחר שורה
+    assert read_boxes(g, []) == []
+
+
+def test_another_error_of_the_model_is_not_hidden(monkeypatch):
+    import urllib.error
+    from plan_text import read_boxes
+
+    g, B = _boxes(3)
+    _Model(monkeypatch, bad=[105], error=b'{"error":"model requires more system memory"}')
+    with pytest.raises(urllib.error.HTTPError):
+        read_boxes(g, B)
+
+
+def test_a_plan_that_stops_the_model_is_asked_again(tmp_path, monkeypatch):
+    import json, read_plan_vlm as rv
+    from PIL import Image
+
+    Image.new("L", (80, 60), 255).save(tmp_path / "p.png")
+    sent, left = [], [2]
+
+    def answer(body, timeout):
+        sent.append(body["options"])
+        left[0] -= 1
+        return None if left[0] >= 0 else json.dumps(dict(scale_bar_total_m=10))
+
+    monkeypatch.setattr(rv, "answer", answer)
+    assert rv.read_plan(tmp_path / "p.png")["scale_bar_total_m"] == 10
+    assert [q["temperature"] for q in sent] == [0, 0.3, 0.3] and sent[1]["seed"] != sent[2]["seed"]
+    left[0] = 9
+    with pytest.raises(OSError):
+        rv.read_plan(tmp_path / "p.png")

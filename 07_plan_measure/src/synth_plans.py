@@ -224,12 +224,45 @@ def _mosaic(d, rect, s, rng):
         y += step
 
 
-def make_plan(seed: int, style: str | None = None, kind: str | None = None, realism: bool | int = False) -> SynthPlan:
+def _aside(img, xy, text, font, turn):
+    """כותב מילה ברבע סיבוב, כמו מספר שכתוב לאורך קיר, סביב הנקודה xy. turn: 90 (נקרא מלמטה למעלה) או 270.
+    מחזיר את התיבה שלה."""
+    b = font.getbbox(text)
+    t = Image.new("L", (int(b[2] - b[0]) + 4, int(b[3] - b[1]) + 4), 255)
+    ImageDraw.Draw(t).text((2 - b[0], 2 - b[1]), text, fill=0, font=font)
+    t = t.rotate(turn, expand=True)
+    x, y = round(xy[0] - t.width / 2), round(xy[1] - t.height / 2)
+    img.paste(t, (x, y))
+    return [x + 2, y + 2, x + t.width - 2, y + t.height - 2]
+
+
+def _serial(elements, seed):
+    """מספרים כמו בחפירה אמיתית: הקירות עוקבים והלוקוסים עוקבים, עם דילוגים על מה שלא נמצא בתוכנית."""
+    r = random.Random(f"serial {seed}")
+    for letter, first in (("W", (10, 30, 100, 300, 500)), ("L", (100, 200, 400, 700))):
+        E = [e for e in elements if e["locus"][0] == letter]
+        r.shuffle(E)
+        n = r.choice(first) + r.randint(0, 9)
+        for e in E:
+            e["locus"] = letter + str(n)
+            n += r.randint(1, 3)
+
+
+def make_plan(
+    seed: int,
+    style: str | None = None,
+    kind: str | None = None,
+    realism: bool | int = False,
+    along: bool = False,
+    serial: bool = False,
+) -> SynthPlan:
     """realism=True (רמה 1) מוסיף את מה שהבקרה האנושית לימדה: פסיפס על רצפה, קירות בשני קווים עם קצוות
     פתוחים, ותוויות לוקוס שקשורות לאלמנטים (W ליד קיר, L במרכז רצפה), עם המיקום שלהן ב-meta.
     realism=2 מוסיף את מה שלימד סבב הבקרה השני: בחצי מהתוכניות כל הציור מסובב בזווית (קירות אלכסוניים),
     בחצי יש סלע טבעי עם קווקוו (מסיח של קווים פתוחים), ורק כ-80% מהטקסט נקרא ונמחק לפני המסכה
-    (meta["text_boxes_read"]), כמו בקריאה האמיתית. meta["wall_ids"]: מספר הקיר בכל פיקסל, למדידת רציפות."""
+    (meta["text_boxes_read"]), כמו בקריאה האמיתית. meta["wall_ids"]: מספר הקיר בכל פיקסל, למדידת רציפות.
+    along: המספר של קיר שעומד לאורך התמונה כתוב לאורכו, ברבע סיבוב (label["turn"]).
+    serial: מספרים עוקבים, כמו בחפירה אמיתית, ולא מספרים אקראיים."""
     level = int(realism)
     rng = random.Random(seed)
     style = style or rng.choice(STYLES)
@@ -243,6 +276,8 @@ def make_plan(seed: int, style: str | None = None, kind: str | None = None, real
                 n = rng.randint(10, 999)
             used.add(n)
             e["locus"] = ("W" if e["class"] == "wall" else "L") + str(n)
+        if serial:
+            _serial(layout["elements"], seed)
     W_m, H_m = layout["area"]["width_m"], layout["area"]["height_m"]
     s = rng.uniform(30, 90)  # פיקסלים למטר, לפני הקטנה
     margin = int(rng.uniform(60, 120))
@@ -351,6 +386,8 @@ def make_plan(seed: int, style: str | None = None, kind: str | None = None, real
             x0, y0, x1, y1 = px(e["bbox"])
             tb = d.textbbox((0, 0), e["locus"], font=f)
             tw, th = tb[2] - tb[0], tb[3] - tb[1]
+            aside = along and e["class"] == "wall" and (x1 - x0) < (y1 - y0)
+            tw, th = (th, tw) if aside else (tw, th)
             cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
             if e["class"] == "wall":  # ליד הקיר, בצד אקראי של הצלע הארוכה
                 off = 0.25 * s
@@ -359,6 +396,12 @@ def make_plan(seed: int, style: str | None = None, kind: str | None = None, real
                 else:
                     cx = (x0 - off - tw / 2) if rng.random() < 0.5 else (x1 + off + tw / 2)
             cx, cy = tr(cx, cy)
+            if aside:
+                turn = rng.choice([90, 270])
+                labels.append(
+                    {"text": e["locus"], "id": e["id"], "box": _aside(img, (cx, cy), e["locus"], f, turn), "turn": turn}
+                )
+                continue
             tx, ty = cx - tw / 2 - tb[0], cy - th / 2 - tb[1]
             d.rectangle((tx + tb[0] - 2, ty + tb[1] - 2, tx + tb[2] + 2, ty + tb[3] + 2), fill=255)
             d.text((tx, ty), e["locus"], fill=0, font=f)
