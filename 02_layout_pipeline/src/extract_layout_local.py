@@ -27,7 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from extract_layout import PROMPT_PATH, check, feedback_message, neutral_id, user_message  # noqa: E402
 from layout_core import api_schema, errors_only  # noqa: E402
 
-OLLAMA_CHAT = "http://localhost:11434/api/chat"
+OLLAMA_CHAT = "http://127.0.0.1:11434/api/chat"  # ב-Windows הכתובת localhost מוסיפה שתי שניות לכל פנייה
 
 
 def chat(

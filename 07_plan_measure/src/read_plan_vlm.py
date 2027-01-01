@@ -25,7 +25,7 @@ from pathlib import Path
 
 from PIL import Image
 
-OLLAMA = "http://localhost:11434/api/chat"
+OLLAMA = "http://127.0.0.1:11434/api/chat"  # ב-Windows הכתובת localhost מוסיפה שתי שניות לכל פנייה
 DIRS = ["up", "up-right", "right", "down-right", "down", "down-left", "left", "up-left", "none"]
 STYLES = ["stone_by_stone_outline", "stone_by_stone_filled", "solid_fill", "two_parallel_lines", "hatched", "other"]
 SCHEMA = {
