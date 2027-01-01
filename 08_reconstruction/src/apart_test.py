@@ -231,7 +231,7 @@ def approved():
     for D in sorted(O.glob("iaa_*")):
         r = load(D / "about.json")["title"].split("_fig")[0]
         L = load(D / "plan.json").get("loci") or [] if (D / "plan.json").exists() else []
-        P.append((r, [l for l in L if "turn" not in l]))  # הספירות הן על הקריאה הראשונה (results/loci/notes.md)
+        P.append((r, [l for l in L if "turn" not in l]))  # מספר שהתקבל כי הוא בדו"ח לא נספר
         T[r] = (D / "report_1.txt").read_text(encoding="utf-8")
     return P, T
 

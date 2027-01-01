@@ -58,6 +58,7 @@
 
 | קובץ | |
 |---|---|
+| [`along_test.py`](along_test.py) | מספרים שכתובים לאורך קיר, ברבע סיבוב: [loci/criteria_along.md](../results/loci/criteria_along.md) ו-criteria_along_2.md. דורש את מודל השפה המקומי. |
 | [`apart_test.py`](apart_test.py) | מה לא מסכים בין הדו"ח לתוכנית: [loci/criteria_apart.md](../results/loci/criteria_apart.md), ובסבב השני [loci/criteria_apart_2.md](../results/loci/criteria_apart_2.md). |
 | [`big_test.py`](big_test.py) | מבנים אמיתיים שגדולים מהרשת של המודל (יותר מ-29.5 מ' ועד 60 מ'). הקריטריונים נרשמו מראש: [big/criteria.md](../results/big/criteria.md) |
 | [`clean_test.py`](clean_test.py) | מה הדיפוזיה מוסיפה אחרי אותו ניקוי שהיישום עושה לכל הצעה (straight.py). קריטריונים: [straight/criteria_2.md](../results/straight/criteria_2.md) |
@@ -88,6 +89,7 @@
 | [`plan_input.py`](plan_input.py) | המבחן של [plan_input/criteria.md](../results/plan_input/criteria.md): ציור של חפירה חלקית -> קירות -> השלמה, מול טקסט בלבד. |
 | [`plan_input2.py`](plan_input2.py) | סבב 2 של plan_input: כל 50 מבני המבחן, חפירות חדשות, הקוד של היישום. קריטריונים: [plan_input/criteria_2.md](../results/plan_input/criteria_2.md) |
 | [`plan_pick.py`](plan_pick.py) | איזו הצעה להציג? כללי בחירה בין 32 דגימות, על 20 בתי שבטה של הפיתוח (לא בתי המבחן), שתי חפירות לכל בית. נקטע וממשיך. |
+| [`read2_test.py`](read2_test.py) | הקריאה השנייה של המספרים שעל התוכנית, מול הראשונה: [loci/criteria_read_2.md](../results/loci/criteria_read_2.md). |
 | [`read_scans.py`](read_scans.py) | קריאת קירות מ-20 תוכניות סרוקות של Butler (1913), מול ההמרה שנבדקה ביד בשלב 06. קריטריונים: [read_scans/criteria.md](../results/read_scans/criteria.md) |
 | [`real_text.py`](real_text.py) | תיאור אמיתי -> תוכנית -> השוואה לשרטוט של אותו ארכאולוג. קריטריונים: [real_text/criteria.md](../results/real_text/criteria.md). |
 | [`reviews.py`](reviews.py) | מה ענו מי שבדקו שחזורים ביישום: כמה אתרים נבדקו, ומה התשובות לכל שאלה. |

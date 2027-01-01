@@ -223,6 +223,9 @@ def said():
             100 * n["right"]["share"],
             n["right"]["of"],
         )
+    if n := P._load(P._R08 / "loci" / "along_2.json"):
+        q = n["straight"]["once"]["right"]
+        yield "ו-{:.0f}% מ-{} כשהמספרים עוקבים, כמו בחפירה אמיתית", 100 * q["share"], q["of"]
     if q := P._load(P._R08 / "loci" / "apart_real.json"):
         own, far = q["own"], q["other"]
         here, there = 100 * own["of_report_on_plan"], 100 * own["of_plan_in_report"]
