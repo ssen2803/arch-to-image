@@ -18,6 +18,7 @@ import argparse
 import json
 import sys
 import time
+import urllib.error
 import urllib.request
 from collections import Counter
 from pathlib import Path
@@ -33,7 +34,7 @@ def chat(
     model: str, messages: list, schema: dict, num_ctx: int, timeout: int, num_predict: int = 16384, stop=None, **options
 ) -> dict:
     # stop: פונקציה שמקבלת את מה שנכתב עד עכשיו ואומרת אם לעצור. אז התשובה נקראת תוך כדי הכתיבה, ו-done_reason
-    # הוא 'stuck'
+    # הוא 'stuck'. כך גם כשהשרת הפסיק את המודל כי הוא חזר על אותה אות, ומה שנכתב לפני כן נשאר כשהוא ידוע
     # options: temperature, seed ועוד, במקום ברירות המחדל
     # think=False: במודלים עם מצב חשיבה (gemma4) החשיבה אכלה כ-29 אלף טוקנים בבדיקה, והתוכן חזר ריק
     # use_mmap: בלעדיו כל המודל נטען לזיכרון נעול (15 GB), ו-Windows מפיל את התשובה כשאין מספיק ממנו
@@ -48,12 +49,22 @@ def chat(
     req = urllib.request.Request(
         OLLAMA_CHAT, data=json.dumps(body).encode("utf-8"), headers={"Content-Type": "application/json"}
     )
-    with urllib.request.urlopen(req, timeout=timeout) as r:
+    again = "repeat limit"  # token repeat limit reached
+    try:
+        r = urllib.request.urlopen(req, timeout=timeout)
+    except urllib.error.HTTPError as e:
+        if again in e.read().decode("utf-8", "ignore"):
+            return dict(message=dict(role="assistant", content=""), done_reason="stuck")
+        raise
+    with r:
         if stop is None:
             return json.loads(r.read())
         text, last, size = "", {}, 0
         for line in r:
             last = json.loads(line)
+            if again in last.get("error", ""):
+                last = dict(done_reason="stuck")
+                break
             if last.get("error"):
                 raise OSError(last["error"])
             text += last.get("message", {}).get("content", "")

@@ -420,7 +420,7 @@ def test_an_answer_that_repeats_itself_is_stopped():
 
 
 def test_the_answer_is_read_while_it_is_written(monkeypatch):
-    import json, extract_layout_local as x
+    import io, json, urllib.error, extract_layout_local as x
 
     sent = []
 
@@ -470,6 +470,26 @@ def test_the_answer_is_read_while_it_is_written(monkeypatch):
     serve(json.dumps(dict(error="no memory")).encode())
     with __import__("pytest").raises(OSError):
         x.chat("m", [], {}, 1, 1, 1, stop=lambda s: False)
+    # השרת מפסיק מודל שחוזר על אותה אות. זה לא נפילה: מה שנכתב נשאר, ומי ששאל שואל שוב או מחלק את הטקסט
+    said = "prediction aborted, token repeat limit reached"
+    serve(line("a" * 60), json.dumps(dict(error=said)).encode())
+    o = x.chat("m", [], {}, 1, 1, 1, stop=lambda s: False)
+    assert o["done_reason"] == "stuck" and o["message"]["content"] == "a" * 60 and sent[-1] == "closed"
+
+    def refuse(text):
+        def open_(req, timeout):
+            raise urllib.error.HTTPError(
+                "http://localhost", 500, "error", {}, io.BytesIO(json.dumps(dict(error=text)).encode())
+            )
+
+        monkeypatch.setattr(x.urllib.request, "urlopen", open_)
+
+    refuse(said)
+    o = x.chat("m", [], {}, 1, 1, 1)
+    assert o["done_reason"] == "stuck" and o["message"]["content"] == ""
+    refuse("no memory")
+    with __import__("pytest").raises(OSError):
+        x.chat("m", [], {}, 1, 1, 1)
 
 
 def test_pools_with_a_side_and_a_size():

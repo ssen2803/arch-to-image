@@ -14,15 +14,14 @@ import base64
 import io
 import json
 import re
-import urllib.request
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage as ndi
 
 from plan_cv import binarize, otsu
+from read_plan_vlm import answer
 
-OLLAMA = "http://localhost:11434/api/chat"
 LOCUS_RE = re.compile(r"^(?:([WLwl])\s*\.?\s*)?(\d{2,5})$")
 
 
@@ -147,34 +146,36 @@ def read_boxes(
     g: np.ndarray, boxes: list, model: str = "gemma4:26b", per_sheet: int = 12, few: bool = False
 ) -> list[str]:
     """מה כתוב בכל קופסה, או מחרוזת ריקה. few: כמעט כולן אבנים, ולכן המודל עונה רק על מה שיש בו כיתוב."""
+    return [t for k in range(0, len(boxes), per_sheet) for t in _rows(g, boxes[k : k + per_sheet], model, few)]
+
+
+def _rows(g: np.ndarray, boxes: list, model: str, few: bool) -> list[str]:
+    """גיליון אחד. לפעמים המודל נתקע ולא עונה עליו. אז הגיליון נחלק לשניים, וקופסה שהוא נתקע עליה לבדה נשארת
+    ריקה."""
+    buf = io.BytesIO()
+    _sheet(g, boxes).save(buf, "PNG")
+    body = {
+        "model": model,
+        "stream": False,
+        "think": False,
+        "format": _SCHEMA,
+        "options": {"temperature": 0, "num_ctx": 8192, "num_predict": 1024, "use_mmap": True},
+        "messages": [
+            {
+                "role": "user",
+                "content": _FEW if few else _PROMPT,
+                "images": [base64.b64encode(buf.getvalue()).decode()],
+            }
+        ],
+    }
+    text, half = answer(body), len(boxes) // 2
+    if text is None and half:
+        return _rows(g, boxes[:half], model, few) + _rows(g, boxes[half:], model, few)
     out = [""] * len(boxes)
-    for k in range(0, len(boxes), per_sheet):
-        chunk = boxes[k : k + per_sheet]
-        buf = io.BytesIO()
-        _sheet(g, chunk).save(buf, "PNG")
-        body = {
-            "model": model,
-            "stream": False,
-            "think": False,
-            "format": _SCHEMA,
-            "options": {"temperature": 0, "num_ctx": 8192, "num_predict": 1024, "use_mmap": True},
-            "messages": [
-                {
-                    "role": "user",
-                    "content": _FEW if few else _PROMPT,
-                    "images": [base64.b64encode(buf.getvalue()).decode()],
-                }
-            ],
-        }
-        req = urllib.request.Request(
-            OLLAMA, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"}
-        )
-        with urllib.request.urlopen(req, timeout=900) as r:
-            rows = answered(json.loads(r.read())["message"]["content"])
-        for row in rows:
-            i = row.get("row", 0) - 1
-            if 0 <= i < len(chunk):
-                out[k + i] = str(row.get("text", "")).strip()
+    for row in answered(text or ""):
+        i = row.get("row", 0) - 1
+        if 0 <= i < len(boxes):
+            out[i] = str(row.get("text", "")).strip()
     return out
 
 
