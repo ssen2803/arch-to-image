@@ -1046,7 +1046,7 @@ def plan_of(O, facts_only):
     p = O / "plan_image.png"
     if not p.exists():
         return None
-    import from_plan as fp
+    import from_plan as fp, loci
 
     c = O / "plan_read.json"
     if not c.exists():
@@ -1060,6 +1060,8 @@ def plan_of(O, facts_only):
     q = json.loads(c.read_text(encoding="utf-8"))
     u = O / "plan_user.json"
     q.update({k: v for k, v in (json.loads(u.read_text(encoding="utf-8")) if u.exists() else {}).items() if v})
+    T = [t.read_text(encoding="utf-8") for t in sorted(O.glob("report_*.txt"))]
+    q["confirmed"] = loci.confirmed(q.get("along") or [], q.get("labels") or [], T)
     r = fp.excavated(p, q)
     s = dict(
         bar_m=q.get("bar_m"),

@@ -1,13 +1,14 @@
 """מספרים שכתובים לאורך קיר (along_test.py), בלי מודל השפה."""
 
-import sys
+import json, sys
 from pathlib import Path
 import numpy as np
+from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-import along_test as al, loci, loci_test as lt
-import from_plan  # noqa: F401  מוסיף את שלב 07 לנתיב
-import plan_text as pt, synth_plans as sp
+import along_test as al, from_report as fr, loci, loci_test as lt
+import from_plan as fp  # מוסיף את שלב 07 לנתיב
+import plan_text as pt, read_plan_vlm as rv, synth_plans as sp
 
 L = lambda kind, num, *box: dict(kind=kind, num=num, box=list(box))
 
@@ -142,6 +143,56 @@ def test_the_conditions_of_the_second_round():
     q = al.summary2([c(4, 5, 2, 7, kept=9)] * 24)
     assert q["criteria"] == {"B-1": False, "B-2": False, "B-4": True, "B-5": False}
     assert q["places"] == dict(first=18 * 24, once=17 * 24)
+
+
+def test_reading_a_plan_keeps_the_candidates_apart(tmp_path, monkeypatch):
+    seen = dict(scale_bar_total_m=10, north_arrow_direction="up", wall_drawing_style="", contains_section_drawing=False)
+    Image.new("L", (400, 200), 255).save(tmp_path / "p.png")
+    monkeypatch.setattr(rv, "read_plan", lambda p: seen)
+    monkeypatch.setattr(pt, "find_text_boxes", lambda g, *a, **k: [(0, 0, 28, 10), (50, 50, 70, 60)])
+    monkeypatch.setattr(pt, "read_boxes", lambda g, B, **k: ["L101", "stones"])
+    monkeypatch.setattr(pt, "aside", lambda g, F: [L("W", "7", 200, 0, 210, 28)])
+    q = fp.read(tmp_path / "p.png")
+    assert [l["num"] for l in q["labels"]] == ["101"] and q["text_boxes"] == [[0, 0, 28, 10], [50, 50, 70, 60]]
+    assert [l["num"] for l in q["along"]] == ["7"]
+
+    def silent(*a):
+        raise OSError("מודל השפה לא ענה")
+
+    monkeypatch.setattr(pt, "aside", silent)
+    q = fp.read(tmp_path / "p.png")
+    assert q["along"] == [] and len(q["labels"]) == 1
+
+
+def test_a_number_along_a_wall_joins_the_report_only_when_the_report_has_it(tmp_path):
+    import draw_plan as dp
+    from test_from_plan import house
+
+    w, a, b = house()
+    im, q = dp.draw(w, [a, b], s=40, solid=True, read=1)
+    im.save(tmp_path / "plan_image.png")
+    box = next(l["box"] for l in q["labels"] if l["kind"] == "L")
+    high = box[3] - box[1]
+    q["along"] = [
+        dict(L("W", n, box[0], box[3] + k * high, box[0] + high, box[3] + (k + 2) * high), turn=90)
+        for n, k in (("777", 2), ("778", 5))
+    ]
+    (tmp_path / "plan_read.json").write_text(json.dumps(q), encoding="utf-8")
+    said = lambda t: (tmp_path / "report_1.txt").write_text(t, encoding="utf-8")
+    plan = lambda: json.loads((tmp_path / "plan.json").read_text(encoding="utf-8"))
+    said("A house was found.")
+    g, known, r = fr.plan_of(tmp_path, False)
+    was = plan()
+    assert not any("turn" in l for l in was["loci"])
+    said("A house was found. Wall W777 was thick.")
+    g2, known2, r2 = fr.plan_of(tmp_path, False)
+    now = plan()
+    assert np.array_equal(g, g2) and np.array_equal(known, known2) and np.array_equal(r["floor"], r2["floor"])
+    assert now["loci"][:-1] == was["loci"] and {k: now["loci"][-1][k] for k in ("kind", "num", "turn")} == dict(
+        kind="W", num="777", turn=90
+    )
+    assert [j["name"] for j in loci.joined(now["loci"], ["Wall W777 was thick."])] == ["W777"]
+    assert "along" in json.loads((tmp_path / "plan_read.json").read_text(encoding="utf-8"))  # דו"ח חדש יכול לאשר עוד
 
 
 def test_another_report_is_the_control_of_the_real_plans():
